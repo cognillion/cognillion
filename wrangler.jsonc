@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cognillion",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  "d1_databases": [
+    // To run a copy of your own, take the id out: the first deploy then creates a database for it.
+    { "binding": "SCORES", "database_name": "cognillion", "database_id": "2c96054b-5d2a-4fc6-99d8-c6345405fc58", "migrations_dir": "migrations" }
+  ],
+  "observability": { "enabled": true }
+}

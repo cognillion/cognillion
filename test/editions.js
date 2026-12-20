@@ -1,0 +1,28 @@
+// Both editions of the game, ready for the tests.
+
+import * as english from '../public/js/en/words.js';
+import { LEXICON as ENGLISH_LEXICON } from '../public/js/en/lexicon.js';
+import { RULES as ENGLISH_RULES } from '../public/js/en/rules.js';
+import { TEXT as ENGLISH_TEXT } from '../public/js/en/text.js';
+import * as hebrew from '../public/js/he/words.js';
+import { LEXICON as HEBREW_LEXICON } from '../public/js/he/lexicon.js';
+import { RULES as HEBREW_RULES } from '../public/js/he/rules.js';
+import { TEXT as HEBREW_TEXT } from '../public/js/he/text.js';
+import assert from 'node:assert/strict';
+import * as g from '../public/js/game.js';
+
+function edition(name, { WORDS, DEMO, LEARN }, lexicon, rules, text) {
+  const trees = g.parse(WORDS, rules, lexicon);
+  const tree = (word) => trees.find((t) => t.word === word);
+  const check = (word, guess, found = new Set()) => g.check(tree(word), found, guess);
+  const worth = (word, guess) => {
+    const r = check(word, guess);
+    assert.equal(r.type, 'hit', `${word}: ${guess}`);
+    return g.bonusFor(tree(word), r.targets);
+  };
+  return { name, words: WORDS, demo: g.parse(DEMO, rules), learn: g.parse(LEARN, rules)[0], lexicon, rules, text, trees, tree, check, worth };
+}
+
+export const EN = edition('English', english, ENGLISH_LEXICON, ENGLISH_RULES, ENGLISH_TEXT);
+export const HE = edition('Hebrew', hebrew, HEBREW_LEXICON, HEBREW_RULES, HEBREW_TEXT);
+export const forms = (t, ids) => ids.map((id) => t.nodes[id].form);

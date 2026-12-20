@@ -1,0 +1,16 @@
+{
+  "name": "cognillion",
+  "version": "0.9.0",
+  "description": "A daily game of word origins, in English and Hebrew",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply SCORES --local && wrangler dev",
+    "test": "node --test \"test/*.test.js\"",
+    "deploy": "wrangler deploy && wrangler d1 migrations apply SCORES --remote"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
+}

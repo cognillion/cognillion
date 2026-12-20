@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Cognillion</title>
+<meta name="description" content="A daily game of word origins, in English and in Hebrew. Seven words: name their cousins, however distant, and watch the tree grow.">
+<meta name="theme-color" content="#dbecef">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/cognillion-words-regular.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// The language comes first, so that the page never turns around in front of the player: the one in the address,
+// the one they played last, or the one their browser is in.
+(() => {
+  let code = new URLSearchParams(location.search).get('lang') ?? localStorage.getItem('cognillion:language');
+  if (code !== 'en' && code !== 'he') code = /^(he|iw)\b/.test(navigator.language) ? 'he' : 'en';
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'he' ? 'rtl' : 'ltr';
+})();
+</script>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<!-- All the text is in js/en/text.js and js/he/text.js, under the names given here. -->
+<body data-screen="intro">
+
+<header>
+  <button id="home" type="button" data-label="home">
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2M6 9.6V20h4.4v-5.6h3.2V20H18V9.6"/></svg>
+    <span class="name" data-text="name"></span>
+  </button>
+  <ol id="pips" data-label="pips"></ol>
+  <p class="score"><span id="score">0</span> <span class="unit" data-text="unit"></span></p>
+  <button id="sound" class="quiet" type="button" aria-pressed="true"></button>
+</header>
+
+<main>
+  <svg id="stage" role="img"></svg>
+
+  <section id="intro" class="dock">
+    <h1 data-text="name"></h1>
+    <p class="lead" data-text="lead"></p>
+    <div id="language" role="group" dir="ltr" aria-label="Language / שפה">
+      <button type="button" lang="en">English</button>
+      <button type="button" lang="he" dir="rtl">עברית</button>
+    </div>
+    <div class="begin">
+      <button id="start" class="main" type="button"></button>
+      <button id="how" class="quiet" type="button" data-text="how"></button>
+    </div>
+    <p class="fine" data-text="fine"></p>
+  </section>
+
+  <section id="learn" class="dock" hidden>
+    <p id="lesson" role="status"></p>
+    <ul id="tips" hidden></ul>
+    <div id="choices" hidden></div>
+    <button id="go" class="main" type="button" hidden></button>
+  </section>
+
+  <section id="play" class="dock" hidden>
+    <div class="clock" aria-hidden="true"><div id="clock-bar"></div></div>
+    <p id="status" role="status"></p>
+    <p id="hint" role="status" hidden></p>
+    <button id="help" type="button" hidden></button>
+    <form id="form" autocomplete="off">
+      <label for="guess"><span data-text="relatives"></span> <b id="prompt"></b></label>
+      <input id="guess" type="text" maxlength="40" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <button class="main" type="submit" data-text="guess"></button>
+    </form>
+    <div class="under">
+      <span class="time"><span id="seconds">60</span> <span data-text="seconds"></span> <b id="extra" dir="ltr" aria-hidden="true"></b></span>
+      <span id="resting" data-text="resting"></span>
+      <button id="skip" class="quiet" type="button" data-text="skip"></button>
+    </div>
+  </section>
+
+  <section id="summary" hidden>
+    <button id="whole" type="button" data-text="whole" hidden></button>
+    <div id="panel">
+      <h2 id="summary-title" tabindex="-1"></h2>
+      <article id="card" aria-live="polite">
+        <p id="card-lang"></p>
+        <h3 id="card-word"></h3>
+        <p id="card-gloss"></p>
+        <p id="card-text"></p>
+        <ol id="trail" data-label="trail"></ol>
+        <p class="foot"><span id="card-worth"></span> <a id="card-link" target="_blank" rel="noopener noreferrer" data-text="lookUp"></a></p>
+      </article>
+      <ol id="tiers" data-label="tiers"></ol>
+    </div>
+    <div id="onward"><button id="next" class="main" type="button"></button></div>
+  </section>
+
+  <section id="results" hidden>
+    <p id="results-day"></p>
+    <h2 id="results-score" tabindex="-1"></h2>
+    <p id="standing" role="status"></p>
+    <p id="best" hidden></p>
+    <ul id="tally" data-label="tally"></ul>
+    <p id="collection"></p>
+    <button id="retry" class="quiet" type="button" data-text="retry" hidden></button>
+    <figure id="chart" hidden>
+      <figcaption data-text="chart"></figcaption>
+      <div id="bars" dir="ltr"></div>
+      <div id="axis" dir="ltr" aria-hidden="true"></div>
+      <p id="bar-note"></p>
+    </figure>
+    <h3 data-text="trees"></h3>
+    <p class="fine" data-text="choose"></p>
+    <ol id="forest"></ol>
+    <div class="actions">
+      <button id="share" class="main" type="button"></button>
+      <button id="practice" class="quiet" type="button"></button>
+      <button id="other" class="quiet" type="button" data-text="other"></button>
+    </div>
+    <p id="tomorrow" class="fine"></p>
+    <p id="credit" class="fine"></p>
+  </section>
+</main>
+
+<noscript><p>Cognillion needs JavaScript to run.</p></noscript>
+</body>
+</html>
