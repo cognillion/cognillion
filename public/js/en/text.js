@@ -32,6 +32,10 @@ export const TEXT = {
     choose: 'Choose one to see its words again.',
     other: 'Seven more, in Hebrew',
     how: 'How to play',
+    all: 'All the words',
+    allTitle: 'Every word so far',
+    allFine: 'While the game is being tested, every puzzle is open. Choose a word to play it and the six after it. These games aren’t compared with other players.',
+    list: 'Back to all the words',
     home: 'Home',
     credit: 'Free and open source. Word families from <a href="https://en.wiktionary.org">Wiktionary</a> via <a href="https://github.com/droher/etymology-db">etymology-db</a>, and word frequencies from <a href="https://github.com/rspeer/wordfreq">wordfreq</a>, both adapted under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>.',
     pips: 'Words played',
@@ -141,6 +145,12 @@ export const TEXT = {
   again: 'Practice again',
   random: 'Practice with random words',
   notCompared: 'Practice games aren’t compared with other players.',
+  nextSeven: 'The next seven words',
+
+  // Every word, while the game is tested
+  set: (n, today) => `Day ${n}${today ? ', today’s words' : ''}`,
+  checked: (mine, all) => `You’ve seen the trees of ${number(mine)} of these ${number(all)} words.`,
+  seenWord: (word) => `${word}, seen`,
   tomorrow: (more) => (more ? 'Seven new words at midnight.' : 'These are all the words there are so far. They come round again tomorrow.'),
   total: (score) => (score === 1 ? 'point' : 'points'),
   tree: (n, score) => `${number(n)} found, ${number(score)}`,

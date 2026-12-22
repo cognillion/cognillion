@@ -46,6 +46,7 @@ const SOUNDS = {
   Hindi: indic,
   Persian: indic,
   'Old Persian': indic,
+  Avestan: indic,
 };
 
 /** How to say this word, or '' if it's said much as it's written. Forms nobody wrote down are always put simply. */

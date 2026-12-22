@@ -7,13 +7,13 @@ import { PLAIN } from './plain.js';
 // Every language on the trees, by family. Answers are in Hebrew; the others are the way there.
 // The family decides the instrument a word is played on when the tree crosses into it.
 const FAMILIES = {
-  semitic: 'עברית, ארמית, אכדית, ערבית, אמהרית, אוגריתית, שורש שמי',
+  semitic: 'עברית, ארמית, אכדית, ערבית, אמהרית, אוגריתית, פונית, שורש שמי',
   germanic: 'אנגלית, אנגלית עתיקה, גרמנית, יידיש, הולנדית, דנית, נורדית עתיקה, פרוטו־גרמאנית',
   italic: 'לטינית, לטינית עממית, לטינית של ימי הביניים, צרפתית, צרפתית עתיקה, איטלקית, ספרדית, פורטוגזית',
   hellenic: 'יוונית, יוונית עתיקה',
   slavic: 'רוסית, פולנית',
   indic: 'סנסקריט, פרסית, אווסטית, הינדי',
-  other: 'שומרית, הודו־אירופית',
+  other: 'שומרית, מצרית עתיקה, הודו־אירופית, סוואהילית, טורקית',
 };
 const languages = new Map();
 for (const [family, names] of Object.entries(FAMILIES)) {

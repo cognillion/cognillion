@@ -74,6 +74,12 @@ COMBINING = {
     'nest': {'ἕδρα': '-hedron -hedral'},
     'dress': {'rēctus': 'recti- rect-', 'ὄρεξις': '-orexia'},
     'restaurant': {'στάσις': '-stasis -static', 'ἱστός': 'histo-', 'ἵστημι': '-stat'},
+    'legend': {'λόγος': '-logy -logist -logical'},
+    'mister': {'μέγας': 'mega- megalo-'},
+    'disaster': {'ἄστρον': 'astro-'},
+    'cholera': {'χλωρός': 'chloro- chlor-'},
+    'meal': {'μέτρον': '-meter -metry -metric'},
+    'atom': {'τέμνω': '-tomy -ectomy -tome'},
 }
 
 # Wrong turns found by reading the report: a different word that happens to be spelled the same.

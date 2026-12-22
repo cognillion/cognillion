@@ -47,6 +47,7 @@
     <div class="begin">
       <button id="start" class="main" type="button"></button>
       <button id="how" class="quiet" type="button" data-text="how"></button>
+      <button id="all" class="quiet" type="button" data-text="all"></button>
     </div>
     <p class="fine" data-text="fine"></p>
   </section>
@@ -92,6 +93,13 @@
     <div id="onward"><button id="next" class="main" type="button"></button></div>
   </section>
 
+  <section id="browse" hidden>
+    <h2 data-text="allTitle"></h2>
+    <p class="fine" data-text="allFine"></p>
+    <p id="checked"></p>
+    <ol id="days"></ol>
+  </section>
+
   <section id="results" hidden>
     <p id="results-day"></p>
     <h2 id="results-score" tabindex="-1"></h2>
@@ -112,6 +120,7 @@
     <div class="actions">
       <button id="share" class="main" type="button"></button>
       <button id="practice" class="quiet" type="button"></button>
+      <button id="list" class="quiet" type="button" data-text="list" hidden></button>
       <button id="other" class="quiet" type="button" data-text="other"></button>
     </div>
     <p id="tomorrow" class="fine"></p>

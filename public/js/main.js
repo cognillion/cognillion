@@ -13,7 +13,7 @@ import { toHebrew, toLatin } from './keyboard.js';
 import * as sound from './sound.js';
 
 const $ = (id) => document.getElementById(id);
-const SCREENS = ['intro', 'learn', 'play', 'summary', 'results'];
+const SCREENS = ['intro', 'learn', 'play', 'summary', 'results', 'browse'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const colour = (n) => tint(n.steps);
 
@@ -84,7 +84,7 @@ const keep = (name) => `cognillion:${lang === 'en' ? '' : `${lang}:`}${name}`;
 function show(screen) {
   document.body.dataset.screen = screen;
   for (const s of SCREENS) $(s).hidden = s !== screen;
-  $('stage').style.display = screen === 'results' ? 'none' : '';
+  $('stage').style.display = ['results', 'browse'].includes(screen) ? 'none' : '';
 }
 
 function say(...parts) {
@@ -162,7 +162,11 @@ function crowdFor(day) {
 
 // ---- Starting ----
 
-async function newGame({ practice = false, saved = null } = {}) {
+/**
+ * A practice game is seven random words that aren't today's, or, with `from`, the word at that place in the list
+ * and the six after it. Neither is saved or compared with other players.
+ */
+async function newGame({ practice = false, saved = null, from = null } = {}) {
   if (game?.starting) return;
   const day = localDay();
   if (!game) game = { starting: true }; // stops the title animation
@@ -170,10 +174,12 @@ async function newGame({ practice = false, saved = null } = {}) {
   const crowd = practice ? null : saved?.crowd ?? await Promise.race([crowdFor(day), wait(1200)]) ?? null;
   applyCrowd(TREES, crowd);
   const today = treesFor(day, TREES);
-  const trees = practice ? shuffle(TREES.filter((t) => !today.includes(t))).slice(0, ROUNDS) : today;
+  const trees = from !== null ? Array.from({ length: ROUNDS }, (_, k) => TREES[(from + k) % TREES.length])
+    : practice ? shuffle(TREES.filter((t) => !today.includes(t))).slice(0, ROUNDS) : today;
   game = {
     day,
     practice,
+    from,
     trees,
     round: saved?.round ?? 0,
     left: saved?.left ?? SECONDS,
@@ -515,6 +521,7 @@ function endRound() {
 
 function lookBack(i) {
   const tree = game.trees[i];
+  markSeen(tree.word);
   const { score, found, accepted, trips } = replay(tree, game.guesses[i]);
   Object.assign(back, { tree, found, accepted, chosen: null });
   $('summary-title').textContent = T.found(accepted.length, score);
@@ -694,8 +701,9 @@ async function finish() {
   $('share').textContent = T.copy;
   const more = TREES.length > ROUNDS; // are there other words than today's?
   $('tomorrow').textContent = practice ? T.notCompared : T.tomorrow(more);
-  $('practice').textContent = practice ? T.again : T.random;
+  $('practice').textContent = game.from !== null ? T.nextSeven : practice ? T.again : T.random;
   $('practice').hidden = !more;
+  $('list').hidden = game.from === null;
   game.beat = null;
 
   sound.finale();
@@ -858,7 +866,8 @@ $('start').addEventListener('click', () => {
 });
 $('practice').addEventListener('click', () => {
   sound.wake();
-  newGame({ practice: true });
+  const from = game?.from ?? null;
+  newGame({ practice: true, from: from === null ? null : (from + ROUNDS) % TREES.length });
 });
 $('retry').addEventListener('click', compare);
 $('share').addEventListener('click', async () => {
@@ -910,6 +919,66 @@ $('how').addEventListener('click', async () => {
   show('learn');
   view = new TreeView($('stage'), LESSON, { translate: (n) => translation(LESSON, n), say: (n) => n.said });
   if (await teach({ view, tree: LESSON, steps: T.learn, stale: () => mine !== showing })) newGame({ saved: load() });
+});
+
+// ---- Every word ----
+// While the game is being tested, every puzzle is open: the list shows them all, in the order the days serve them.
+// The words whose trees the player has seen are marked, so that they can go through them all.
+
+function seen() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(keep('seen'))) ?? []);
+  } catch {
+    return new Set();
+  }
+}
+
+function markSeen(word) {
+  const mine = seen();
+  if (mine.has(word)) return;
+  mine.add(word);
+  localStorage.setItem(keep('seen'), JSON.stringify([...mine]));
+}
+
+function browse() {
+  if (game || !TREES.length) return;
+  sound.wake();
+  showing++; // stops the title animation
+  view?.destroy();
+  view = null;
+  show('browse');
+  scrollTo(0, 0);
+  const mine = seen();
+  const today = treesFor(localDay(), TREES)[0];
+  $('checked').textContent = T.checked(TREES.filter((t) => mine.has(t.word)).length, TREES.length);
+  $('days').replaceChildren(...Array.from({ length: Math.ceil(TREES.length / ROUNDS) }, (_, d) => {
+    const trees = TREES.slice(d * ROUNDS, (d + 1) * ROUNDS);
+    const li = document.createElement('li');
+    if (trees.includes(today)) li.className = 'today';
+    const words = document.createElement('ul');
+    words.append(...trees.map((tree) => {
+      const button = Object.assign(document.createElement('button'), { type: 'button', dir: 'auto', textContent: tree.word });
+      if (mine.has(tree.word)) {
+        button.className = 'seen';
+        button.setAttribute('aria-label', T.seenWord(tree.word));
+      }
+      button.onclick = () => newGame({ practice: true, from: TREES.indexOf(tree) });
+      const item = document.createElement('li');
+      item.append(button);
+      return item;
+    }));
+    li.append(Object.assign(document.createElement('h3'), { textContent: T.set(d + 1, trees.includes(today)) }), words);
+    return li;
+  }));
+  $('days').querySelector('button')?.focus({ preventScroll: true });
+}
+$('all').addEventListener('click', browse);
+$('list').addEventListener('click', () => {
+  if (game?.starting) return;
+  showing++;
+  view?.destroy();
+  [game, view] = [null, null]; // a game from the list is practice, and isn't kept
+  browse();
 });
 
 // Someone who forgot to switch their keyboard to the language of the game still gets the letters they meant.

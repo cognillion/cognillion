@@ -13,7 +13,7 @@ const FAMILIES = {
   slavic: 'Russian, Ukrainian, Belarusian, Polish, Czech, Slovak, Slovene, Serbo-Croatian, Bulgarian, Macedonian, Proto-Slavic',
   baltic: 'Lithuanian, Latvian',
   celtic: 'Irish, Old Irish, Scottish Gaelic, Welsh, Breton, Gaulish, Proto-Celtic',
-  indic: 'Hindi, Sanskrit, Persian, Old Persian, Proto-Indo-Iranian',
+  indic: 'Hindi, Sanskrit, Persian, Old Persian, Avestan, Proto-Indo-Iranian',
   semitic: 'Arabic',
   other: 'Albanian, Armenian, Hittite, PIE',
 };
