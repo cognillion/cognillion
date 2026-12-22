@@ -17,6 +17,7 @@ const SCREENS = ['intro', 'learn', 'play', 'summary', 'results', 'browse'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const colour = (n) => tint(n.steps);
 
+const HINT_AT = 30; // seconds left when the hint appears. It is no button, or everybody would press it at once.
 const HELP_MISSES = 4; // wrong answers in a row before the offer to uncover the puzzle word's roots. After that,
 const MORE_MISSES = 3; // this many more for each further word
 
@@ -276,6 +277,7 @@ setInterval(() => {
   if (game.skipping) { endRound(); return; }
 
   if (!started()) return;
+  if (game.left <= HINT_AT) showHint();
   const before = Math.ceil(game.left);
   game.left = Math.max(0, game.left - passed);
   const after = Math.ceil(game.left);
@@ -292,16 +294,15 @@ setInterval(() => {
   else endRound();
 }, 100);
 
-/** The hint waits behind its button, so it comes only when the player asks for it. */
+/** The hint comes by itself when 30 seconds are left, so nobody can win by asking for it early. */
 function showHint() {
+  if (!$('hint').hidden) return;
   $('hint').replaceChildren(bold(T.hint), ' ', tidy(game.trees[game.round].hint));
   $('hint').hidden = false;
-  $('show-hint').hidden = true;
 }
 
 function hideHint() {
   $('hint').hidden = true;
-  $('show-hint').hidden = false;
 }
 
 /** A player who keeps guessing wrong is offered help: the puzzle word's roots first, then one answer at a time. */
@@ -346,14 +347,15 @@ async function uncover() {
   else say(...T.given(bold(face(tree.nodes[word], tree)), hushed(tree, tree.nodes[word])));
 }
 
-/** A right answer wins more time, the more the better it is. */
+/** A right answer wins back time, the more the better it is, but never past the 60 seconds a word starts with. */
 function addTime(points) {
-  const won = secondsFor(game.earned + points) - secondsFor(game.earned);
+  const won = Math.min(secondsFor(game.earned + points) - secondsFor(game.earned), SECONDS - game.left);
   game.earned += points;
-  if (!won) return;
+  if (won <= 0) return;
   game.left += won;
   drawClock();
-  $('extra').textContent = `+${won}`;
+  if (Math.round(won) < 1) return;
+  $('extra').textContent = `+${Math.round(won)}`;
   $('extra').classList.remove('on');
   void $('extra').offsetWidth; // restart its animation
   $('extra').classList.add('on');
@@ -484,7 +486,7 @@ async function answer(typed) {
   addTime(points);
   game.wrong = 0;
   drawHelp();
-  hideHint(); // leave room for the tree; the button brings it back
+  hideHint(); // leave room for the tree; it comes back once the tree has grown, if time is short
   collect(tree, targets);
   save();
 
@@ -871,10 +873,6 @@ $('help').addEventListener('click', () => {
   if (!game.playing || game.skipping) return;
   game.queue.push(HELP_ME);
   if (game.queue.length === 1 && !view.busy) drain();
-  $('guess').focus();
-});
-$('show-hint').addEventListener('click', () => {
-  showHint();
   $('guess').focus();
 });
 $('skip').addEventListener('click', () => {

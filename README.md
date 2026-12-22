@@ -36,14 +36,14 @@ To start today's game again, open the browser console and run `localStorage.clea
 - **The clock starts with your first right answer**, for each word. Until then you can try anything:
   a miss costs nothing and starts nothing.
 - Then you have 60 seconds, and one more for every 20 points you earn, so it takes many easy answers to
-  win as much time as one good one. The clock stops while the tree is moving, and while you read a note.
+  win as much time as one good one. The clock never goes past 60: time won only refills what was used. The clock stops while the tree is moving, and while you read a note.
 - **Answers are English words**, or Hebrew words in the Hebrew edition. A guess is only ever taken as English: *muse* is never mistaken for a
-  Danish mouse. Latin, Greek and the rest are on the tree to show how the English words hang together,
+  Danish mouse. Latin, Greek and the rest are on the tree, in purple, to show how the English words hang together,
   each with a short translation. During a round, a translation that would give away an answer is left
   out until you find that answer.
 - A word that's already on the tree earns nothing, neither points nor time. The game says so and
   points to it.
-- A Hint button shows the puzzle's hint whenever the player wants it. It never contains an answer.
+- With 30 seconds left on a word, its hint appears by itself, so asking for it can never be the best move. It never contains an answer.
 - **Help.** After four wrong answers in a row, a button offers to uncover the puzzle word's own line, up to
   its oldest roots. After three more, it offers one of the answers, an easy one on a branch that isn't up yet, and
   so on. Whatever is uncovered earns no points and no time.

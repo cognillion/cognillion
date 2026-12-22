@@ -255,6 +255,7 @@ export class TreeView {
     const g = make('g', { class: 'node', 'data-id': id, style: `--tint: ${colour}` }, this.words);
     if (id === this.tree.start) g.classList.add('start');
     if (n.reconstructed) g.classList.add('reconstructed');
+    if (n.lang !== this.tree.rules.language) g.classList.add('foreign'); // drawn in their own colour: they aren't answers
     const inner = make('g', { class: 'inner' }, g);
     const word = make('text', { class: 'word', y: 0 }, inner);
     const lang = make('text', { class: 'lang', y: 18 }, inner);

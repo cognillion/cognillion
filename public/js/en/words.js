@@ -44,7 +44,7 @@
 export const WORDS = String.raw`
 
 # king
-? He wasn’t chosen. He was born. So were a lot of other words here.
+? The root is about being born. Look for a garden full of small children, a spirit trapped in a lamp, and a machine that pulls the seeds out of cotton.
 *ǵenh₁- | PIE | to give birth
   *kunją | Proto-Germanic | family
     cynn | Old English | family
@@ -128,7 +128,7 @@ export const WORDS = String.raw`
 ! royal = reign, regal, rule, ruler, crown, throne, prince, monarch, rex, castle, duke | Right room in the palace. But Latin rex was someone who kept things straight. This one is here because of his parents.
 
 # onion
-? Garlic comes in a crowd of cloves. How many do you count here?
+? The root is the smallest number you can count to. Look for a horse with a horn on its forehead, a twelfth of a foot, and making your peace with God.
 *óynos | PIE | one
   *ainaz | Proto-Germanic | one
     ān | Old English | one
@@ -275,7 +275,7 @@ export const WORDS = String.raw`
 ! egg = egg on | Round and white, and from a bird’s root.
 
 # yoga
-? An old word for harnessing two animals side by side. English has its own version, and an ox used to wear it.
+? The root harnesses two animals side by side. English has its own version, and an ox used to wear it.
 *yewg- | PIE | to join
   yóga | Sanskrit | a harnessing
     ~yoga | English | a harnessing | “A yoking”: in the oldest hymns it was horses and chariots. Then it was the mind that had to be harnessed. The stretchy trousers came some three thousand years later.
@@ -312,7 +312,7 @@ export const WORDS = String.raw`
 ! stretch = exercise, mat, pose, meditation | That’s how it looks from outside. From inside it’s about harnessing something.
 
 # escape
-? Somebody grabs you by the collar. What do you leave in his hand?
+? The root is something you wear over your shoulders. Look for a friar’s hood floating on your coffee, and a choir that sings with no instruments.
 cappa | Late Latin | hooded cloak
   *excappāre | Vulgar Latin | to get out of one’s cloak
     ~escape | English | to get out of one’s cape | Ex cappa, “out of one’s cape”. The guard has hold of it, and you’re round the corner in your shirt. So what Superman does with his is the wrong way round.
@@ -343,7 +343,7 @@ cappa | Late Latin | hooded cloak
 ! cope = copes, coped, coping | to manage | Plain English cope, to deal with something hard, from French couper, to strike: another word, spelled the same.
 
 # villain
-? He only worked there. The big house had a name for the place he lived, and then one for him.
+? The root is a household and the houses around it. Look for running a household’s money, a London district that ends in -wich, and the whole inhabited world.
 *weyḱ- | PIE | household, village
   οἶκος = oikos | Ancient Greek | house
     οἰκονομία = oikonomia | Ancient Greek | household management
@@ -375,7 +375,7 @@ cappa | Late Latin | hooded cloak
 ! violin = villi, villus | Vibrating strings, or very small hairs. Nobody lives there.
 
 # feather
-? What it does is in the root: up in the air, very fast. It wrote most of the world’s books, too.
+? The root flies, or rushes at something. Look for what wrote most of the world’s books before ink came in tubes, a reptile with wings on its fingers, and a hungry rush at your dinner.
 *peth₂- | PIE | to fly, to rush
   *feþrō | Proto-Germanic | feather
     feþer = fether | Old English | feather
@@ -427,7 +427,7 @@ cappa | Late Latin | hooded cloak
 ! pen = pens | for animals | Plain English pen, a small yard for sheep or pigs: another word, spelled the same.
 
 # monster
-? The Romans took them as warnings from the gods. The root is about what goes on in your head.
+? The root is about what goes on in your head. Look for the place where coins are struck, the nine goddesses of the arts, and an insect that seems to be praying.
 *men- | PIE | to think
   *gamundiz | Proto-Germanic | mind
     gemynd | Old English | memory, mind
@@ -506,7 +506,7 @@ cappa | Late Latin | hooded cloak
 ! mint = mints | the herb | Plain English mint, the herb, from Latin mentha: another word, though the coin one is Latin too.
 
 # soccer
-? Students in Oxford cut a long word down to a syllable from the middle of it. It was about people who stick together.
+? The root follows. Look for the film that comes after the first one, a set of hotel rooms in a row, and a servant who agrees with everything.
 *sekʷ- | PIE | to follow
   socius | Latin | companion
     ~social | English | of companions
@@ -544,7 +544,7 @@ cappa | Late Latin | hooded cloak
 ! sack = sucker, success, succeed | Those are all after something else.
 
 # dress
-? A sergeant makes his men do this to their line, until it isn’t crooked. Whoever keeps things in line is family.
+? The root draws a straight line, and leads. Look for the priest in charge of a parish, a balloon you can steer, and the last bit of the gut.
 *h₃reǵ- | PIE | to make straight, to lead
   *rehtaz | Proto-Germanic | straight
     riht | Old English | straight, just
@@ -633,7 +633,7 @@ cappa | Late Latin | hooded cloak
 ! rail = rails | to complain | Plain English rail, to scold, from French railler, to tease: another word, spelled the same.
 
 # vodka
-? It’s a pet name for something much weaker, which you can’t live without.
+? The root is what comes out of the tap. Look for a playful river animal, the red pipe on a street corner that firefighters open, and a clock that told the hours by dripping.
 *wódr̥ | PIE | water
   *watōr | Proto-Germanic | water
     wæter = waeter | Old English | water
@@ -684,7 +684,7 @@ cappa | Late Latin | hooded cloak
 ! votka | Close, but check the spelling.
 
 # true
-? What does somebody you can rely on have in common with something that stands in a wood?
+? The root is wood that stands firm, like an oak. Look for the nymph who lives inside one, the priests who knew the oaks, and a promise to marry.
 *dóru | PIE | tree, wood
   *trewą | Proto-Germanic | tree
     trēow = treow | Old English | tree
@@ -740,7 +740,7 @@ cappa | Late Latin | hooded cloak
 ! through = threw | Only the sound. That’s a word for crossing over.
 
 # punch
-? Not the kind that hurts: the kind you ladle. Spirit, lemon, sugar, water and tea. Count them.
+? The root counts every digit on one hand. Look for an Indian land of rivers, the element that outranks the other four, and a girl’s coming-of-age party in Mexico.
 *pénkʷe | PIE | five
   pañca = pancha | Sanskrit | five
     pā̃c = paanch, पाँच | Hindi | five
@@ -786,7 +786,7 @@ cappa | Late Latin | hooded cloak
 ! Punchinello = puppet, Judy | Mr. Punch is an Italian, Pulcinella, perhaps a “little chick” for his nose. He’d enjoy a glass.
 
 # restaurant
-? In Paris, around 1765, it was a bowl of soup that put you back on your feet. The root is what your feet are for.
+? The root is what your feet do when you aren’t walking. Look for a horse kept for breeding, the day the sun seems to stop, and the doctor who delivers babies.
 *steh₂- | PIE | to stand
   *standaną | Proto-Germanic | to stand
     standan | Old English | to stand
@@ -893,7 +893,7 @@ cappa | Late Latin | hooded cloak
 ! rest = rests | to relax | Plain English rest, to lie quiet, from Old English ræst: another word, spelled the same.
 
 # lunatic
-? Look up on a clear night. People thought it got into your head.
+? The root shines. Look for a fallen angel who once carried it, a wild cat with bright eyes, and a battle fought in a wet clearing in Belgium.
 *lewk- | PIE | light, bright
   *leuhtą | Proto-Germanic | light
     lēoht = leoht | Old English | light
@@ -949,7 +949,7 @@ cappa | Late Latin | hooded cloak
 ! light = lights | not heavy | Plain English light, the opposite of heavy: another word, though it is spelled the same.
 
 # chess
-? The whole game is named after one piece. He hardly moves, he’s always in trouble, and in Persia people shouted his title.
+? The root rules a kingdom. Look for what you say when the king is under attack, the paper a bank pays out on, and the governor of an old Persian province.
 *tḱeh₁- | PIE | to rule, to gain
   xšāyaθiya | Old Persian | king
     šāh = shah, شاه | Persian | king
@@ -978,7 +978,7 @@ cappa | Late Latin | hooded cloak
 ! Sheikh = sheik, shake | An Arabic word for an old man. The one on the board is Persian.
 
 # zodiac
-? A ring of small creatures. The root is something that they have and stones don’t.
+? The root is something animals have and stones don’t. Look for a metal that runs like water, a snake that gives birth without laying eggs, and the old Gaelic name for Scotland’s favorite spirit.
 *gʷeyh₃- | PIE | to live
   *kwikwaz | Proto-Germanic | alive
     cwic | Old English | alive
@@ -1040,7 +1040,7 @@ cappa | Late Latin | hooded cloak
 ! animal = animals | What most of the signs are! But an animal is a “breathing thing”, from Latin anima. A different way to be alive.
 
 # corner
-? Feel it: it’s where a thing comes to a point. A bull has two, a snail seems to, and one animal nobody has ever seen has only one.
+? The root grows in pairs on a bull’s head. A snail seems to have them too, a creature nobody has ever seen has only one, and a goat lends its name to a star sign.
 *ḱerh₂- | PIE | horn, head
   *hurną | Proto-Germanic | horn
     horn | Old English | horn
@@ -1098,7 +1098,7 @@ cappa | Late Latin | hooded cloak
 ! coin = quoin, coign | Nice try! A quoin is a corner, and coin is the same word. But it’s Latin cuneus, a wedge.
 
 # fairy
-? They’re here because of something that was said, long ago, over your cradle.
+? The root speaks. Look for a far-off voice in your pocket, a baby who can’t talk yet, and something too holy to say out loud.
 *bʰeh₂- | PIE | to speak
   φωνή = phone | Ancient Greek | voice
     ~telephone | English | far voice | Older than Bell. In the 1830s a telephone could be a foghorn, or a way of sending messages with musical notes. “Far voice” was a name waiting for the right machine.
@@ -1159,7 +1159,7 @@ cappa | Late Latin | hooded cloak
 ! magic = wand, wings, elf, witch, pixie, spell, sprite | Right part of the woods. But think of speech, not of spells.
 
 # quarantine
-? How many days did a ship have to wait outside Venice? Start from a smaller number.
+? The root is a number: count the legs under a table. Look for two weeks of nights, the blocks that fall in an old video game, and the smallest coin England ever had.
 *kʷetwóres | PIE | four
   *fedwōr | Proto-Germanic | four
     fēower | Old English | four
@@ -1209,7 +1209,7 @@ cappa | Late Latin | hooded cloak
 ! quaint = queen, quiet, quit | Beware of q. There aren’t many of them, and they’re mostly not related.
 
 # nest
-? Somebody comes in to land, and then what? The root is for taking the weight off your feet.
+? The root is for taking the weight off your feet. Look for a bishop’s great church, the black dust inside a chimney, and a gathering where the dead are called on.
 *sed- | PIE | to sit
   *nizdós | PIE | a place to sit down
     nest | Old English | nest
@@ -1298,7 +1298,7 @@ cappa | Late Latin | hooded cloak
 ! city = citizen, civil, stand, squat, perch | Keep it simple. What does a hen do on her eggs?
 
 # demon
-? He had nothing to do with evil. He cut up the cake and decided who got which piece, and your life was the cake.
+? The root cuts things up and shares them out. Look for a sickness that reaches all the people, what the sea does twice a day, and a room where everything is in its place.
 *deh₂- | PIE | to divide
   δῆμος = demos | Ancient Greek | district, people
     πάνδημος = pandemos | Ancient Greek | of all the people
@@ -1327,7 +1327,7 @@ cappa | Late Latin | hooded cloak
 ! damn = condemn, damage | He’d like you to think so. It’s Latin for a loss.
 
 # shirt
-? Take a long piece of cloth and a pair of scissors. The root is what the scissors do.
+? The root is what scissors do. Look for a party before Lent when the meat is taken away, a flower named for the color of flesh, and the wrinkled outer layer of the brain.
 *(s)ker- | PIE | to cut
   carō = carnem | Latin | flesh, a cut of meat
     carnelevāre | Medieval Latin | taking away the meat
@@ -1371,7 +1371,7 @@ cappa | Late Latin | hooded cloak
 ! shirk = shirker | Nobody’s sure where that one came from. It was probably avoiding the question.
 
 # history
-? In Greek it was “finding out”. You asked somebody who had been there and watched.
+? The root sees, and so it knows. Look for the god of the unseen underworld, a fortune-teller who sees clearly, and the evil eye you turn on a neighbor’s luck.
 *weyd- | PIE | to see, to know
   *witaną | Proto-Germanic | to know
     witan | Old English | to know
@@ -1438,7 +1438,7 @@ cappa | Late Latin | hooded cloak
 ! see = seen, sight, saw | You’re thinking the right way, but it’s a different root. It may be a cousin of sequel: following with your eyes. English has other words from this one.
 
 # cursor
-? Right now it’s blinking. In Rome it was a man in a hurry with a message.
+? The root runs. Look for the money that runs from hand to hand, a raider of the Mediterranean, and a tusked sea animal of the Arctic.
 *ḱers- | PIE | to run
   currere = curro | Latin | to run
     currentia | Medieval Latin | a running
@@ -1483,7 +1483,7 @@ cappa | Late Latin | hooded cloak
 ! curl = curve, curb | Round things. This tree only goes straight ahead.
 
 # guru
-? Sanskrit for something you’d have trouble lifting. English has it in mood, in physics and in a low voice.
+? The root is hard to lift. English has it in a solemn mood, in what pulls apples down, and in a man’s low singing voice.
 *gʷréh₂us | PIE | heavy
   gurú = guru | Sanskrit | heavy, weighty
     ~guru | English | weighty | It means “heavy”. A teacher is someone with weight. Popular books say it’s gu, darkness, plus ru, remover: a lovely lesson, but not where the word comes from.
@@ -1517,7 +1517,7 @@ cappa | Late Latin | hooded cloak
 ! grave = graves | where the dead lie | Plain English grave, a burial place, from Old English græf: another word, spelled the same.
 
 # noun
-? Your teacher said it was a person, a place or a thing. Really it’s just what you call them.
+? The root is what you’re called. Look for a writer’s false one, a letter with no signature, and a word that sounds like what it means, like buzz.
 *h₁nómn̥ | PIE | name
   *namô | Proto-Germanic | name
     nama | Old English | name
@@ -1573,7 +1573,7 @@ cappa | Late Latin | hooded cloak
 ! number = nimble, numb | Said fast, it’s close. That one is about sharing out.
 
 # wheel
-? What does it do? The root says only that. Think of round things, and of what your head does on your neck.
+? The root turns. Look for a ring of wind that tears roofs off, a word that reads the same backward, and the spot in the sky the stars circle around.
 *kʷel- | PIE | to turn
   *hwehwlaz | Proto-Germanic | wheel
     hwēol | Old English | wheel
@@ -1648,7 +1648,7 @@ cappa | Late Latin | hooded cloak
 ! pole = poles | a long stick | Plain English pole, a long stick, from Latin palus: another word, spelled the same.
 
 # ferret
-? He walks off with your socks. The root is what he does with them, before he hides them.
+? The root carries things. Look for a tree that grows cones, a Greek jar with two handles, and the saint who carried a child across a river.
 *bʰer- | PIE | to carry
   *beraną | Proto-Germanic | to carry
     beran | Old English | to carry
@@ -1717,7 +1717,7 @@ cappa | Late Latin | hooded cloak
 ! bear = bears | the animal | Plain English bear, the big furry animal, from Old English bera: another word, spelled the same.
 
 # spice
-? It’s from Latin for how a thing looks. Then it was a kind of thing, then goods, then what’s in the rack by the stove.
+? The root looks. Look for a ghost that appears at night, the church leader who watches over a diocese, and a chart of the hour you were born.
 *speḱ- | PIE | to look
   specere = specio | Latin | to look
     speciēs = species | Latin | appearance, kind
@@ -1772,7 +1772,7 @@ cappa | Late Latin | hooded cloak
 ! space = spacious | Latin spatium. Only the consonants agree.
 
 # hostile
-? A stranger is at the door. This is how it goes if nobody lets him in. What if somebody does?
+? The root is a stranger at the door, who may be an enemy or may be welcomed in. Look for a place that takes in the sick, someone held until a ransom is paid, and the man who looked after horses at an inn.
 *gʰóstis | PIE | stranger, guest
   *gastiz | Proto-Germanic | guest
     giest | Old English | guest, stranger
@@ -1807,7 +1807,7 @@ cappa | Late Latin | hooded cloak
 ! angry = mean, unfriendly, aggressive, war, attack, fight | That’s the mood. But the root was only about someone you don’t know yet.
 
 # avatar
-? A god who comes down to earth, or your picture on a website. The root is about getting across to the other side.
+? The root gets across to the other side. Look for the holes in your nose, a sweet peach without fuzz, and the friend who hands you over to the enemy.
 *terh₂- | PIE | to cross over, to get through
   tárati = tarati | Sanskrit | crosses over
     avatāra | Sanskrit | a crossing down
@@ -1848,7 +1848,7 @@ cappa | Late Latin | hooded cloak
 ! blue = movie, film, icon, profile | James Cameron borrowed it too, for minds sent down into other bodies. He’d read the Sanskrit correctly.
 
 # robe
-? It wasn’t always his. The root is a crash: something has been smashed, and somebody has got away with the clothes.
+? The root breaks things, and runs off with the spoils. Look for a bench broken over a moneylender’s head, a pirate, and the closet where clothes are kept.
 *Hrewp- | PIE | to break
   rumpere | Latin | to break
     rotta | Italian | broken
@@ -1884,7 +1884,7 @@ cappa | Late Latin | hooded cloak
 ! Robin = Robert, robot | Hood would have liked that. But the name is Germanic for “bright fame”.
 
 # selfie
-? It’s about number one. The root turns up in families, in habits, and in the Greek for somebody who minds his own business.
+? The root is what belongs to you and nobody else. Look for your parents’ other child, a Hindu holy man who is his own master, and a fool who, to the Greeks, stayed out of public life.
 *swé | PIE | self
   *selbaz | Proto-Germanic | self
     self | Old English | self
@@ -1946,7 +1946,7 @@ cappa | Late Latin | hooded cloak
 ! sole = soles | under the foot | Plain English sole, the underside of a foot or a flat fish, from Latin solea, a sandal: another word, spelled the same.
 
 # organ
-? The Greeks would have used it for a hammer. Then it was for pipes in a church, and for a kidney. What does a tool do?
+? The root gets things done. Look for the doctor who operates with his hands, a gas that does nothing at all, and a party that got out of hand.
 *werǵ- | PIE | to work
   *werką | Proto-Germanic | work
     weorc | Old English | work
@@ -2006,7 +2006,7 @@ cappa | Late Latin | hooded cloak
 ! orange = origin, organza | It’s all in the first few letters.
 
 # souvenir
-? In French it’s a verb: to remember. Literally it creeps up on you from below. The root is about getting from one place to another.
+? The root is about getting from one place to another. Look for a huge truck named for a Hindu god’s chariot, a house where nuns live together, and a disease that runs straight through you.
 *gʷem- | PIE | to go, to come
   jágat = jagat | Sanskrit | all that moves, the world
     jagannātha | Sanskrit | lord of the world
@@ -2052,7 +2052,7 @@ cappa | Late Latin | hooded cloak
 ! vein = vain, venom, Venus, venison | It starts the same way, but nobody in it is moving.
 
 # dungeon
-? It was never under the castle. It was the tower of the man in charge, who was named for his house.
+? The root builds, and keeps a house. Look for the Italian name for Mary in old paintings, a game of black tiles with white spots, and a tyrant who started out as the master of a household.
 *dem- | PIE | to build; house
   *timrą | Proto-Germanic | building
     timber | Old English | building
@@ -2100,7 +2100,7 @@ cappa | Late Latin | hooded cloak
 ! tower = castle, prison, cell | That’s what it was: the lord’s great tower. Only later did it sink into the cellar.
 
 # pony
-? It isn’t a kind of horse so much as a size. The root is for whatever is little, young, or not enough.
+? The root is for whatever is little, young, or not enough. Look for the doctor who treats children, chickens raised for the table, and the money everyone bets together.
 *peh₂w- | PIE | small, few, young
   παῖς = pais, paidos | Ancient Greek | child
     παιδεία = paideia | Ancient Greek | upbringing
@@ -2139,7 +2139,7 @@ cappa | Late Latin | hooded cloak
 ! pool = pools | for swimming | Plain English pool, where people swim, from Old English pol: another word, spelled the same.
 
 # nirvana
-? Somebody has put out a candle, with a puff.
+? The root blows. Look for the eye in a wall that lets the air in, what a bird flaps to stay up, and the rain or shine the air brings.
 *h₂weh₁- | PIE | to blow
   *windaz | Proto-Germanic | wind
     wind | Old English | wind
@@ -2174,7 +2174,7 @@ cappa | Late Latin | hooded cloak
 ! wind = winds | to coil or turn | Plain English wind, to twist or coil, as with the key of a clock: from Old English windan, another word, spelled the same.
 
 # scandal
-? A Greek trap that springs. The root is about jumping, and it goes up and down a ladder.
+? The root jumps and climbs. Look for moving stairs in a shopping mall, a rung in the chain of command, and what you do to get down from a mountaintop.
 *skend- | PIE | to jump, to climb
   σκάνδαλον = skandalon | Ancient Greek | trap, stumbling block
     scandalum | Late Latin | stumbling block
@@ -2201,7 +2201,7 @@ cappa | Late Latin | hooded cloak
 ! scale = scales | for weighing | Plain English scale, for weighing or on a fish, from other roots: another word, spelled the same.
 
 # fashion
-? It was first a way of making something. The root is one of the busiest there is: to put a thing down, and so to get it made.
+? The root is one of the busiest there is: to put a thing down, and so to get it made. Look for the final judgment, sweets thrown at a wedding, and a little shop of beautiful things.
 *dʰeh₁- | PIE | to put, to set
   *dōmaz | Proto-Germanic | judgment
     dōm | Old English | law, judgment
@@ -2259,7 +2259,7 @@ cappa | Late Latin | hooded cloak
 ! passion = ration, cushion | It rhymes, and that’s all.
 
 # waltz
-? One, two, three, and round you go. The root is about turning and rolling.
+? The root turns and rolls. Look for a flying machine with a spinning wing, the spiral staircase of DNA, and a book that was once a roll of paper.
 *welH- | PIE | to turn, to roll
   ἕλιξ = helix, helikos | Ancient Greek | something twisted
     ~hélicoptère | French | spiral wing
@@ -2297,7 +2297,7 @@ cappa | Late Latin | hooded cloak
 ! whirl = world, whorl | So near! But that’s a different old verb for going round.
 
 # bugle
-? It was named after the animal it was cut from. Look for it in fields, on menus, and in the middle of Istanbul.
+? The root chews grass and gives milk. Look for it in fields, on menus, and in the strait that runs through Istanbul.
 *gʷṓws | PIE | cow
   *kūz | Proto-Germanic | cow
     cū | Old English | cow
@@ -2342,7 +2342,7 @@ cappa | Late Latin | hooded cloak
 ! cheese = milk | It goes with one of the answers, and it’s hidden in one too. But it’s a word of its own.
 
 # bus
-? It’s only the tail end of a Latin word, and it means “for everybody”. The root is about getting things done.
+? The root is about getting things done. Look for a play that is sung from start to finish, what a farmer spreads on the fields, and someone who always expects the best.
 *h₃ep- | PIE | to work, to produce
   omnis | Latin | all, every
     omnibus | Latin | for all
@@ -2383,7 +2383,7 @@ cappa | Late Latin | hooded cloak
 ! train = car, coach, tram, truck, taxi, vehicle, driver, ticket | It’s on the road all right. But the word isn’t about wheels, it’s about passengers.
 
 # vegan
-? Cut out of the middle of a longer word for someone who won’t eat meat. Further back it’s all about being full of life.
+? The root is lively and alert. Look for a night of prayer with no sleep, the bugle call that gets soldiers out of bed, and a citizen who takes the law into his own hands.
 *weǵ- | PIE | to be lively, awake
   vegetus | Latin | lively
     vegetābilis | Late Latin | able to live and grow
@@ -2417,7 +2417,7 @@ cappa | Late Latin | hooded cloak
 ! meat = dairy, milk, egg, cheese | Not on this menu.
 
 # nemesis
-? A goddess who makes sure that everyone gets what’s coming to them, and no more. The root is about sharing out, and about taking.
+? The root shares things out, and takes. Look for the study of the laws of the stars, a wanderer who moves with the pasture, and a collector of coins.
 *nem- | PIE | to share out, to take
   νόμος = nomos | Ancient Greek | law, custom
     οἰκονομία = oikonomia | Ancient Greek | household management
@@ -2449,7 +2449,7 @@ cappa | Late Latin | hooded cloak
 ! amnesia = amnesty | You’ve forgotten: that’s the mind. It only sounds as if she’s in there.
 
 # pioneer
-? A soldier with a shovel, who didn’t have a horse. So how did he get there?
+? The root is what you stand on. Look for the chess piece that moves one square at a time, a family tree drawn like a crane’s toes, and a creature with eight arms.
 *pṓds | PIE | foot
   pā = pa, پا | Persian | leg, foot
     pāy-jāma = payjama, پیژامه | Persian | leg garment
@@ -2508,7 +2508,7 @@ cappa | Late Latin | hooded cloak
 ! soldier = army, infantry, troops, march, shovel | Yes, the kind without a horse. What was he standing on?
 
 # courage
-? The French thought you kept it in your chest.
+? The root beats in your chest. Look for the instrument you squeeze to play, what a bank gives you when it trusts you, and a drink that warms you up.
 *ḱérd- | PIE | heart
   *hertô | Proto-Germanic | heart
     heorte | Old English | heart
@@ -2557,7 +2557,7 @@ cappa | Late Latin | hooded cloak
 ! mercy = merci, merchant | That’s Latin merces, “wages”: what you’re owed, then what you’re spared.
 
 # garden
-? The fence came first. Whatever stood inside it, cabbages or soldiers or a king, took its name.
+? The root grasps, and fences a place in. Look for the trees planted in rows behind a farmhouse, the dancers who sing between the scenes of a Greek play, and a German city named for a horse farm.
 *gʰer- | PIE | to grasp, to enclose
   *gardaz | Proto-Germanic | enclosure
     geard | Old English | enclosure
@@ -2604,7 +2604,7 @@ cappa | Late Latin | hooded cloak
 ! yard = yards | three feet | Plain English yard, a length of three feet, from Old English gerd, a rod: another word, spelled the same.
 
 # foreign
-? Once it meant only the far side of the threshold. The g came much later, and nobody has ever said it.
+? The root is the way in and out of a house. Look for the woods beyond the gate, the open square of a Roman town, and the gland that guards your throat like a shield.
 *dʰwer- | PIE | door, doorway
   *durz | Proto-Germanic | door
     duru = dor | Old English | door
@@ -2637,7 +2637,7 @@ cappa | Late Latin | hooded cloak
 ! gate = portal, port, porch, hatch, entrance | Another way in, from another root. Try the plain one.
 
 # quaint
-? Clever, then neat, then charmingly out of date. Further back, it was simply what everyone had heard of.
+? The root is about being aware of things. Look for a disguise that hides a famous face, an expert in fine wine, and someone who isn’t sure there is a God.
 *ǵneh₃- | PIE | to know
   *kunnaną | Proto-Germanic | to know how
     cunnan | Old English | to know how
@@ -2678,7 +2678,7 @@ cappa | Late Latin | hooded cloak
 ! can = cans | a tin | Plain English can, a metal container, from Old English canne: another word, spelled the same.
 
 # bitter
-? A taste with teeth in it. Further back, the root just split things.
+? The root splits things. Look for a little insect with a hard shell, a hollowed-out log you can row, and what an atom does in a reactor.
 *bʰeyd- | PIE | to split
   *bītaną | Proto-Germanic | to bite
     bītan | Old English | to bite
@@ -2709,7 +2709,7 @@ cappa | Late Latin | hooded cloak
 ! Beatles | They spelled it with a pun on beat. The insect is the one on this tree.
 
 # insect
-? Named for its waist, which makes it look as if somebody had nearly cut it in two.
+? The root cuts. Look for a curved blade for harvesting grain, a grass with leaves sharp enough to slice, and the people named for the short knives they carried.
 *sek- | PIE | to cut
   secāre = seco, sectus | Latin | to cut
     īnsectum | Latin | cut into
@@ -2744,7 +2744,7 @@ cappa | Late Latin | hooded cloak
 ! saw = | past of see | Plain English saw, as in “I saw it”, from the verb to see: another word, spelled the same.
 
 # science
-? Knowing begins with telling things apart, and this root did that with an axe.
+? The root splits things, as an axe does. Look for the voice inside that tells right from wrong, a long board for gliding over snow, and a church that broke in two.
 *skey- | PIE | to cut, to split
   scīre = scio | Latin | to know
     scientia | Latin | knowledge
@@ -2786,7 +2786,7 @@ cappa | Late Latin | hooded cloak
 ! shed = sheds | a hut | Plain English shed, a small hut for tools, probably from shade: another word, spelled the same.
 
 # agony
-? First a crowd, then a contest in front of it, and only then the pain. The root herds things along.
+? The root drives cattle along. Look for the hero who goes first in a Greek play, a house of prayer where people gather, and a diplomat sent out by his country.
 *h₂eǵ- | PIE | to drive
   ἄγω = ago, agō | Ancient Greek | to lead, to drive
     ἀγών = agon, agōn | Ancient Greek | gathering, contest
@@ -2824,7 +2824,7 @@ cappa | Late Latin | hooded cloak
 ! ego = egotist, egoist | That’s just Greek for I.
 
 # weird
-? Before it was odd it was fate: whatever was bound to turn out. The root turns.
+? The root turns. Look for a line of poetry that turns at its end, the bones that let your back bend, and the bright red paint made from crushed insects.
 *wer- | PIE | to turn, to bend
   *werþaną | Proto-Germanic | to become
     wyrd | Old English | fate
@@ -2864,7 +2864,7 @@ cappa | Late Latin | hooded cloak
 ! ward = warden, guard, award, reward | That ward keeps watch. The one on this tree only turns.
 
 # legend
-? Before it was famous, it was homework: tonight’s reading. The root picks things up.
+? The root picks things up, and reads them. Look for a book of poems gathered like flowers, an army of six thousand Romans, and a speech you give to say you’re sorry.
 *leǵ- | PIE | to gather, to pick
   legere = lego, lectus | Latin | to gather, to read
     legenda | Medieval Latin | things to be read
@@ -2905,7 +2905,7 @@ cappa | Late Latin | hooded cloak
 ! myth = myths, fable, saga, epic, tale, folklore | That’s what it is now. The word only means homework.
 
 # pattern
-? Something to copy, the way children copy the head of the house.
+? The root is the head of the family. Look for Ireland’s saint, a priest in Spanish, and someone who loves his country.
 *ph₂tḗr | PIE | father
   *fadēr | Proto-Germanic | father
     fæder | Old English | father
@@ -2939,7 +2939,7 @@ cappa | Late Latin | hooded cloak
 ! plan = model, template, design, motif, print | That’s what it means. Look for the family behind it.
 
 # futile
-? Like a jug with a crack in it: whatever you put in runs straight back out.
+? The root pours. Look for a pot of melted cheese you dip bread into, a spring that shoots boiling water at the sky, and a bar of gold straight from the mold.
 *ǵʰew- | PIE | to pour
   fundere = fundo, fusus | Latin | to pour, to melt
     fūtilis | Latin | leaky
@@ -2975,7 +2975,7 @@ cappa | Late Latin | hooded cloak
 ! fusty | Musty, not melted: it’s from an old French word for a wine barrel.
 
 # flour
-? Millers named the finest part of the wheat after the prettiest part of the plant. Its kin include a whole state, a gold coin, and the thin sheet you wrap leftovers in.
+? The root opens its petals. Its kin include a sunny American state, an old gold coin, and the thin metal sheet you wrap leftovers in.
 *bʰleh₃- | PIE | to bloom
   flōs = floris | Latin | flower
     flor = flour, flur | Old French | flower
@@ -3012,7 +3012,7 @@ cappa | Late Latin | hooded cloak
 ! flow = fluid, fluent, flood, flux | Those pour rather than open out. Other roots.
 
 # color
-? The Romans thought of it as a coat over whatever lay beneath. Its kin hide things too: a monk in a little room, a nymph who kept a sailor for seven years, and the place nobody wants to go.
+? The root covers things up. Its kin hide things as well: a monk in a little room, a nymph who kept a sailor for seven years, and the place nobody wants to go.
 *ḱel- | PIE | to cover, to hide
   color = colos | Latin | color, covering
     ~color = colors, colour, colours, colorful | English | covering | Latin color is thought to have meant “a covering” first: the skin of things, whatever hides what’s underneath. Which is more or less what a coat of paint is for.
@@ -3088,7 +3088,7 @@ cappa | Late Latin | hooded cloak
 ! please = pleasure, pleasant, pleasing | Latin placere, to please, is another family, though it fits the meaning.
 
 # vowel
-? A letter that can make a sound all by itself. Its kin answer a calling, pick a fight, and sing a war for twenty-four books, led by a Muse who also names a steam organ.
+? The root speaks. Its kin answer a calling, pick a fight, and sing a war for twenty-four books, led by a Muse who also names a steam organ.
 *wekʷ- | PIE | to speak
   vōx = vocis, vox | Latin | voice
     vōcālis | Latin | sounding
@@ -3120,7 +3120,7 @@ cappa | Late Latin | hooded cloak
 ! speak = speech, say, talk, tell, word | That’s what the root does. The English words for it come from elsewhere.
 
 # dragon
-? Named, probably, for a stare that never blinks. Look for a mounted soldier, a Transylvanian count, a herb with a bite, and a law so harsh it was said to be written in blood.
+? The root sees, with a stare that never blinks. Look for a mounted soldier, a Transylvanian count, a herb with a bite, and a law so harsh it was said to be written in blood.
 *derḱ- | PIE | to see
   δέρκομαι = derkomai | Ancient Greek | to see clearly
     δράκων = drakon, drakōn | Ancient Greek | serpent, dragon
@@ -3146,7 +3146,7 @@ cappa | Late Latin | hooded cloak
 ! see = sight, eye, look, watch | That’s what the root does. These words come from other families.
 
 # female
-? It only looks like its partner with two letters added; the two were never related. Its own family started at the breast, and takes in a lucky cartoon cat and a Spanish gentleman.
+? The root suckles a baby at the breast. Its family takes in a lucky cartoon cat, a Spanish gentleman, and a plant that tastes of aniseed.
 *dʰeh₁(y)- | PIE | to suckle
   fēmina | Latin | woman
     fēmella | Medieval Latin | young woman
@@ -3181,7 +3181,7 @@ cappa | Late Latin | hooded cloak
 ! fetish | Portuguese feitiço, a charm, from Latin facticius, artificial. It only looks related.
 
 # author
-? Not the one who writes it down but the one who makes it grow, and the h was never part of the plan. Its relatives run a sale where the price only climbs, and watch the moon fatten.
+? The root makes things grow. Its relatives run a sale where the price only climbs, give an emperor his month, and watch the moon fatten.
 *h₂ewg- | PIE | to increase
   augēre = augeo, auctus | Latin | to increase
     auctor | Latin | originator
@@ -3212,7 +3212,7 @@ cappa | Late Latin | hooded cloak
 ! augur = inaugurate | A seer who read birds. Some think the word belongs here; others don’t. No points either way.
 
 # mister
-? A title worn thin with use, like an old coin. Underneath it is someone greater, and the family runs from the big O at the end of the Greek alphabet to the great kings of India.
+? The root is great. Its family runs from the big O at the end of the Greek alphabet to the great kings of India, by way of the man who runs a city.
 *meǵh₂- | PIE | great
   magnus | Latin | great
     magister | Latin | the greater one, teacher
@@ -3251,7 +3251,7 @@ cappa | Late Latin | hooded cloak
 ! magic = magician, mage, magus | Persian magus, a priest, may or may not be related. Nobody knows, so no points.
 
 # menu
-? At first it was the small print: every dish set out in detail. Its relatives dance in tiny steps and chop meat fine, and a soup and a singer both go back to a servant.
+? The root makes things small. Its relatives dance in tiny steps and chop meat fine, and a soup and a singer both go back to a servant.
 *mey- | PIE | small, to lessen
   minuere = minuo, minutus | Latin | to make smaller
     minūtus | Latin | made small
@@ -3283,7 +3283,7 @@ cappa | Late Latin | hooded cloak
 ! main = maintain, mainly | Another root entirely, and nearly the opposite of this one.
 
 # disaster
-? When everything went wrong, people looked up and blamed the night sky. Its family includes a footnote mark, a purple daisy, and someone who sails a very long way from home.
+? The root shines in the night sky. Its family includes a footnote mark, a purple daisy, and someone who sails a very long way from home.
 *h₂stḗr | PIE | star
   *sternǭ | Proto-Germanic | star
     steorra | Old English | star
@@ -3314,7 +3314,7 @@ cappa | Late Latin | hooded cloak
 ! planet = comet, moon, sun, galaxy | Those are up there too, but they have their own families.
 
 # company
-? The people you break bread with. Its relatives keep the loaves in a small room off the kitchen, lead a flock to grass, and once hobbled horses, which is how they came to annoy you.
+? The root nourishes, and guards the flock. Its relatives keep the loaves in a small room off the kitchen, lead sheep to grass, and once hobbled horses, which is how they came to annoy you.
 *peh₂- | PIE | to guard, to feed
   pānis = panis | Latin | bread
     compāniō = companio | Late Latin | bread-sharer
@@ -3353,7 +3353,7 @@ cappa | Late Latin | hooded cloak
 ! firm = business, partner, friend, crew, team | That’s what it means now. The word is about a loaf.
 
 # parliament
-? A house for talking, from Latin for a tale with a moral. Its relatives include the front room for visitors, a prisoner’s promise to behave, and the curve a thrown ball draws.
+? The root throws. Its relatives include the front room for visitors, a prisoner’s promise to behave, and the curve a ball draws through the air.
 *gʷelh₁- | PIE | to throw, to reach
   βάλλω = ballo, ballein | Ancient Greek | to throw
     παραβολή = parabole | Ancient Greek | a putting beside
@@ -3388,7 +3388,7 @@ cappa | Late Latin | hooded cloak
 ! speak = speech, talk, say, tell, word | That’s what it came to mean. The words come from other families.
 
 # physics
-? Named for everything that grows. The same root gave English half of its busiest verb, a little devil that began as a graft, and the man next door.
+? The root grows, and so exists. It gave English half of its busiest verb, a little devil that began as a graft, and the man next door.
 *bʰuH- | PIE | to grow, to become, to be
   φύω = phyo, phyein | Ancient Greek | to grow, to bring forth
     φύσις = physis | Ancient Greek | nature, growth
@@ -3424,7 +3424,7 @@ cappa | Late Latin | hooded cloak
 ! wife = spouse, bride | The other half, from other families entirely.
 
 # paradise
-? Before it was heaven, it was a Persian king’s park, walled in with kneaded clay. Kneading also gave English unbaked bread, a made-up tale, and the woman who once made the loaves.
+? The root kneads clay into shape. Kneading also gave English unbaked bread, a made-up tale, and the woman who once made the loaves.
 *dʰeyǵʰ- | PIE | to knead, to shape clay
   pairidaēza = pairidaeza | Avestan | walled enclosure
     παράδεισος = paradeisos | Ancient Greek | a royal park
@@ -3458,7 +3458,7 @@ cappa | Late Latin | hooded cloak
 ! clay = mud, pottery, potter | The right material, but other roots.
 
 # toilet
-? At first it was a little cloth on a dressing table. Its relatives weave the words on your phone, the paper you blow your nose on, and a long dog bred to go down holes after badgers.
+? The root weaves, and builds. Its relatives weave the words on your phone, the paper you blow your nose on, and a long dog bred to go down holes after badgers.
 *teḱs- | PIE | to weave, to build
   texere = texo, textus | Latin | to weave
     tēla = tela | Latin | a web, cloth
@@ -3492,7 +3492,7 @@ cappa | Late Latin | hooded cloak
 ! weave = web, weft, weaver | The meaning of the root, but Germanic words from another one.
 
 # dainty
-? Fit for a lord’s table, long before it meant small and delicate. Its relatives put up streamers for a party, believe two things that can’t both be true, and call a teacher by a title now heard in hospitals.
+? The root takes what fits, and accepts it. Its relatives put up streamers for a party, believe two things that can’t both be right, and call a teacher by a title now heard in hospitals.
 *deḱ- | PIE | to take, to fit, to accept
   dignus | Latin | worthy, fitting
     dignitās = dignitas | Latin | worthiness
@@ -3529,7 +3529,7 @@ cappa | Late Latin | hooded cloak
 ! didactic | Greek didaskein, to teach. Another root, though it does the same job.
 
 # cholera
-? A disease named for one of the four humors, the bitter one, the color of a fading bruise. Its kin include a mood of black bile, the gas that smells of swimming pools, and a Polish coin.
+? The root shines, in the shades between a lemon and a leaf. Its kin include a mood of black bile, the gas that smells of swimming pools, and a Polish coin.
 *ǵʰelh₃- | PIE | yellow, green, to shine
   χολή = khole | Ancient Greek | bile
     χολέρα = kholera | Ancient Greek | a bilious illness
@@ -3563,7 +3563,7 @@ cappa | Late Latin | hooded cloak
 ! humor = humour, humors | Latin umor, a fluid. The four humors were the body’s fluids, and this word names one of them.
 
 # cabbage
-? Old French slang for a noggin, and the vegetable does look like one. Its relatives count farm animals as property, tie a square of cloth over the hair, and pack younger sons off to the army.
+? The root is the top of your body. Its relatives count farm animals as property, tie a square of cloth over the hair, and pack younger sons off to the army.
 *kaput- | PIE | head
   caput = capitis | Latin | head
     caboche | Old French | head
@@ -3600,7 +3600,7 @@ cappa | Late Latin | hooded cloak
 ! lettuce = sprout, broccoli, turnip | Other vegetables, other roots.
 
 # murder
-? Killing in secret, which the old laws punished harder than killing in the open. Its kin include a pledge that dies when you pay it off, and the food that kept the Greek gods from dying at all.
+? The root dies. Its kin include a pledge that dies when you pay it off, a room where the dead wait for burial, and the food that kept the Greek gods from dying at all.
 *mer- | PIE | to die
   *murþrą | Proto-Germanic | killing
     morþor | Old English | secret killing
@@ -3628,7 +3628,7 @@ cappa | Late Latin | hooded cloak
 ! morbid = morbidity | Latin morbus, disease. It may be from this root or may not. Nobody knows, so no points.
 
 # grenade
-? Soldiers named it after a fruit packed with seeds. Its relatives redden a cocktail, sparkle as a dark red stone, and care for the very old.
+? The root ripens, and grows old. Its relatives redden a cocktail, sparkle as a dark red stone, and care for the very old.
 *ǵerh₂- | PIE | to ripen, to grow old
   grānum = granum | Latin | grain, seed
     ~grain = grains, grainy | English | seed | Latin granum, a seed. The grain of wood runs in rows like seeds, so going against the grain is rubbing it the wrong way. A grain was also the smallest weight: one seed of wheat.
@@ -3656,7 +3656,7 @@ cappa | Late Latin | hooded cloak
 ! acorn = acorns | Old English aecern, a fruit of the field. It only looks like a compound.
 
 # meal
-? First it meant a set time, then what you ate at it. Its relatives keep time in the night sky, start the working week, and come in matching halves on either side of a butterfly.
+? The root marks things off in equal parts. Its relatives keep time in the night sky, start the working week, and come in matching halves on either side of a butterfly.
 *meh₁- | PIE | to measure
   *mēlą | Proto-Germanic | measure, time
     mǣl | Old English | a set time, a meal
@@ -3691,7 +3691,7 @@ cappa | Late Latin | hooded cloak
 ! mile = miles | Latin mille passus, a thousand paces. Another root.
 
 # salary
-? A Roman allowance named, so they say, for what you sprinkle on food. Its relatives dress a bowl of lettuce, hold up a teacup, and stuff a pig’s worth of meat into a skin.
+? The root is what the sea leaves behind when it dries. Its relatives dress a bowl of lettuce, hold up a teacup, and stuff a pig’s worth of meat into a skin.
 *seh₂l- | PIE | salt
   sāl = sal, salis | Latin | salt
     salārium = salarium | Latin | salt money
@@ -3723,7 +3723,7 @@ cappa | Late Latin | hooded cloak
 ! sale = sell | Old Norse sala, a selling. Money changes hands, but it’s another root.
 
 # recipe
-? Latin for “take!”: the Rx at the top of a doctor’s note. Its relatives hunt, keep coins in a box, and hover over a field, waiting to snatch.
+? The root grabs and takes. Its relatives hunt, keep coins in a box, and hover over a field, waiting to snatch.
 *keh₂p- | PIE | to grasp, to take
   capere = capio, captus | Latin | to take
     recipere = recipio, receptus | Latin | to take back
@@ -3760,7 +3760,7 @@ cappa | Late Latin | hooded cloak
 ! cook = cookbook, cooking | That’s where recipes go. The word is from another root.
 
 # apricot
-? The fruit that ripens early, passed from Latin to Greek to Arabic and back. Its relatives include a child who grows up too fast, a little cake baked twice, and the orange giant of Halloween.
+? The root heats food until it’s ready, in a pot or in the sun. Its relatives include a child who grows up too fast, a little cake baked twice, and the orange giant of Halloween.
 *pekʷ- | PIE | to cook, to ripen
   coquere = coquo, coctus | Latin | to cook
     praecoquus = praecox | Latin | early-ripe
@@ -3794,7 +3794,7 @@ cappa | Late Latin | hooded cloak
 ! April | Latin Aprilis, maybe the opening month. It sounds like the start of this word, but no.
 
 # canary
-? A songbird named for islands the Romans named for their dogs. Look for a pointed tooth, a philosopher who lived in a barrel, and a short-legged dog the queen loved.
+? The root barks. Look for a pointed tooth, a philosopher who lived in a barrel, and a short-legged dog the queen loved.
 *ḱwṓ | PIE | dog
   canis | Latin | dog
     Canāria = Canaria | Latin | dog island
@@ -3823,7 +3823,7 @@ cappa | Late Latin | hooded cloak
 ! Sirius | The Dog Star, but its name is Greek seirios, scorching. Another root.
 
 # radish
-? Named for the part you eat, the bit that hides underground. Its relatives pull weeds out whole, sweeten black candy, and end the names of old herbs for the liver and the lungs.
+? This family grows from the part of a plant that hides underground. Its relatives pull weeds out whole, sweeten black candy, and end the names of old herbs for the liver and the lungs.
 *wréh₂ds | PIE | root
   rādīx = radix, radicis | Latin | root
     ~radish = radishes | English | root | Old English raedic, from Latin radix: the root you eat. In Oaxaca they carve radishes into figures for a festival every year on the 23rd of December.
@@ -3852,7 +3852,7 @@ cappa | Late Latin | hooded cloak
 ! garlic = onion, leek | Other bulbs, from other families.
 
 # truffle
-? A lump that grows underground and is snuffled out by pigs. The same swelling gave English its fattest finger, a little hat to protect it, and a number that is a hundred grown big.
+? The root swells. The same swelling gave English its fattest finger, a little hat to protect it, and a number that is a hundred grown big.
 *tewh₂- | PIE | to swell
   tūber = tuber | Latin | a lump, a swelling
     truffe | French | truffle
@@ -3881,7 +3881,7 @@ cappa | Late Latin | hooded cloak
 ! mushroom = fungus | Other fungi, from other roots.
 
 # traitor
-? Someone who hands over what should have been kept. Its relatives write the day at the top of a letter, collect a landlord’s monthly due, and share gossip that was never handed out before.
+? The root gives. Its relatives write the day at the top of a letter, collect a landlord’s monthly due, and share gossip that was never handed out before.
 *deh₃- | PIE | to give
   dare = do, datus | Latin | to give
     trādere = trado, traditus | Latin | to hand over
@@ -3917,7 +3917,7 @@ cappa | Late Latin | hooded cloak
 ! date = dates | the fruit | Plain English date, the sweet fruit, from Greek daktylos, a finger: another word, spelled the same.
 
 # vehicle
-? Latin for whatever carries you. Its relatives include a country named for its road north, an insect wrongly accused of crawling into ears, and the gossip people swapped where three roads met.
+? The root carries you along. Its relatives include a country named for its road north, an insect wrongly accused of crawling into ears, and the gossip people swapped where three roads met.
 *weǵʰ- | PIE | to carry, to ride
   vehere = veho, vectus | Latin | to carry
     ~vehicle = vehicles | English | a carrier | Latin vehiculum, “a carrier”: a cart, a carriage, a ship. A vehicle for an idea carries it, and a star vehicle carries an actor.
@@ -3950,7 +3950,7 @@ cappa | Late Latin | hooded cloak
 ! bus = omnibus | Latin omnibus, “for everyone”. The bus came from another root.
 
 # charm
-? First a sung spell, then the power it had over you. Its relatives include a sailor’s work song, the lilt you can hear in someone’s speech, and the rooster’s mate.
+? The root sings. Its relatives include a sailor’s work song, the lilt you can hear in someone’s speech, and the rooster’s mate.
 *keh₂n- | PIE | to sing
   canere = cano, cantus | Latin | to sing
     carmen | Latin | song, spell
@@ -3976,7 +3976,7 @@ cappa | Late Latin | hooded cloak
 ! amulet = talisman, spell, magic | Other ways to work magic, from other roots.
 
 # soldier
-? Named for the gold coin a hired fighter was paid in. Its relatives keep you out of harm, raise a hand to the brow, and make a picture that holds the entire scene.
+? The root is whole. Its relatives keep you out of harm, raise a hand to the brow, and make a picture that holds the entire scene.
 *solh₂- | PIE | whole
   sollus | Latin | whole
     solidus | Latin | whole, firm; a gold coin
@@ -4007,7 +4007,7 @@ cappa | Late Latin | hooded cloak
 ! saint = sanctuary | Latin sanctus, holy. Another root.
 
 # bourgeois
-? Once just someone living inside a town’s walls, before Marx made it an insult. Its relatives include a sandwich named for a German port, a mountain of ice, and a saint whose name means the exalted one.
+? The root rises high, like a hill with a fort on top. Its relatives include a sandwich named for a German port, a mountain of ice, and a saint whose name means the exalted one.
 *bʰerǵʰ- | PIE | high
   *burgs | Proto-Germanic | hill fort, walled town
     burh | Old English | fort, town
@@ -4036,7 +4036,7 @@ cappa | Late Latin | hooded cloak
 ! mountain = mount, hill, alp | The meaning is right. The words come from other families.
 
 # ostrich
-? Latin called it a bird-sparrow, which undersells it a little. Its relatives read luck in the flight of birds, fly planes, and talk like a Londoner born within sound of Bow Bells.
+? The root has feathers and a beak. Its relatives read luck in the flight of birds, fly planes, and talk like a Londoner born within sound of Bow Bells.
 *h₂éwis | PIE | bird
   avis | Latin | bird
     *avistrūthius = avistruthius | Vulgar Latin | bird-ostrich
@@ -4064,7 +4064,7 @@ cappa | Late Latin | hooded cloak
 ! avocado | Nahuatl ahuacatl, by way of Spanish. No bird in it.
 
 # cruel
-? Someone with a taste for blood, more or less. Its relatives include oil fresh out of the ground, sticks of carrot with a dip, and a gland the Greeks thought was nothing but meat.
+? The root is bloody meat, uncooked. Its relatives include oil fresh out of the ground, sticks of carrot with a dip, and a gland the Greeks thought was nothing but meat.
 *krewh₂- | PIE | raw flesh, blood
   crūdus = crudus | Latin | raw, bloody
     crūdēlis = crudelis | Latin | unfeeling
@@ -4089,7 +4089,7 @@ cappa | Late Latin | hooded cloak
 ! blood = bloody, gore | Germanic, from other roots.
 
 # marine
-? Of the sea, in Latin. Its relatives include a herb named for sea dew, a woman with a fish’s tail, and a fluffy dog from a land by the Baltic.
+? The root is the sea, or a lake. Its relatives include a herb named for sea dew, a woman with a fish’s tail, and a fluffy dog from a land by the Baltic.
 *móri | PIE | sea, lake
   mare | Latin | sea
     marīnus = marinus | Latin | of the sea
@@ -4120,7 +4120,7 @@ cappa | Late Latin | hooded cloak
 ! navy = naval, nautical | Latin navis, a ship. Another root on the same water.
 
 # alibi
-? Latin for “in another place”, which is where you say you were. Its relatives include a false name, a visitor from another planet, and a sneeze set off by something harmless.
+? The root is somewhere, or someone, other. Its relatives include a false name, a visitor from another planet, and a sneeze set off by something harmless.
 *h₂el- | PIE | other, beyond
   alius | Latin | other
     alibī = alibi | Latin | in another place
@@ -4152,7 +4152,7 @@ cappa | Late Latin | hooded cloak
 ! alley = allay | Old French alee, a going, and Old English alecgan. Other roots.
 
 # etiquette
-? Rules of the court, set out on a little label. Its relatives get you on the train, cook a slab of beef on a spit, and mark a disgrace like a brand on the skin.
+? The root pricks with a point. Its relatives get you on the train, cook a slab of beef on a spit, and mark a disgrace like a brand on the skin.
 *steyg- | PIE | to stick, to prick
   *stikaną | Proto-Germanic | to pierce
     *stikkan | Frankish | to stick
@@ -4183,7 +4183,7 @@ cappa | Late Latin | hooded cloak
 ! steer = stern | Old English steoran, from another root.
 
 # ambition
-? Roman candidates walked round the forum, canvassing. Look for the sign over the way out, the notice when someone has passed on, and a nobleman who began as a travel companion.
+? The root goes. Look for the sign over the way out, the notice when someone has passed on, and a nobleman who began as a travel companion.
 *h₁ey- | PIE | to go
   īre = eo, itum | Latin | to go
     ambīre = ambio | Latin | to go around
@@ -4216,7 +4216,7 @@ cappa | Late Latin | hooded cloak
 ! count = counts, counted, counting | to number | Plain English count, to reckon, from Latin computare: another word, spelled the same.
 
 # atom
-? The Greeks thought it too small to cut. Cutting also gave English a body taken apart for study, the study of insects nipped in at the waist, and a heavy volume sliced from a longer work.
+? The root cuts. Cutting also gave English a body taken apart for study, the study of insects nipped in at the waist, and a heavy volume sliced from a longer work.
 *temh₁- | PIE | to cut
   τέμνω = temno | Ancient Greek | to cut
     ἄτομος = atomos | Ancient Greek | uncuttable
@@ -4242,7 +4242,7 @@ cappa | Late Latin | hooded cloak
 ! molecule = particle, quark | Other small things, from other roots.
 
 # eager
-? From French for sharp and sour: keenness with a bite. Its relatives turn wine sour, walk a tightrope on tiptoe, and make a phrase out of two opposites, like a deafening silence.
+? The root is sharp. Its relatives turn wine sour, walk a tightrope on tiptoe, and make a phrase out of two opposites, like a deafening silence.
 *h₂eḱ- | PIE | sharp
   ācer = acer, acris | Latin | sharp
     aigre | Old French | sharp, sour
@@ -4277,7 +4277,7 @@ cappa | Late Latin | hooded cloak
 ! acre = acres | Old English aecer, a field. Another root.
 
 # prison
-? A place for people who’ve been seized. Its relatives stalk their dinner, jump out from behind the sofa, and let a name slip your mind.
+? The root seizes. Its relatives stalk their dinner, jump out from behind the sofa, and let a name slip your mind.
 *gʰed- | PIE | to seize, to take
   prehendere = prehendo, prehensus | Latin | to grab
     prison | Old French | a seizing, a jail
@@ -4307,7 +4307,7 @@ cappa | Late Latin | hooded cloak
 ! grab = grip, grasp, seize, take | That’s what the root does. The words come from other families.
 
 # poison
-? Once it was simply a drink, before it took a darker turn. Its relatives catch a baby’s dribble, bubble in a witch’s cauldron, and began as a Greek drinking party.
+? The root drinks. Its relatives catch a baby’s dribble, bubble in a witch’s cauldron, and began as a Greek drinking party.
 *peh₃- | PIE | to drink
   pōtāre = poto, potus | Latin | to drink
     pōtiō = potio | Latin | a drink
@@ -4333,7 +4333,7 @@ cappa | Late Latin | hooded cloak
 ! potato | Taino batata, through Spanish. No drinking involved.
 
 # noon
-? The Romans counted hours from sunrise, and this one slid from mid-afternoon to midday. Its relatives include the month before December, someone who has almost reached a hundred, and a Hindu autumn festival of dancing.
+? The root is a number, one short of ten. Its relatives include the month before December, someone who has almost reached a hundred, and a Hindu autumn festival of dancing.
 *h₁néwn̥ | PIE | nine
   novem | Latin | nine
     nōna = nona | Latin | the ninth hour
@@ -4360,7 +4360,7 @@ cappa | Late Latin | hooded cloak
 ! ten = tenth, decade | The next number up, from another root.
 
 # humble
-? Low to the ground, as the Romans put it. Its relatives dig up a coffin, wait at the altar for the bride, and change color on a branch, though the Greeks called them ground lions.
+? The root is the ground under your feet. Its relatives dig up a coffin, wait at the altar for the bride, and change color on a branch, though the Greeks called them ground lions.
 *dʰéǵʰōm | PIE | earth
   humus | Latin | earth, ground
     humilis | Latin | low, on the ground
@@ -4388,7 +4388,7 @@ cappa | Late Latin | hooded cloak
 ! earth = earthy, ground, soil | That’s what the root means. The words come from other families.
 
 # clinic
-? Teaching done at a sickbed. The same tilt gave English the weather of a whole region, the best moment of a film, and the cover of a pot.
+? The root tilts. The same tilt gave English the weather of a whole region, the best moment of a film, and the cover of a pot.
 *ḱley- | PIE | to lean
   κλίνω = klino | Ancient Greek | to lean, to slope
     κλίνη = kline | Ancient Greek | bed, couch
@@ -4421,7 +4421,7 @@ cappa | Late Latin | hooded cloak
 ! lean = leans, leaner | thin | Plain English lean, thin, from Old English hlæne: another word, spelled the same.
 
 # nausea
-? The Greeks felt it on a rolling deck, and named it for the ship. Its relatives dug Britain’s canals, sailed with Jason for the fleece, and fill the long middle of a church.
+? The root floats on water and carries sailors. Its relatives dug Britain’s canals, sailed with Jason for the fleece, and fill the long middle of a church.
 *neh₂u- | PIE | boat
   ναῦς = naus | Ancient Greek | ship
     ναυσία = nausia | Ancient Greek | seasickness
@@ -4453,7 +4453,7 @@ cappa | Late Latin | hooded cloak
 ! marine = mariner, maritime | Of the sea, from another root. Look for the ship.
 
 # galaxy
-? The Greeks said it was spilled from a goddess’s breast across the night sky. Its relatives grow in a salad bowl, foam on top of a coffee, and turned to marble for a sculptor who loved her.
+? The root is white and comes from a cow. Its relatives grow in a salad bowl, foam on top of a coffee, and came to life out of marble for the sculptor who loved her.
 *ǵlak- | PIE | milk
   γάλα = gala, galaktos | Ancient Greek | milk
     γαλαξίας = galaxias | Ancient Greek | milky
@@ -4480,7 +4480,7 @@ cappa | Late Latin | hooded cloak
 ! salad = salads, kale, spinach, arugula | The right bowl. Now look for what grows in it.
 
 # cereal
-? Breakfast from a box, named for the Roman goddess of the harvest. Her root grows into a roll shaped like the young moon, the stuff of sidewalks, and the people who work a ship.
+? The root makes things grow. It grows into a roll shaped like the young moon, the stuff of sidewalks, and the people who work a ship.
 *ḱerh₃- | PIE | to grow, to feed
   Cerēs = Ceres | Latin | goddess of grain
     cereālis = cerealis | Latin | of Ceres
@@ -4514,7 +4514,7 @@ cappa | Late Latin | hooded cloak
 ! moon = crescent moon | The young moon has a Latin name here. What does it mean?
 
 # candidate
-? In Rome you could spot one in the forum by the toga, chalked a brilliant white. Its relatives hang lit from the ceiling, sell rope and tar to ships, and drift up as smoke in church.
+? The root glows white. Its relatives hang lit from the ceiling, sell rope and tar to ships, and drift up as smoke in church.
 *(s)kend- | PIE | to shine, to glow
   candēre = candeo | Latin | to shine, to be white
     candidus | Latin | shining white
@@ -4541,7 +4541,7 @@ cappa | Late Latin | hooded cloak
 ! lamp = lamps, lantern, torch, wick | Other lights, other roots.
 
 # porcelain
-? Italian sailors named a seashell after a little sow, and then the fine white dishes that shone like it. Look for the meat on a roasting spit, a snouted swimmer, and an African digger named by the Dutch.
+? The root is a young pig. Look for the meat on a roasting spit, a snouted swimmer, and an African digger named by the Dutch.
 *pórḱos | PIE | young pig
   porcus | Latin | pig
     porcellus | Latin | piglet
@@ -4572,7 +4572,7 @@ cappa | Late Latin | hooded cloak
 ! porpentine | Shakespeare’s spelling, for another animal on this tree. Which one?
 
 # budget
-? The Chancellor carried the year’s figures into Parliament in a little leather bag, and the bag lent them its name. Its relatives swell a sail, blow up a fire, and slosh at the bottom of a ship.
+? The root swells. Its relatives swell a sail, blow up a fire, and slosh at the bottom of a ship.
 *bʰelǵʰ- | PIE | to swell
   *bolgos | Proto-Celtic | bag
     bulga | Latin | leather bag
@@ -4600,7 +4600,7 @@ cappa | Late Latin | hooded cloak
 ! balloon = ball, balls | Swelling things from a neighboring root, not this one.
 
 # glamour
-? A Scots spelling of something you learned at school, back when learning looked like witchcraft. Its relatives cover the walls of Pompeii, weigh almost nothing, and walk sideways on the beach.
+? The root scratches marks into clay and stone. Its relatives cover the walls of Pompeii, weigh almost nothing, and walk sideways on the beach.
 *gerbʰ- | PIE | to scratch, to carve
   γράφω = grapho | Ancient Greek | to scratch, to write
     γραμματική = grammatike | Ancient Greek | the art of letters
@@ -4633,7 +4633,7 @@ cappa | Late Latin | hooded cloak
 ! school = scholar | Where the art of letters was learned. It comes from Greek scholē, leisure, which is another root.
 
 # flamingo
-? Portuguese sailors named the bird for its fire-colored feathers, which it gets from eating shrimp. Its relatives burn down a whole city, dress loudly enough to be seen across the room, and clog your throat when you have a cold.
+? The root shines and burns. Its relatives burn down a whole city, dress loudly enough to be seen across the room, and clog your throat when you have a cold.
 *bʰleg- | PIE | to shine, to burn
   flamma | Latin | a flame
     flamme | Old French | a flame
@@ -4668,7 +4668,7 @@ cappa | Late Latin | hooded cloak
 
 
 # insult
-? To insult someone was once to jump on them with both feet. Its relatives leap about in a hot pan with butter, go heels over head on the lawn, and spring back into shape after a hard knock.
+? The root jumps. Its relatives leap about in a hot pan with butter, go heels over head on the lawn, and spring back into shape after a hard knock.
 *sel- | PIE | to jump
   salīre = salio | Latin | to jump
     insultāre = insulto | Latin | to jump on
@@ -4699,7 +4699,7 @@ cappa | Late Latin | hooded cloak
 
 
 # fool
-? The Romans called an empty-headed man a bag of wind, and the French made him a court jester. Its relatives hold each hair at the root, drop into a box on election day, and charge around a china shop.
+? The root puffs things up with air. Its relatives hold each hair at the root, drop into a box on election day, and charge around a china shop.
 *bʰel- | PIE | to blow, to swell
   follis | Latin | bellows, a windbag
     fol | Old French | a madman
@@ -4729,7 +4729,7 @@ cappa | Late Latin | hooded cloak
 
 
 # season
-? In Latin it was the time for planting, and only much later the salt and pepper. Its relatives train young priests, scatter a rumor far and wide, and plant the ideas a whole school of thought grows from.
+? The root scatters grain over plowed earth. Its relatives train young priests, spread a rumor far and wide, and plant the ideas a whole school of thought grows from.
 *seh₁- | PIE | to sow
   serere = sero | Latin | to sow
     satiō = satio | Latin | a sowing
@@ -4759,7 +4759,7 @@ cappa | Late Latin | hooded cloak
 
 
 # plague
-? In Latin it was a blow, and the blows that fell on Egypt made it a sickness. Its relatives pluck a guitar string, beat the breast in mourning, and strike a man down without warning.
+? The root strikes a blow. Its relatives pluck a guitar string, beat the breast in mourning, and strike a man down without warning.
 *pleh₂k- | PIE | to strike
   πλήσσω = plesso | Ancient Greek | to strike
     πλαγά = plaga | Ancient Greek | a blow
@@ -4786,7 +4786,7 @@ cappa | Late Latin | hooded cloak
 
 
 # taxi
-? Short for a meter that added to your fare as the wheels turned. Its relatives pass a cold from hand to hand, stay whole with nothing broken off, and wait on your to-do list.
+? The root touches. Its relatives pass a cold from hand to hand, stay whole with nothing broken off, and wait on your to-do list.
 *teh₂g- | PIE | to touch
   tangere | Latin | to touch
     taxāre = taxo | Latin | to touch, to assess
@@ -4817,7 +4817,7 @@ cappa | Late Latin | hooded cloak
 
 
 # senate
-? Rome’s council of elders, which is all the word ever meant. Its relatives grumble behind the counter, ran a medieval lord’s household, and pocket the profit when money is printed.
+? The root has lived a long time. Its relatives grumble behind the counter, ran a medieval lord’s household, and pocket the profit when money is printed.
 *sen- | PIE | old
   senex | Latin | an old man
     senātus | Latin | council of elders
@@ -4845,7 +4845,7 @@ cappa | Late Latin | hooded cloak
 
 
 # focus
-? In Latin it was the hearth, the warm middle of the house, until an astronomer made it the burning point of a lens. Its relatives come out of the oven full of dimples, ring the bell that sends teenagers home, and hold the crowd at intermission.
+? The root is the fire in the middle of a house. Its relatives come out of the oven full of dimples, ring the bell that sends teenagers home, and hold the crowd at intermission.
 focus | Latin | hearth
   ~focus = focuses, foci, focused, focal | English | hearth | Latin focus, the family hearth. Kepler borrowed it in 1604 for the point where a lens gathers sunlight hot enough to light paper, and the word has been sharpening ever since.
   focārium | Medieval Latin | fireplace
@@ -4875,7 +4875,7 @@ focus | Latin | hearth
 
 
 # mosquito
-? Spanish sailors called it a little fly, though it kills far more people than any fly. Its relatives fire a lead ball with a bang, swing swords for the king in a French novel, and swarm hikers on still Scottish evenings.
+? The root is a small buzzing fly. Its relatives fire a lead ball with a bang, swing swords for the king in a French novel, and swarm hikers on still Scottish evenings.
 *mu- | PIE | fly, gnat
   musca | Latin | fly
     mosca | Spanish | fly
@@ -4903,7 +4903,7 @@ focus | Latin | hearth
 
 
 # crucial
-? Francis Bacon named the one test that settles everything after a signpost at a fork in the road. Its relatives sail the Caribbean with a buffet on every deck, march east under emblems sewn on their tunics, and hurt so much you can barely say so.
+? The root is two beams, one laid over the other. Its relatives sail the Caribbean with a buffet on every deck, march east under emblems sewn on their tunics, and hurt so much you can barely say so.
 crux | Latin | cross
   ~crucial = crucially | English | of the cross | Latin crux. Francis Bacon wrote of the instantia crucis, the signpost at a crossroads: the one test that shows which road a theory must take.
   ~crux = cruxes | English | cross | Latin crux, a cross, then the knot of a problem. Old editors marked a hopelessly garbled line in a manuscript with a dagger, the crux, and it still marks the spot.
@@ -4934,7 +4934,7 @@ crux | Latin | cross
 
 
 # bandana
-? Cowboys tied it over their faces against the dust, and it takes its name from tie-dyeing in India. Its relatives open their petals in Amsterdam in April, wind around a Sikh’s head every morning, and lend a spy his name from a bird book.
+? The root ties things together. Its relatives open their petals in Amsterdam in April, wind around a Sikh’s head every morning, and lend a spy his name from a bird book.
 *bʰendʰ- | PIE | to bind
   बन्ध = bandha | Sanskrit | binding
     बाँधना = bandhna | Hindi | to tie
@@ -4968,7 +4968,7 @@ crux | Latin | cross
 
 
 # pirate
-? The Greeks named sea robbers after anyone who makes an attempt on a ship. Its relatives run tests in a lab coat, know everything about one very narrow subject, and set your heart pounding in the dark.
+? The root tries, and takes risks. Its relatives run tests in a lab coat, know everything about one very narrow subject, and set your heart pounding in the dark.
 *per- | PIE | to try, to risk
   πεῖρα = peira | Ancient Greek | attempt
     πειρατής = peirates | Ancient Greek | attacker
@@ -4996,7 +4996,7 @@ crux | Latin | cross
 
 
 # trouble
-? In Old French it was the mud that clouds the water when you stir it. Its relatives hang on hotel doorknobs, rattle the drinks cart at thirty thousand feet, and spin in the wind on a hilltop.
+? The root stirs and whirls. Its relatives hang on hotel doorknobs, rattle the drinks cart at thirty thousand feet, and spin in the wind on a hilltop.
 *twerH- | PIE | to stir, to whirl
   turba | Latin | commotion, crowd
     turbāre = turbo | Latin | to stir up
@@ -5025,7 +5025,7 @@ crux | Latin | cross
 
 
 # ditto
-? Italian merchants wrote it in their ledgers to save repeating themselves, and two small marks still do the job. Its relatives rule Rome for six months in an emergency, stand at the front of a classroom, and drop into a turnstile slot.
+? The root points things out. Its relatives rule Rome for six months in an emergency, stand at the front of a classroom, and drop into a turnstile slot.
 *deyḱ- | PIE | to show, to point out
   dīcere = dico | Latin | to say
     dictus | Latin | said
@@ -5059,7 +5059,7 @@ crux | Latin | cross
 
 
 # anemone
-? The Greeks may have named it the daughter of the wind, for the way its petals scatter in a breeze. Its relatives side with every other juror, nurse a long grudge, and come out of Tokyo studios with enormous eyes.
+? The root breathes. Its relatives side with every other juror, nurse a long grudge, and come out of Tokyo studios with enormous eyes.
 *h₂enh₁- | PIE | to breathe
   ἄνεμος = anemos | Ancient Greek | wind
     ἀνεμώνη = anemone | Ancient Greek | windflower
@@ -5085,7 +5085,7 @@ crux | Latin | cross
 
 
 # fence
-? It keeps cattle in and neighbors out, and with a thin sword it turns into a sport. Its relatives guard a car’s wheel, carried a medieval woman’s name into battle, and slowly ruin your existence.
+? The root strikes, to kill. Its relatives guard a car’s wheel, carried a medieval woman’s name into battle, and slowly ruin your existence.
 *gʷʰen- | PIE | to strike, to kill
   dēfendere = defendo | Latin | to strike away
     ~defend = defends, defended, defender, defenders | English | to strike away | Latin defendere, to ward off a blow. A soccer defender still does exactly that, as often with the head as with the feet.
@@ -5114,7 +5114,7 @@ crux | Latin | cross
 
 
 # gusto
-? Italian for taste, and English for eating as if you mean it. Its relatives wrinkle your nose at spoiled milk, simmer all Sunday as a meat sauce, and ride over Norse battlefields picking out the dead.
+? The root tastes, and picks what it likes best. Its relatives wrinkle your nose at spoiled milk, simmer all Sunday as a meat sauce, and ride over Norse battlefields picking out the dead.
 *ǵews- | PIE | to taste, to choose
   gustus | Latin | taste
     gusto | Italian | taste
@@ -5148,7 +5148,7 @@ crux | Latin | cross
 
 
 # fragile
-? It is stamped in red on boxes that must not be dropped. Its relatives come back between the verses of a song, grow in cracks in the rock, and make a straw look snapped in a glass of water.
+? The root snaps things into pieces. Its relatives come back between the verses of a song, grow in cracks in the rock, and make a straw look bent in a glass of water.
 *bʰreg- | PIE | to break
   frangere = frango | Latin | to break
     fragilis | Latin | breakable
@@ -5178,7 +5178,7 @@ crux | Latin | cross
 
 
 # obese
-? Doctors use it for a body mass index of thirty or more. Its relatives turn up as flowers on a wedding cake, gnaw at you with worry in the night, and let acid bite lines into a copper plate.
+? The root chews and swallows. Its relatives turn up as flowers on a wedding cake, gnaw at you with worry in the night, and let acid bite lines into a copper plate.
 *h₁ed- | PIE | to eat
   edere = edo | Latin | to eat
     obēsus | Latin | eaten up, fat
@@ -5209,7 +5209,7 @@ crux | Latin | cross
 
 
 # loose
-? A cannon could crush half the crew if it broke this way on a rolling deck. Its relatives break a problem into its parts, untie it altogether, and leave the limbs limp on one side.
+? The root undoes knots and lets things go. Its relatives break a problem into its parts, speed up a reaction without being used up, and vanish like sugar stirred into tea.
 *lewH- | PIE | to loosen
   *lausaz | Proto-Germanic | loose
     lauss | Old Norse | free
@@ -5239,7 +5239,7 @@ crux | Latin | cross
 
 
 # molasses
-? In 1919 a tank of it burst and a sticky brown wave swept through the streets of Boston. Its relatives spread on British toast at breakfast, grow as gray fuzz on a shower curtain, and pour from a voice like honey.
+? The root is what bees make. Its relatives spread on British toast at breakfast, grow as gray fuzz on a shower curtain, and pour from a voice like honey.
 *mélit | PIE | honey
   mel | Latin | honey
     mellāceum | Late Latin | honey-like
@@ -5267,7 +5267,7 @@ crux | Latin | cross
 
 
 # glacier
-? It creeps down the mountain a few feet a day, and the slowest pace of all is named after it. Its relatives wobble on a plate at children’s parties, are scooped in Rome in a dozen flavors, and send a shiver down your back on a winter night.
+? The root freezes. Its relatives wobble on a plate at children’s parties, are scooped in Rome in a dozen flavors, and send a shiver down your back on a winter night.
 *gel- | PIE | cold, to freeze
   glaciēs | Latin | ice
     glace | French | ice
@@ -5298,7 +5298,7 @@ crux | Latin | cross
 
 
 # scribble
-? It is what fills the margins when a meeting drags on. Its relatives sit cross-legged in an Egyptian office with a reed pen, are written by a doctor whose handwriting no pharmacist can read, and give a prisoner a quick last confession.
+? The root scratches marks with a sharp point. Its relatives sit cross-legged in an Egyptian office with a reed pen, are written by a doctor whose handwriting no pharmacist can read, and give a prisoner a quick last confession.
 *skreybʰ- | PIE | to scratch, to cut
   scrībere = scribo | Latin | to write
     ~scribe = scribes | English | writer | Latin scriba, a writer. Egyptian schoolboys copied out a text that told them why: a scribe never has to carry the hoe.
@@ -5324,7 +5324,7 @@ crux | Latin | cross
 
 
 # cascade
-? A waterfall in steps, and then anything that tumbles down one after another. Its relatives drop their leaves every autumn, lie under a sheet in an anatomy lab, and stand where the sun goes down.
+? The root falls. Its relatives drop their leaves every autumn, lie under a sheet in an anatomy lab, and stand where the sun goes down.
 *ḱh₂d- | PIE | to fall
   cadere = cado | Latin | to fall
     casicāre | Vulgar Latin | to fall
@@ -5362,7 +5362,7 @@ crux | Latin | cross
 
 
 # rhythm
-? A drummer keeps it, and it has no vowel except y. Its relatives ache in the knees of the old, run downhill through a meadow, and swallow ships off the coast of Norway.
+? The root flows. Its relatives ache in the knees of the old, run downhill through a meadow, and swallow ships off the coast of Norway.
 *srew- | PIE | to flow
   ῥέω = rheo | Ancient Greek | to flow
     ῥυθμός = rhuthmos | Ancient Greek | measured flow
@@ -5393,7 +5393,7 @@ crux | Latin | cross
 
 
 # martyr
-? The Greeks used it for a witness in court, and early Christians gave it a heavier meaning. Its relatives wear black at a funeral, fill a book with an old general’s life, and go around the office to be deleted unread.
+? The root keeps things in mind. Its relatives wear black at a funeral, fill a book with an old general’s life, and go around the office to be deleted unread.
 *(s)mer- | PIE | to remember
   μάρτυς = martus | Ancient Greek | witness
     ~martyr = martyrs, martyrdom | English | witness | Greek martus, a witness: one who remembers and testifies. Christians who died rather than deny their faith bore witness with their lives, and the word took their meaning.
@@ -5421,7 +5421,7 @@ crux | Latin | cross
 
 
 # insomnia
-? It keeps you staring at the ceiling at three in the morning. Its relatives walk castle halls washing imaginary blood off their hands, put a volunteer into a trance on stage, and make Beatrix Potter’s bunnies drowsy after too much lettuce.
+? The root sleeps. Its relatives walk castle halls washing imaginary blood off their hands, put a volunteer into a trance on stage, and make Beatrix Potter’s bunnies drowsy after too much lettuce.
 *swep- | PIE | to sleep
   somnus | Latin | sleep
     ~insomnia = insomniac, insomniacs | English | sleeplessness | Latin insomnia, from in-, not, and somnus, sleep. Counting sheep barely helps, one study found; picturing a calm waterfall works better.
@@ -5445,7 +5445,7 @@ crux | Latin | cross
 
 
 # lava
-? It pours down the side of a volcano, though in Naples it was first the rainwater rushing down the street. Its relatives were long stone benches where Romans sat side by side, carried Noah’s ark, and hang on the line to dry on Monday.
+? The root washes. Its relatives were long stone benches where Romans sat side by side, carried Noah’s ark, and hang on the line to dry on Monday.
 *lewh₃- | PIE | to wash
   lavāre = lavo | Latin | to wash
     lava | Italian | torrent
@@ -5481,7 +5481,7 @@ crux | Latin | cross
 ! soap = soaps | Plain English soap, from another root.
 
 # ponder
-? To weigh a thought in your hands, slowly. Its relatives are said to be for thoughts in Hamlet, keep you on the edge of your seat in a Hitchcock film, and hang off your gut doing, doctors once thought, nothing at all.
+? The root hangs things on a scale to weigh them. Its relatives are said to be for thoughts in Hamlet, keep you on the edge of your seat in a Hitchcock film, and hang off your gut doing, doctors once thought, nothing at all.
 *(s)pend- | PIE | to hang, to stretch
   pendere = pendo | Latin | to hang, to weigh
     pondus | Latin | weight
@@ -5519,7 +5519,7 @@ crux | Latin | cross
 
 
 # calculate
-? Roman schoolboys did it by pushing pebbles across a board. Its relatives build the white cliffs of Dover, harden into a skeleton, and lay a giant’s road of stone columns off the coast of Ireland.
+? The root is limestone, or a little pebble of it. Its relatives build the white cliffs of Dover, harden into a skeleton, and lay a giant’s road of stone columns off the coast of Ireland.
 calx | Latin | limestone, a pebble
   calculus | Latin | a little pebble
     ~calculate = calculates, calculated, calculating, calculation | English | to count with pebbles | Latin calculare, to reckon with pebbles on a counting board. A calculated risk is one whose pebbles have all been counted first.
@@ -5543,7 +5543,7 @@ calx | Latin | limestone, a pebble
 
 
 # amateur
-? Olympians once had to be this: unpaid, playing only for love. Its relatives are not your friends at all, climb in by the balcony after dark, and gave their name to the quiet island in Jaws.
+? The root loves. Its relatives are not your friends at all, climb in by the balcony after dark, and gave their name to the quiet island in Jaws.
 amāre = amo | Latin | to love
   amātor | Latin | lover
     amateur | French | lover
@@ -5569,7 +5569,7 @@ amāre = amo | Latin | to love
 
 
 # cosmetic
-? Lipstick and powder put a face in order, and the Greek word for order also named the universe. Its relatives circle the Earth for the Soviet Union, call no single city home, and send Joseph and Mary to Bethlehem to be counted.
+? The root sets things in order and announces it. Its relatives circle the Earth for the Soviet Union, call no single city home, and send Joseph and Mary to Bethlehem to be counted.
 *ḱens- | PIE | to proclaim, to set in order
   κόσμος = kosmos | Ancient Greek | order, ornament
     κοσμητικός = kosmetikos | Ancient Greek | skilled at arranging
@@ -5592,7 +5592,7 @@ amāre = amo | Latin | to love
 
 
 # delirious
-? A high fever can make you this, and the Latin first meant a plowman who has strayed from his furrow. Its relatives are what school is for, fill the notebooks of anyone collecting old songs and sayings, and are the wooden foot a cobbler builds a shoe on.
+? The root follows a track, like a plow in its furrow. Its relatives are what school is for, fill the notebooks of anyone collecting old songs and sayings, and are the wooden foot a cobbler builds a shoe on.
 *leys- | PIE | a track, a furrow
   līra | Latin | furrow | Latin lira, a furrow. Roman farmers plowed in straight lines, and anyone who wandered out of his furrow had gone de lira, off the track.
     dēlīrāre = deliro | Latin | to go off the furrow
@@ -5615,7 +5615,7 @@ amāre = amo | Latin | to love
 
 
 # ostracize
-? Athenians scratched a name on a broken pot to send a man away for ten years. Its relatives were eaten raw by a very bold first diner, thin the bones of astronauts in space, and dive feet-first into lakes after fish.
+? The root is bone. Its relatives were eaten raw by a very bold first diner, thin the bones of astronauts in space, and dive feet-first into lakes after fish.
 *h₃est- | PIE | bone
   ὄστρακον = ostrakon | Ancient Greek | potsherd, shell
     ὀστρακίζω = ostrakizo | Ancient Greek | to banish by potsherd
@@ -5641,7 +5641,7 @@ amāre = amo | Latin | to love
 
 
 # fierce
-? A tiger is this, and so is the battle for the last parking space. Its relatives were once an antidote to snakebite and are now a sticky syrup, stomped across the Cretaceous on beast-feet, and are cats that went back to the wild.
+? The root is a wild beast. Its relatives were once an antidote to snakebite and are now a sticky syrup, stomped across the Cretaceous on beast-feet, and are cats that went back to the wild.
 *ǵʰwer- | PIE | wild animal
   ferus | Latin | wild
     fiers | Old French | wild, proud

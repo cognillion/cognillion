@@ -15,6 +15,7 @@
   --line: #aac8cc;
   --light: #b98a3c;
   --fine: #94503f;
+  --foreign: #634a7a; /* words of other languages: on the tree to show the way, never answers */
 
   --words: "Cognillion Words", 'Gentium Plus', Georgia, serif;
   --ui: 'Alegreya Sans', 'Segoe UI', sans-serif;
@@ -101,6 +102,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .means { font: var(--slant) 15.5px var(--words); fill: var(--soft); }
 .say { font: 500 15px var(--ui); fill: var(--soft); }
 .reconstructed .word { font-style: var(--slant); }
+.foreign .word { fill: var(--foreign); }
 .found .word { font-weight: 700; font-size: 22px; }
 .start .word { font-weight: 700; font-size: 29px; }
 
@@ -190,7 +192,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 #form.no { animation: no .3s; }
 @keyframes no { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .under.hurry .time { color: var(--fine); font-weight: 700; }
-.under { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; margin-top: 8px; color: var(--soft); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.under { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; color: var(--soft); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
 .under .time { position: relative; }
 #extra { position: absolute; inset-inline-start: 100%; margin-inline-start: 6px; opacity: 0; color: var(--ink); }
 #extra.on { animation: extra 2.6s; }
