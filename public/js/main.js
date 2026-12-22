@@ -17,7 +17,10 @@ const SCREENS = ['intro', 'learn', 'play', 'summary', 'results', 'browse'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const colour = (n) => tint(n.steps);
 
-const HINT_AT = 30; // seconds left when the hint appears. It is no button, or everybody would press it at once.
+// Playtest extras switch on only when the game runs on this computer (npm run dev), never on the public site.
+const PLAYTEST = ['localhost', '127.0.0.1'].includes(location.hostname);
+const HINT_BUTTON = PLAYTEST; // a button that shows the hint at once. Not in the real game: everyone would press it immediately.
+const HINT_AT = 30; // seconds left when the hint appears by itself
 const HELP_MISSES = 4; // wrong answers in a row before the offer to uncover the puzzle word's roots. After that,
 const MORE_MISSES = 3; // this many more for each further word
 
@@ -294,15 +297,17 @@ setInterval(() => {
   else endRound();
 }, 100);
 
-/** The hint comes by itself when 30 seconds are left, so nobody can win by asking for it early. */
+/** The hint comes by itself when 30 seconds are left. While HINT_BUTTON is on, a button also shows it at once, for playtesting. */
 function showHint() {
   if (!$('hint').hidden) return;
   $('hint').replaceChildren(bold(T.hint), ' ', tidy(game.trees[game.round].hint));
   $('hint').hidden = false;
+  $('show-hint').hidden = true;
 }
 
 function hideHint() {
   $('hint').hidden = true;
+  $('show-hint').hidden = !HINT_BUTTON;
 }
 
 /** A player who keeps guessing wrong is offered help: the puzzle word's roots first, then one answer at a time. */
@@ -873,6 +878,11 @@ $('help').addEventListener('click', () => {
   if (!game.playing || game.skipping) return;
   game.queue.push(HELP_ME);
   if (game.queue.length === 1 && !view.busy) drain();
+  $('guess').focus();
+});
+$('show-hint').addEventListener('click', () => {
+  sound.wake();
+  showHint();
   $('guess').focus();
 });
 $('skip').addEventListener('click', () => {

@@ -25,6 +25,7 @@ export const TEXT = {
     example: 'מילה בעברית',
     seconds: 'שניות',
     resting: 'השעון יתחיל בתשובה הנכונה הראשונה',
+    hint: 'רמז',
     skip: 'סיימנו כאן',
     whole: 'חזרה לעץ כולו',
     lookUp: 'למילון',

@@ -23,6 +23,7 @@ export const TEXT = {
     example: 'an English word',
     seconds: 'seconds',
     resting: 'Clock waits for a find',
+    hint: 'Hint',
     skip: 'Done with this word',
     whole: 'Back to the whole tree',
     lookUp: 'Look it up',
