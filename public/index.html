@@ -10,10 +10,15 @@
 <link rel="preload" href="fonts/cognillion-words-regular.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 // The language comes first, so that the page never turns around in front of the player: the one in the address,
-// the one they played last, or the one their browser is in.
+// the one they played last, or the first of the game's languages in the list their browser prefers.
 (() => {
   let code = new URLSearchParams(location.search).get('lang') ?? localStorage.getItem('cognillion:language');
-  if (code !== 'en' && code !== 'he') code = /^(he|iw)\b/.test(navigator.language) ? 'he' : 'en';
+  if (code !== 'en' && code !== 'he') {
+    const preferred = (navigator.languages?.length ? navigator.languages : [navigator.language ?? ''])
+      .map((l) => (/^(he|iw)\b/i.test(l) ? 'he' : /^en\b/i.test(l) ? 'en' : null))
+      .find(Boolean);
+    code = preferred ?? 'en';
+  }
   document.documentElement.lang = code;
   document.documentElement.dir = code === 'he' ? 'rtl' : 'ltr';
 })();

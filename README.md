@@ -23,8 +23,8 @@ You need [Node.js](https://nodejs.org) 22 or newer.
 Then open http://localhost:8787. Scores are kept in a test database on your computer.
 If it asks whether to apply a migration, answer yes: that sets up the test database.
 
-The title page has a button for each language. The first visit goes by the browser's language, and after
-that the game remembers. `/?lang=he` and `/?lang=en` open one directly.
+The title page has a button for each language. The first visit takes the first of the game's languages in
+the browser's list of preferred languages (English if neither is there), and after that the game remembers. `/?lang=he` and `/?lang=en` open one directly.
 
 The house at the top of the page goes back to the title page, to change the language for instance. The game
 waits where you left it.
