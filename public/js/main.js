@@ -3,7 +3,7 @@
 
 import {
   parse, check, tells, journey, bonusFor, pointsFor, secondsFor, alike, replay, carded, highlights, translation, pronunciation, guessable, treesFor,
-  nextHelp, helpTrips, isHelp, written, localDay, applyCrowd, nodeKey, tierOf, TIERS, ROUNDS, SECONDS, HINT_AFTER, BRANCH_POINTS, WORD_POINTS,
+  nextHelp, helpTrips, isHelp, written, localDay, applyCrowd, nodeKey, tierOf, TIERS, ROUNDS, SECONDS, BRANCH_POINTS, WORD_POINTS,
 } from './game.js';
 import { meant } from './spelling.js';
 import { tint } from './colours.js';
@@ -17,8 +17,7 @@ const SCREENS = ['intro', 'learn', 'play', 'summary', 'results', 'browse'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const colour = (n) => tint(n.steps);
 
-const HINT_MISSES = 2; // wrong answers in a row before the hint, if it isn't up yet,
-const HELP_MISSES = 4; // and before the offer to uncover the puzzle word's roots. After that,
+const HELP_MISSES = 4; // wrong answers in a row before the offer to uncover the puzzle word's roots. After that,
 const MORE_MISSES = 3; // this many more for each further word
 
 let game = null;
@@ -237,14 +236,13 @@ function startRound() {
   game.earned = past.score; // in this round
   game.queue = [];
   game.skipping = false;
-  game.dry = 0; // seconds since the last find
   game.wrong = 0; // wrong answers since the last find, or since help was last given
   game.helped = game.guesses[game.round].some(isHelp);
   game.offer = null; // a word the player may have meant
   game.readUntil = 0; // the clock waits while the player reads a note
   game.shownScore = totalScore();
   drawScore();
-  $('hint').hidden = true;
+  hideHint();
   view?.destroy();
   view = new TreeView($('stage'), tree, { translate: (n) => translation(tree, n, game.shown), say: (n) => pronunciation(tree, n, game.shown), keep: true });
   view.restore(past.trips);
@@ -276,8 +274,6 @@ setInterval(() => {
   if (waiting) return;
   if (game.skipping) { endRound(); return; }
 
-  game.dry += passed;
-  if (game.dry >= HINT_AFTER) showHint();
   if (!started()) return;
   const before = Math.ceil(game.left);
   game.left = Math.max(0, game.left - passed);
@@ -295,11 +291,16 @@ setInterval(() => {
   else endRound();
 }, 100);
 
+/** The hint waits behind its button, so it comes only when the player asks for it. */
 function showHint() {
-  if (!$('hint').hidden) return;
   $('hint').replaceChildren(bold(T.hint), ' ', tidy(game.trees[game.round].hint));
   $('hint').hidden = false;
-  sound.aside();
+  $('show-hint').hidden = true;
+}
+
+function hideHint() {
+  $('hint').hidden = true;
+  $('show-hint').hidden = false;
 }
 
 /** A player who keeps guessing wrong is offered help: the puzzle word's roots first, then one answer at a time. */
@@ -312,10 +313,9 @@ function drawHelp() {
   $('help').hidden = !next;
 }
 
-/** A wrong answer brings the hint closer, and then the offer of help. */
+/** A wrong answer brings the offer of help closer. */
 function countWrong() {
   game.wrong++;
-  if (game.wrong >= HINT_MISSES) showHint();
   drawHelp();
 }
 
@@ -343,7 +343,6 @@ async function uncover() {
   const { word } = trips[0];
   if (word === undefined) say(...T.roots(bold(tree.word), trips.length > 1));
   else say(...T.given(bold(face(tree.nodes[word], tree)), hushed(tree, tree.nodes[word])));
-  game.dry = 0;
 }
 
 /** A right answer wins more time, the more the better it is. */
@@ -459,10 +458,9 @@ async function answer(typed) {
   targets.forEach((id) => game.found.add(id));
   trip.all.forEach((id) => game.shown.add(id));
   addTime(points);
-  game.dry = 0;
   game.wrong = 0;
   drawHelp();
-  $('hint').hidden = true; // leave room for the tree; it comes back if they get stuck again
+  hideHint(); // leave room for the tree; the button brings it back
   collect(tree, targets);
   save();
 
@@ -849,6 +847,10 @@ $('help').addEventListener('click', () => {
   if (!game.playing || game.skipping) return;
   game.queue.push(HELP_ME);
   if (game.queue.length === 1 && !view.busy) drain();
+  $('guess').focus();
+});
+$('show-hint').addEventListener('click', () => {
+  showHint();
   $('guess').focus();
 });
 $('skip').addEventListener('click', () => {

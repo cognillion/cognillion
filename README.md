@@ -43,7 +43,7 @@ To start today's game again, open the browser console and run `localStorage.clea
   out until you find that answer.
 - A word that's already on the tree earns nothing, neither points nor time. The game says so and
   points to it.
-- After 25 seconds without a find, or two wrong answers in a row, a hint appears. It never contains an answer.
+- A Hint button shows the puzzle's hint whenever the player wants it. It never contains an answer.
 - **Help.** After four wrong answers in a row, a button offers to uncover the puzzle word's own line, up to
   its oldest roots. After three more, it offers one of the answers, an easy one on a branch that isn't up yet, and
   so on. Whatever is uncovered earns no points and no time.

@@ -5,7 +5,6 @@
 export const ROUNDS = 7;
 export const SECONDS = 60;
 const POINTS_PER_SECOND = 20; // right answers win more time: a second for every so many points
-export const HINT_AFTER = 25; // seconds without a find before the hint appears
 // The journey itself earns a little. A word earns most: by rarity, times how many steps away it is.
 export const BRANCH_POINTS = 1;
 export const WORD_POINTS = 2;

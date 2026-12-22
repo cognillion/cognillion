@@ -22,7 +22,8 @@ export const TEXT = {
     guess: 'Guess',
     example: 'an English word',
     seconds: 'seconds',
-    resting: 'Clock starts at your first find',
+    resting: 'Clock waits for a find',
+    hint: 'Hint',
     skip: 'Done with this word',
     whole: 'Back to the whole tree',
     lookUp: 'Look it up',
@@ -86,7 +87,7 @@ export const TEXT = {
       list: (touch) => [
         'The clock starts with your first right answer. You have 60 seconds, and good answers win you more.',
         'Foreign words are spelled the way they sound. Say them aloud and listen for a relative.',
-        'A small spelling slip doesn’t matter. If you get stuck, a hint comes up, and then an offer to uncover part of the tree.',
+        'A small spelling slip doesn’t matter. Stuck? Press Hint for a clue. Keep missing, and you’ll be offered a look at part of the tree.',
         touch ? 'Is it too small to read? Spread two fingers on the tree to enlarge it.' : 'Is it too small to read? Turn the mouse wheel over the tree to enlarge it.',
         'After each round, press any word on the tree to read about it.',
       ],

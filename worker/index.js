@@ -10,10 +10,26 @@ import { LEXICON as HEBREW_LEXICON } from '../public/js/he/lexicon.js';
 import { RULES as HEBREW_RULES } from '../public/js/he/rules.js';
 import { parse, replay, check, treesFor, utcDay, applyCrowd, nodeKey, ROUNDS } from '../public/js/game.js';
 
-const TREES = new Map([
-  ['en', parse(english.WORDS, ENGLISH_RULES, ENGLISH_LEXICON)],
-  ['he', parse(hebrew.WORDS, HEBREW_RULES, HEBREW_LEXICON)],
+// Each tree stands alone in the word list, so only the seven of the day need to be read.
+// Reading every tree at once made the worker too slow to start once the lists grew long.
+const blocks = (source) => source.split(/\n(?=# )/).map((b) => b.trimStart()).filter((b) => b.startsWith('# '));
+const EDITIONS = new Map([
+  ['en', { blocks: blocks(english.WORDS), rules: ENGLISH_RULES, lexicon: ENGLISH_LEXICON }],
+  ['he', { blocks: blocks(hebrew.WORDS), rules: HEBREW_RULES, lexicon: HEBREW_LEXICON }],
 ]);
+const parsed = new Map();
+
+/** The day's trees, read once and kept. */
+function dayTrees(lang, day) {
+  const { blocks, rules, lexicon } = EDITIONS.get(lang);
+  const picked = treesFor(day, blocks.map((_, i) => i));
+  const key = `${lang} ${picked[0]}`;
+  if (!parsed.has(key)) parsed.set(key, parse(picked.map((i) => blocks[i]).join('\n'), rules, lexicon));
+  return parsed.get(key);
+}
+
+// Read the days that can be played right now ahead of time, so a request seldom has to wait for it.
+for (const lang of EDITIONS.keys()) for (const d of [-1, 0, 1]) dayTrees(lang, utcDay() + d);
 const MAX_BODY = 120_000;
 const MAX_GUESSES = 300; // a word. Right answers win more time, so a good player can go on for long.
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -29,7 +45,7 @@ const areRounds = (rounds) => Array.isArray(rounds) && rounds.length === ROUNDS 
 
 /** Returns a description of what's wrong with a submission, or null if it's fine. */
 function problem({ lang, day, player, guesses, misses }) {
-  if (!TREES.has(lang)) return 'No such language.';
+  if (!EDITIONS.has(lang)) return 'No such language.';
   if (!isOpen(day)) return 'That puzzle is closed.';
   if (typeof player !== 'string' || !UUID.test(player)) return 'Bad player id.';
   return areRounds(guesses) && (misses === undefined || areRounds(misses)) ? null : 'Bad guesses.';
@@ -52,7 +68,7 @@ async function crowdFor(lang, day, env) {
     WHERE r.day <= ? AND r.day > COALESCE((SELECT MAX(day) FROM finds), 0)
     GROUP BY 1, 2, 3, 4`).bind(closed).run();
 
-  const words = treesFor(day, TREES.get(lang)).map((t) => t.word);
+  const words = dayTrees(lang, day).map((t) => t.word);
   const { results: rows } = await env.SCORES.prepare(`
     SELECT word, node, SUM(players) AS players FROM finds
     WHERE lang = ? AND word IN (${words.map(() => '?').join(', ')}) AND day <= ? GROUP BY word, node`).bind(lang, ...words, closed).all();
@@ -81,7 +97,7 @@ async function results(request, env) {
   // Work the score out here from the guesses, rather than trusting one sent by the page.
   const { lang, day, player, misses = [] } = body;
   const crowd = await crowdFor(lang, day, env);
-  const trees = treesFor(day, TREES.get(lang));
+  const trees = dayTrees(lang, day);
   applyCrowd(trees, crowd); // the same for everyone that day, and nothing below waits before using it
   const rounds = trees.map((tree, i) => replay(tree, body.guesses[i]));
   const score = rounds.reduce((sum, r) => sum + r.score, 0);
@@ -122,7 +138,7 @@ export default {
       if (pathname === '/api/crowd') {
         const lang = searchParams.get('lang');
         const day = Number(searchParams.get('day') ?? NaN);
-        if (!TREES.has(lang)) return reply({ error: 'No such language.' }, 400);
+        if (!EDITIONS.has(lang)) return reply({ error: 'No such language.' }, 400);
         return isOpen(day) ? reply(await crowdFor(lang, day, env)) : reply({ error: 'That puzzle is closed.' }, 400);
       }
     } catch (error) {
