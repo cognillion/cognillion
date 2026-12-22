@@ -110,6 +110,7 @@ export const TEXT = {
   foreign: (word, language) => [word, ` is ${language}. Only English words count.`],
   corrected: (word, meant) => [word, ' counts as ', meant, '.'],
   didYouMean: (meant) => ['Did you mean ', meant, '?'],
+  which: (word, choices) => [word, ' is two words. Which did you mean? ', ...choices],
   miss: (word) => [word, ' isn’t on our tree.'],
   help: (first) => (first ? 'Show me its roots' : 'Show me one more word'),
   helpFine: 'no points',

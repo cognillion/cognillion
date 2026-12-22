@@ -11,6 +11,8 @@
 //                                     Write "ne (Latin)" if it has several words spelled ne
 //   / dis- | *dwís | dismal*          a common prefix or suffix (see below)
 //   ! widow | why not                 a tempting wrong answer, with something worth knowing about it
+//   ! light | not heavy | why not      a twin: spelled like a word on this tree but another word. Typing it asks which
+//                                     was meant (the tree's word, or this one). If both are on the tree, both count.
 //
 // Give every puzzle one root. A word made of two, like window from wind and eye, needs two trees side by side, and
 // they crowd the screen. Such a word is a fine answer on either tree, but a poor one to start from. The tests check this.
@@ -338,6 +340,7 @@ cappa | Late Latin | hooded cloak
 ! landscape = seascape, cityscape | Dutch landschap, with the -ship of friendship. Nobody is getting away in it.
 ! exit = leave, run, prison, jail, freedom, flee | That’s the idea. Now, what were you wearing?
 ! cloak = clock, coat, jacket | Yes! That’s what he’s left holding. Now say it in Latin.
+! cope = copes, coped, coping | to manage | Plain English cope, to deal with something hard, from French couper, to strike: another word, spelled the same.
 
 # villain
 ? He only worked there. The big house had a name for the place he lived, and then one for him.
@@ -421,6 +424,7 @@ cappa | Late Latin | hooded cloak
 ! hippopotamus = potamos, Mesopotamia | Perhaps! Greek potamos, river, may be “the rushing one”. Nobody’s sure.
 ! father = leather, weather | It rhymes with one and looks like another. No.
 ! down = bird, quill, duck, goose, nest, pillow, boa, beak | All soft, and all from somewhere else.
+! pen = pens | for animals | Plain English pen, a small yard for sheep or pigs: another word, spelled the same.
 
 # monster
 ? The Romans took them as warnings from the gods. The root is about what goes on in your head.
@@ -499,6 +503,7 @@ cappa | Late Latin | hooded cloak
 ! show = shows | That’s what the Latin means, so you’re close. But the English word is another one, and once meant “to look”.
 ! Minotaur | Every inch a monster, but the name is “the bull of Minos”: Minos plus taurus.
 ! memory = remember, memorial, commemorate, mémoire, memorable | It feels right, but most dictionaries give it a root of its own. A keepsake would be another matter.
+! mint = mints | the herb | Plain English mint, the herb, from Latin mentha: another word, though the coin one is Latin too.
 
 # soccer
 ? Students in Oxford cut a long word down to a syllable from the middle of it. It was about people who stick together.
@@ -625,6 +630,7 @@ cappa | Late Latin | hooded cloak
 ! press = stress, mattress, trespass, tress | It only rhymes.
 ! naked = undress, undressed | Getting out of one doesn’t get you off the tree. Try to think of things that are straight.
 ! straight = line, lead, leader, king, stretch, reach | That’s just what the root means. Now say it in Latin, or think of who sits on a throne.
+! rail = rails | to complain | Plain English rail, to scold, from French railler, to tease: another word, spelled the same.
 
 # vodka
 ? It’s a pet name for something much weaker, which you can’t live without.
@@ -884,6 +890,7 @@ cappa | Late Latin | hooded cloak
 ! star = stars, stare, start, Michelin | A place may have three of them. But they’re up in the sky, and the word is too.
 ! rust = roast, rent, aunt | A few of the same letters, and nothing on its feet.
 ! foot = feet, leg, legs, upright, up, rise | The right end of the body. What do you do on them?
+! rest = rests | to relax | Plain English rest, to lie quiet, from Old English ræst: another word, spelled the same.
 
 # lunatic
 ? Look up on a clear night. People thought it got into your head.
@@ -939,6 +946,7 @@ cappa | Late Latin | hooded cloak
 ! mad = crazy, insane, madness, asylum, maniac, wolf, werewolf | That’s the diagnosis. What did they say was the cause?
 ! lunch = lump, lunge | Full, perhaps, but only of food.
 ! star = night, sky, sun, bright, shine, tide | Wonderfully close, in the sky. Latin had one word for all this brightness.
+! light = lights | not heavy | Plain English light, the opposite of heavy: another word, though it is spelled the same.
 
 # chess
 ? The whole game is named after one piece. He hardly moves, he’s always in trouble, and in Persia people shouted his title.
@@ -1506,6 +1514,7 @@ cappa | Late Latin | hooded cloak
 ! engrave = engraving, gravel, graveyard, groove | That’s to dig or scratch, a Germanic word. It has landed on the same spelling as one you may be looking for.
 ! teacher = master, mentor, expert, yogi, coach | That’s who it is. But what does the word weigh?
 ! bar = barrier, barrister | Nobody knows where that one’s from. It isn’t from here, except on a weather map.
+! grave = graves | where the dead lie | Plain English grave, a burial place, from Old English græf: another word, spelled the same.
 
 # noun
 ? Your teacher said it was a person, a place or a thing. Really it’s just what you call them.
@@ -1636,6 +1645,7 @@ cappa | Late Latin | hooded cloak
 ! turn = spin, rotate, round, roll | The very meaning! Try it in Greek, where the same root begins with a k.
 ! while = whale, whelk, wheal | They begin with the same puff of air, and go nowhere.
 ! wheeze | Older cars do. No relation.
+! pole = poles | a long stick | Plain English pole, a long stick, from Latin palus: another word, spelled the same.
 
 # ferret
 ? He walks off with your socks. The root is what he does with them, before he hides them.
@@ -1704,6 +1714,7 @@ cappa | Late Latin | hooded cloak
 ! thief = steal, burglar, robber, theft | That’s who he is! In Latin he’s a “carrier off”. Who else carries?
 ! ferrous = iron, ferric, Ferrari, Ferris | There’s iron in those. He only looks as if he had some in him.
 ! fur = furry, fury | He has it on, and the Latin for a thief is spelled just like it. But they aren’t related.
+! bear = bears | the animal | Plain English bear, the big furry animal, from Old English bera: another word, spelled the same.
 
 # spice
 ? It’s from Latin for how a thing looks. Then it was a kind of thing, then goods, then what’s in the rack by the stove.
@@ -1932,6 +1943,7 @@ cappa | Late Latin | hooded cloak
 ! single = singular, simple, same, some | Those all go back to a root for “one” or “together”. Lonely, but not this kind of lonely.
 ! me = my, mine, ego, I | That’s who’s in it. The word you want can be anybody’s.
 ! elf = elves, shelf | It’s hiding in there, but only by accident.
+! sole = soles | under the foot | Plain English sole, the underside of a foot or a flat fish, from Latin solea, a sandal: another word, spelled the same.
 
 # organ
 ? The Greeks would have used it for a hammer. Then it was for pipes in a church, and for a kidney. What does a tool do?
@@ -2124,6 +2136,7 @@ cappa | Late Latin | hooded cloak
 ! small = little, tiny, mini, short, young | That’s the meaning, on the nose. Now in Latin, and for chickens.
 ! foal = filly | Very possibly! The sounds match, f for p, and many books put them here. Others keep them apart, so they don’t count.
 ! phony = pond, bony | Just a rhyme, more or less.
+! pool = pools | for swimming | Plain English pool, where people swim, from Old English pol: another word, spelled the same.
 
 # nirvana
 ? Somebody has put out a candle, with a puff.
@@ -2158,6 +2171,7 @@ cappa | Late Latin | hooded cloak
 ! nerve = nervous | It’s the end of those, in a way. No relation.
 ! Cobain = grunge, rock, band, teen spirit | He said he wanted a name that was beautiful, not rude and angry. So do we. Think of moving air.
 ! veil = vanish, vanity, vain, van | No. Nothing’s blowing in there.
+! wind = winds | to coil or turn | Plain English wind, to twist or coil, as with the key of a clock: from Old English windan, another word, spelled the same.
 
 # scandal
 ? A Greek trap that springs. The root is about jumping, and it goes up and down a ladder.
@@ -2184,6 +2198,7 @@ cappa | Late Latin | hooded cloak
 ! gossip = rumor, rumour, shame, libel | It’s what comes after. The word begins with something you step on.
 ! sandal = vandal, sandalwood | It rhymes, and you may well trip over one. No relation.
 ! candle = candid, candidate | Take the s off and you get Latin “to shine”. A different family, though it does go well with this one.
+! scale = scales | for weighing | Plain English scale, for weighing or on a fish, from other roots: another word, spelled the same.
 
 # fashion
 ? It was first a way of making something. The root is one of the busiest there is: to put a thing down, and so to get it made.
@@ -2586,6 +2601,7 @@ cappa | Late Latin | hooded cloak
 ! courgette = zucchini | Nothing royal about it: French courge is a gourd, and this is a little one.
 ! flower = plant, rose, lawn, park, hedge, fence, weed, soil, vegetable | Inside, yes. Look at what kept them in.
 ! Eden = paradise | Paradise was walled in too, in Persian. Same idea, different root.
+! yard = yards | three feet | Plain English yard, a length of three feet, from Old English gerd, a rod: another word, spelled the same.
 
 # foreign
 ? Once it meant only the far side of the threshold. The g came much later, and nobody has ever said it.
@@ -2659,6 +2675,7 @@ cappa | Late Latin | hooded cloak
 ! gnaw = gnat, gnarled, gnarl | A silent g too, but it’s just chewing.
 ! wise = wisdom, wit, witty, smart, clever, sage, savvy | That’s the idea, but those words come from seeing and tasting. Look for the ones about having heard.
 ! antique = ancient, old, vintage, retro, charming, cute | That’s what it means now. It started out clever.
+! can = cans | a tin | Plain English can, a metal container, from Old English canne: another word, spelled the same.
 
 # bitter
 ? A taste with teeth in it. Further back, the root just split things.
@@ -2724,6 +2741,7 @@ cappa | Late Latin | hooded cloak
 ! bug = fly, ant, bee, spider, worm, beetle, wasp | Those are the animals. The word is about the knife.
 ! scissors = scissor | From caedere, another Latin word for cutting. The sc was stuck in by people who thought it came from a third.
 ! saxophone = sax | Named after Adolphe Sax, a Belgian who made instruments, not after any knife.
+! saw = | past of see | Plain English saw, as in “I saw it”, from the verb to see: another word, spelled the same.
 
 # science
 ? Knowing begins with telling things apart, and this root did that with an axe.
@@ -2765,6 +2783,7 @@ cappa | Late Latin | hooded cloak
 ! sky = skin, skirt | Close, but those are other Norse words: sky was a cloud.
 ! knowledge = know, wisdom, smart, study, research | The meaning is right; the words are from other families.
 ! chemistry = biology, laboratory, experiment, lab | Those are what it does. The word is about what it knows.
+! shed = sheds | a hut | Plain English shed, a small hut for tools, probably from shade: another word, spelled the same.
 
 # agony
 ? First a crowd, then a contest in front of it, and only then the pain. The root herds things along.
@@ -3895,6 +3914,7 @@ cappa | Late Latin | hooded cloak
 ! day = days, daily | Germanic, from another root. It only looks like one of the words here.
 ! give = gift, gave, giving | Germanic, from another root that means the same.
 ! deal = dealer | Old English dael, a part. It changes hands, but it’s another root.
+! date = dates | the fruit | Plain English date, the sweet fruit, from Greek daktylos, a finger: another word, spelled the same.
 
 # vehicle
 ? Latin for whatever carries you. Its relatives include a country named for its road north, an insect wrongly accused of crawling into ears, and the gossip people swapped where three roads met.
@@ -4193,6 +4213,7 @@ cappa | Late Latin | hooded cloak
 ! amble = ambulance | Latin ambulare, to walk about. The same ambi-, another root.
 ! itch = itchy | Old English giccan. Nothing to do with going, however restless it makes you.
 ! visit = visitor | Latin visitare, to go and see. Another root.
+! count = counts, counted, counting | to number | Plain English count, to reckon, from Latin computare: another word, spelled the same.
 
 # atom
 ? The Greeks thought it too small to cut. Cutting also gave English a body taken apart for study, the study of insects nipped in at the waist, and a heavy volume sliced from a longer work.
@@ -4397,6 +4418,7 @@ cappa | Late Latin | hooded cloak
 ! lend = loan | Old English laenan, from another root.
 ! slant = slope, tilt | Other angles, from other roots.
 ! clean = cleanse | Old English claene, from another root.
+! lean = leans, leaner | thin | Plain English lean, thin, from Old English hlæne: another word, spelled the same.
 
 # nausea
 ? The Greeks felt it on a rolling deck, and named it for the ship. Its relatives dug Britain’s canals, sailed with Jason for the fleece, and fill the long middle of a church.
@@ -5336,6 +5358,7 @@ crux | Latin | cross
 ! suitcase = briefcase | Latin capsa, a box, from another root.
 ! cadet = cadets | Gascon capdet, a little head, from another root.
 ! tumble = tumbles | Plain English tumble, from another root.
+! case = cases | a box | Plain English case, a box or holder, from Latin capsa: another word, spelled the same.
 
 
 # rhythm
@@ -5492,6 +5515,7 @@ crux | Latin | cross
 ! muse = mused, musing | French muser, to stand with your nose in the air, from another root.
 ! pond = ponds | Plain English pond, from another root, despite the sound.
 ! pander = panders | From Pandarus, a go-between in Troy: another root.
+! pound = pounds | to strike | Plain English pound, to beat hard, from Old English punian: another word, spelled the same.
 
 
 # calculate

@@ -100,9 +100,16 @@ export function parse(source, rules, lexicon = {}) {
       const bar = line.indexOf('|');
       if (bar < 0) fail('needs a "|" and a reason');
       const [form, aliases = ''] = line.slice(2, bar).split('=');
+      // A second "|" makes it a twin: a word that is spelled like one on the tree but means something else.
+      // "! word = forms | what it means | what to say if that is the one meant"
+      const [first, second, ...rest] = line.slice(bar + 1).split('|').map((s) => s.trim());
+      const twin = second !== undefined;
+      if (twin && (!first || !second || rest.length)) fail('a twin has "| meaning | note" and nothing more');
       tree.decoys.push({
         keys: [...list(form), ...list(aliases)].map(normalize),
-        note: line.slice(bar + 1).trim(),
+        word: list(form)[0],
+        mean: twin ? first : '',
+        note: twin ? second : first,
       });
       return;
     }
@@ -341,12 +348,18 @@ function isPartOf(a, b) {
  * Judge a guess. `found` is the set of node ids already found, and `shown` of all those on the drawing:
  * a word can't be copied from there.
  * One spelling can be several words at once; all of them come back in `targets`.
+ * `meaning` is for a spelling that is also a twin, a word of another meaning that isn't on the tree. By default the
+ * word on the tree is meant. 'ask' gives back `{ type: 'which' }` for the player to choose, and 'other' the twin.
  */
-export function check(tree, found, guess, shown = found, plain = tree.rules.plain) {
+export function check(tree, found, guess, shown = found, plain = tree.rules.plain, meaning = 'tree') {
   const key = normalize(guess);
   if (!key) return { type: 'empty' };
   const exact = tree.byKey.get(key);
-  const aside = (list) => list.find((d) => d.keys.includes(key))?.note;
+  // A twin only speaks up if the guess isn't also a form of a word on the tree, such as its plural.
+  const aside = (list) => {
+    const d = list.find((x) => x.keys.includes(key));
+    return d && !(d.mean && formsOf(tree, key).some((id) => guessable(tree, tree.nodes[id]))) ? d.note : undefined;
+  };
   if (key === normalize(tree.word)) return { type: 'self' };
   if (!exact && aside(tree.decoys)) return { type: 'decoy', note: aside(tree.decoys) };
   if (!exact && tree.others.has(key)) return { type: 'miss' };
@@ -361,6 +374,9 @@ export function check(tree, found, guess, shown = found, plain = tree.rules.plai
   const there = [...shown].filter((id) => right.includes(id) || (!right.length && id !== tree.start && tree.nodes[id].keys.includes(key)));
   if (there.length) return { type: 'shown', ids: there };
   if (right.length) {
+    const twins = tree.decoys.filter((d) => d.mean && d.keys.includes(key));
+    if (twins.length && meaning === 'other') return { type: 'decoy', note: twins[0].note };
+    if (twins.length && meaning === 'ask') return { type: 'which', twins, ids: right };
     // A journey goes up one half of the word only. If both have this spelling, take the half with a card.
     const { side } = tree.nodes[right.find((id) => tree.nodes[id].card) ?? right[0]];
     return { type: 'hit', targets: right.filter((id) => tree.nodes[id].side === side), form: !exact };

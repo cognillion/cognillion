@@ -111,6 +111,9 @@ phone shows only the translation. Every word's card has both in full. The number
 answers; the format is explained at the top of the English one. To accept another answer, add a line such as
 `+ oculus | English | ocular, oculist` under a tree. To rule out a common prefix, add one such as
 `/ uni- | ūnus | universe*`, with the words that count all the same at the end. `drafts/words-v2.js` has the old word list, for ideas.
+A word spelled like one on the tree but meaning something else (a *twin*, such as *light* in *lunatic*) gets a line like
+`! light = lights | not heavy | Plain English light, the opposite of heavy: another word.` The game then asks which was meant. Both of two
+words on the tree count at once, and in Hebrew you can write the vowel marks on the forms that need them, as in `אֶלֶף` and `אָלֶף`.
 Give every puzzle one root: a word made of two, like *window*, needs two trees, and they crowd the screen. It works right away. Run `npm test` afterwards: it names the line if something is wrong.
 On Windows the development server sometimes stops when a file changes; just run `npm run dev` again.
 

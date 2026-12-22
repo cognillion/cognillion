@@ -110,6 +110,7 @@ export const TEXT = {
   foreign: (word, language) => [word, ` היא ב${language}. רק מילים בעברית נחשבות.`],
   corrected: (word, meant) => [word, ' נחשבת בתור ', meant, '.'],
   didYouMean: (meant) => ['התכוונתם ל־', meant, '?'],
+  which: (word, choices) => [word, ' היא שתי מילים. למה התכוונתם? ', ...choices],
   miss: (word) => [word, ' לא נמצאת על העץ שלנו.'],
   help: (first) => (first ? 'לגלות את השורשים' : 'לגלות עוד מילה'),
   helpFine: 'בלי נקודות',

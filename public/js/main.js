@@ -3,7 +3,7 @@
 
 import {
   parse, check, tells, journey, bonusFor, pointsFor, secondsFor, alike, replay, carded, highlights, translation, pronunciation, guessable, treesFor,
-  nextHelp, helpTrips, isHelp, written, localDay, applyCrowd, nodeKey, tierOf, TIERS, ROUNDS, SECONDS, BRANCH_POINTS, WORD_POINTS,
+  nextHelp, helpTrips, isHelp, written, localDay, applyCrowd, nodeKey, tierOf, TIERS, ROUNDS, SECONDS, BRANCH_POINTS, WORD_POINTS, normalize,
 } from './game.js';
 import { meant } from './spelling.js';
 import { tint } from './colours.js';
@@ -239,6 +239,7 @@ function startRound() {
   game.wrong = 0; // wrong answers since the last find, or since help was last given
   game.helped = game.guesses[game.round].some(isHelp);
   game.offer = null; // a word the player may have meant
+  game.meaning = new Map(); // which of two words of the same spelling the player said they meant
   game.readUntil = 0; // the clock waits while the player reads a note
   game.shownScore = totalScore();
   drawScore();
@@ -378,11 +379,11 @@ const HELP_ME = Symbol('help'); // in the queue, in place of a guess
 /** Check a guess. One with a clear slip of the pen counts as the word that was meant, named in `text`. */
 function judge(text) {
   const tree = game.trees[game.round];
-  const result = { ...check(tree, game.found, text, game.shown), text };
+  const result = { ...check(tree, game.found, text, game.shown, undefined, game.meaning.get(normalize(text)) ?? 'ask'), text };
   if (result.type !== 'miss') return result;
   const slip = meant(tree, text);
   if (!slip) return result;
-  const right = { ...check(tree, game.found, slip.form, game.shown), text: slip.form, typed: text.trim() };
+  const right = { ...check(tree, game.found, slip.form, game.shown, undefined, 'tree'), text: slip.form, typed: text.trim() };
   if (right.type === 'decoy') right.text = text;
   return slip.sure || right.type !== 'hit' ? right : { type: 'offer', text, meant: slip.form };
 }
@@ -431,12 +432,35 @@ function offer(form) {
   game.readUntil = performance.now() + 4000;
 }
 
+/** A spelling that is two words, one of them on the tree: ask which was meant. Hebrew shows the vowel marks that tell them apart. */
+function which(tree, result, text) {
+  const reading = (meaning, word, mean) => {
+    const button = Object.assign(document.createElement('button'), { type: 'button', dir: 'auto', textContent: `${tidy(word)} · ${tidy(mean)}` });
+    button.onclick = () => {
+      game.meaning.set(normalize(text), meaning);
+      submit(text);
+      $('guess').focus();
+    };
+    return button;
+  };
+  const nodes = result.ids.map((id) => tree.nodes[id]);
+  const meanings = [...new Set(nodes.map((n) => n.gloss).filter(Boolean))];
+  const choices = [reading('tree', nodes[0].form, meanings.join(' / ') || nodes[0].form), ...result.twins.map((d) => reading('other', d.word, d.mean))];
+  say(...T.which(bold(text.trim()), choices));
+  sound.aside();
+  game.readUntil = performance.now() + 20000; // the clock waits for the answer
+}
+
 async function answer(typed) {
   const tree = game.trees[game.round];
   const result = judge(typed);
   game.offer = null;
   if (result.type === 'offer') {
     offer(result.meant);
+    return;
+  }
+  if (result.type === 'which') {
+    which(tree, result, typed);
     return;
   }
   const { text } = result;

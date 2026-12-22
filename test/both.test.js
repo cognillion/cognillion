@@ -57,7 +57,22 @@ for (const { name, words, demo, lexicon, rules, trees } of [EN, HE]) {
 
   each('tempting wrong answers are never also right', () => {
     for (const t of trees) for (const d of t.decoys) for (const key of d.keys) {
+      // A twin is spelled like a word on the tree, and only gets asked about.
+      if (d.mean) continue;
       assert.equal(g.check(t, new Set(), key).type, 'decoy', `${t.word}: ${key}`);
+    }
+  });
+
+  each('a twin is asked about, and either meaning can be chosen', () => {
+    for (const t of trees) for (const d of t.decoys.filter((x) => x.mean)) {
+      const key = d.keys[0];
+      assert.ok(d.word && d.mean && d.note, `${t.word}: ${key}`);
+      assert.equal(g.check(t, new Set(), key).type, 'hit', `${t.word}: ${key} should be a word on the tree`);
+      const ask = g.check(t, new Set(), key, new Set(), undefined, 'ask');
+      assert.equal(ask.type, 'which', `${t.word}: ${key}`);
+      assert.ok(ask.ids.length && ask.twins.includes(d));
+      assert.deepEqual(g.check(t, new Set(), key, new Set(), undefined, 'other'), { type: 'decoy', note: d.note }, `${t.word}: ${key}`);
+      assert.equal(g.check(t, new Set(), key, new Set(), undefined, 'tree').type, 'hit', `${t.word}: ${key}`);
     }
   });
 
@@ -68,7 +83,9 @@ for (const { name, words, demo, lexicon, rules, trees } of [EN, HE]) {
       .filter((w) => g.check(t, new Set(), w).type === 'hit' && !little.has(w.toLowerCase()));
     for (const t of trees) {
       assert.deepEqual(given(t, t.hint), [], `the hint for ${t.word}`);
-      for (const d of t.decoys) assert.deepEqual(given(t, d.note), [], `${t.word}: the note for ${d.keys[0]}`);
+      // A twin's note says its own word, which is spelled like an answer.
+      for (const d of t.decoys) assert.deepEqual(given(t, d.note).filter((w) => !d.keys.includes(g.normalize(w))), [], `${t.word}: the note for ${d.keys[0]}`);
+      for (const d of t.decoys) assert.deepEqual(given(t, d.mean), [], `${t.word}: the meaning of ${d.keys[0]}`);
     }
   });
 
