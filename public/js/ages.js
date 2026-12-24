@@ -1,5 +1,5 @@
-// When the words on a tree are from: the age of the world that each belongs to, which is the strip of the drawing it
-// stands in, and its year, as far as anyone knows. The ages, the languages and the dates are in each edition's folder.
+// When the words on a tree are from: the age of the world that each belongs to, and its year, as far as anyone knows.
+// The ages, the languages and the dates are in each edition's folder. And which row of the drawing each word stands in.
 
 /** Reads a list like en/dates.js: from a word, or word@puzzle, to what stands in front of its line. */
 export function readDates(text) {
@@ -26,7 +26,7 @@ const isName = ({ rules, word }, { form }) => (rules.dates.get(`${form}@${word}`
 
 const known = new WeakMap();
 /**
- * The age of each word on a tree, by its place in rules.ages. A word is at least as old as those that came from it: a
+ * The age of each word on a tree, as its number (see rules.js). A word is at least as old as those that came from it: a
  * Persian one that the Greeks borrowed is ancient, though Persian is still spoken. And it's no older than the one it came
  * from. Words that nobody has dated stand with their brothers and sisters, and a name with the one it came from.
  */
@@ -63,28 +63,14 @@ export function agesOf(tree) {
   return ages;
 }
 
-/**
- * Which row of the drawing each of these words stands in, the oldest first: { rows: id -> row, strips }. Each age that has
- * any of them is a strip as many rows high as its longest line of words: { name, years, from, to }.
- */
-export function strips(tree, ids) {
-  const { nodes, rules, join } = tree;
-  const ages = agesOf(tree);
-  const within = new Map(); // how many words of its own age stand above it
+/** Which row of the drawing each of these words stands in: one below the word it came from, or the lower of the two that it's made of. */
+export function generations(tree, ids) {
+  const { nodes, join } = tree;
+  const rows = new Map();
   const place = (id) => {
     if (id < 0) return -1;
-    if (!within.has(id)) {
-      const above = [nodes[id].parent, ...(id === join?.child || id === join?.ghost ? [nodes[join.child].parent, join.parent] : [])].filter((p) => p >= 0 && ages[p] === ages[id]);
-      within.set(id, above.length ? Math.max(...above.map(place)) + 1 : 0);
-    }
-    return within.get(id);
+    if (!rows.has(id)) rows.set(id, 1 + Math.max(...(id === join?.child || id === join?.ghost ? [nodes[join.child].parent, join.parent] : [nodes[id].parent]).map(place)));
+    return rows.get(id);
   };
-  const heights = rules.ages.map(() => 0);
-  for (const id of ids) heights[ages[id]] = Math.max(heights[ages[id]], place(id) + 1);
-  const starts = heights.map((_, age) => heights.slice(0, age).reduce((sum, h) => sum + h, 0));
-  const there = (age) => [...ids].filter((id) => ages[id] === age).map((id) => nodes[id].lang);
-  return {
-    rows: new Map([...ids].map((id) => [id, starts[ages[id]] + within.get(id)])),
-    strips: rules.ages.flatMap((_, age) => (heights[age] ? [{ age, ...rules.ageName(age, there(age)), from: starts[age], to: starts[age] + heights[age] - 1 }] : [])),
-  };
+  return new Map([...ids].map((id) => [id, place(id)]));
 }

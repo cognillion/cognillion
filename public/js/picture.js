@@ -4,7 +4,7 @@
 import { GEM, bonusFor, tierOf, whole } from './game.js';
 import { WIDTH as BROAD, HEIGHT as DEEP } from './atlas.js';
 import { LAND } from './land.js';
-import { strips } from './ages.js';
+import { generations } from './ages.js';
 import { layout } from './view.js';
 import { limb, line } from './bough.js';
 
@@ -24,7 +24,7 @@ export function picture({ name, score, unit, beat, trees, address, rtl }) {
   const look = (property) => style.getPropertyValue(property).trim();
   const [ink, soft, words] = ['--ink', '--soft', '--words'].map(look);
 
-  // The colours of the ages from top to bottom, and the land.
+  // The colours of the page from top to bottom, and the land.
   const sky = c.createLinearGradient(0, 0, 0, SIZE);
   [0.3, 0.45, 0.6, 0.75, 0.9].forEach((at, i) => sky.addColorStop(at, look(`--age-${i}`)));
   c.fillStyle = sky;
@@ -60,7 +60,7 @@ export function picture({ name, score, unit, beat, trees, address, rtl }) {
 function drawTree(c, { tree, round, look, box }) {
   const { nodes } = tree;
   const ids = whole(tree);
-  const { rows } = strips(tree, ids);
+  const rows = generations(tree, ids);
   const { x } = layout(tree, ids, { rows, half: () => 5, gap: 9 });
   const xs = [...x.values()];
   const [left, right] = [Math.min(...xs), Math.max(...xs)];

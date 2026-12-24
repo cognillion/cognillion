@@ -1,10 +1,11 @@
 // Draws the family of a word in an <svg>. At first there's only the puzzle word. Its branches grow as the player finds others,
-// and once the round is over, as much of the rest of the tree as can be read in comfort (see prune.js). Every word stands in the strip of its own age, the oldest at the
-// top. What's on the drawing is as large as the room allows, and always in view, unless the player enlarges it.
+// and once the round is over, as much of the rest of the tree as can be read in comfort (see prune.js). The root is at the top, and
+// every word one row below the one it came from. The page belongs to the tree: what's on it is as large as the room allows, and
+// always in view, unless the player enlarges it.
 
 import { descent, lineage, spine, whole, written } from './game.js';
 import { invite, makeRoom, standing, stepBack } from './prune.js';
-import { strips, dateOf } from './ages.js';
+import { dateOf, generations } from './ages.js';
 import { limb, line, pointAt } from './bough.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -29,27 +30,22 @@ const EASY = 0.84;
 // lower by turns, and no more relatives on it than this. What the player found may stand closer, as long as it can be read.
 const COMFORT = { wide: { scale: 1, most: 8 }, narrow: { scale: 0.92, most: 6 } };
 const SPREAD = 1.7; // how far apart a small family may stand
-// Where one age ends and the next begins, the edge winds between the words like that of a layer of earth. In pixels: how far the points
-// of such an edge are apart, over how many of them it's smoothed, how far it climbs where there's room, and how near it comes to a word.
-const WAVE = { step: 16, soft: 5, climb: 46, clear: 13 };
 const TWIG = 5; // half the room that a branch needs between two words
 const NARROW = 600; // pixels: a phone
-const ROOMY = 780; // from here on, the names of the ages have a margin of their own
-const MARGIN = 134;
 // How thick a branch is, in pixels: where it ends at a last word, how much more for the others that hang from it and for each step
 // that they are away, and at most for having been travelled again and again, as in an old tree. In a crowd they are thinner.
 const FADE_UNDER = 72; // over how many pixels the enlarged tree thins out under the top bar
 const WIDTH = { tip: 4.4, more: 1.9, step: 1.2, worn: 3 };
+const STUB = 0.36; // no branch is thicker than this share of its length
 const SLANT = 8; // pixels more between two rows for a branch that goes to the side
 const CLEAR = 3; // pixels between a branch and the writing above or below it
 const ROOM = [58, 30]; // pixels across for each last word, and between two rows: with less than that it's a crowd
 
 // How large things are, in pixels: words, the second line under them, buds, the gap between two words, what there is to see of a
 // branch between two rows, from what height of a row on there's nothing to save and how high it can be at most, how much higher
-// a crowded one is, the room above and below the words of an age, the height of its name and years, and the room beside the tree.
-const LARGE = { word: 20, start: 27, under: 14.5, bud: 7.5, gap: 24, twig: 12, fair: 54, most: 112, double: 1.75, above: 12, below: 8, name: 34, side: 26 };
-const SMALL = { word: 17, start: 21, under: 12.5, bud: 6.5, gap: 10, twig: 8, fair: 47, most: 84, double: 2, above: 16, below: 4, name: 30, side: 9 };
-const LOW = { ...SMALL, above: 5, name: 0 }; // with the keyboard up: no names of ages, so that more is left for the words
+// a crowded one is, and the room above and below the tree, and beside it.
+const LARGE = { word: 20, start: 27, under: 14.5, bud: 7.5, gap: 24, twig: 15, fair: 54, most: 124, double: 1.75, edge: 10, side: 26 };
+const SMALL = { word: 17, start: 21, under: 12.5, bud: 6.5, gap: 10, twig: 11, fair: 47, most: 92, double: 2, edge: 5, side: 9 };
 
 const SPARK = 'M0-9Q1.2-1.2 9 0Q1.2 1.2 0 9Q-1.2 1.2-9 0Q-1.2-1.2 0-9Z'; // a star with four points
 const NOTHING = { half: 0, reach: 0 };
@@ -190,14 +186,13 @@ function stretch(places, width) {
 
 export class TreeView {
   /**
-   * `room` is the element that marks the part of the drawing where the tree may stand. `sky` is the one behind it all that takes
-   * on the colours of the ages. `translate(node)` gives the few words to put under a foreign one, and `say(node)` how it sounds,
-   * unless that has to wait. `veil(node)` is true for a word that has to stay a bud for now. `labels` names the player's own
-   * language too, where a word is in it. With `keep` the tree is as large as the player left it last time.
+   * `room` is the element that marks the part of the drawing where the tree may stand. `translate(node)` gives the few words to
+   * put under a foreign one, and `say(node)` how it sounds, unless that has to wait. `veil(node)` is true for a word that has to stay a bud for now. `labels` names the player's own
+   * language too, where a word is in it. The puzzle word is `loud` times as large as usual. With `keep` the tree is as large as the player left it last time.
    * `rank(id)` is how rare a word is that the player found, from 1 to 4, or 0.
    */
-  constructor(svg, tree, { room = svg, sky = null, translate = () => '', say = () => '', veil = () => false, labels = false, keep = false, rank = () => 0 } = {}) {
-    Object.assign(this, { svg, tree, room, sky, translate, say, veil, labels, keep, rank });
+  constructor(svg, tree, { room = svg, translate = () => '', say = () => '', veil = () => false, labels = false, keep = false, loud = 1, rank = () => 0 } = {}) {
+    Object.assign(this, { svg, tree, room, translate, say, veil, labels, keep, loud, rank });
     this.ids = new Set(); // the words that are on it by now
     this.items = new Map(); // id -> { g, half, reach, x, y, bough, line, from, to, ... }
     this.spare = new Map(); // the same for words that aren't on it, only to know how large they'd be
@@ -218,10 +213,8 @@ export class TreeView {
 
     svg.replaceChildren();
     svg.classList.remove('dim', 'open');
-    this.seams = make('g', {}, svg); // where the ages meet
     this.boughs = make('g', {}, svg); // the ones the player has been along on top
     this.falling = make('g', {}, svg); // branches that were cut
-    this.names = make('g', {}, svg);
     this.lights = make('g', {}, svg); // under the words, so that they stay readable
     this.words = make('g', {}, svg);
     this.sparks = make('g', {}, svg);
@@ -318,22 +311,20 @@ export class TreeView {
     const part = (name, text, parent) => { make('tspan', { class: name }, parent).textContent = text; };
     const narrow = size !== LARGE;
     const start = item.id === tree.start;
-    const { face, aside } = written(tree, n, this.say(n));
-    item.word.textContent = isolate(item.typed ?? face);
-    if (aside && !narrow) part('say', ` ${isolate(aside)}`, item.word);
+    item.word.textContent = isolate(item.typed ?? written(tree, n, this.say(n)).face); // how it's really spelled is on its card
     const meaning = this.translate(n);
     item.under.textContent = '';
     if (n.lang !== language) {
       if (!meaning || !narrow) part('lang', shortName(n.lang), item.under);
       if (meaning) part('means', `${narrow ? '' : ' '}${quote(isolate(meaning))}`, item.under);
     } else if (this.labels) {
-      part('lang', shortName(n.lang), item.under);
+      if (!start) part('lang', shortName(n.lang), item.under);
     } else {
       const date = dateOf(tree, item.id);
       part('date', (narrow ? date?.tiny : date?.brief) ?? '', item.under);
     }
     const { open } = this;
-    const high = start ? size.start : open && !item.own ? size.word * 0.88 : size.word;
+    const high = start ? size.start * this.loud : open && !item.own ? size.word * 0.88 : size.word;
     const boxed = start || state === 'found' || (open && item.own); // in the end, all the answers stand on something
     item.clear = boxed ? -1 : CLEAR;
     item.word.style.fontSize = `${high}px`;
@@ -388,17 +379,16 @@ export class TreeView {
 
   // ---- Where everything is ----
 
-  /** The part of the drawing that is free for the tree, beside the names of the ages. */
+  /** The part of the drawing that is free for the tree. */
   measure() {
     const frame = this.svg.getBoundingClientRect();
     const { left, top, width, height } = this.room.getBoundingClientRect();
-    const size = width >= NARROW ? LARGE : document.documentElement.classList.contains('low') ? LOW : SMALL;
-    const margin = width >= ROOMY ? MARGIN : 0;
+    const size = width >= NARROW ? LARGE : SMALL;
     return {
-      size, margin, W: frame.width, H: frame.height, side: left - frame.left, across: width,
-      l: left - frame.left + size.side + (this.tree.rules.rtl ? margin : 0), // the names of the ages are on the far side from the panel
+      size, W: frame.width, H: frame.height,
+      l: left - frame.left + size.side,
       t: top - frame.top,
-      w: Math.max(40, width - 2 * size.side - margin),
+      w: Math.max(40, width - 2 * size.side),
       h: Math.max(40, height),
     };
   }
@@ -409,7 +399,7 @@ export class TreeView {
    * of the player's finds (`lost`), and how high the tree is if no row that can do with less is higher than `level`.
    * A crowded row has two lines, any other one.
    */
-  shape(ids, rows, ages, free, scale, bare, knots) {
+  shape(ids, rows, free, scale, bare, knots) {
     const { tree } = this;
     const items = { get: (id) => this.items.get(id) ?? this.spare.get(id) };
     const knot = (id) => knots && this.isStep(id, ids);
@@ -476,36 +466,27 @@ export class TreeView {
     for (let row = 0; row < first.length; row++) { // one with nothing but knots in it can be low
       if (knots && [...rows].every(([id, at]) => at !== row || items.get(id).ghost || knot(id))) lines[first[row]].share *= 0.55;
     }
-    const heights = (level) => {
-      const ease = clamp(level / size.fair, 0, 1);
-      const [above, below] = [mix(5, size.above, ease), mix(1, size.below, ease)];
-      return ages.map((age) => {
-        const own = lines.slice(first[age.from], first[age.to + 1]).map(({ tall, share, slant }) => Math.max(tall + (size.twig + slant) * scale, level * share));
-        const high = above + own.reduce((a, b) => a + b) + below;
-        const spare = Math.max(0, size.name - high) / 2;
-        return { above: above + spare, own, high: high + 2 * spare };
-      });
-    };
-    return { scale, bare, knots, tight, lost, dense, x, tips, across, lines, first, line, heights, high: (level) => heights(level).reduce((sum, { high }) => sum + high, 0) };
+    // The room above the tree and below it, and what each line takes up
+    const heights = (level) => lines.map(({ tall, share, slant }) => Math.max(tall + (size.twig + slant) * scale, level * share));
+    const high = (level) => 2 * size.edge + heights(level).reduce((a, b) => a + b, 0);
+    return { scale, bare, knots, tight, lost, dense, x, tips, across, lines, first, line, heights, high };
   }
 
-  /** How a tree of these words would stand, as large as it can be: which rows and ages it would have, and its shape(). */
+  /** How a tree of these words would stand, as large as it can be: which row each is in, and its shape(). */
   arrange(ids, free) {
-    const { size } = free;
-    const { rows, strips: ages } = strips(this.tree, ids);
+    const rows = generations(this.tree, ids);
     let shape = null;
     // When the whole tree is there and it's a crowd, the steps between two words are only knots. That leaves room for the others.
     const sizes = !this.open ? SIZES : SIZES.flatMap(([scale, bare]) => (scale > 1 ? [[scale, bare, false]] : bare ? [[scale, bare, true]] : [[scale, bare, false], [scale, bare, true]]));
-    if (size === LOW && !this.open) sizes.push([1, true, true], [0.84, true, true], [0.7, true, true]); // rather than words that touch
     for (const [scale, bare, knots = false] of sizes) {
-      const next = this.shape(ids, rows, ages, free, scale, bare, knots);
+      const next = this.shape(ids, rows, free, scale, bare, knots);
       next.fits = next.high(0) <= free.h;
       if (this.open && !knots && next.dense) continue;
-      if (scale > 1 && (next.dense || next.high(size.fair * scale * 1.25) > free.h)) continue; // only with room to spare
+      if (scale > 1 && (next.dense || next.high(free.size.fair * scale * 1.08) > free.h)) continue; // only with room to spare
       if (!shape?.fits || (next.fits && (next.lost < shape.lost || (next.tight < shape.tight && scale >= EASY)))) shape = next;
       if (shape.fits && !shape.lost && (!shape.tight || scale <= EASY)) break;
     }
-    return { rows, ages, shape };
+    return { rows, shape };
   }
 
   /** Measure the room, and the words again if they have to be of another size now. */
@@ -523,7 +504,7 @@ export class TreeView {
     const free = this.survey();
     const { size } = free;
     const { items, tree } = this;
-    const { rows, ages, shape } = this.arrange(this.ids, free);
+    const { rows, shape } = this.arrange(this.ids, free);
     // All rows are equally high, as far as what's in them allows it.
     let [level, more] = [0, size.most * shape.scale];
     if (shape.high(more) <= free.h) level = more;
@@ -533,16 +514,12 @@ export class TreeView {
     }
     const squeeze = Math.min(1, free.h / shape.high(level));
     const middles = [];
-    let y = 0;
-    shape.heights(level).forEach(({ above, own, high }, i) => {
-      ages[i].top = y;
-      let at = y + above * squeeze;
-      for (const tall of own) {
-        middles.push(at + (tall * squeeze) / 2);
-        at += tall * squeeze;
-      }
-      y += high * squeeze;
-    });
+    let y = size.edge * squeeze;
+    for (const tall of shape.heights(level)) {
+      middles.push(y + (tall * squeeze) / 2);
+      y += tall * squeeze;
+    }
+    y += size.edge * squeeze;
     const { scale, x, tips, across, lines, first, line } = shape;
     // How many steps there are below each word, at most.
     const deep = new Map();
@@ -550,7 +527,7 @@ export class TreeView {
     const depth = (id) => { deep.set(id, Math.max(-1, ...kidsOf(id).map(depth)) + 1); return deep.get(id); };
     for (const id of x.keys()) if (!x.has(tree.nodes[id].parent)) depth(id);
     const last = [...deep.values()].filter((n) => !n).length;
-    const between = shape.heights(level).flatMap(({ own }) => own).slice(1).map((tall, i) => tall * squeeze - lines[i + 1].tall);
+    const between = shape.heights(level).slice(1).map((tall, i) => tall * squeeze - lines[i + 1].tall);
     const girth = clamp(Math.min(free.w / last / ROOM[0], between.reduce((a, b) => a + b, 0) / Math.max(1, between.length) / ROOM[1]), 0.62, 1);
     const thick = (id) => girth * (WIDTH.tip + WIDTH.more * Math.sqrt(tips.get(id) - 1) + WIDTH.step * deep.get(id));
     for (const [id, at] of x) {
@@ -567,7 +544,6 @@ export class TreeView {
       };
     }
     Object.assign(this, { free, rows, high: y, scale, girth, knots: shape.knots });
-    this.name(ages);
   }
 
   /** Is this word of another language only a step on the way to one other word? The way up from the puzzle word doesn't count. */
@@ -586,6 +562,11 @@ export class TreeView {
       const [a, b] = [this.exit(from, from.aim, k), { x: item.aim.x, y: item.aim.y - this.top(item, k) }];
       return { item, from, a, b };
     });
+    // Between two words that are close to each other, a thick one would only be a blob.
+    for (const { item, a, b } of all) {
+      const most = Math.max(WIDTH.tip * this.girth, (STUB * (b.y - a.y)) / k);
+      for (const end of ['wide', 'thin']) item.aim[end] = Math.min(item.aim[end], most);
+    }
     // Where a branch is at some heights between its ends, as if it were a line that only ever goes down.
     const trace = (one, turn) => {
       const points = line(one.a, one.b, Math.min(turn, one.b.y));
@@ -641,39 +622,6 @@ export class TreeView {
   /** Where a branch leaves a word, which stands at `at`. */
   exit(from, at, k) { return { x: at.x, y: at.y + this.top(from, k) }; }
 
-  /** On a phone the name of an age stands at one side of its strip, as high up as it can, where the least is in its way. */
-  seat() {
-    const { free, bands, high, items, scale, tree } = this;
-    for (const band of bands) band.wide = Math.max(...[...band.text.children].map((line) => line.getComputedTextLength()));
-    if (free.margin) return;
-    const things = []; // [left, right, top, bottom, how much it would be in the way]
-    for (const { id, aim, as, half, reach, ghost, own, state } of items.values()) {
-      const [across, up] = [half * scale, reach * scale];
-      if (!ghost) things.push([aim.x - across, aim.x + across, aim.y - up, aim.y + up, state !== 'hidden' && as !== 'dot' ? 20 : own ? 10 : 3]);
-      const parent = items.get(tree.nodes[id].parent)?.aim;
-      if (!parent) continue;
-      things.push([Math.min(parent.x, aim.x), Math.max(parent.x, aim.x), parent.y, aim.bend, 1.5]); // the branch on its way across, and then
-      things.push([aim.x, aim.x, aim.bend, aim.y, 1]); // straight down
-    }
-    const { name } = free.size;
-    bands.forEach((band, i) => {
-      const wide = band.wide + 12;
-      const end = bands[i + 1]?.top ?? high;
-      let least = Infinity;
-      for (const over of [false, true]) {
-        const left = (over !== Boolean(tree.rules.rtl) ? free.side + free.across - wide : free.side) - free.l;
-        for (let drop = 0; drop === 0 || band.top + drop + name <= end; drop += 5) {
-          const top = band.top + drop;
-          const cost = things.reduce((sum, [a, b, c, d, weight]) => sum + (b > left && a < left + wide && d > top + 2 && c < top + name ? weight : 0), (over ? 0.5 : 0) + drop / 40);
-          if (cost < least) {
-            least = cost;
-            Object.assign(band, { over, drop });
-          }
-        }
-      }
-    });
-  }
-
   /** The camera at this scale, as near to a point as it can be without showing what lies beyond the edges. */
   bound({ x, y }, z = this.zoom) {
     const { free, high } = this;
@@ -690,17 +638,12 @@ export class TreeView {
   /** Put everything where it belongs, at once. */
   settle() {
     this.plan();
-    this.shed();
     for (const item of this.items.values()) Object.assign(item, item.aim);
-    this.edges = this.bands.map((band) => band.top);
-    this.waves = this.wind();
     this.camera = this.bound(this.items.get(this.focus).aim);
     this.drawn = this.scale;
     this.glides++;
     this.declutter();
     this.drape();
-    this.seat();
-    this.clear();
     this.draw();
   }
 
@@ -710,56 +653,22 @@ export class TreeView {
     const mine = ++this.glides;
     const MOVES = ['x', 'y', 'bend', 'wide', 'thin'];
     const before = new Map([...this.items].map(([id, item]) => [id, Object.fromEntries(MOVES.map((key) => [key, item[key]]))]));
-    const { bands: old = [], edges, waves, drawn } = this;
+    const { drawn } = this;
     this.plan();
     this.declutter();
     this.drape();
-    this.seat();
     const { scale } = this;
-    const winding = this.wind();
     const camera = this.bound(this.items.get(focus).aim);
-    this.clear(camera);
     const follow = this.follower(camera);
-    // An age that is new opens up between its neighbours, and one that nothing is left of closes between them.
-    const { bands } = this;
-    const all = [...bands, ...this.gone].sort((a, b) => a.age - b.age);
-    all.margin = bands.margin;
-    const flat = (from, y) => from.map(() => y);
-    const lines = all.map((band) => {
-      const is = bands.indexOf(band);
-      const was = old.findIndex(({ age }) => age === band.age);
-      const next = is < 0 ? bands.findIndex(({ age }) => age > band.age) : -1; // the one that takes its place
-      const before = was < 0 ? old.findIndex(({ age }) => age > band.age) : -1;
-      const under = this.free.H;
-      const to = is >= 0 ? { top: band.top, wave: winding[is - 1] } : next >= 0 ? { top: bands[next].top, wave: winding[next - 1] } : { top: under, wave: flat(waves[was - 1] ?? [], under) };
-      const from = was >= 0 ? { top: edges[was], wave: waves[was - 1] } : before >= 0 ? { top: edges[before], wave: waves[before - 1] } : { top: under, wave: flat(to.wave ?? [], under) };
-      if (is < 0) band.top = to.top;
-      return { from, to };
-    });
-    this.bands = all;
     await this.tween(calm.matches ? 0 : ms, easeInOut, (t) => {
       for (const [id, item] of this.items) {
         const from = before.get(id);
         for (const key of MOVES) item[key] = from?.[key] === undefined ? item.aim[key] : mix(from[key], item.aim[key], t);
       }
-      this.edges = lines.map(({ from, to }) => mix(from.top, to.top, t));
-      this.waves = lines.slice(1).map(({ from, to }) => (from.wave?.length === to.wave.length ? to.wave.map((y, p) => mix(from.wave[p], y, t)) : to.wave));
       this.drawn = mix(drawn, scale, t);
       follow(t);
       this.draw();
     }, () => this.dead || mine !== this.glides);
-    if (this.dead || mine !== this.glides || !this.gone.length) return;
-    this.shed();
-    this.bands = bands;
-    this.edges = bands.map(({ top }) => top);
-    this.waves = winding;
-    this.draw();
-  }
-
-  /** Take the ages off the drawing that nothing on it is from any more. */
-  shed() {
-    for (const { text, line } of this.gone) [text, line].forEach((el) => el?.remove());
-    this.gone = [];
   }
 
   /** Returns a function that takes the camera from here to `to`, unless the player is moving the tree. */
@@ -817,68 +726,6 @@ export class TreeView {
 
   // ---- The drawing ----
 
-  /** The names of the ages, with their years, and the lines between them. */
-  name(ages) {
-    const old = this.bands?.margin === this.free.margin ? this.bands : [];
-    const bands = ages.map((band) => {
-      const { text, line } = old.find(({ age }) => age === band.age) ?? {};
-      return { ...band, text, line };
-    });
-    bands.margin = this.free.margin;
-    this.bands = bands;
-    this.gone = old.filter(({ age }) => !ages.some((band) => band.age === age)); // until they have closed: see glide()
-    if (!old.length) {
-      this.names.replaceChildren();
-      this.seams.replaceChildren();
-    }
-    bands.forEach((band, i) => {
-      if (band.text) return;
-      band.text = make('text', { class: `age${this.free.margin ? '' : ' slim'}` }, this.names);
-      make('tspan', { class: 'age-name' }, band.text).textContent = band.name;
-      make('tspan', { class: 'age-years', x: 0, dy: this.free.margin ? 17 : 13 }, band.text).textContent = band.years;
-      if (!i) return;
-      band.text.style.animationDelay = `${i * 120}ms`;
-      band.line = make('path', { class: 'seam' }, this.seams);
-    });
-  }
-
-  /**
-   * For each line between two ages, how high it is at points across the page, from its left edge on: level under the
-   * words of the older age, and higher where there are none.
-   */
-  wind() {
-    const { bands, free, items, scale } = this;
-    const { step, soft, climb, clear } = WAVE;
-    const count = Math.ceil(innerWidth / step) + 2;
-    const from = -free.l - this.svg.getBoundingClientRect().left; // of the page, seen from the tree
-    let before = null;
-    return bands.slice(1).map(({ top }, i) => {
-      const rough = Array.from({ length: count }, (_, p) => {
-        const x = from + p * step;
-        const beyond = this.tree.rules.rtl ? -x : x - free.w; // how far past the tree, on the side where the names of the ages stand
-        let y = free.margin && beyond > 0 && beyond < free.margin + 40 ? top : top - climb;
-        for (const { aim, half, reach, ghost } of items.values()) {
-          if (!ghost && aim.y < top && Math.abs(aim.x - x) < half * scale + step * (soft + 1)) y = Math.max(y, aim.y + reach * scale + clear);
-        }
-        if (!free.margin && free.size.name) { // on a phone, the names of the ages above are in the strips themselves
-          for (const { over, drop, wide, top: high } of bands.slice(0, i + 1)) {
-            const right = Boolean(over) !== Boolean(this.tree.rules.rtl);
-            const [a, b] = right ? [free.w - wide, Infinity] : [-Infinity, wide + 8];
-            if (x > a - 4 * step && x < b + 4 * step) y = Math.max(y, high + drop + free.size.name);
-          }
-        }
-        return Math.min(y, top);
-      });
-      const smooth = (list, wide) => list.map((_, p) => {
-        const near = list.slice(Math.max(0, p - wide), p + wide + 1);
-        return near.reduce((a, b) => a + b, 0) / near.length;
-      });
-      const line = smooth(smooth(rough, soft - 2), 2).map((y, p) => Math.max(y, before ? before[p] + 24 : 0));
-      before = line;
-      return line;
-    });
-  }
-
   draw() {
     const { free, camera, items, tree } = this;
     const { z } = camera;
@@ -905,7 +752,6 @@ export class TreeView {
       item.line = line(a, b, clamp(Y(item.bend), Math.min(a.y + 10, b.y), Math.max(a.y, b.y)));
       this.grow(item);
     }
-    this.drawAges(Y);
   }
 
   /** Draw as much of a branch as has grown. */
@@ -918,68 +764,6 @@ export class TreeView {
     item.bough.style.display = there ? '' : 'none';
     if (!there) return;
     item.limb.setAttribute('d', limb(item.line, { wide: (wide + worn) * k, thin: (thin + worn) * k, from, to, k }));
-  }
-
-  /** Each age has a colour of its own behind the tree, the older the warmer. */
-  drawAges(Y) {
-    const { free, bands, edges, sky, waves } = this;
-    const { left, top: start } = this.svg.getBoundingClientRect();
-    const layers = [];
-    bands.forEach((band, i) => {
-      const { x, y, room, right } = this.spot(band, i ? Y(edges[i]) : 0, i + 1 < bands.length ? Y(edges[i + 1]) : free.H);
-      band.text.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-      band.text.setAttribute('text-anchor', right !== Boolean(this.tree.rules.rtl) ? 'end' : 'start');
-      band.text.classList.toggle('away', band.taken || !free.size.name || room < free.size.name - 1);
-      if (!i) return;
-      const points = waves[i - 1].map((at, p) => [p * WAVE.step - left, Y(at)]);
-      const d = points.map(([px, py], p) => {
-        if (!p) return `M${px.toFixed(1)} ${py.toFixed(1)}`;
-        const [qx, qy] = points[p - 1];
-        return `Q${qx.toFixed(1)} ${qy.toFixed(1)} ${mix(qx, px, 0.5).toFixed(1)} ${mix(qy, py, 0.5).toFixed(1)}`;
-      }).join('');
-      band.line.setAttribute('d', d);
-      layers.push([`var(--age-${band.age})`, d]);
-    });
-    if (!sky) return;
-    // Each layer lies on the ones before it, and reaches down to the bottom of the page.
-    sky.style.background = `var(--age-${bands[0].age})`;
-    const svg = sky.firstElementChild ?? sky.appendChild(make('svg', { width: '100%', height: '100%' }));
-    while (svg.childElementCount > layers.length) svg.lastChild.remove();
-    while (svg.childElementCount < layers.length) make('path', {}, svg);
-    const away = start - sky.getBoundingClientRect().top;
-    layers.forEach(([colour, d], i) => {
-      const path = svg.children[i];
-      path.setAttribute('transform', `translate(${left} ${away})`);
-      path.setAttribute('d', `${d}V3000H-${Math.ceil(left) + 10}Z`);
-      path.style.fill = colour;
-    });
-  }
-
-  /**
-   * Where the name of an age stands whose strip is between these two heights on the screen: the first of its two lines, how much
-   * room there is in the strip, and what the name takes up.
-   */
-  spot(band, top, bottom, z = this.camera.z) {
-    const { free } = this;
-    const [from, to] = [Math.max(top, free.t, this.over ?? 0), Math.min(bottom, free.t + free.h)]; // what's faded at the top is no room for a name
-    const edge = free.margin ? 20 : 8;
-    const y = free.margin ? (from + to) / 2 - 3 : Math.max(top + band.drop * z, this.over ?? 0) + 12;
-    const rtl = Boolean(this.tree.rules.rtl);
-    const right = free.margin ? !rtl : Boolean(band.over) !== rtl; // with a margin of their own they stand away from the panel
-    const x = right ? free.side + free.across - edge : free.side + edge;
-    return { x, y, room: to - from, right, box: [right ? x - band.wide : x, right ? x : x + band.wide, y - 10, y + free.size.name - 16] };
-  }
-
-  /** The name of an age steps aside where a word or a bud stands on it, once the camera is there. */
-  clear({ x, y, z } = this.camera) {
-    const { free, bands, items } = this;
-    const k = this.scale * Math.sqrt(z);
-    const [X, Y] = [(at) => free.l + free.w / 2 + (at - x) * z, (at) => free.t + free.h / 2 + (at - y) * z];
-    const things = [...items.values()].filter((item) => !item.ghost && (item.own || item.state !== 'hidden') && !item.g.classList.contains('tucked'));
-    bands.forEach((band, i) => {
-      const { box: [left, right, top, bottom] } = this.spot(band, i ? Y(band.top) : 0, i + 1 < bands.length ? Y(bands[i + 1].top) : free.H, z);
-      band.taken = things.some(({ aim, half, reach }) => X(aim.x) + half * k > left && X(aim.x) - half * k < right && Y(aim.y) + reach * k > top && Y(aim.y) - reach * k < bottom);
-    });
   }
 
   /** Call `step` every frame with 0 to 1. Ends early, without a last step, once `stale()` is true. */
@@ -1162,7 +946,7 @@ export class TreeView {
   // ---- After the round ----
 
   /**
-   * Let more of the tree grow, from the oldest age down to today's: as much of it as can be read in comfort. `row(n)` is called as each row of words is reached,
+   * Let more of the tree grow, from the root down: as much of it as can be read in comfort. `row(n)` is called as each row of words is reached,
    * with those of them that the player found. Words in `stay` are on it in any case.
    */
   async unveil({ row = () => {}, stay = [] } = {}, ms = UNVEIL) {
@@ -1570,7 +1354,6 @@ export class TreeView {
       if (!grab.moved || !this.beyond) return;
       this.camera = this.bound({ x: c.x - dx / c.z, y: c.y - dy / c.z }, c.z);
       hold();
-      this.clear();
       this.draw();
     }, { signal });
     const lift = (e) => {
@@ -1604,7 +1387,6 @@ export class TreeView {
     const [mx, my] = [left + free.l + free.w / 2, top + free.t + free.h / 2];
     this.camera = this.bound({ x: c.x + (from.x - mx) / c.z - (to.x - mx) / z, y: c.y + (from.y - my) / c.z - (to.y - my) / z }, z);
     this.declutter();
-    this.clear();
     this.draw();
   }
 }

@@ -83,16 +83,18 @@ own, so your real ones stay as they are. "Real day", or reloading the page, goes
 - **A wrong guess shakes the tree**, and a leaf breaks off, turns to gold as it sways down, and comes to rest as a new
   clue. If there's none left to give, it flutters down across the page as a real one would: `public/js/flight.js` works out how the air
   carries it. If the device is set to reduce motion, nothing shakes or falls.
-- **Every word stands in its own age**, the oldest at the top: before writing, the ancient world, the Middle Ages, the age of sail, modern times.
-  The ages lie behind the tree like layers of earth: the edge of each winds between the words, so it's plain which one a word is from.
-  Their years stand beside their names, and under each English word stands the year or the century it's first known from. Dictionaries
+- **The tree has the page.** The root is at the top, and every word one row below the one it came from, as large as there's room for. Nothing is
+  drawn between the words but the branches. Under each English word stands the year or the century it's first known from. Dictionaries
   differ on many of those, so they're a good idea of a word's age and no more.
-- **The panel stands where reading starts:** left of the tree in languages written from left to right, and right of it in the others. The names
-  of the ages are on the far side. From the top: the word, the box to guess in, **Give up** under the Guess button, the clues, what has
-  been found, on shelves by how rare it is, and the card of one find. That's the latest, until another word is pressed, on its shelf or on
-  the tree. On a phone the panel is below the tree, in the same order.
+- **The panel stands where reading starts:** left of the tree in languages written from left to right, and right of it in the others.
+  From the top: the word, the box to guess in, **Give up** under the Guess button, the clues, what has been found, on shelves by how rare it
+  is, and the card of one find. That's the latest, until another word is pressed, on its shelf or on the tree.
+- **On a phone** the panel is below the tree, with **Give up** beside the word, away from the thumb. With the keyboard up there's no room for
+  both, so the tree makes way: the box stays right above the keyboard, and the rest is for reading, with the word, its old forms and the leaves
+  that are left in two lines at the top. When the light goes to a find, all of that gives way to the tree, and the box stays where it is.
+  Pressing the old forms puts the keyboard away. After a round the card is short until **More** is pressed, so that the words under it can be seen.
 - **The tree has one color.** Where in the world a word comes from is told by the map.
-- **The map lies behind the tree, a little out of focus.** From the start of a round it's faintly colored, in a red that nothing on
+- **The map lies behind the tree, faint and a little out of focus.** From the start of a round it's faintly colored, in a red that nothing on
   the tree has, where the words of the whole family come from. That's a clue, without any names.
 - **On a find the panel fades away**, and the map moves into the space it leaves, comes closer into focus and lights up as the branch
   grows. Then the panel is back, with the word's story. A key, or a press where the panel stood, brings it back at once, and with reduced
@@ -104,8 +106,8 @@ own, so your real ones stay as they are. "Real day", or reloading the page, goes
   next. The warmth it leaves behind stays, so that at the end the whole way the word came is traced on the map, and the night lasts a
   moment longer for it. The names of the languages go with the wave while the panel is away. The same light goes when a word is
   pressed after the round.
-- **Foreign words are written as they sound**: *okw-* for *h₃ekʷ-, *autopsia* for αὐτοψία. The real spelling stands beside it where
-  there's room, and on the word's card. You can hear a relative without knowing any Greek.
+- **Foreign words are written as they sound**: *okw-* for *h₃ekʷ-, *autopsia* for αὐτοψία. The real spelling is on the word's
+  card. You can hear a relative without knowing any Greek.
 - **Two fingers enlarge the tree** on a touch screen, up to four times. The mouse wheel does it on a computer.
 
 ### The day
@@ -132,8 +134,8 @@ The rules are the same, with its own words, scores and rarities. What differs is
   spelling (כוחל, כחל). A common word that only looks like one of those gets a plain no.
 - A Hebrew root branches all at once, so its trees are broad rather than tall. A word earns its points in full from four steps on
   instead of six, and a hidden gem starts at 150 points.
-- For most Hebrew words nobody can name a year, only the first books that have them. So the ages are those of the Bible, of the Mishnah and
-  the Talmud, the Middle Ages and modern times, and only a modern word has its year under it.
+- For most Hebrew words nobody can name a year, only the first books that have them. So what stands under a word is the
+  Bible, the Mishnah and the Talmud, the Middle Ages or modern times, and only a modern word has its year.
 - Words in other alphabets have their sound beside them in Hebrew letters.
 - The page is laid out from right to left, and so is the tree. Every foreign word inside a Hebrew line
   is fenced off with invisible marks (`isolate`), so that it reads from left to right without moving the
@@ -265,7 +267,7 @@ other service, account or key.
 | `public/js/view.js` | Draws and animates the tree |
 | `public/js/bough.js` | The shape of a branch |
 | `public/js/prune.js` | Which words stand on the tree after a round, and which make room for another |
-| `public/js/ages.js` | Works out how old each word is, and which strip of the drawing it stands in |
+| `public/js/ages.js` | Works out how old each word is, and which row of the drawing it stands in |
 | `public/js/ground.js`, `atlas.js`, `land.js` | The map behind the tree, with the heat of the places the words come from. The outlines were made with `tools/build_map.mjs` |
 | `public/js/leaves.js` | The player's five leaves, and which of the two they grow on today |
 | `public/js/radish.js`, `owls.js` | The radish of odd days, and the nest of owls of even ones |

@@ -43,7 +43,7 @@
 <!-- All the text is in js/en/text.js and js/he/text.js, under the names given here. -->
 <body data-screen="intro">
 
-<!-- Behind everything: the colours of the ages. -->
+<!-- Behind everything: a sky, warm at the root of the tree and clear at the foot of it. -->
 <div id="sky"></div>
 <!-- Then the map of where the words come from, a little out of focus: see ground.js. -->
 <div id="map" aria-hidden="true"><div id="world"></div></div>
@@ -54,6 +54,10 @@
     <span class="name" data-text="name"></span>
   </button>
   <ol id="pips" data-label="pips"></ol>
+  <div id="language" class="switch" role="group" dir="ltr" aria-label="Language / שפה">
+    <button type="button" lang="en">English</button>
+    <button type="button" lang="he" dir="rtl">עברית</button>
+  </div>
   <p class="score"><span id="score">0</span> <span class="unit" data-text="unit"></span></p>
   <button id="theme" type="button" data-label="dark">
     <svg class="moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7Z"/></svg>
@@ -70,18 +74,15 @@
   <div id="room"></div>
 
   <section id="intro" class="dock">
-    <h1><span data-text="name"></span><small data-text="motto"></small></h1>
+    <!-- The name of the game is the last word of the tree beside it. -->
+    <h1 data-text="motto"></h1>
     <p class="lead" data-text="lead"></p>
-    <div id="language" class="switch" role="group" dir="ltr" aria-label="Language / שפה">
-      <button type="button" lang="en">English</button>
-      <button type="button" lang="he" dir="rtl">עברית</button>
-    </div>
     <div class="begin">
       <button id="start" class="main" type="button"></button>
       <button id="how" class="quiet" type="button" data-text="how"></button>
       <button id="all" class="quiet" type="button" data-text="days"></button>
     </div>
-    <p id="news" class="fine"></p>
+    <p id="news" class="fine" hidden></p>
   </section>
 
   <section id="learn" class="dock" hidden>
@@ -94,6 +95,9 @@
   <section id="play" class="side" hidden>
     <div id="task">
       <h2><span data-text="relatives"></span> <b id="prompt"></b></h2>
+      <!-- For a phone with its keyboard up, when the tree is out of sight: how many leaves are left, and the old forms on the tree. -->
+      <p id="left"><svg viewBox="-3 -10 26 20" width="22" height="17" aria-hidden="true"><path d="M0 0C4-7 12-8.4 19 0C12 8.4 4 7 0 0Z"/></svg><b></b></p>
+      <button id="forms" type="button"></button>
     </div>
     <!-- The leaves are the wrong guesses the player has left, so they grow on the box the guesses go into: on a radish, or beside a nest. -->
     <div id="desk">
@@ -133,6 +137,7 @@
       <article id="card" aria-live="polite">
         <div id="card-top"><p id="card-lang"></p><button id="why" type="button" hidden></button></div>
         <h2 id="card-word" tabindex="-1"></h2>
+        <button id="more" type="button" data-text="more"></button>
         <p id="card-gloss"></p>
         <p id="card-text"></p>
         <ol id="trail" data-label="trail"></ol>

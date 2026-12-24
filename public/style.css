@@ -18,7 +18,7 @@
   --press: #21504a; /* a dark button under the pointer */
   --gem: #94681c;
   --bar: #8fb4b8;
-  /* The ages of the world, the oldest first: from old parchment to clear sky */
+  /* The page behind the tree, from the root down: from old parchment to clear sky */
   --age-0: #e4d3ab; --age-1: #eae1c4; --age-2: #dde5cf; --age-3: #cfe2dd; --age-4: #c9e0ea;
   --bough: #4d6f65; /* the tree, */
   --twig: #a9bab8; /* and a branch that nobody has been along */
@@ -42,7 +42,7 @@
   --tight: -.02em; /* between the letters of a title */
   color-scheme: light;
 }
-/* Dark: a clear night, from the deep violet of the oldest age to blue. Soft on soft, so that nothing glares in a dark room. */
+/* Dark: a clear night, from deep violet at the root to blue. Soft on soft, so that nothing glares in a dark room. */
 :root[data-theme='dark'] {
   --sky: #101d2e; --cloud: #1d2f45; --ink: #f3f6f8; --soft: #bdcdd9; --line: #3d556e;
   --age-0: #35305a; --age-1: #29315a; --age-2: #1f3152; --age-3: #172a45; --age-4: #101d2e;
@@ -166,7 +166,6 @@ header > * { grid-row: 1; }
 .score { text-align: end; font-variant-numeric: lining-nums tabular-nums; }
 #score { font-weight: 700; font-size: 22px; }
 .unit { color: var(--soft); }
-[data-screen='intro'] header > :not(#theme, #sound),
 :is([data-screen='results'], [data-screen='learn'], [data-screen='days']) header > :is(#pips, .score) { visibility: hidden; }
 
 /* ---- Layout ---- */
@@ -190,10 +189,11 @@ body { --beside: clamp(372px, 32vw, 452px); }
 
 /* ---- The page behind the tree, the map, and the tree ---- */
 
-#sky { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; direction: ltr; pointer-events: none; }
-/* The map lies between the ages and the tree, and is never quite in focus. At night `near` fades in over `far`: see ground.js. */
+#sky { position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--age-0), var(--age-1) 22%, var(--age-2) 45%, var(--age-3) 70%, var(--age-4)); pointer-events: none; }
+/* The map lies between the sky and the tree, and is never quite in focus. It's faint until the light sets out, so that nothing competes with the words. At night `near` fades in over `far`: see ground.js. */
 #map { position: fixed; inset: 0; z-index: -1; overflow: hidden; direction: ltr; pointer-events: none; opacity: 0; transition: opacity .8s; }
-:is([data-screen='play'], [data-screen='summary']) #map { opacity: 1; }
+:is([data-screen='play'], [data-screen='summary']) #map { opacity: .5; }
+:is([data-dusk], [data-away]) body:is([data-screen='play'], [data-screen='summary']) #map { opacity: 1; }
 #world { position: absolute; top: 0; left: 0; transform-origin: 0 0; transition: transform 1.2s cubic-bezier(.6, 0, .3, 1); }
 #world svg { position: absolute; transition: opacity 1.2s; }
 /* It thins out towards its edges, where the drawing ends. */
@@ -219,23 +219,13 @@ html:not([data-dusk]) #world :is(.near, .light), [data-dusk] #world .far { opaci
 #panel { display: flex; flex-direction: column; }
 #panel > * { flex: none; }
 
-.age { direction: ltr; fill: var(--soft); font: 500 14px var(--ui); animation: seen .8s backwards; transition: opacity .3s; pointer-events: none; }
-[dir='rtl'] .age { direction: rtl; }
-.age-name { font-weight: 700; }
-.age-years { font-size: 13px; }
-.age.slim, .age.slim .age-years { font-size: 11.5px; }
-.age.away { opacity: 0; }
-/* Where two ages meet */
-.seam { fill: none; stroke: color-mix(in srgb, var(--soft) 55%, transparent); stroke-width: 1.5; }
-@keyframes seen { from { opacity: 0; } }
-
 .bough { fill: var(--bough); transition: opacity .4s, fill .6s; }
 .limb { stroke: none; }
 [data-dusk] .bough.lit { fill: var(--light); }
 [data-dusk] .lit .limb { stroke: color-mix(in srgb, var(--light) 22%, transparent); stroke-width: 11px; paint-order: stroke; stroke-linejoin: round; }
 .bough.pale { fill: var(--twig); }
 
-.word, .under, .age { paint-order: stroke; stroke: var(--halo); stroke-width: 3.5px; stroke-linejoin: round; }
+.word, .under { paint-order: stroke; stroke: var(--halo); stroke-width: 3.5px; stroke-linejoin: round; }
 :is(.start, .found) :is(.word, .under) { stroke: none; }
 .word { font-family: var(--words); text-anchor: middle; fill: var(--ink); }
 .under { font: 700 13px var(--ui); text-anchor: middle; fill: var(--soft); }
@@ -291,37 +281,46 @@ html:not([data-dusk]) #world :is(.near, .light), [data-dusk] #world .far { opaci
 
 /* ---- Title ---- */
 
-#intro { text-align: center; padding: 14px 24px 40px; }
-#intro h1 { font: 700 clamp(50px, 11vw, 84px)/1 var(--words); letter-spacing: var(--tight); }
-#intro h1 small { display: block; margin-top: 10px; color: var(--soft); font: 500 clamp(20px, 3.4vw, 26px)/1.25 var(--words); letter-spacing: 0; }
-#intro h1 small:empty { display: none; }
-.lead { max-width: 31em; margin: 14px auto 22px; font-size: 20px; text-wrap: balance; }
+/* The tree has the page, and its last word is the name of the game. What there is to say stands beside it, where the panel will be. */
+#intro h1 { font: 700 clamp(30px, 3.1vw, 46px)/1.16 var(--words); letter-spacing: var(--tight); text-wrap: balance; }
+.lead { max-width: 24em; margin: 16px 0 26px; font-size: 21px; text-wrap: pretty; }
 .fine { text-wrap: balance; margin-top: 14px; color: var(--soft); font-size: 16px; }
-.switch { display: flex; justify-content: center; gap: 4px; width: fit-content; margin: 0 auto 16px; padding: 3px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--line); }
-.switch button { min-width: 92px; padding: 5px 16px 6px; border-radius: 99px; color: var(--soft); font: 500 17px/1.3 'Alegreya Sans', Assistant, sans-serif; }
+.begin { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+#intro .fine { margin-top: 24px; }
+#language { grid-column: 1; justify-self: start; }
+body:not([data-screen='intro']) #language { display: none; }
+[data-screen='intro'] header > :is(#home, #pips, .score) { display: none; }
+.switch { display: flex; gap: 4px; padding: 3px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--line); }
+.switch button { min-width: 84px; padding: 5px 14px 6px; border-radius: 99px; color: var(--soft); font: 500 17px/1.3 'Alegreya Sans', Assistant, sans-serif; }
 .switch button:hover { color: var(--ink); }
 .switch [aria-pressed='true'] { background: var(--cloud); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-weight: 700; }
-.begin { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 22px; }
+@media (min-width: 861px), (min-width: 600px) and (max-height: 560px) {
+  :is([data-screen='intro'], [data-screen='learn']) main { display: grid; grid-template: minmax(0, 1fr) / minmax(340px, 42%) minmax(0, 1fr); }
+  .dock { grid-area: 1 / 1; place-self: center end; max-width: 580px; max-height: 100%; overflow-y: auto; padding: 0 24px 24px; padding-inline-start: max(24px, 4.5vw); }
+  #room { margin-bottom: 22px; }
+  [data-screen='learn'] main:has(#tips:not([hidden])) .dock { grid-area: 1 / 1 / 2 / 3; place-self: center; max-width: 1080px; }
+  [data-screen='learn'] main #tips { grid-template-columns: 1fr 1fr; max-width: none; }
+}
 
 /* ---- How to play ---- */
 
-#learn { text-align: center; padding-bottom: 36px; }
-#lesson { max-width: 32em; margin: 0 auto; padding: 10px 0 18px; font-size: 20px; text-wrap: pretty; }
+#lesson { max-width: 32em; padding: 10px 0 18px; font-size: 21px; text-wrap: pretty; }
 :is(#lesson, #news, #tips) b { font: 700 1.08em/1 var(--words); }
-.choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.choices { display: flex; flex-wrap: wrap; gap: 10px; }
 .choices button { padding: 8px 22px 10px; border-radius: 99px; background: var(--cloud); box-shadow: inset 0 0 0 1.5px var(--light); font: 700 22px/1.3 var(--words); }
 .choices button:hover { box-shadow: inset 0 0 0 2px var(--ink); }
 .choices button:disabled { opacity: .45; box-shadow: inset 0 0 0 1.5px var(--line); text-decoration: line-through; cursor: default; }
 .choices .right:disabled { opacity: 1; background: var(--ink); box-shadow: none; color: var(--cloud); text-decoration: none; }
-#tips { display: grid; gap: 9px; max-width: 33em; margin: 0 auto 20px; padding: 0; list-style: none; text-align: start; }
-main:has(#tips:not([hidden])) #stage { opacity: 0; } /* there's no room for both */
-main:has(#tips:not([hidden])) #room { flex: 0 0 0; min-height: 0; }
-main:has(#tips:not([hidden])) #learn { margin-block: auto; }
+#tips { display: grid; gap: 9px; max-width: 33em; margin: 0 0 20px; padding: 0; list-style: none; text-align: start; }
+[data-screen='learn'] main:has(#tips:not([hidden])) #stage { opacity: 0; } /* there's no room for both */
+[data-screen='learn'] main:has(#tips:not([hidden])) #room { flex: 0 0 0; min-height: 0; }
+[data-screen='learn'] main:has(#tips:not([hidden])) #learn { margin-block: auto; }
 #tips li { padding: 9px 16px 10px; border-radius: 10px; background: var(--cloud); line-height: 1.32; }
 
 /* ---- A round: the word, the leaves and the places to fill ---- */
 
 #task { padding: 16px 22px 4px; }
+:is(#left, #forms) { display: none; } /* see .typing */
 #task h2 { color: var(--soft); font: 500 17px/1.25 var(--ui); }
 #task h2 b { display: block; color: var(--ink); font: 700 clamp(32px, 3vw, 42px)/1.14 var(--words); letter-spacing: calc(var(--tight) / 2); overflow-wrap: anywhere; }
 /* What the leaves grow on stands on the upper edge of the box for guesses: see leaves.js */
@@ -410,7 +409,6 @@ main:has(#tips:not([hidden])) #learn { margin-block: auto; }
 #last { padding: 12px 8px 16px; animation: arrive .7s; }
 #last-ask { margin-bottom: 12px; font-size: 19px; text-wrap: pretty; }
 #last-ask:focus { outline: none; }
-#last .choices { justify-content: start; }
 
 /* The latest find is at the top, right under the word, then the clues, and the box to type in at the bottom, where nothing moves it. */
 /* Giving up stands under the button for guessing and is just as large, in the red of a wrong guess */
@@ -506,6 +504,7 @@ main:has(#tips:not([hidden])) #learn { margin-block: auto; }
 #why:hover { color: var(--ink); }
 #card-word { font: 700 clamp(30px, 2.9vw, 40px)/1.14 var(--words); letter-spacing: calc(var(--tight) / 2); overflow-wrap: anywhere; }
 #card-gloss { font: var(--slant) 20px/1.35 var(--words); color: var(--soft); }
+#more { display: none; }
 #card-text { margin-top: 10px; font: 19px/1.46 var(--words); text-wrap: pretty; }
 :is(#card-gloss, #card-text):empty { display: none; }
 #trail { display: flex; flex-wrap: wrap; gap: 2px 0; margin-top: 14px; padding: 11px 0 0; border-top: 1px solid var(--line); list-style: none; line-height: 1.35; }
@@ -629,28 +628,38 @@ main:has(#tips:not([hidden])) #learn { margin-block: auto; }
   .note .text { margin-top: 5px; font-size: 16.5px; line-height: 1.36; }
 }
 
-@media (max-width: 860px) {
-  /* The panel is below the tree, and what the player types into is at the bottom of it, above the keyboard. */
+/* Where there's little height, the card is short until they ask for more, so that the words under it can be seen. */
+@media (max-width: 860px), (max-height: 800px) {
+  #card { position: relative; }
+  #card:not(.full) :is(#trail, .foot, #card-lang) { display: none; }
+  #card:not(.full) #card-top { float: inline-end; margin-inline-start: 14px; }
+  #card:not(.full) #why { max-width: none; }
+  #card:not(.full) #more { display: block; position: relative; float: inline-end; height: 25px; margin-inline-start: 14px; color: var(--soft); font: 700 16px/25px var(--ui); text-decoration: underline; text-underline-offset: 3px; }
+  #more::after { content: ''; position: absolute; inset: -6px -14px -12px; } /* a larger place to press */
+}
+
+/* On a phone or a tablet held upright, the panel is below the tree */
+@media (max-width: 860px) and (min-height: 561px), (max-width: 599px) {
   :is([data-screen='play'], [data-screen='summary']) main { display: flex; }
-  .side { flex: none; height: 58%; margin: 0; border-radius: 20px 20px 0 0; background: color-mix(in srgb, var(--cloud) 74%, var(--sky)); }
+  .side { flex: none; height: 52%; margin: 0; border-radius: 20px 20px 0 0; background: color-mix(in srgb, var(--cloud) 74%, var(--sky)); }
+  [data-screen='summary'] .side { height: 48%; } /* by now there's nothing to type */
   #panel { padding: 0 16px 14px; }
   /* There's less height here, so the clues, the finds and the card scroll as one. */
   #feed { overflow-y: auto; overscroll-behavior: contain; }
   #held, #notes { flex: none; max-height: none; overflow: visible; }
   #notes { padding: 8px 12px 12px; }
-  [data-screen='summary'] .side { height: 48%; } /* by now there's nothing to type, and all of the tree to see */
   #whole { position: absolute; inset-inline: 0; bottom: 48%; width: fit-content; margin: 0 auto 10px; padding: 6px 15px 7px; font-size: 16px; }
 
-  #task { padding: 9px 16px 2px; }
-  #task h2 { font-size: 14px; line-height: 1.15; }
-  #task h2 b { font-size: 26px; }
-  #desk { margin: 2px 12px 0; }
-  #skip { margin-block-start: 6px; }
-  #branch { height: 54px; padding-bottom: 5px; }
-  #leaves { --tall: 58; }
+  /* Giving up is up beside the word, far from the thumb, and quiet. */
+  #task { display: flex; align-items: center; min-height: 46px; padding: 5px 16px 0; padding-inline-end: 110px; }
+  #task h2 { font-size: 16px; line-height: 1.15; }
+  #task h2 b { display: inline; margin-inline-start: 3px; font-size: 25px; }
+  #desk { position: static; margin: 0 12px; }
+  .side #skip { position: absolute; top: 5px; inset-inline-end: 8px; min-width: 0; min-height: 44px; margin: 0; padding: 4px 10px; background: none; color: var(--fine); text-decoration: underline; text-underline-offset: 4px; }
+  #branch { height: 50px; padding-bottom: 5px; }
+  #leaves { --tall: 54; }
   #form { gap: 8px; padding-block: 5px; padding-inline: 14px 5px; }
-  :is(#form .main, #skip) { min-width: 100px; padding-inline: 18px; }
-  #skip { margin-inline-end: 5px; }
+  #form .main { min-width: 92px; padding-inline: 16px; }
   #last { padding: 12px 4px 4px; }
   #last-ask { font-size: 18px; }
   .choices button { padding: 7px 18px 9px; font-size: 20px; }
@@ -666,9 +675,13 @@ main:has(#tips:not([hidden])) #learn { margin-block: auto; }
   #clue-list { gap: 7px; font-size: 19px; line-height: 1.32; }
 
   #panel { padding-top: 13px; }
-  #card { padding: 14px 16px 12px; }
-  #card-text { font-size: 19px; }
-  #onward { padding: 8px 16px 14px; }
+  #card { padding: 10px 16px 12px; }
+  #card-word { font-size: 28px; }
+  #card-gloss { font-size: 18px; }
+  #card-text { margin-top: 4px; font-size: 19px; line-height: 1.38; }
+  #card:not(.full) #card-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  #tiers { margin-top: 10px; }
+  #onward { padding: 8px 16px 12px; }
 }
 @media (max-width: 600px) {
   header { gap: 12px; padding: 8px 16px; grid-template-columns: auto auto 1fr auto auto; }
@@ -677,8 +690,12 @@ main:has(#tips:not([hidden])) #learn { margin-block: auto; }
   :is(#theme, #sound) { margin-inline-end: -8px; }
   .dock { padding: 0 16px 16px; }
   #playtest { inset-block: 56px auto; }
-  #intro { padding-bottom: 28px; }
-  .lead { font-size: 18px; }
+  #intro { padding: 10px 16px 14px; }
+  #intro h1 { font-size: 27px; }
+  .lead { margin: 8px 0 16px; font-size: 19px; }
+  #start { flex-basis: 100%; }
+  .begin { justify-content: space-between; }
+  .begin .quiet { min-height: 44px; }
   #learn { padding-bottom: 20px; }
   #lesson { padding: 6px 0 14px; font-size: 19px; }
   #tips { gap: 6px; margin-bottom: 14px; font-size: 17px; }
@@ -690,9 +707,8 @@ main:has(#tips:not([hidden])) #learn { margin-block: auto; }
 }
 /* `low` is set in main.js. :where() leaves the weight of these rules as it is. */
 :where(.low) {
-  /* A phone with its keyboard up: the latest guess, the clues and the older guesses scroll as one, so that a card can be read to its end */
+  /* A low window, or a phone on its side */
   header { padding-block: 2px; }
-  @media (max-width: 860px) { .side { height: 61%; } }
   .dock { padding-bottom: 6px; }
   #task { padding-block: 5px 0; }
   #task h2 > span { display: none; }
@@ -712,8 +728,42 @@ main:has(#tips:not([hidden])) #learn { margin-block: auto; }
   #clues { padding-block: 6px 8px; }
   #clues h3 { display: none; }
   #playtest { display: none; }
-  #intro h1 { font-size: 44px; }
-  .lead { margin: 6px auto 12px; }
+  #intro h1 { font-size: 26px; }
+  .lead { margin: 6px 0 12px; }
+}
+/* A phone with its keyboard up. The box is pinned above the keyboard, and all the rest is for reading: the word and its old forms in two
+   lines, then the latest reply and the clues, or the latest card. When the light goes to a find, all of that makes way for the tree,
+   which is there behind it, while the box stays where it is: see stepAside() in main.js. `typing` is set there too. */
+.typing {
+  [data-screen='play'] { --box: 60px; }
+  [data-screen='play'] header { display: none; }
+  [data-screen='play'] #room { grid-area: auto; position: absolute; inset: 0 0 var(--box); }
+  #play:not([hidden]) { grid-area: auto; margin: 0; position: absolute; inset: 0; z-index: 1; display: grid; height: auto; grid-template: auto auto minmax(0, 1fr) var(--box) / auto minmax(0, 1fr); border-radius: 0; background: color-mix(in srgb, var(--cloud) 80%, var(--sky)); transition: background .45s; }
+  #desk, #branch { display: contents; }
+  #task { grid-area: 1 / 1 / 2 / 3; flex-wrap: wrap; gap: 0 14px; min-height: 0; padding: 0 14px 5px; border-bottom: 1px solid var(--line); }
+  #task h2 { flex: 1; min-height: 44px; font-size: 25px; line-height: 44px; }
+  #task h2 b { margin: 0; }
+  #left { display: flex; align-items: center; gap: 4px; margin-inline-end: 86px; font-size: 19px; }
+  #left svg { fill: var(--leaf); }
+  #left.few svg { fill: var(--light); }
+  #forms:not([hidden]) { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 0 16px; max-height: 50px; overflow: hidden; text-align: start; font: 18px/25px var(--words); }
+  #forms b { font-weight: 400; }
+  #forms i { color: var(--soft); font-style: var(--slant); }
+  .side #skip { position: absolute; top: 0; inset-inline-end: 4px; min-width: 0; min-height: 44px; margin: 0; padding: 4px 10px; background: none; color: var(--fine); text-decoration: underline; text-underline-offset: 4px; }
+  #status { grid-area: 2 / 1 / 3 / 3; padding: 7px 14px 0; font-size: 18px; }
+  #feed { grid-area: 3 / 1 / 4 / 3; padding-bottom: 8px; }
+  #trade { grid-area: 4 / 1; align-self: center; min-height: 48px; margin-inline-start: 8px; padding-inline: 10px 12px; border-radius: 12px; }
+  #form { grid-area: 4 / 2; align-self: center; margin-inline: 8px; }
+  #trade[hidden] ~ #leaves, #leaves { position: absolute; inset: 0 auto auto; inset-inline-end: 86px; width: 60px; height: 44px; visibility: hidden; } /* a leaf that falls still comes from up there */
+  #clues, #finds { margin-inline: 8px; }
+  #clue-list { font-size: 20px; }
+  #notes { padding-inline: 8px; }
+  .note .text { font-size: 20px; }
+  #desk.no #form { animation: no .3s; }
+  #world .names { opacity: 0; } /* the tree is all over the map here */
+  &[data-away] #play { opacity: 1; background: transparent; pointer-events: auto; }
+  &[data-away] #play > :is(#task, #status, #feed), &[data-away] #skip { opacity: 0; }
+  #play > :is(#task, #status, #feed), #skip { transition: opacity .45s; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

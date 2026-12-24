@@ -9,7 +9,7 @@ import {
 } from './game.js';
 import { judge } from './judge.js';
 import { lastChance } from './chance.js';
-import { dateOf } from './ages.js';
+import { dateOf, generations } from './ages.js';
 import { TreeView, make } from './view.js';
 import { Ground } from './ground.js';
 import { kindOn } from './leaves.js';
@@ -31,6 +31,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const OPENING = 0.8; // how long the light takes to come down to the puzzle word at the start of a round, next to a find
 const LINGER = 1200; // and how long the night stays once it has arrived, to look at the way it took, on the tree and on the map
+const touch = matchMedia('(pointer: coarse)').matches; // no keyboard until they ask for it
 const HURRY = 2.5; // how much faster everything goes while another guess is waiting its turn
 
 // Playtest extras switch on only when the game runs on this computer (npm run dev), never on the public site.
@@ -114,10 +115,6 @@ function show(screen) {
   dusk(false, 0);
   const bare = ['results', 'days'].includes(screen); // a page to scroll through, with no tree on it
   for (const id of ['stage', 'room']) $(id).style.display = bare ? 'none' : '';
-  if (bare) {
-    $('sky').style.background = '';
-    $('sky').replaceChildren();
-  }
   $('whole').hidden = true;
   map?.clear();
 }
@@ -189,7 +186,7 @@ function rankAt(tree, id) {
 /** A new drawing of a tree, in place of the one before. */
 function draw(tree, options = {}) {
   view?.destroy();
-  view = new TreeView($('stage'), tree, { room: $('room'), sky: $('sky'), rank: (id) => rankAt(tree, id), ...options });
+  view = new TreeView($('stage'), tree, { room: $('room'), rank: (id) => rankAt(tree, id), ...options });
   $('stage').setAttribute('aria-label', T.treeOf(tree.word));
 }
 
@@ -294,27 +291,22 @@ function crowdFor(day) {
   return crowds.get(address);
 }
 
-/** The line under the title. New players get a rule there, the others the rarest thing anyone found yesterday. */
+/** The line under the title: the rarest thing anyone found yesterday, for whoever has played before. */
 async function drawNews() {
   const line = $('news');
+  line.hidden = true;
   const day = thisDay() - 1;
   const best = recall(PLAYED);
   const code = lang;
-  if (!Object.keys(best).length || day < 1) {
-    line.textContent = T.page.fine;
-    return;
-  }
-  line.textContent = '\u00a0'; // keeps its place
+  if (!Object.keys(best).length || day < 1) return;
   const address = `/api/rarest?lang=${lang}&day=${day}`;
   if (!rarest.has(address)) rarest.set(address, fetch(address).then((r) => (r.ok ? r.json() : null)).catch(() => null));
   const find = await Promise.race([rarest.get(address), wait(1500)]);
   if (code !== lang) return;
   const tree = find && TREES.find((t) => t.word === find.word);
   const node = tree?.nodes.find((n) => nodeKey(n) === find.node);
-  if (!node) {
-    line.textContent = T.page.fine;
-    return;
-  }
+  if (!node) return;
+  line.hidden = false;
   const facts = { word: bold(node.form), start: tree.word, place: treesFor(day, TREES).indexOf(tree), players: find.players, among: find.among };
   const played = best[tree.word];
   if (played) {
@@ -412,7 +404,7 @@ function startRound() {
   drawMap(tree);
   $('prompt').textContent = tree.word;
   $('guess').value = '';
-  $('notes').scrollTop = $('feed').scrollTop = 0;
+  turnTo('clues');
   $('clue-list').replaceChildren();
   read = null;
   $('reply').replaceChildren();
@@ -441,7 +433,8 @@ function askWord() {
   $('form').hidden = false;
   $('last').hidden = true;
   $('skip').hidden = false;
-  $('guess').focus({ preventScroll: true });
+  // On a phone the keyboard would hide the tree before anyone has seen it. It comes up when they want it.
+  if (!touch) $('guess').focus({ preventScroll: true });
 }
 
 /** One line above the input that comes and goes: what doesn't count, and what the player typed. */
@@ -467,8 +460,27 @@ function drawLeaves(moving = false, clue = null) {
     ...(beside ? { lift: Math.max(0, from.y - innerHeight * 0.3), floor: innerHeight - 9 - 7 * Math.random(), stay: true } : { lift: from.y - room.top - 20, floor: panel.top + panel.height * 0.55, wide: 0.6 }),
   }));
   $('leaves').setAttribute('aria-label', T.leaves(leaves));
+  $('left').lastChild.textContent = T.number(leaves);
+  $('left').classList.toggle('few', leaves === 1);
   drawWaiting();
 }
+
+/** The old forms on the tree so far, for whoever is typing on a phone and can't see it: first those of the word itself, from the root on. Pressing them puts the keyboard away. */
+function drawForms() {
+  const tree = game.trees[game.round];
+  const { shown } = game.now;
+  const rows = generations(tree, whole(tree));
+  const old = [...rows].filter(([id]) => {
+    const n = tree.nodes[id];
+    return shown.has(id) && !n.ghost && n.lang !== RULES.language;
+  }).sort(([a, i], [b, k]) => tree.trunk.includes(b) - tree.trunk.includes(a) || i - k).map(([id]) => tree.nodes[id]);
+  $('forms').hidden = !old.length;
+  $('forms').replaceChildren(...[...new Map(old.map((n) => [face(n, tree), n])).values()].map((n, i) => {
+    const gloss = i ? '' : translation(tree, n, shown);
+    return el('span', '', el('b', '', tidy(face(n, tree))), ...(gloss ? [' ', el('i', '', quoted(gloss))] : []));
+  }));
+}
+$('forms').addEventListener('click', () => $('guess').blur());
 
 /** The leaf has come down on its clue. */
 function reveal(clue) {
@@ -518,10 +530,16 @@ function showCard(guess) {
   note.classList.toggle('open', Boolean(note.querySelector('.gap')));
   $('reply').replaceChildren(note);
   for (const button of $('finds').querySelectorAll('button')) button.setAttribute('aria-pressed', button.dataset.guess === read);
-  // Where all of the panel scrolls (see style.css), the card is brought into sight.
+  turnTo('notes');
+}
+
+/** Bring what's new into sight: the card of a find, or the clues, which are at the top. On a phone all of the panel scrolls as one. */
+function turnTo(what = turnTo.last) {
+  turnTo.last = what;
   const [feed, notes] = [$('feed'), $('notes')];
-  notes.scrollTop = 0;
-  feed.scrollTop = Math.max(0, Math.min(notes.offsetTop, notes.offsetTop + notes.offsetHeight - feed.clientHeight));
+  if (what === 'notes') notes.scrollTop = 0;
+  else $('held').scrollTop = 0;
+  feed.scrollTop = what === 'notes' ? Math.max(0, Math.min(notes.offsetTop, notes.offsetTop + notes.offsetHeight - feed.clientHeight)) : 0;
 }
 
 /** Words that were typed while the light was still on its way wait in the input they came from. */
@@ -553,6 +571,7 @@ function drawClues() {
     return li;
   }).reverse());
   $('trade').hidden = !more || leaves < 2;
+  drawForms();
 }
 
 /** The leaf in front of a clue. It lies as one that has fallen there does: see fall.js. */
@@ -741,8 +760,7 @@ async function loseLeaf(before) {
   drawClues();
   const clue = clues.length > before.clues.length ? $('clue-list').firstElementChild : null; // the leaf turns into this one
   clue?.classList.add('coming');
-  $('clues').scrollTop = 0;
-  clue?.scrollIntoView({ block: 'nearest' }); // when all of the panel scrolls: see style.css
+  turnTo('clues');
   drawLeaves(true, clue);
   sound.fall();
   if (phase !== 'over') return;
@@ -759,12 +777,12 @@ $('trade').addEventListener('click', async () => {
   const before = game.now;
   move('?');
   say();
-  $('feed').scrollTop = 0;
+  turnTo('clues');
   $('trade').disabled = true;
   await clip(plant.stalk(before.leaves), RULES.rtl);
   $('trade').disabled = false;
   loseLeaf(before);
-  $('guess').focus({ preventScroll: true });
+  if (!touch || typing()) $('guess').focus({ preventScroll: true });
 });
 
 /** A button that was pressed while the light is on its way waits for it, and for the guesses before it. False if the round is over by then. */
@@ -992,6 +1010,7 @@ function lookBack(i, live = false) {
   const wrong = missed && tree.decoys.find((d) => d.word === game.moves[i].find((m) => m.startsWith('=!'))?.slice(2));
   const last = missed?.id ?? (live && round.accepted.length ? bonusFor(tree, round.accepted.at(-1).targets).id : tree.start);
   openCard(last);
+  if (missed) $('card').classList.add('full');
   if (missed) $('card-text').replaceChildren(...T.lastWrong(bold(missed.form)), ...(wrong ? [bold(wrong.word), '? ', tidy(wrong.told)] : [$('card-text').textContent]));
   view.unveil({ stay: [last], row: (n, finds) => sound.word(n, finds.length ? finds.map((f) => f.family) : [tree.nodes[tree.start].family], finds.length ? 0.6 : 0.25) }, live ? undefined : 1400);
   $('card-word').focus({ preventScroll: true });
@@ -1072,8 +1091,8 @@ function openCard(id) {
   $('trail').hidden = way.length < 2;
 
   for (const button of back.chips.values()) button.classList.toggle('now', button === back.chips.get(id));
-  // Restart the card's entrance.
-  $('card').classList.remove('new');
+  // Restart the card's entrance. On a phone it's short to begin with, so that the words under it can be seen.
+  $('card').classList.remove('new', 'full');
   void $('card').offsetWidth;
   $('card').classList.add('new');
 }
@@ -1329,6 +1348,7 @@ $('why').addEventListener('click', () => {
   $('card-word').focus({ preventScroll: true });
 });
 $('whole').addEventListener('click', putBack);
+$('more').addEventListener('click', () => $('card').classList.add('full'));
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && document.body.dataset.screen === 'summary') putBack();
 });
@@ -1513,9 +1533,22 @@ $('guess').addEventListener('input', (e) => {
   field.setSelectionRange(at, at);
 });
 
-/** A phone with its keyboard up has little height left. style.css and view.js save some of it then. */
-const fit = () => document.documentElement.classList.toggle('low', (window.visualViewport?.height ?? innerHeight) <= 560);
+/** A phone with its keyboard up has little height left, on its side hardly any. There the tree makes way for what there is to read, except when the light goes to a find: see style.css. */
+const typing = () => document.documentElement.classList.contains('typing');
+function fit() {
+  const high = window.visualViewport?.height ?? innerHeight;
+  document.documentElement.classList.toggle('low', high <= 560);
+  const was = typing();
+  document.documentElement.classList.toggle('typing', high <= (innerWidth < 600 ? 560 : 300) && document.activeElement === $('guess'));
+  if (typing() !== was) turnTo();
+}
 fit();
+for (const event of ['focus', 'blur']) $('guess').addEventListener(event, fit);
+// The keyboard stays where it is while they press anything but the way back to the tree, or give up.
+$('play').addEventListener('mousedown', (e) => {
+  const button = e.target.closest('button');
+  if (typing() && button && !['forms', 'skip'].includes(button.id)) e.preventDefault();
+});
 
 // Phone keyboards cover the page on iOS; shrink the game to the part still visible.
 window.visualViewport?.addEventListener('resize', () => {
@@ -1531,7 +1564,7 @@ window.visualViewport?.addEventListener('resize', () => {
 async function demo() {
   const mine = ++showing;
   const tree = DEMO_TREES[0];
-  draw(tree, { translate: (n) => translation(tree, n), say: (n) => pronunciation(tree, n), labels: true });
+  draw(tree, { translate: (n) => translation(tree, n), say: (n) => pronunciation(tree, n), labels: true, loud: 1.45 });
   const drawing = view;
   await wait(900);
   for (const trip of origins(tree)) {

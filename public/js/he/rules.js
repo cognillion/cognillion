@@ -25,14 +25,8 @@ for (const [family, names] of Object.entries(FAMILIES)) {
   for (const name of names.split(', ')) languages.set(name, { family, root: name === 'שורש שמי' });
 }
 
-// The ages behind the tree, the oldest first, with their years.
-const AGES = [
-  { name: 'לפני הכתב', years: 'עד 3000 לפנה״ס בערך' },
-  { name: 'ימי התנ״ך', years: 'עד 200 לפנה״ס בערך' },
-  { name: 'ימי המשנה והתלמוד', years: '200 לפנה״ס עד 600' },
-  { name: 'ימי הביניים', years: '600 עד 1800' },
-  { name: 'העת החדשה', years: 'מ־1800 ועד היום' },
-];
+// The ages of the world, by number: 0 before writing, 1 the days of the Bible until about 200 BC, 2 the Mishnah and the Talmud until 600, 3 the
+// Middle Ages until 1800, and 4 since.
 // Which of them each language is from, and roughly when people spoke it. One that isn't listed is still spoken.
 const SPOKEN = new Map(Object.entries({
   'שורש שמי': [0, ''], 'הודו־אירופית': [0, '4500–2500 לפנה״ס'],
@@ -42,13 +36,17 @@ const SPOKEN = new Map(Object.entries({
   לטינית: [2, '700 לפנה״ס עד 500'], 'לטינית עממית': [2, 'עד 700 בערך'],
   'אנגלית עתיקה': [3, '450–1100'], ערבית: [3, 'מ־500 בערך'], 'לטינית של ימי הביניים': [3, '600–1500'], 'נורדית עתיקה': [3, '700–1350'], 'צרפתית עתיקה': [3, '850–1350'],
 }).map(([name, [age, years]]) => [name, { age, years }]));
-const STILL = { age: AGES.length - 1, years: '' };
+const STILL = { age: 4, years: '' };
 
 const dates = readDates(DATES);
-const BOOKS = { T: ['כבר בתנ״ך', 1], M: ['מימי המשנה והתלמוד', 2], B: ['מימי הביניים', 3], N: ['מן העת החדשה', 4] };
-/** What he/dates.js says about a word, in words, and the age it puts it in. `brief` is empty if the age says as much. */
+// For most words nobody can name a year, only the first books that have them: on the card, under the word on the tree, and the same on a phone.
+const BOOKS = {
+  T: ['כבר בתנ״ך', 'תנ״ך', 'תנ״ך', 1], M: ['מימי המשנה והתלמוד', 'משנה ותלמוד', 'חז״ל', 2],
+  B: ['מימי הביניים', 'ימי הביניים', 'ימה״ב', 3], N: ['מן העת החדשה', 'העת החדשה', 'מודרני', 4],
+};
+/** What he/dates.js says about a word, in words, and the age it puts it in. */
 function dated(date) {
-  if (BOOKS[date]) return { text: BOOKS[date][0], brief: '', tiny: '', age: BOOKS[date][1] };
+  if (BOOKS[date]) return (([text, brief, tiny, age]) => ({ text, brief, tiny, age }))(BOOKS[date]);
   const year = parseInt(date.replace('c', ''), 10);
   const text = date.startsWith('c') ? `בערך ${year}` : date;
   return { text, brief: text, tiny: date.startsWith('c') ? `כ־${year}` : date, age: year < 1800 ? 3 : 4 };
@@ -138,13 +136,10 @@ export const RULES = {
   loose,
   sounds,
   prefixes: new Set(), // none of Hebrew's is also a word in its own right
-  ages: AGES,
   spoken: (language) => SPOKEN.get(language) ?? STILL,
   dates,
   dated,
   oldest: 1, // the first of the ages that had any Hebrew
-  /** What to call an age, by the languages on the tree that are from it. Without a word of the Bible it isn't the Bible's. */
-  ageName: (age, there) => (age === 1 && !there.includes('עברית') ? { ...AGES[1], name: 'העולם העתיק' } : AGES[age]),
   apart: () => undefined, // not measured in Hebrew
   fullName,
   /** On the drawing, where room is short. The card has the name in full. */

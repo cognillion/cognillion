@@ -18,16 +18,16 @@ export const TEXT = {
   /** What stands on the page from the start, by the name in data-text or data-label there. */
   page: {
     name: 'Cognillion',
-    motto: '', // under the name, in an edition where it doesn't explain itself
+    motto: 'Words that seem like total strangers often share an ancient root.', // beside the tree of the name
     unit: 'points',
-    lead: 'Words that seem like total strangers often share an ancient root, and took some odd roads to end up so far apart. You get three words a day. Find their English cousins, the more unexpected the better.',
-    fine: 'You have five leaves to lose. A wrong guess costs one, and every leaf that falls opens a clue.',
+    lead: 'Three words a day. Find their English cousins, the more unexpected the better.',
     relatives: 'Relatives of',
     guess: 'Guess',
     example: 'an English word',
     places: 'Relatives you’ve found',
     clues: 'Clues to relatives you haven’t found',
     whole: 'Back to the tree',
+    more: 'More',
     trade: 'Clue',
     tradeFor: 'A clue for one of your leaves',
     endTurn: 'Give up',
@@ -93,7 +93,7 @@ export const TEXT = {
         'You have five leaves. A wrong guess costs one, but it turns into a clue. Typos, repeats and words we can’t place cost nothing.',
         'When the last leaf is gone, you get one last chance: three words, one of them family.',
         'At your fifth find (sooner if the family is small), each leaf you have left is worth 20 points. They’re yours to keep, so go on for more. A hidden gem, the rarest kind of find, grows a leaf back.',
-        'The map beside the tree follows each word through the world. Foreign words aren’t answers, but they’re spelled the way they sound. Say them aloud and listen for a relative.',
+        'The map behind the tree follows each word through the world. Foreign words aren’t answers, but they’re spelled the way they sound. Say them aloud and listen for a relative.',
         touch ? 'Is it too small to read? Spread two fingers on the tree to enlarge it.' : 'Is it too small to read? Turn the mouse wheel over the tree to enlarge it.',
       ],
       next: 'Play',

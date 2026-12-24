@@ -25,14 +25,7 @@ const FAMILIES = {
 const languages = new Map();
 for (const [family, names] of Object.entries(FAMILIES)) for (const name of names.split(', ')) languages.set(name, { family });
 
-// The ages behind the tree, the oldest first, with their years.
-const AGES = [
-  { name: 'Before writing', years: 'until about 3000 BC' },
-  { name: 'The ancient world', years: '3000 BC – AD 500' },
-  { name: 'The Middle Ages', years: '500 – 1500' },
-  { name: 'The age of sail', years: '1500 – 1800' },
-  { name: 'Modern times', years: 'since 1800' },
-];
+// The ages of the world, by number: 0 before writing, 1 the ancient world until AD 500, 2 the Middle Ages until 1500, 3 until 1800, and 4 since.
 // Which of them each language is from, and roughly when people spoke it. One that isn't listed is still spoken.
 const SPOKEN = new Map(Object.entries({
   PIE: [0, '4500–2500 BC'], 'Proto-Indo-Iranian': [0, '2500–2000 BC'],
@@ -42,7 +35,7 @@ const SPOKEN = new Map(Object.entries({
   Frankish: [2, '400–900'], 'Old English': [2, '450–1100'], Arabic: [2, 'since about 500'], 'Medieval Latin': [2, '600–1500'], 'Old Irish': [2, '600–900'],
   'Old Norse': [2, '700–1350'], 'Old High German': [2, '700–1050'], 'Old French': [2, '850–1350'], 'Middle Dutch': [2, '1150–1500'],
 }).map(([name, [age, years]]) => [name, { age, years }]));
-const STILL = { age: AGES.length - 1, years: '' };
+const STILL = { age: 4, years: '' };
 
 const dates = readDates(DATES);
 /** What en/dates.js says about a word, in words, and the age it puts it in. */
@@ -126,18 +119,10 @@ export const RULES = {
   // (Unless that word is in words.js.)
   prefixes: new Set('a ab ad an ante anti be bi co com con contra de dis em en endo equi ex extra for fore il im in inter intra intro ir mal meta mid mini mono multi non ob para per peri poly post pre pro re retro semi sub super sur syn trans tri ultra un uni'.split(' ')),
 
-  ages: AGES,
   spoken: (language) => SPOKEN.get(language) ?? STILL,
   dates,
   dated,
   oldest: 2, // the first of the ages that had any English
-  /** What to call an age, by the languages on the tree that are from it: the ancient world may be only Greeks or Romans. */
-  ageName(age, there) {
-    const [greek, roman] = [/Greek/, /Latin/].map((who) => there.filter((l) => who.test(l)).length);
-    if (age !== 1 || greek + roman < there.length) return AGES[age];
-    if (greek && roman) return { name: 'Greece and Rome', years: '800 BC – AD 500' };
-    return greek ? { name: 'Ancient Greece', years: '800 BC – AD 300' } : { name: 'Ancient Rome', years: '700 BC – AD 500' };
-  },
   /** From 0 to 1, or undefined for a word that hasn't been measured. */
   apart: (start, form) => apart.get(`${start}|${form}`),
 

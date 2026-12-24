@@ -1,12 +1,11 @@
-// The drawing of a tree: the ages with their years, the places on the map, and where every word stands.
+// The drawing of a tree: how old its words are, the places on the map, and where every word stands.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import * as g from '../public/js/game.js';
 import { limb, line, pointAt } from '../public/js/bough.js';
 import { Flight } from '../public/js/flight.js';
-import { agesOf, dateOf, strips } from '../public/js/ages.js';
+import { agesOf, dateOf, generations } from '../public/js/ages.js';
 import { project, WIDTH, HEIGHT } from '../public/js/atlas.js';
 import { PLACES as ENGLISH_PLACES } from '../public/js/en/places.js';
 import { PLACES as HEBREW_PLACES } from '../public/js/he/places.js';
@@ -14,11 +13,12 @@ import { EN, HE, TWO } from './editions.js';
 
 globalThis.matchMedia = () => ({ matches: false }); // the drawing asks the browser whether things may move
 const { layout } = await import('../public/js/view.js');
-const style = readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
+
+const AGES = [0, 1, 2, 3, 4];
 
 /** Do any two words of this drawing touch? Each is as wide as its letters, more or less. */
 function touching(tree, ids, crowdEverything = false) {
-  const { rows } = strips(tree, ids);
+  const rows = generations(tree, ids);
   const half = (id) => 6 + tree.nodes[id].form.length * 5;
   const crowded = new Set(crowdEverything ? rows.values() : []);
   const { x, lower } = layout(tree, ids, { rows, half, gap: 10, crowded });
@@ -37,15 +37,21 @@ for (const [{ name, trees, demo, learn, rules }, places] of [[EN, ENGLISH_PLACES
   const each = (what, run) => test(`${name}: ${what}`, run);
   const all = [...trees, ...demo, learn];
 
-  each('every age has a name, its years and a color, and every language an age', () => {
-    assert.equal(new Set(rules.ages.map((a) => a.name)).size, rules.ages.length);
-    rules.ages.forEach((_, i) => assert.equal(style.split(`--age-${i}:`).length, 4, `age ${i}: by day, by night and at dusk`));
-    for (const { name: age, years } of rules.ages) assert.ok(age && /\d{3}/.test(years), age);
+  each('every language has an age, and one that nobody speaks any more its years', () => {
     for (const [language, { root }] of rules.languages) {
       const { age, years } = rules.spoken(language);
-      assert.ok(rules.ages[age], language);
+      assert.ok(AGES.includes(age), language);
       if (root) assert.equal(age, 0, language);
-      if (age < rules.ages.length - 1 && !root) assert.match(years, /\d{3}/, `${language}: when was it spoken?`);
+      if (age < AGES.at(-1) && !root) assert.match(years, /\d{3}/, `${language}: when was it spoken?`);
+    }
+  });
+
+  each('every date can be written on the tree, and shorter on a phone', () => {
+    for (const t of all) {
+      for (const n of t.nodes) {
+        const date = dateOf(t, n.id);
+        if (date) assert.ok(date.text && date.brief && date.tiny && date.tiny.length <= date.brief.length, `${t.word}: ${n.form}`);
+      }
     }
   });
 
@@ -53,31 +59,25 @@ for (const [{ name, trees, demo, learn, rules }, places] of [[EN, ENGLISH_PLACES
     for (const t of all) {
       const ages = agesOf(t);
       for (const n of t.nodes) {
-        assert.ok(rules.ages[ages[n.id]], `${t.word}: ${n.form}`);
+        assert.ok(AGES.includes(ages[n.id]), `${t.word}: ${n.form}`);
         if (n.parent >= 0) assert.ok(ages[n.parent] <= ages[n.id], `${t.word}: ${n.form} is older than ${t.nodes[n.parent].form}`);
       }
     }
   });
 
-  each('a word stands in the age that its date belongs to', () => {
+  each('a word is of the age that its date belongs to', () => {
     const astray = all.flatMap((t) => t.nodes.filter((n) => !n.extra && dateOf(t, n.id) && dateOf(t, n.id).age !== agesOf(t)[n.id]).map((n) => `${t.word}: ${n.form} ${dateOf(t, n.id).text}`));
     assert.deepEqual(astray, []);
   });
 
-  each('the ages follow one another, and each word is below the one it came from', () => {
+  each('each word is one row below the one it came from', () => {
     for (const t of all) {
       const ids = g.whole(t);
-      const { rows, strips: there } = strips(t, ids);
-      there.forEach((strip, i) => {
-        assert.ok(strip.name && strip.years, t.word);
-        assert.equal(strip.from, i ? there[i - 1].to + 1 : 0, t.word);
-        assert.ok(strip.to >= strip.from && (!i || strip.age > there[i - 1].age), t.word);
-      });
+      const rows = generations(t, ids);
       for (const id of ids) {
         const { parent, form } = t.nodes[id];
-        const { from, to } = there.find((s) => s.age === agesOf(t)[id]);
-        assert.ok(rows.get(id) >= from && rows.get(id) <= to, `${t.word}: ${form}`);
-        if (parent >= 0) assert.ok(rows.get(parent) < rows.get(id), `${t.word}: ${form}`);
+        const above = t.join && (id === t.join.child || id === t.join.ghost) ? Math.max(rows.get(t.nodes[t.join.child].parent), rows.get(t.join.parent)) : rows.get(parent) ?? -1;
+        assert.equal(rows.get(id), above + 1, `${t.word}: ${form}`);
       }
     }
   });
@@ -139,7 +139,7 @@ test('a word made of two hangs between its two halves', () => {
   const ids = g.whole(t);
   assert.ok(ids.has(t.join.ghost));
   assert.equal(touching(t, ids), null);
-  const { rows } = strips(t, ids);
+  const rows = generations(t, ids);
   const { x } = layout(t, ids, { rows, half: () => 20, gap: 10 });
   const [first, second] = [t.nodes[t.join.child].parent, t.join.parent];
   assert.equal(x.get(t.join.child), x.get(t.join.ghost));
