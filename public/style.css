@@ -9,19 +9,87 @@
 
 :root {
   --sky: #dbecef;
-  --cloud: #f3f9fa;
-  --ink: #14322d;
-  --soft: #47655f;
+  --cloud: #f7fbfc;
+  --ink: #0c2622;
+  --soft: #35524c;
   --line: #aac8cc;
   --light: #b98a3c;
   --fine: #94503f;
-  --foreign: #634a7a; /* words of other languages: on the tree to show the way, never answers */
+  --press: #21504a; /* a dark button under the pointer */
+  --gem: #94681c;
+  --bar: #8fb4b8;
+  /* The ages of the world, the oldest first: from old parchment to clear sky */
+  --age-0: #e4d3ab; --age-1: #eae1c4; --age-2: #dde5cf; --age-3: #cfe2dd; --age-4: #c9e0ea;
+  --bough: #4d6f65; /* the tree, */
+  --twig: #a9bab8; /* and a branch that nobody has been along */
+  --bud: #8ba09d;
+  --halo: rgb(250 249 243 / .88); /* around writing, where a branch passes behind it */
+  --land: rgb(255 255 255 / .42); /* in the picture to share */
+  /* The map, and on it where the words come from: a colour that neither the light nor the tree has */
+  --map: rgb(255 255 255 / .46); --road: #c2453f; --homes: .5;
+  --shine: #e9b84a; /* what glints on a rare find */
+  --shelf-4: #ecd9a8;
+  --shelf-3: #ece5c9;
+  --shelf-1: #e4f0f2;
+  --mine: #2c5b4f; /* what the player found, when the tree is there to be looked at */
+  --leaf: #7a9a5a; /* the player's leaves */
+  --leaf-text: #4c6b30;
+  --on-bough: #fff; /* writing on that colour */
 
   --words: "Cognillion Words", 'Gentium Plus', Georgia, serif;
   --ui: 'Alegreya Sans', 'Segoe UI', sans-serif;
   --slant: italic;
   --tight: -.02em; /* between the letters of a title */
   color-scheme: light;
+}
+/* Dark: a clear night, from the deep violet of the oldest age to blue. Soft on soft, so that nothing glares in a dark room. */
+:root[data-theme='dark'] {
+  --sky: #101d2e; --cloud: #1d2f45; --ink: #f3f6f8; --soft: #bdcdd9; --line: #3d556e;
+  --age-0: #35305a; --age-1: #29315a; --age-2: #1f3152; --age-3: #172a45; --age-4: #101d2e;
+  --bough: #8cc3b4; --twig: #3f5a6c; --bud: #6f8ba0;
+  --halo: rgb(18 28 46 / .88);
+  --land: rgb(168 200 232 / .085);
+  --map: rgb(168 200 232 / .12); --road: #ff917f; --homes: .5;
+  --shine: #f3cf7c;
+  --shelf-4: #4a4030;
+  --shelf-3: #33384a;
+  --shelf-1: #16263a;
+  --mine: #9ad3c3;
+  --light: #e0b566;
+  --fine: #eba490;
+  --press: #c5d3dc;
+  --gem: #ecc777;
+  --bar: #56809c;
+  --leaf: #97bd74;
+  --leaf-text: #b2d392;
+  --on-bough: #0f2230;
+  color-scheme: dark;
+}
+/* Dusk: while the light is on its way to a find, night falls on the page. */
+@property --sky { syntax: '<color>'; inherits: true; initial-value: #dbecef; }
+@property --cloud { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --soft { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --light { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --bough { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --twig { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --bud { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --halo { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --age-0 { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --age-1 { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --age-2 { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --age-3 { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --age-4 { syntax: '<color>'; inherits: true; initial-value: #808080; }
+:is(#sky, #stage, header) { transition: --sky 1.3s, --cloud 1.3s, --ink 1.3s, --soft 1.3s, --line 1.3s, --light 1.3s, --bough 1.3s, --twig 1.3s, --bud 1.3s, --halo 1.3s, --age-0 1.3s, --age-1 1.3s, --age-2 1.3s, --age-3 1.3s, --age-4 1.3s, opacity .7s; transition-timing-function: cubic-bezier(.65, 0, .35, 1); }
+header { color: var(--ink); }
+[data-dusk] :is(#sky, #stage, header) {
+  --sky: #0b1524; --cloud: #18283c; --ink: #eef0ee; --soft: #9fb2c1; --line: #34495f;
+  --age-0: #18182d; --age-1: #14192c; --age-2: #101a2a; --age-3: #0d1828; --age-4: #0b1524;
+  --bough: #57796f; --twig: #30465a; --bud: #587085;
+  --halo: rgb(13 21 36 / .8);
+  --light: #f0c36c;
+  transition-duration: .8s;
 }
 /* Hebrew has no capitals, no italics and more even letters, which run into each other when set tight. */
 :root[lang='he'] {
@@ -61,7 +129,7 @@ h2:focus-visible { outline: none; }
   color: var(--cloud);
   font-weight: 700;
 }
-.main:hover { background: #21504a; }
+.main:hover { background: var(--press); }
 .main:active { transform: translateY(1px); }
 .quiet { padding: 6px 2px; color: var(--soft); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
 .quiet:hover { color: var(--ink); text-decoration-color: currentColor; }
@@ -70,15 +138,27 @@ h2:focus-visible { outline: none; }
 
 header {
   display: grid;
-  grid-template-columns: 1fr auto 1fr auto;
+  grid-template-columns: 1fr auto 1fr auto auto;
   align-items: center;
   gap: 20px;
   padding: 12px 24px;
 }
+/* Each has its own column, so that none of them moves when another is hidden */
+#home { grid-column: 1; } #pips { grid-column: 2; } .score { grid-column: 3; } #theme { grid-column: 4; } #sound { grid-column: 5; }
+header > * { grid-row: 1; }
 .name { font: 700 22px/1 var(--words); }
 #home { display: flex; align-items: center; gap: 9px; justify-self: start; min-height: 40px; padding: 4px 6px; margin-inline-start: -6px; border-radius: 8px; }
 #home svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #home:hover { background: var(--cloud); }
+:is(#theme, #sound) { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--soft); }
+#theme { margin-inline-end: -14px; }
+#sound { margin-inline-end: -8px; }
+[dir='rtl'] #sound svg { transform: scaleX(-1); }
+:is(#theme, #sound):hover { background: var(--cloud); color: var(--ink); }
+#sound[aria-pressed='true'] .mute, #sound[aria-pressed='false'] .loud { display: none; }
+:is(#theme, #sound) svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#theme .sun, [data-theme='dark'] #theme .moon { display: none; }
+[data-theme='dark'] #theme .sun { display: block; }
 #pips { display: flex; gap: 8px; padding: 0; list-style: none; }
 #pips li { width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--line); }
 #pips .done { background: var(--ink); box-shadow: none; }
@@ -86,255 +166,552 @@ header {
 .score { text-align: end; font-variant-numeric: lining-nums tabular-nums; }
 #score { font-weight: 700; font-size: 22px; }
 .unit { color: var(--soft); }
-[data-screen='intro'] header > :not(#sound),
-:is([data-screen='results'], [data-screen='learn'], [data-screen='browse']) header > :is(#pips, .score) { visibility: hidden; }
+[data-screen='intro'] header > :not(#theme, #sound),
+:is([data-screen='results'], [data-screen='learn'], [data-screen='days']) header > :is(#pips, .score) { visibility: hidden; }
 
 /* ---- Layout ---- */
+/* The tree is drawn on the whole page below the top bar (#stage). #room marks the part of it that nothing else stands on. */
 
-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-#stage { flex: 1; min-height: 0; width: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+main { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+#room { flex: 1; min-height: 0; pointer-events: none; }
+:is(.dock, .side, #whole, #days, #results) { position: relative; z-index: 1; }
 .dock { width: 100%; max-width: 660px; margin: 0 auto; padding: 0 24px 26px; }
 
-/* ---- The tree ---- */
+/* In a round, and after it, a panel stands beside the tree, on the side where reading starts: on the left in English, on the right in
+   Hebrew. The columns turn around by themselves with the direction of the page, so this needs no rule for either. */
+body { --beside: clamp(372px, 32vw, 452px); }
+:is([data-screen='play'], [data-screen='summary']) main { display: grid; grid-template: minmax(0, 1fr) / var(--beside) minmax(0, 1fr); }
+#room { grid-area: 1 / 2; }
+.side { grid-area: 1 / 1; display: flex; flex-direction: column; min-height: 0; margin-block: 2px 22px; margin-inline-start: 24px; border-radius: 20px; background: color-mix(in srgb, var(--cloud) 68%, var(--sky)); overflow: hidden; }
+#panel { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 22px 22px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+#whole { grid-area: 1 / 2; place-self: end center; margin-bottom: 22px; padding: 9px 18px 10px; border-radius: 99px; background: var(--ink); color: var(--cloud); animation: arrive .4s; }
+#whole:hover { background: var(--press); }
 
-.word { font: 20px var(--words); text-anchor: middle; fill: var(--ink); }
-.lang { font: 500 13.5px var(--ui); text-anchor: middle; fill: var(--tint); }
-.means { font: var(--slant) 15.5px var(--words); fill: var(--soft); }
-.say { font: 500 15px var(--ui); fill: var(--soft); }
+/* ---- The page behind the tree, the map, and the tree ---- */
+
+#sky { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; direction: ltr; pointer-events: none; }
+/* The map lies between the ages and the tree, and is never quite in focus. At night `near` fades in over `far`: see ground.js. */
+#map { position: fixed; inset: 0; z-index: -1; overflow: hidden; direction: ltr; pointer-events: none; opacity: 0; transition: opacity .8s; }
+:is([data-screen='play'], [data-screen='summary']) #map { opacity: 1; }
+#world { position: absolute; top: 0; left: 0; transform-origin: 0 0; transition: transform 1.2s cubic-bezier(.6, 0, .3, 1); }
+#world svg { position: absolute; transition: opacity 1.2s; }
+/* It thins out towards its edges, where the drawing ends. */
+#world svg:not(.names) { will-change: opacity; mask: linear-gradient(90deg, transparent, rgb(0 0 0 / .5) 7%, #000 15%, #000 60%, rgb(0 0 0 / .85) 71%, rgb(0 0 0 / .5) 82%, rgb(0 0 0 / .15) 92%, transparent), linear-gradient(transparent, rgb(0 0 0 / .5) 7%, #000 14%, #000 80%, rgb(0 0 0 / .5) 91%, transparent); mask-composite: intersect; }
+#world .far { filter: blur(4px); }
+#world :is(.near, .light) { filter: blur(1.5px); }
+#world .near { --map: rgb(168 200 232 / .2); }
+#world :is(.near, .light) { --road: #ff917f; }
+html:not([data-dusk]) #world :is(.near, .light), [data-dusk] #world .far { opacity: 0; }
+.land { fill: var(--map); stroke: none; }
+.homes { opacity: var(--homes); transition: opacity .6s; }
+.tracing .homes { opacity: calc(var(--homes) * .5); }
+.home { opacity: 0; transition: opacity 1.4s, r 1.4s; }
+:is(.warmth, .crest) { stop-color: var(--road); }
+.light { color: var(--road); }
+/* The names of the languages on the way, only where no tree is */
+#world .names { opacity: 0; transition-duration: .4s; }
+[data-away] #world .names { opacity: 1; }
+.where { fill: #eef0ee; stroke: rgb(13 21 36 / .7); stroke-width: 4px; vector-effect: non-scaling-stroke; paint-order: stroke; stroke-linejoin: round; font: 700 calc(21px / var(--scale, 1)) var(--ui); text-anchor: middle; }
+/* On a find the box steps aside, for the tree and the map to have the page to themselves: see stepAside() in main.js. */
+.side { transition: opacity .45s; }
+[data-away] #play { opacity: 0; pointer-events: none; transition-duration: .6s; }
+#panel { display: flex; flex-direction: column; }
+#panel > * { flex: none; }
+
+.age { direction: ltr; fill: var(--soft); font: 500 14px var(--ui); animation: seen .8s backwards; transition: opacity .3s; pointer-events: none; }
+[dir='rtl'] .age { direction: rtl; }
+.age-name { font-weight: 700; }
+.age-years { font-size: 13px; }
+.age.slim, .age.slim .age-years { font-size: 11.5px; }
+.age.away { opacity: 0; }
+/* Where two ages meet */
+.seam { fill: none; stroke: color-mix(in srgb, var(--soft) 55%, transparent); stroke-width: 1.5; }
+@keyframes seen { from { opacity: 0; } }
+
+.bough { fill: var(--bough); transition: opacity .4s, fill .6s; }
+.limb { stroke: none; }
+[data-dusk] .bough.lit { fill: var(--light); }
+[data-dusk] .lit .limb { stroke: color-mix(in srgb, var(--light) 22%, transparent); stroke-width: 11px; paint-order: stroke; stroke-linejoin: round; }
+.bough.pale { fill: var(--twig); }
+
+.word, .under, .age { paint-order: stroke; stroke: var(--halo); stroke-width: 3.5px; stroke-linejoin: round; }
+:is(.start, .found) :is(.word, .under) { stroke: none; }
+.word { font-family: var(--words); text-anchor: middle; fill: var(--ink); }
+.under { font: 700 13px var(--ui); text-anchor: middle; fill: var(--soft); }
+.means { font: var(--slant) 1.15em var(--words); fill: var(--ink); }
+.say { font: 500 .75em var(--ui); fill: var(--soft); }
 .reconstructed .word { font-style: var(--slant); }
-.foreign .word { fill: var(--foreign); }
-.found .word { font-weight: 700; font-size: 22px; }
-.start .word { font-weight: 700; font-size: 29px; }
+.pill { fill: transparent; }
+.start .word { font-weight: 700; fill: var(--cloud); }
+.start :is(.under, .lang) { fill: color-mix(in srgb, var(--cloud) 90%, transparent); }
+.start .pill { fill: var(--ink); }
+.found .word { font-weight: 700; }
+.found .pill { fill: color-mix(in oklab, var(--bough) 13%, var(--cloud)); stroke: var(--bough); stroke-width: 1.8; }
+/* A rare find has a golden rim. When the light gets there, a glint goes over it and sparks light up around it: see shine() in view.js */
+.found:is([data-rank='3'], [data-rank='4']) .pill { stroke: var(--shine); stroke-width: 2.6; }
+.glint { fill: url(#glint); }
+.glint-edge { stop-color: #fff; stop-opacity: 0; }
+.glint-middle { stop-color: #fff3cf; stop-opacity: .85; }
+.spark { fill: var(--shine); }
 
-.node { opacity: 0; transition: opacity .6s; }
-.node.on { opacity: 1; }
 .inner { transform-box: fill-box; transform-origin: center; }
+.label, .bud { transition: opacity .6s; }
+.bud { fill: var(--cloud); stroke: var(--bud); stroke-width: 1.8; opacity: 0; }
+.foreign .bud { fill: var(--bud); stroke: none; }
+#stage :is(.hidden, .coming, .tucked, .unborn) .label, #stage .unborn .bud, .short .under { opacity: 0; }
+:is(.hidden, .coming, .tucked) .bud { opacity: 1; }
+.tucked .bud { fill: var(--cloud); stroke: var(--bough); }
+.own.tucked:not(.found) .bud { transform: scale(.55); }
+.bud { transform-box: fill-box; transform-origin: center; }
+.under { transition: opacity .4s; }
 
-.branch { fill: none; stroke: var(--paint); stroke-linecap: round; }
-.knot { fill: var(--sky); stroke: var(--tint); stroke-width: 2.5; }
+/* When the round is over: everything can be read, and the player's own finds stand out */
+.open .missed .pill { fill: var(--cloud); stroke: var(--twig); stroke-width: 1.2; }
+.open .missed :is(.word, .under) { stroke: none; }
+.open .found .pill { fill: var(--mine); }
+.open .found :is(.word, .date, .lang) { fill: var(--on-bough); }
+.open .node { cursor: pointer; }
+.dim .node:not(.way) { opacity: .16; }
+.dim .node { transition: opacity .35s; }
+.dim .bough:not(.way) { opacity: .14; }
+.nursery { visibility: hidden; } /* words that aren't on the tree, there to be measured */
+.piece, .nursery { pointer-events: none; }
 
-/* After a round: one word's branch is lit and the rest of the tree goes dark */
-.branch, .knot { transition: opacity .35s; }
-.dim .node.on:not(.lit-word) { opacity: .13; }
-.dim .branch:not(.spot), .dim .knot { opacity: .12; }
-[data-screen='summary'] .node.on { cursor: pointer; }
-.slow .lang { font-size: 14.5px; }
-.slow .means { font-size: 16.5px; }
-
-.stem { transition: opacity .4s; }
-.stem.gone { opacity: 0; }
-.stem-near { stop-color: var(--ink); }
-.stem-far { stop-color: var(--ink); stop-opacity: 0; }
-
-.leaf { fill: var(--tint); animation: unfurl .5s cubic-bezier(.3, 1.7, .5, 1) backwards; }
-@keyframes unfurl { from { transform: scale(0); } }
-
-.light { fill: var(--tint); transition: opacity .5s, fill .7s; }
+.light { fill: var(--light); transition: opacity .5s; }
 .light .core { fill: #fff; }
 .light .halo { opacity: .28; }
 .light.fade { opacity: 0; }
 .ring { fill: none; stroke: var(--soft); stroke-width: 2; }
-.meeting .inner { animation: meet 1s ease-in-out; }
-@keyframes meet { 35%, 70% { transform: scale(1.08); } }
 
 .points { direction: ltr; font: 700 17px var(--ui); font-variant-numeric: lining-nums; fill: var(--ink); paint-order: stroke; stroke: var(--sky); stroke-width: 5px; stroke-linejoin: round; pointer-events: none; }
-.points.branch { font-size: 14px; fill: var(--soft); stroke: var(--sky); }
+.points.branch { fill: var(--soft); font-size: 14px; }
 .points.bonus { font-size: 21px; }
+.points:is([data-rank='3'], [data-rank='4']) { font-size: 26px; }
 
 /* ---- Title ---- */
 
-#intro { text-align: center; padding-bottom: 40px; }
+#intro { text-align: center; padding: 14px 24px 40px; }
 #intro h1 { font: 700 clamp(50px, 11vw, 84px)/1 var(--words); letter-spacing: var(--tight); }
+#intro h1 small { display: block; margin-top: 10px; color: var(--soft); font: 500 clamp(20px, 3.4vw, 26px)/1.25 var(--words); letter-spacing: 0; }
+#intro h1 small:empty { display: none; }
 .lead { max-width: 31em; margin: 14px auto 22px; font-size: 20px; text-wrap: balance; }
-.fine { margin-top: 14px; color: var(--soft); font-size: 16px; }
-#language { display: flex; justify-content: center; gap: 4px; width: fit-content; margin: 0 auto 16px; padding: 3px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--line); }
-#language button { min-width: 92px; padding: 5px 16px 6px; border-radius: 99px; color: var(--soft); font: 500 17px/1.3 'Alegreya Sans', Assistant, sans-serif; }
-#language button:hover { color: var(--ink); }
-#language [aria-pressed='true'] { background: var(--cloud); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-weight: 700; }
-
+.fine { text-wrap: balance; margin-top: 14px; color: var(--soft); font-size: 16px; }
+.switch { display: flex; justify-content: center; gap: 4px; width: fit-content; margin: 0 auto 16px; padding: 3px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--line); }
+.switch button { min-width: 92px; padding: 5px 16px 6px; border-radius: 99px; color: var(--soft); font: 500 17px/1.3 'Alegreya Sans', Assistant, sans-serif; }
+.switch button:hover { color: var(--ink); }
+.switch [aria-pressed='true'] { background: var(--cloud); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-weight: 700; }
 .begin { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 22px; }
 
 /* ---- How to play ---- */
 
 #learn { text-align: center; padding-bottom: 36px; }
 #lesson { max-width: 32em; margin: 0 auto; padding: 10px 0 18px; font-size: 20px; text-wrap: pretty; }
-#lesson b, #tips b { font: 700 1.08em/1 var(--words); }
-#choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-#choices button { padding: 8px 22px 10px; border-radius: 99px; background: var(--cloud); box-shadow: inset 0 0 0 1.5px var(--light); font: 700 22px/1.3 var(--words); }
-#choices button:hover { box-shadow: inset 0 0 0 2px var(--ink); }
-#choices button:disabled { opacity: .45; box-shadow: inset 0 0 0 1.5px var(--line); text-decoration: line-through; cursor: default; }
+:is(#lesson, #news, #tips) b { font: 700 1.08em/1 var(--words); }
+.choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.choices button { padding: 8px 22px 10px; border-radius: 99px; background: var(--cloud); box-shadow: inset 0 0 0 1.5px var(--light); font: 700 22px/1.3 var(--words); }
+.choices button:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+.choices button:disabled { opacity: .45; box-shadow: inset 0 0 0 1.5px var(--line); text-decoration: line-through; cursor: default; }
+.choices .right:disabled { opacity: 1; background: var(--ink); box-shadow: none; color: var(--cloud); text-decoration: none; }
 #tips { display: grid; gap: 9px; max-width: 33em; margin: 0 auto 20px; padding: 0; list-style: none; text-align: start; }
+main:has(#tips:not([hidden])) #stage { opacity: 0; } /* there's no room for both */
+main:has(#tips:not([hidden])) #room { flex: 0 0 0; min-height: 0; }
+main:has(#tips:not([hidden])) #learn { margin-block: auto; }
 #tips li { padding: 9px 16px 10px; border-radius: 10px; background: var(--cloud); line-height: 1.32; }
+
+/* ---- A round: the word, the leaves and the places to fill ---- */
+
+#task { padding: 16px 22px 4px; }
+#task h2 { color: var(--soft); font: 500 17px/1.25 var(--ui); }
+#task h2 b { display: block; color: var(--ink); font: 700 clamp(32px, 3vw, 42px)/1.14 var(--words); letter-spacing: calc(var(--tight) / 2); overflow-wrap: anywhere; }
+/* What the leaves grow on stands on the upper edge of the box for guesses: see leaves.js */
+#desk { position: relative; margin: 4px 14px 0; }
+#branch { position: relative; display: flex; align-items: flex-end; height: 66px; padding-bottom: 7px; }
+#leaves { position: absolute; inset-inline: 0; bottom: 0; width: 100%; height: 100%; overflow: visible; direction: ltr; pointer-events: none; }
+#trade { display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 3px 14px 4px 11px; border-radius: 99px; background: color-mix(in oklab, var(--light) 16%, var(--cloud)); box-shadow: inset 0 0 0 1.5px var(--light); color: var(--ink); font: 700 16px/1.2 var(--ui); }
+#trade[hidden] { display: none; }
+#trade:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+#trade:disabled { opacity: .55; cursor: default; }
+#shears { width: 26px; height: 19px; direction: ltr; overflow: visible; }
+[dir='rtl'] #shears { transform: scaleX(-1); }
+:is(#shears, .clip) .blade { fill: currentColor; }
+:is(#shears, .clip) .grip { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+:is(#shears, .clip) .pin { fill: var(--cloud); }
+.clip { position: fixed; z-index: 4; width: 80px; height: 80px; overflow: visible; color: var(--ink); pointer-events: none; }
+[dir='rtl'] #leaves { transform: scaleX(-1); }
+#leaves { --tall: 72; } /* how high a radish may get, in pixels */
+#leaves .gone { opacity: 0; }
+#leaves .leaf { color: var(--leaf); transition: color 1s; }
+#leaves.low .leaf { color: var(--light); }
+#leaves .blade { fill: currentColor; }
+#leaves .stub { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+#leaves .jewel { fill: var(--shine); stroke: var(--gem); stroke-width: 1; }
+/* Odd days: a radish. The edge of the box is the ground it's in. */
+.radish { --skin: #f6ead6; --blush: #cf8490; --edge: #a8807a; --mark: #3a2a26; color: var(--leaf); }
+[data-theme='dark'] .radish { --skin: #e6d8c2; --blush: #b96f7d; --edge: #7c5a5c; }
+.radish .plant { transition: transform .7s cubic-bezier(.3, 1.6, .5, 1); }
+.skin-top { stop-color: var(--blush); }
+.skin-end { stop-color: var(--skin); }
+.radish .skin { fill: url(#skin); stroke: var(--edge); stroke-width: 1.4; }
+.radish .line { fill: none; stroke: var(--mark); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.radish .eye { fill: var(--mark); }
+.radish .crumb { fill: var(--soft); }
+.radish .soil { stroke: var(--soft); stroke-width: 2; stroke-linecap: round; opacity: 0; }
+#desk:has(#last:not([hidden])) .soil { opacity: 1; } /* the last chance: there's no box to stand on */
+/* Even days: a nest of owls, in Codex's colours */
+.owls { --wood: #426458; --willow: #764f34; --reed: #b88450; --straw: #e4b87f; --shell: #faf6e7; --fleck: #77978e; --coat: #235965; --wing: #378087; --cream: #fff4d9; --mark: #173e44; --bill: #dda147; stroke-linecap: round; stroke-linejoin: round; }
+[data-theme='dark'] .owls { --wood: #91b8a6; --willow: #a37453; --reed: #d6a269; --straw: #f3ce92; --shell: #dbe6e6; --fleck: #6d8f8c; --coat: #42798b; --wing: #66a7ae; --cream: #fff0ce; --mark: #163442; --bill: #f4bb64; }
+.owls :is(.perch, .reed, .straw, .willow, .nest-back, .down, .smile, .vein, .rays) { fill: none; }
+.owls .perch { stroke: var(--wood); stroke-width: 4.2; }
+.owls .nub { fill: var(--wood); }
+.owls .nub-heart { fill: var(--straw); }
+.owls .lit { fill: color-mix(in oklab, currentColor 62%, #eef3a4); }
+.owls .vein { stroke: #fffbe1; stroke-width: .85; }
+.owls .rays { stroke: var(--light); stroke-width: 1.7; opacity: 0; transition: opacity 1s; }
+.owls.low .rays { opacity: 1; }
+.owls .nest-back { stroke: var(--willow); stroke-width: 7; }
+.owls .nest { fill: var(--willow); }
+.owls .reed { stroke: var(--reed); stroke-width: 3.4; }
+.owls :is(.straw, .willow) { stroke-width: 1.8; }
+.owls .straw { stroke: var(--straw); }
+.owls .willow { stroke: var(--willow); }
+.owls .seat { transition: transform .6s cubic-bezier(.3, 1.3, .5, 1); }
+.owls .shell { fill: var(--shell); stroke: var(--fleck); stroke-width: 1.5; }
+.owls .fleck { fill: var(--fleck); }
+.owls .coat { fill: var(--coat); stroke: var(--cloud); stroke-width: .7; }
+.owls .cream { fill: var(--cream); }
+.owls .wing { fill: var(--wing); }
+.owls .bill { fill: var(--bill); }
+.owls .down { stroke: var(--reed); stroke-width: 1.1; }
+.owls .eye { fill: var(--mark); }
+.owls .smile { stroke: var(--mark); stroke-width: 1.8; opacity: 0; }
+.owls .glad .smile { opacity: 1; }
+.owls .glad .awake { opacity: 0; }
+
+/* One that has broken off turns from green to gold on its way down */
+#fall { position: fixed; inset: 0; z-index: 3; width: 100%; height: 100%; direction: ltr; pointer-events: none; }
+.falling { transition: opacity .6s; }
+.falling .blade { fill: color-mix(in oklab, color-mix(in oklab, var(--light) 82%, var(--fine)) var(--gold-by, 0%), var(--leaf)); }
+.falling.back .blade { filter: brightness(1.13) saturate(.8); }
+.falling .vein { fill: none; stroke: rgb(255 255 255 / .38); stroke-width: .7; stroke-linecap: round; }
+.falling.swept { opacity: 0 !important; }
 
 /* ---- Guessing ---- */
 
-.clock { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
-#clock-bar { height: 100%; background: var(--ink); transform-origin: left; }
-#clock-bar { transition: background-color .8s; }
-[dir='rtl'] #clock-bar { transform-origin: right; }
-.waiting #clock-bar, .resting #clock-bar { background: var(--soft); }
-.resting .clock { opacity: .5; }
-.resting .time { display: none; }
-#status { min-height: 50px; display: flex; align-items: center; justify-content: center; padding: 6px 0; text-align: center; line-height: 1.25; text-wrap: balance; }
-#status > span { max-width: 60ch; }
-#hint { margin: 0 auto 10px; padding: 8px 16px 9px; width: fit-content; border-radius: 10px; background: var(--ink); color: var(--cloud); text-align: center; text-wrap: balance; line-height: 1.3; animation: arrive .5s; }
-#help { display: block; margin: 0 auto 10px; padding: 7px 18px 8px; border-radius: 99px; background: var(--cloud); box-shadow: inset 0 0 0 1.5px var(--light); font-weight: 700; animation: arrive .5s; }
-#help:hover { box-shadow: inset 0 0 0 2px var(--ink); }
-#help span { color: var(--soft); font-weight: 500; }
-#status button { padding: 1px 12px 3px; border-radius: 99px; background: var(--ink); color: var(--cloud); font: 700 19px/1.3 var(--words); }
-#status button:hover { background: #21504a; }
-#status button + button { margin-inline-start: 6px; }
-#form { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding-block: 8px; padding-inline: 20px 8px; border-radius: 14px; background: var(--cloud); }
-#form:focus-within { box-shadow: 0 0 0 2px var(--ink); }
-#form label b { font: 700 21px var(--words); }
+#form { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding-block: 7px; padding-inline: 16px 7px; border-radius: 14px; background: var(--cloud); box-shadow: inset 0 0 0 1px var(--line); }
+#form:focus-within { box-shadow: inset 0 0 0 2px var(--ink); }
 #guess { width: 100%; min-width: 0; padding: 6px 0; border: 0; outline: 0; background: none; color: inherit; font: 24px var(--words); }
 #guess::placeholder { color: var(--soft); opacity: .75; }
-#form.no { animation: no .3s; }
+#guess.news::placeholder { font: 500 17px var(--ui); opacity: 1; }
+#desk:has(#leaves.low) #form { box-shadow: inset 0 0 0 2.5px var(--light); } /* the last leaf */
+/* Right under it: what else there is to do. Seeing the words ends the round, so that button is quiet, and far from the one for guessing. */
+#desk.no { animation: no .3s; }
 @keyframes no { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-.under.hurry .time { color: var(--fine); font-weight: 700; }
-.under { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; color: var(--soft); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
-.under .time { position: relative; }
-#extra { position: absolute; inset-inline-start: 100%; margin-inline-start: 6px; opacity: 0; color: var(--ink); }
-#extra.on { animation: extra 2.6s; }
-@keyframes extra { 0% { opacity: 0; transform: translateY(5px); } 12%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+#last { padding: 12px 8px 16px; animation: arrive .7s; }
+#last-ask { margin-bottom: 12px; font-size: 19px; text-wrap: pretty; }
+#last-ask:focus { outline: none; }
+#last .choices { justify-content: start; }
 
-/* ---- After a word: the tree beside its words ---- */
+/* The latest find is at the top, right under the word, then the clues, and the box to type in at the bottom, where nothing moves it. */
+/* Giving up stands under the button for guessing and is just as large, in the red of a wrong guess */
+:is(#form .main, #skip) { min-width: 116px; }
+#skip { display: block; margin-block-start: 9px; margin-inline: auto 7px; background: var(--fine); white-space: nowrap; }
+#skip:hover { background: color-mix(in oklab, var(--fine) 82%, var(--ink)); }
+#skip:disabled { opacity: .5; cursor: default; }
+/* Under the box: a line that comes and goes, then the clues and the finds, and at the bottom the card of one find */
+#feed { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+#held, #notes { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+/* The card has the height it needs, up to two thirds, and the clues and finds have the rest */
+#held { flex: 1 1 0; min-height: 34%; padding-bottom: 4px; }
+#notes { flex: 0 1 auto; max-height: 66%; padding: 8px 14px 14px; }
+#finds { display: grid; gap: 6px; margin: 9px 14px 0; padding: 0; list-style: none; }
+#finds li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; padding: 7px 11px 8px; border-radius: 12px; background: var(--shelf, var(--cloud)); }
+#finds li[data-rank='4'] { --shelf: var(--shelf-4); }
+#finds li[data-rank='3'] { --shelf: var(--shelf-3); }
+#finds li[data-rank='1'] { --shelf: var(--shelf-1); }
+#finds h3 { margin-inline-end: 4px; color: var(--soft); font: 700 14.5px/1.3 var(--ui); }
+#finds li[data-rank='4'] h3::before { content: '◆ '; color: var(--light); }
+#finds li[data-rank='3'] h3::before { content: '✦ '; color: var(--light); }
+#finds button { display: flex; align-items: baseline; gap: 5px; padding: 2px 9px 3px; border-radius: 8px; overflow-wrap: anywhere; }
+#finds b { font: 700 18px/1.25 var(--words); text-decoration: underline 2px var(--bough); text-underline-offset: 4px; }
+#finds button[aria-pressed='true'] { background: var(--mine); color: var(--on-bough); }
+#finds button[aria-pressed='true'] b { text-decoration: none; }
+#finds button:hover b { text-decoration-color: currentColor; }
+#finds .gap { width: 1.5em; height: .6em; background: color-mix(in oklab, var(--light) 70%, var(--cloud)); }
+#finds .new { animation: arrive .6s; }
+#status { display: flex; align-items: center; padding: 10px 22px 0; line-height: 1.32; color: var(--soft); }
+:is(#status, #last-ask, .aside, #card-text) b { color: var(--ink); font: 700 1.06em/1 var(--words); }
+#status:not(:has(> span:not(:empty))) { display: none; }
+#status .no { color: var(--fine); font: 700 1.1em/1 var(--ui); font-style: normal; margin-inline-end: 2px; }
+#status small { font-size: .92em; }
+#status button { margin: 2px 0; margin-inline-end: 6px; padding: 1px 12px 3px; border-radius: 99px; background: var(--ink); color: var(--cloud); font: 700 18px/1.3 var(--words); text-align: start; }
+#status button:hover { background: var(--press); }
 
-[data-screen='summary'] main { display: grid; grid-template: 1fr / 1fr minmax(380px, 35%); }
-[data-screen='summary'] #stage { grid-area: 1 / 1; height: 100%; }
-#summary { display: contents; }
-#panel { grid-area: 1 / 2; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-block: 6px 110px; padding-inline: 4px 28px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
-#onward { grid-area: 1 / 2; z-index: 1; align-self: end; padding-block: 34px 22px; padding-inline: 4px 28px; background: linear-gradient(transparent, var(--sky) 45%); pointer-events: none; }
-#onward button { width: 100%; pointer-events: auto; }
-#whole { grid-area: 1 / 1; place-self: end center; z-index: 1; margin-bottom: 22px; padding: 9px 18px 10px; border-radius: 99px; background: var(--ink); color: var(--cloud); animation: arrive .4s; }
-#whole:hover { background: #21504a; }
-#summary h2 { color: var(--soft); font: 500 18px/1.3 var(--ui); }
+/* Whether it was right or wrong is what's seen first, then what there is to know, and the rest in small print. */
+.note { border-radius: 14px; background: var(--cloud); overflow: hidden; }
+#reply .note > :not(h3) { padding-inline: 16px; }
+#reply .note > :last-child:not(h3) { padding-bottom: 12px; }
+#reply .note h3 { padding: 8px 16px 10px; background: var(--bough); color: var(--on-bough); }
+/* The same glint on the card, once. A hidden gem gets a second one. */
+#reply .note:is([data-rank='3'], [data-rank='4']) h3 { position: relative; overflow: hidden; box-shadow: inset 0 -3px 0 var(--shine); }
+#reply .note.new:is([data-rank='3'], [data-rank='4']) h3::after { content: ''; position: absolute; inset-block: 0; left: 0; width: 45%; background: linear-gradient(105deg, transparent 10%, rgb(255 243 207 / .6) 50%, transparent 90%); transform: translateX(-110%); animation: glint 1.5s .5s cubic-bezier(.4, 0, .4, 1); pointer-events: none; }
+#reply .note.new[data-rank='4'] h3::after { animation-iteration-count: 2; }
+@keyframes glint { to { transform: translateX(340%); } }
+#reply .note h3 :is(i, span) { color: inherit; }
+.note.new { animation: arrive .6s; }
+.note h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; font: 700 25px/1.2 var(--words); overflow-wrap: anywhere; }
+.note h3 :is(i, span) { font: 500 17px/1.2 var(--ui); }
+.note h3 i { font-weight: 700; color: var(--bough); }
+.note h3 .rank { margin-inline-start: auto; font: 700 16px/1.2 var(--ui); color: var(--soft); }
+.miss h3 i { color: var(--fine); }
+.note h3 .form { font: 500 .82em/1.2 var(--words); }
+.note[data-rank='3'] .rank::before { content: '✦'; margin-inline-end: 5px; color: var(--shine); }
+.note[data-rank='4'] .rank::before { content: '◆'; margin-inline-end: 5px; color: var(--shine); }
+.note .facts { margin-top: 6px; color: var(--soft); font-size: 14.5px; line-height: 1.3; }
+.note .text { margin-top: 7px; font: 17.5px/1.42 var(--words); text-wrap: pretty; }
+.gap { display: inline-block; width: 2.9em; height: .8em; margin-inline: 2px; border-radius: 99px; background: color-mix(in oklab, var(--bud) 42%, transparent); vertical-align: -.08em; }
+.note .aside { margin-top: 7px; color: var(--soft); font-size: 15px; line-height: 1.3; }
+.note .leafy { color: var(--leaf-text); font-weight: 700; }
 
-#card { margin-top: 10px; padding: 20px 24px 16px; border-radius: 16px; background: var(--cloud); }
+/* The clues have the bottom of the panel to themselves, in the gold of the leaves that paid for them. That's where those come down. */
+[data-theme='dark'] #clues { background: color-mix(in srgb, var(--light) 11%, var(--cloud)) !important; }
+#clues { margin: 9px 14px 0; padding: 11px 16px 13px; border-radius: 14px; background: color-mix(in oklab, var(--light) 20%, var(--cloud)); }
+#clues h3 { margin-bottom: 9px; color: var(--gem); font: 700 15.5px/1.25 var(--ui); }
+#root { margin-bottom: 9px; }
+#root { font: 18px/1.42 var(--words); text-wrap: pretty; }
+#clue-list { display: grid; gap: 9px; padding: 0; list-style: none; }
+#clue-list li { display: grid; grid-template-columns: 27px 1fr; gap: 9px; line-height: 1.36; }
+#clue-list svg { width: 27px; height: 27px; direction: ltr; fill: color-mix(in oklab, var(--light) 82%, var(--fine)); }
+#clue-list p { transition: opacity .6s; }
+#clue-list .coming svg { visibility: hidden; }
+#clue-list .coming p { opacity: 0; transition: none; }
+#clue-list p { text-wrap: pretty; }
+
+/* A card with a word in it that's still to be found: the gap is a clue, and looks like one */
+.open .gap { background: color-mix(in oklab, var(--light) 62%, var(--cloud)); }
+.note.open { box-shadow: 0 0 0 1.5px var(--light); }
+
+/* ---- After a round ---- */
+
+#panel { padding-top: 18px; }
+#onward { padding: 10px 22px 18px; }
+#onward button { width: 100%; }
+
+#card { padding: 17px 20px 14px; border-radius: 16px; background: var(--cloud); }
 #card.new > * { animation: arrive .45s backwards; }
 @keyframes arrive { from { opacity: 0; transform: translateY(7px); } }
-#card-lang { color: var(--tint); font-weight: 700; }
-#card-word { font: 700 clamp(32px, 3.4vw, 46px)/1.12 var(--words); letter-spacing: calc(var(--tight) / 2); overflow-wrap: anywhere; }
-#card-gloss { font: var(--slant) 21px/1.35 var(--words); color: var(--soft); }
-#card-text { margin-top: 12px; font: 20px/1.5 var(--words); text-wrap: pretty; }
-#trail { display: flex; flex-wrap: wrap; gap: 2px 0; margin-top: 16px; padding: 12px 0 0; border-top: 1px solid var(--line); list-style: none; line-height: 1.35; }
+#card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+#card-lang { color: var(--soft); font-size: 16px; }
+#why { flex: none; max-width: 55%; color: var(--soft); font-size: 16px; text-decoration: underline; text-underline-offset: 3px; }
+#why:hover { color: var(--ink); }
+#card-word { font: 700 clamp(30px, 2.9vw, 40px)/1.14 var(--words); letter-spacing: calc(var(--tight) / 2); overflow-wrap: anywhere; }
+#card-gloss { font: var(--slant) 20px/1.35 var(--words); color: var(--soft); }
+#card-text { margin-top: 10px; font: 19px/1.46 var(--words); text-wrap: pretty; }
+:is(#card-gloss, #card-text):empty { display: none; }
+#trail { display: flex; flex-wrap: wrap; gap: 2px 0; margin-top: 14px; padding: 11px 0 0; border-top: 1px solid var(--line); list-style: none; line-height: 1.35; }
 #trail i { margin-inline: 5px 6px; color: var(--soft); font-style: normal; font-size: 15px; }
-#trail button { padding: 1px 0; font: 17px var(--words); text-decoration: underline 2px var(--tint); text-underline-offset: 4px; }
-#trail button:hover { color: var(--tint); }
+#trail button { padding: 1px 0; font: 17px var(--words); text-decoration: underline 2px var(--bough); text-underline-offset: 4px; }
+#trail button:hover { color: var(--bough); }
 #trail [aria-current] { font-weight: 700; }
-.foot { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; color: var(--soft); font-size: 16px; }
+.foot { display: flex; justify-content: space-between; gap: 16px; margin-top: 11px; color: var(--soft); font-size: 15.5px; }
 .foot a { color: inherit; white-space: nowrap; text-underline-offset: 3px; }
 .foot a:hover { color: var(--ink); }
 
-/* The shelves: the rarer the words, the warmer, the larger and the more leaves */
-.tier-4 { --shelf: #ecd9a8; --size: 25px; }
-.tier-3 { --shelf: #ece5c9; --size: 21px; }
-.tier-2 { --shelf: var(--cloud); --size: 19px; }
-.tier-1 { --shelf: #e4f0f2; --size: 17px; }
-#tiers { display: grid; gap: 8px; margin-top: 20px; padding: 0; list-style: none; }
-.tier { padding: 12px 18px 15px; border-radius: 14px; background: var(--shelf); }
-.tier h3 { display: flex; align-items: center; gap: 7px; font: 700 17px/1.3 var(--ui); }
-.tier h3 span { margin-inline-start: auto; color: var(--soft); font-weight: 500; font-size: 15px; }
-.tier ul { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 16px; margin-top: 7px; padding: 0; list-style: none; }
+/* The answers on shelves: the rarer the words, the warmer and the larger */
+.tier[data-rank='4'] { --shelf: var(--shelf-4); --size: 23px; }
+.tier[data-rank='3'] { --shelf: var(--shelf-3); --size: 20px; }
+.tier[data-rank='2'] { --shelf: var(--cloud); --size: 18px; }
+.tier[data-rank='1'] { --shelf: var(--shelf-1); --size: 17px; }
+.tier:is([data-rank='3'], [data-rank='4']) .mine:not(.now) { box-shadow: 0 0 0 2px var(--shine); }
+#tiers { display: grid; gap: 7px; margin-top: 18px; padding: 0; list-style: none; }
+.tier { padding: 10px 17px 13px; border-radius: 14px; background: var(--shelf); }
+.tier h3 { display: flex; align-items: baseline; gap: 7px; font: 700 16px/1.3 var(--ui); }
+.tier[data-rank='4'] h3::before { content: '◆'; color: var(--light); }
+.tier ul { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 15px; margin-top: 5px; padding: 0; list-style: none; }
 .tier button { padding: 1px 0 2px; border-radius: 8px; text-align: start; line-height: 1.25; }
-.tier b { font: 700 var(--size)/1.25 var(--words); text-decoration: underline 2px var(--tint); text-underline-offset: 4px; overflow-wrap: anywhere; }
-.tier button span { margin-inline-start: 3px; color: var(--soft); font-size: 14.5px; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
-.tier button:hover b { color: var(--tint); }
-.tier .mine { padding: 3px 11px 5px; background: var(--tint); color: #fff; }
-.tier .mine b, .tier .mine:hover b { color: #fff; text-decoration: none; }
-.tier .mine span { color: #fffc; }
-.tier .now { box-shadow: 0 0 0 2px var(--shelf), 0 0 0 5px var(--tint); }
-.sprig { height: 25px; width: auto; fill: currentColor; }
-.tier-4 .sprig { fill: #94681c; }
-.twig { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.tier-4 .twig { stroke: #94681c; }
+.tier b { font: 700 var(--size)/1.25 var(--words); text-decoration: underline 2px var(--bough); text-underline-offset: 4px; overflow-wrap: anywhere; }
+.tier button span { margin-inline-start: 3px; color: var(--soft); font-size: 14px; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.tier button:hover b { color: var(--bough); }
+.tier .mine { padding: 3px 10px 5px; background: var(--mine); color: var(--on-bough); }
+.tier .mine b, .tier .mine:hover b { color: var(--on-bough); text-decoration: none; }
+.tier .mine span { color: inherit; opacity: .85; }
+.tier .now { box-shadow: 0 0 0 2px var(--shelf), 0 0 0 5px var(--bough); }
 
-/* ---- Every word, while the game is tested ---- */
+/* ---- Past days ---- */
 
-#browse { width: 100%; max-width: 760px; margin: 0 auto; padding: 18px 24px 56px; text-align: center; }
-#browse h2 { font: 700 clamp(34px, 7vw, 48px)/1.1 var(--words); letter-spacing: var(--tight); }
-#browse .fine { max-width: 34em; margin-inline: auto; text-wrap: balance; }
-#checked { margin-top: 8px; color: var(--soft); }
-#days { display: grid; gap: 18px; margin-top: 24px; padding: 0; list-style: none; }
-#days h3 { margin-bottom: 7px; color: var(--soft); font: 500 16px var(--ui); }
-#days ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0; list-style: none; }
-#days button { padding: 4px 14px 6px; border-radius: 99px; background: var(--cloud); box-shadow: inset 0 0 0 1px var(--line); font: 20px var(--words); }
-#days button:hover { box-shadow: inset 0 0 0 2px var(--ink); }
-#days .seen { background: none; color: var(--soft); box-shadow: inset 0 0 0 1px transparent; text-decoration: underline dotted var(--line); text-underline-offset: 5px; }
-#days .today h3 { color: var(--ink); font-weight: 700; }
+#days { width: 100%; max-width: 1120px; margin: 0 auto; padding: 18px 24px 56px; text-align: center; }
+#days h2 { font: 700 clamp(34px, 7vw, 48px)/1.1 var(--words); letter-spacing: var(--tight); }
+#days h2:focus { outline: none; }
+#days .fine { max-width: 38em; margin-inline: auto; text-wrap: balance; }
+.count { text-wrap: balance; margin: 8px 0; font-size: 19px; }
+#list { max-width: 760px; margin: 26px auto 0; padding: 0; list-style: none; text-align: start; }
+#list li { display: grid; grid-template-columns: 7.5em 1fr auto 8.5em; align-items: center; gap: 4px 18px; padding: 9px 4px; border-bottom: 1px solid var(--line); }
+#list .today { border-bottom-color: var(--ink); }
+#list .today .day-name { font-weight: 700; }
+.day-words { display: flex; flex-wrap: wrap; gap: 0 18px; min-width: 0; }
+.day-words button { padding: 2px 0 3px; font: 700 20px/1.3 var(--words); text-decoration: underline 1px var(--line); text-underline-offset: 5px; overflow-wrap: anywhere; }
+.day-words button:hover { text-decoration-color: currentColor; }
+#list .fine { margin: 0; }
+.day-score { font-variant-numeric: lining-nums tabular-nums; font-weight: 700; }
+#list .act { justify-self: end; }
+.plain { padding: 1px 16px 3px; border-radius: 99px; background: var(--cloud); box-shadow: inset 0 0 0 1px var(--line); font-weight: 700; }
+.plain:hover { box-shadow: inset 0 0 0 2px var(--ink); }
 
 /* ---- End of the game ---- */
 
-:is([data-screen='results'], [data-screen='browse']) { overflow: auto; height: auto; min-height: 100%; }
+:is([data-screen='results'], [data-screen='days']) { overflow: auto; height: auto; min-height: 100%; }
 #results { width: 100%; max-width: 660px; margin: 0 auto; padding: 24px 24px 56px; text-align: center; }
 #results-day { color: var(--soft); }
 #results-score { font: 700 clamp(54px, 13vw, 88px)/1.05 var(--words); letter-spacing: var(--tight); }
 #results-score small { font: 500 22px var(--ui); font-variant-numeric: lining-nums; letter-spacing: 0; color: var(--soft); }
-#standing { font-size: 22px; text-wrap: balance; }
-#best { margin-top: 12px; color: var(--soft); text-wrap: balance; }
-#best b { font: 700 20px/1 var(--words); color: var(--ink); }
+#standing { margin-top: 4px; font: 700 clamp(25px, 5.6vw, 32px)/1.2 var(--words); text-wrap: balance; }
+#standing:empty { display: none; }
+#ahead { margin-top: 5px; font-size: 19px; text-wrap: balance; }
+#rematch { margin-top: 8px; font-size: 19px; color: var(--soft); text-wrap: balance; }
 #credit { font-size: 14px; }
 #credit a { color: inherit; }
-#tally { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; padding: 0; list-style: none; }
-#tally li { display: flex; align-items: center; gap: 5px; padding-block: 5px 6px; padding-inline: 9px 13px; border-radius: 10px; background: var(--shelf); }
-#tally .none { opacity: .55; }
-#tally .sprig { height: 20px; }
-#collection { margin-top: 12px; color: var(--soft); text-wrap: balance; }
-#results h3 { margin: 40px 0 0; font: 700 23px var(--words); }
-
 #chart { margin: 30px auto 0; max-width: 480px; }
 #chart figcaption { color: var(--soft); margin-bottom: 8px; }
 #bars { display: flex; align-items: stretch; gap: 2px; height: 120px; border-bottom: 1px solid var(--soft); }
 #bars div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
-#bars i { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: #8fb4b8; }
+#bars i { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--bar); }
 #bars div:hover i { background: var(--soft); }
 #bars .you i { background: var(--ink); }
 #bars .you::before { content: var(--you); font-weight: 700; font-size: 15px; }
 #axis { display: flex; justify-content: space-between; color: var(--soft); font-size: 15px; font-variant-numeric: lining-nums tabular-nums; }
 #bar-note { min-height: 1.4em; color: var(--soft); font-size: 16px; }
 
-#forest { margin-top: 16px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 0; list-style: none; }
-#forest li { display: flex; }
-#forest button { width: 144px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 10px 12px; border-radius: 12px; background: var(--cloud); }
-#forest button:hover { box-shadow: inset 0 0 0 2px var(--ink); }
-#forest .pic { flex: 1; min-height: 78px; display: grid; place-items: center; }
-.thumb { max-width: 100%; height: auto; max-height: 92px; }
-.dot { fill: var(--tint); }
-.dot.start { fill: var(--ink); }
-#forest b { font: 700 19px var(--words); }
-#forest span { color: var(--soft); font-size: 16px; line-height: 1.25; }
+/* Each word: what became of the guesses, the player's points, and what the others got on average */
+#words { margin: 26px auto 0; border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
+#words thead :is(th, td) { padding: 0 0 4px; color: var(--soft); font-weight: 500; font-size: 16px; }
+#words :is(th, td) { padding: 8px 0 9px; text-align: end; }
+#words :is(th, td) + :is(th, td) { padding-inline-start: 34px; }
+#words tbody tr { border-top: 1px solid var(--line); }
+#words tbody th { text-align: start; }
+#words button { padding: 0; font: 700 22px/1.25 var(--words); text-decoration: underline 1px var(--line); text-underline-offset: 5px; overflow-wrap: anywhere; }
+#words button:hover { text-decoration-color: currentColor; }
+#words .mine { font-weight: 700; font-size: 21px; }
+#words tbody .average { color: var(--soft); font-size: 19px; }
+#words.alone .average { display: none; }
+.marks { display: flex; flex-wrap: wrap; max-width: 260px; gap: 5px; margin-top: 6px; }
+.marks i { width: 12px; height: 12px; border-radius: 0 75% 0 75%; background: var(--bough); }
+.marks .lost { background: none; box-shadow: inset 0 0 0 1.3px var(--bud); }
+.marks .late { background: none; box-shadow: inset 0 0 0 2.4px var(--bough); }
+.marks .gem { width: 11px; height: 11px; margin-inline: 1px; border-radius: 1px; background: var(--light); transform: rotate(45deg); }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 24px; margin-top: 32px; }
 
+[dir='rtl'] #playtest { right: auto; left: 8px; }
+#playtest { position: fixed; bottom: 8px; right: 8px; z-index: 5; display: flex; gap: 8px; align-items: center; padding: 5px 10px; border: 1px dashed var(--line); border-radius: 8px; background: var(--cloud); color: var(--soft); font: 500 13px var(--ui); opacity: .85; }
+#playtest input { width: 4.5em; font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 5px; padding: 1px 4px; }
+#playtest button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 5px; padding: 1px 8px; cursor: pointer; }
+
+/* ---- Smaller screens ---- */
+
+/* A laptop's screen isn't high: everything in the panel is set a little closer, so that the card has its place */
+@media (max-height: 800px) {
+  #task { padding: 9px 22px 0; }
+  #task h2 b { display: inline; margin-inline-start: 5px; font-size: 28px; }
+  #desk { margin-top: 0; }
+  #branch { height: 52px; padding-bottom: 5px; }
+  #leaves { --tall: 56; }
+  #form { padding-block: 4px; }
+  #guess { font-size: 21px; }
+  #skip { margin-block-start: 6px; }
+  #status { padding-top: 6px; }
+  #clues { margin-top: 7px; padding-block: 7px 9px; font-size: 17px; }
+  #clues h3 { margin-bottom: 5px; }
+  #root { margin-bottom: 6px; font-size: 16.5px; }
+  #clue-list { gap: 6px; }
+  #finds { gap: 4px; margin-top: 7px; }
+  #finds li { padding-block: 4px 5px; }
+  #notes { padding-block: 6px 10px; }
+  #reply .note h3 { padding-block: 5px 7px; font-size: 22px; }
+  .note .text { margin-top: 5px; font-size: 16.5px; line-height: 1.36; }
+}
+
+@media (max-width: 860px) {
+  /* The panel is below the tree, and what the player types into is at the bottom of it, above the keyboard. */
+  :is([data-screen='play'], [data-screen='summary']) main { display: flex; }
+  .side { flex: none; height: 58%; margin: 0; border-radius: 20px 20px 0 0; background: color-mix(in srgb, var(--cloud) 74%, var(--sky)); }
+  #panel { padding: 0 16px 14px; }
+  /* There's less height here, so the clues, the finds and the card scroll as one. */
+  #feed { overflow-y: auto; overscroll-behavior: contain; }
+  #held, #notes { flex: none; max-height: none; overflow: visible; }
+  #notes { padding: 8px 12px 12px; }
+  [data-screen='summary'] .side { height: 48%; } /* by now there's nothing to type, and all of the tree to see */
+  #whole { position: absolute; inset-inline: 0; bottom: 48%; width: fit-content; margin: 0 auto 10px; padding: 6px 15px 7px; font-size: 16px; }
+
+  #task { padding: 9px 16px 2px; }
+  #task h2 { font-size: 14px; line-height: 1.15; }
+  #task h2 b { font-size: 26px; }
+  #desk { margin: 2px 12px 0; }
+  #skip { margin-block-start: 6px; }
+  #branch { height: 54px; padding-bottom: 5px; }
+  #leaves { --tall: 58; }
+  #form { gap: 8px; padding-block: 5px; padding-inline: 14px 5px; }
+  :is(#form .main, #skip) { min-width: 100px; padding-inline: 18px; }
+  #skip { margin-inline-end: 5px; }
+  #last { padding: 12px 4px 4px; }
+  #last-ask { font-size: 18px; }
+  .choices button { padding: 7px 18px 9px; font-size: 20px; }
+
+  #status { padding: 6px 16px 0; font-size: 17px; }
+  #reply .note h3 { padding: 5px 14px 7px; font-size: 22px; }
+  .note .text { margin-top: 5px; font-size: 19px; line-height: 1.34; }
+  #clues { margin: 7px 12px 0; padding: 8px 14px 10px; }
+  #finds { margin: 7px 12px 0; }
+  #clues h3 { margin-bottom: 6px; }
+  .note :is(.facts, .aside) { font-size: 16.5px; }
+  #root { font-size: 19px; line-height: 1.34; }
+  #clue-list { gap: 7px; font-size: 19px; line-height: 1.32; }
+
+  #panel { padding-top: 13px; }
+  #card { padding: 14px 16px 12px; }
+  #card-text { font-size: 19px; }
+  #onward { padding: 8px 16px 14px; }
+}
 @media (max-width: 600px) {
-  header { gap: 12px; padding: 10px 16px; grid-template-columns: auto auto 1fr auto; }
+  header { gap: 12px; padding: 8px 16px; grid-template-columns: auto auto 1fr auto auto; }
   header .name { display: none; }
   .unit { display: none; }
+  :is(#theme, #sound) { margin-inline-end: -8px; }
   .dock { padding: 0 16px 16px; }
+  #playtest { inset-block: 56px auto; }
   #intro { padding-bottom: 28px; }
   .lead { font-size: 18px; }
-  #learn { padding-bottom: 22px; }
+  #learn { padding-bottom: 20px; }
   #lesson { padding: 6px 0 14px; font-size: 19px; }
   #tips { gap: 6px; margin-bottom: 14px; font-size: 17px; }
   #tips li { padding: 7px 13px 8px; }
-  #form { gap: 2px 10px; padding-inline: 16px 8px; grid-template-columns: 1fr auto; }
-  #form label { grid-column: 1; font-size: 16px; line-height: 1.1; }
-  #form label b { font-size: 18px; }
-  #guess { grid-column: 1; padding: 0; }
-  #form .main { grid-column: 2; grid-row: 1 / 3; padding-inline: 18px; }
-  #status { min-height: 44px; font-size: 17px; }
-  .under { margin-top: 4px; }
-  .under, .under button { font-size: 15px; }
-  #hint, #help { font-size: 16px; }
+  #list li { grid-template-columns: 1fr auto; }
+  #list .day-words { grid-column: 1; grid-row: 2; }
+  #list .day-score { grid-column: 2; grid-row: 1; }
+  #list .act { grid-column: 2; grid-row: 2; }
 }
-@media (max-width: 860px) {
-  [data-screen='summary'] main { grid-template: 43% 1fr / 100%; }
-  #panel { grid-area: 2 / 1; padding: 12px 16px 96px; border-top: 1px solid var(--line); }
-  #onward { grid-area: 2 / 1; padding: 30px 16px 14px; }
-  #whole { margin-bottom: 10px; padding: 6px 15px 7px; font-size: 16px; }
-  #card { margin-top: 8px; padding: 16px 18px 14px; }
-  #card-text { font-size: 19px; }
-}
-@media (max-height: 560px) {
+/* `low` is set in main.js. :where() leaves the weight of these rules as it is. */
+:where(.low) {
+  /* A phone with its keyboard up: the latest guess, the clues and the older guesses scroll as one, so that a card can be read to its end */
+  header { padding-block: 2px; }
+  @media (max-width: 860px) { .side { height: 61%; } }
+  .dock { padding-bottom: 6px; }
+  #task { padding-block: 5px 0; }
+  #task h2 > span { display: none; }
+  #task h2 b { font-size: 23px; }
+  #desk { margin-block: 2px 0; }
+  #skip { margin-block-start: 4px; }
+  #branch { height: 45px; }
+  #leaves { --tall: 48; }
+  #form { padding-block: 3px; }
+  #reply .note h3 { padding-block: 2px 4px; font-size: 19px; }
+  #reply .facts { display: none; }
+  #reply .note > :last-child:not(h3), #reply .note:has(.facts:last-child) .text { padding-bottom: 8px; }
+  #reply .text { margin-top: 3px; line-height: 1.3; }
+  #feed { overflow-y: auto; overscroll-behavior: contain; }
+  #held, #notes { flex: none; max-height: none; overflow: visible; }
+  #status { padding-top: 3px; }
+  #clues { padding-block: 6px 8px; }
+  #clues h3 { display: none; }
+  #playtest { display: none; }
   #intro h1 { font-size: 44px; }
   .lead { margin: 6px auto 12px; }
 }

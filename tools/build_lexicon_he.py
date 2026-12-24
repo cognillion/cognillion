@@ -9,12 +9,14 @@ Source
             https://github.com/rspeer/wordfreq  Apache 2.0, data CC BY-SA 4.0
 
 Run it after changing he/words.js. The README has the commands.
-  python tools/build_lexicon_he.py [--report review.txt]
+  python tools/build_lexicon_he.py [--report review.txt]    a few minutes
+  python tools/build_lexicon_he.py --quick                  seconds: lexicon.js only, while you're still writing
 The report lists every common word that the rules let in as a form of an answer. Read it: any that is really another
 word belongs on a "- word, word" line in he/words.js. It also lists the common words kept out although they differ
 from an answer only in vowel letters. Any that is just another spelling belongs among that answer's aliases.
 """
-import json, math, pathlib, subprocess, sys
+import json, math, os, pathlib, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 from wordfreq import get_frequency_dict
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -32,11 +34,13 @@ let text = '';
 for await (const part of process.stdin) text += part;
 const trees = g.parse(WORDS, { ...RULES, plain: new Set() });
 const strict = g.parse(WORDS, { ...RULES, plain: new Set(), loose: null });
-const seen = {};
+const words = JSON.parse(text), seen = {};
+const [part, parts] = process.env.PART.split('/').map(Number); // several of these run side by side, each with its own trees
 trees.forEach((t, i) => {
+  if (i % parts !== part) return;
   const lists = seen[t.word] = { hit: [], kept: [], near: [] };
-  const answers = new Set(JSON.parse(text).filter((w) => g.check(t, new Set(), w).type !== 'miss'));
-  for (const w of JSON.parse(text)) {
+  const answers = new Set(words.filter((w) => g.check(t, new Set(), w).type !== 'miss'));
+  for (const w of words) {
     const r = g.check(t, new Set(), w);
     const slip = !answers.has(w) && meant(t, w);
     if (slip) lists.near.push([w, slip.form]);
@@ -66,9 +70,14 @@ def zipf(forms):
 
 
 def main():
-    common = [w for w, f in COUNTS.items() if f > 10 ** (1.5 - 9) and all('א' <= c <= 'ת' or c in '\'"' for c in w)]
-    data = json.loads(subprocess.run(['node', '--input-type=module', '-e', PARSE], cwd=ROOT, input=json.dumps(common),
-                                     capture_output=True, check=True, encoding='utf-8').stdout)
+    quick = '--quick' in sys.argv
+    common = [] if quick else [w for w, f in COUNTS.items() if f > 10 ** (1.5 - 9) and all('א' <= c <= 'ת' or c in '\'"' for c in w)]
+    parts = 1 if quick else max(1, min(10, (os.cpu_count() or 2) // 2))
+    def look(part):
+        return json.loads(subprocess.run(['node', '--input-type=module', '-e', PARSE], cwd=ROOT, input=json.dumps(common), env={**os.environ, 'PART': f'{part}/{parts}'},
+                                         capture_output=True, check=True, encoding='utf-8').stdout)
+    with ThreadPoolExecutor(parts) as pool: results = list(pool.map(look, range(parts)))
+    data = {'trees': results[0]['trees'], 'seen': {word: lists for r in results for word, lists in r['seen'].items()}}
     lines = ["// Made by tools/build_lexicon_he.py. Don't edit by hand: change words.js and run it again.",
              '// freq: how common each word in words.js is. extra: the words of its "+" lines, as form | parent | frequency.',
              '// Frequencies are on the Zipf scale: 7 is the commonest of words, 5 is everyday, 3 is once per million words, 0 is unmeasured.',
@@ -77,7 +86,7 @@ def main():
     report = []
     for tree in data['trees']:
         freq = [zipf([n['form'], *n['aliases']]) if n['lang'] == 'עברית' else 0 for n in tree['nodes'][:tree['curated']]]
-        extra = '\n'.join(f"{'~' if n['borrowed'] else '+'}{n['form']}|{n['parent']}|{zipf([n['form']])}" for n in tree['nodes'][tree['curated']:])
+        extra = '\n'.join(f"{'~' if n['borrowed'] else '+'}{n['form']}|{n['parent']}|{zipf([n['form'], *n['aliases']])}" for n in tree['nodes'][tree['curated']:])
         lines.append(f"  {json.dumps(tree['word'], ensure_ascii=False)}: {{ freq: {json.dumps(freq, separators=(',', ':'))}, extra: String.raw`\n{extra}` }},")
         seen = data['seen'][tree['word']]
         for title, words in [('let in as a form of', seen['hit']), ('KEPT OUT, though spelled much like', seen['kept'])]:
@@ -87,6 +96,7 @@ def main():
             report += [f"  {form}: {' '.join(ws)}" for form, ws in by.items()]
         report.append('  ALMOST: ' + ' '.join(w for w, _ in seen['near']))
     (ROOT / 'public/js/he/lexicon.js').write_text('\n'.join(lines) + '\n};\n', 'utf-8', newline='\n')
+    if quick: return
 
     # A player who types one of these means that very word, so it gets a plain no, not a hint about spelling.
     # One that is sixty times rarer than the answer it looks like is a common misspelling of it. Below once per ten million, what looks like a word is mostly a slip of somebody's pen.

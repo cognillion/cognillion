@@ -1,32 +1,51 @@
-// Runs the game: title, seven timed rounds, a look back after each, then the results.
+// Runs the game: the title, three rounds, then the results. During a round the word's whole family tree is on one side, and on the
+// other the panel: the box to guess in with the player's leaves on it, the clues, what has been found, and one find's card. When the
+// round is over the tree opens up, to be looked at.
 // Everything it says comes from the text.js of the language being played, in en/ or he/.
 
 import {
-  parse, check, tells, journey, bonusFor, pointsFor, secondsFor, alike, replay, carded, highlights, translation, pronunciation, guessable, treesFor,
-  nextHelp, helpTrips, isHelp, written, localDay, applyCrowd, nodeKey, tierOf, TIERS, ROUNDS, SECONDS, BRANCH_POINTS, WORD_POINTS, normalize,
+  parse, replay, descent, journey, origins, answers, alike, bonusFor, pointsFor, tierOf, guessable, veiled, meaning, translation, rootRead, pronunciation, written, whole,
+  treesFor, firstDay, localDay, applyCrowd, nodeKey, normalize, ROUNDS, GEM, LEAVES, LEAF_POINTS, BRANCH_POINTS, WORD_POINTS,
 } from './game.js';
-import { meant } from './spelling.js';
-import { tint } from './colours.js';
-import { TreeView, thumbnail, sprig } from './view.js';
+import { judge } from './judge.js';
+import { lastChance } from './chance.js';
+import { dateOf } from './ages.js';
+import { TreeView, make } from './view.js';
+import { Ground } from './ground.js';
+import { kindOn } from './leaves.js';
+import { Radish } from './radish.js';
+import { Owls } from './owls.js';
+import { clip, clippers } from './clip.js';
+import { Fall, LIES } from './fall.js';
+import { LEAF } from './bough.js';
+import { picture } from './picture.js';
+import { cousins } from './prune.js';
+import { days, nextMissed, better, rematch, standing } from './days.js';
 import { teach } from './learn.js';
 import { toHebrew, toLatin } from './keyboard.js';
 import * as sound from './sound.js';
 
 const $ = (id) => document.getElementById(id);
-const SCREENS = ['intro', 'learn', 'play', 'summary', 'results', 'browse'];
+const SCREENS = ['intro', 'learn', 'play', 'summary', 'results', 'days'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const colour = (n) => tint(n.steps);
+
+const OPENING = 0.8; // how long the light takes to come down to the puzzle word at the start of a round, next to a find
+const LINGER = 1200; // and how long the night stays once it has arrived, to look at the way it took, on the tree and on the map
+const HURRY = 2.5; // how much faster everything goes while another guess is waiting its turn
 
 // Playtest extras switch on only when the game runs on this computer (npm run dev), never on the public site.
 const PLAYTEST = ['localhost', '127.0.0.1'].includes(location.hostname);
-const HINT_BUTTON = PLAYTEST; // a button that shows the hint at once. Not in the real game: everyone would press it immediately.
-const HINT_AT = 30; // seconds left when the hint appears by itself
-const HELP_MISSES = 4; // wrong answers in a row before the offer to uncover the puzzle word's roots. After that,
-const MORE_MISSES = 3; // this many more for each further word
+const test = { day: null, player: null }; // playtesting: another day than today, with past days and a player of its own
+const thisDay = () => test.day ?? localDay();
 
 let game = null;
-let view = null;
+let view = null; // the drawing of the tree
 let showing = 0; // goes up with each title animation or lesson, so that an older one knows to stop
+let plant = null; // what the player's leaves grow on today: see leaves.js
+clippers(make('g', { transform: 'rotate(-28)' }, $('shears')));
+const fall = new Fall($('fall'));
+let map = null; // the one behind the tree, in the language of the edition
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // ---- The language ----
 // Each language has its own words, rules, texts and saved games. Only the one being played is loaded.
@@ -41,9 +60,9 @@ let lang = document.documentElement.lang; // chosen by the script at the top of 
 const editions = new Map();
 function edition(code) {
   if (!editions.has(code)) {
-    editions.set(code, Promise.all(['words', 'lexicon', 'rules', 'text'].map((file) => import(`./${code}/${file}.js`)))
-      .then(([{ WORDS, DEMO, LEARN }, { LEXICON }, { RULES: rules }, { TEXT }]) => ({
-        rules, text: TEXT, trees: parse(WORDS, rules, LEXICON), demo: parse(DEMO, rules), lesson: parse(LEARN, rules)[0],
+    editions.set(code, Promise.all(['words', 'lexicon', 'rules', 'text', 'places'].map((file) => import(`./${code}/${file}.js`)))
+      .then(([{ WORDS, DEMO, LEARN }, { LEXICON }, { RULES: rules }, { TEXT }, { PLACES }]) => ({
+        rules, places: PLACES, text: TEXT, trees: parse(WORDS, rules, LEXICON), demo: parse(DEMO, rules), lesson: parse(LEARN, rules)[0],
       })));
   }
   return editions.get(code);
@@ -54,7 +73,7 @@ let wanted = lang; // the last one asked for, in case another is still on its wa
 /** Switch the whole page to a language, and start the title screen over in it. */
 async function speak(code) {
   wanted = code;
-  const { rules, text, trees, demo: demos, lesson } = await edition(code);
+  const { rules, text, trees, places, demo: demos, lesson } = await edition(code);
   if (game || code !== wanted) return;
   [lang, RULES, T, TREES, DEMO_TREES, LESSON] = [code, rules, text, trees, demos, lesson];
   localStorage.setItem('cognillion:language', code);
@@ -69,81 +88,193 @@ async function speak(code) {
   $('bars').style.setProperty('--you', JSON.stringify(T.page.you));
   for (const button of $('language').children) button.setAttribute('aria-pressed', String(button.lang === code));
   drawSound();
+  map = new Ground($('world'), rules, places);
   const saved = load();
   $('start').textContent = !saved ? T.start : saved.over ? T.review : T.resume;
   document.body.dataset.ready = '';
-  crowdFor(localDay());
+  crowdFor(thisDay());
+  drawNews();
 
   // Words are measured to lay out the tree, so wait for their typefaces.
   const faces = ['20px', '700 20px', 'italic 20px'].map((f) => [`${f} "Cognillion Words"`]);
-  const ui = rules.rtl ? [['20px "Frank Ruhl Libre"', 'אב'], ['500 13px Assistant', 'אב'], ['20px "Noto Naskh Arabic"', 'كح']] : [['500 13px "Alegreya Sans"']];
+  const ui = rules.rtl ? [['20px "Frank Ruhl Libre"', 'אב'], ['500 13px Assistant', 'אב'], ['700 13px Assistant', 'אב'], ['20px "Noto Naskh Arabic"', 'كح']]
+    : [['500 13px "Alegreya Sans"'], ['700 13px "Alegreya Sans"']];
   await Promise.all([...faces, ...ui].map(([font, sample]) => document.fonts.load(font, sample))).catch(() => {});
   if (!game && code === wanted && document.body.dataset.screen === 'intro') demo();
 }
 
 /** Where this language's own things are kept. English was first, so its names have no language in them. */
-const keep = (name) => `cognillion:${lang === 'en' ? '' : `${lang}:`}${name}`;
+const keep = (name) => `cognillion:${test.day ? 'test:' : ''}${lang === 'en' ? '' : `${lang}:`}${name}`;
 
 function show(screen) {
   document.body.dataset.screen = screen;
+  comeBack();
   for (const s of SCREENS) $(s).hidden = s !== screen;
-  $('stage').style.display = ['results', 'browse'].includes(screen) ? 'none' : '';
+  choose.run++;
+  dusk(false, 0);
+  const bare = ['results', 'days'].includes(screen); // a page to scroll through, with no tree on it
+  for (const id of ['stage', 'room']) $(id).style.display = bare ? 'none' : '';
+  if (bare) {
+    $('sky').style.background = '';
+    $('sky').replaceChildren();
+  }
+  $('whole').hidden = true;
+  map?.clear();
 }
 
-function say(...parts) {
-  const line = document.createElement('span');
-  line.append(...parts);
-  $('status').replaceChildren(line);
+// ---- The map, and the box that makes way for it ----
+
+const away = { trip: null, cut: null }; // the journey that the box has made way for, and what ends the wait after it
+const langs = (tree, ids) => [...ids].map((id) => tree.nodes[id]).filter((n) => !n.ghost).map((n) => n.lang);
+
+let mapped = null; // the tree whose family is on it: after the round, not always that of the round
+
+/** Warm the places that the whole family comes from: from the start, and without a name on them, so that's no more than a hint. */
+function drawMap(tree) {
+  mapped = tree;
+  map.heat(langs(tree, whole(tree)));
+  frame();
+}
+
+/** The part of the map to look at. It lies behind the tree, or, while the box is away, where that was: there it's in nobody's way. */
+function frame() {
+  const tree = mapped;
+  if (!tree || !['play', 'summary'].includes(document.body.dataset.screen)) return;
+  if (away.trip) map.look(langs(tree, away.trip.all), $('play').getBoundingClientRect(), 0.8, 1.35);
+  else map.look(langs(tree, whole(tree)), $('room').getBoundingClientRect(), 1.05, 1.5);
+}
+new ResizeObserver(frame).observe($('room'));
+
+/** The box fades while the light is on its way to a find. It doesn't for somebody who is typing already. */
+function stepAside(trip) {
+  if (calm.matches || game.queue.length || $('guess').value) return;
+  away.trip = trip;
+  document.documentElement.dataset.away = '';
+  frame();
+}
+
+/** It's back at once when it's needed: on the first key, or on a press where it stood, which does nothing else. */
+function comeBack() {
+  away.cut?.();
+  if (!away.trip) return;
+  away.trip = null;
+  delete document.documentElement.dataset.away;
+  frame();
+}
+document.addEventListener('keydown', (e) => {
+  if (!e.repeat && !['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) comeBack();
+});
+$('guess').addEventListener('input', comeBack); // not every keyboard on a screen tells its keys
+document.addEventListener('pointerdown', ({ clientX: x, clientY: y }) => {
+  const { left, right, top, bottom } = $('play').getBoundingClientRect();
+  if (x >= left && x <= right && y >= top && y <= bottom) comeBack();
+}, true);
+
+/** A moment to enjoy it, unless the player has something else in mind. */
+async function savour(ms) {
+  if (game?.queue.length) return;
+  await Promise.race([wait(ms), new Promise((done) => { away.cut = done; })]);
+  away.cut = null;
+}
+
+/** How rare the word is that somebody found, from 1 to 4, whether or not it was worth that much to them. */
+const rankOf = (tree, { targets, points }) => tierOf(RULES, Math.max(points, pointsFor(tree, targets)));
+
+/** The same for a word on the tree, or 0 if it isn't one of the player's finds. */
+function rankAt(tree, id) {
+  const find = game?.now?.accepted.find(({ targets }) => targets.includes(id));
+  return find ? rankOf(tree, find) : 0;
+}
+
+/** A new drawing of a tree, in place of the one before. */
+function draw(tree, options = {}) {
+  view?.destroy();
+  view = new TreeView($('stage'), tree, { room: $('room'), sky: $('sky'), rank: (id) => rankAt(tree, id), ...options });
+  $('stage').setAttribute('aria-label', T.treeOf(tree.word));
+}
+
+function clear() {
+  fall.clear();
+  view?.destroy();
+  view = null;
+  $('stage').replaceChildren();
 }
 
 /** A word in bold. It keeps its own direction, whichever way the line around it runs. */
 const bold = (text) => Object.assign(document.createElement('b'), { textContent: text, dir: 'auto' });
 const tidy = (text) => RULES.isolate(text);
 /** A word as it stands on the drawing: spelled as it sounds. */
-const face = (n, tree = null) => written(tree, n, tree ? pronunciation(tree, n, game.shown) : n.said).face;
+const face = (n, tree = null) => written(tree, n, tree ? pronunciation(tree, n, game.now.shown) : n.said).face;
 const quoted = (text) => (text ? RULES.quote(tidy(text)) : '');
 
-// ---- Saving ----
-// Today's game is kept on this device, so closing the page doesn't lose it or restart it.
+/** `<tag class="className">` around these parts. */
+const el = (tag, className, ...parts) => {
+  const made = Object.assign(document.createElement(tag), { className });
+  made.append(...parts);
+  return made;
+};
+const press = (className, onclick, ...parts) => Object.assign(el('button', className, ...parts), { type: 'button', onclick });
 
-const SAVE = 'game:7'; // the number changes with the scoring rules
+// ---- Saving ----
+// Everything is kept on this device. Closing the page doesn't lose a game or restart it.
+
+const RULES_NOW = 11; // goes up with every change of the scoring rules, so that no game goes on under other rules than it began with
+const SAVE = `game:${RULES_NOW}`; // today's game
+const BEGUN = `begun:${RULES_NOW}`; // days played later that were left halfway
+const PLAYED = 'played'; // the player's best game of each word
+
+/** Something kept on the device under this language's own name, or `otherwise` if there's nothing there. */
+function recall(name, otherwise = {}) {
+  try {
+    return JSON.parse(localStorage.getItem(keep(name))) ?? otherwise;
+  } catch {
+    return otherwise;
+  }
+}
+const store = (name, what) => localStorage.setItem(keep(name), JSON.stringify(what));
+
+const isUnderWay = ({ round, moves }) => round > 0 || moves.some((list) => list.length > 0);
 
 function save() {
-  if (game.practice) return;
-  const { day, round, left, guesses, misses, over, crowd } = game;
-  localStorage.setItem(keep(SAVE), JSON.stringify({ day, round, left, guesses, misses, over, crowd }));
+  if (game.mode === 'look') return;
+  const { day, round, moves, chances, over, crowd, old } = game;
+  const state = { day, round, moves, chances, over, crowd, old };
+  if (game.mode === 'today') {
+    store(SAVE, state);
+    return;
+  }
+  // Days played later can be left halfway too, several at a time.
+  const begun = recall(BEGUN);
+  delete begun[day];
+  if (!over && isUnderWay(state)) begun[day] = state;
+  store(BEGUN, begun);
 }
 
+/** Today's game, if it has been started. One left halfway on an earlier day moves to the days that can be played later. */
 function load() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(keep(SAVE)));
-    return saved?.day === localDay() && saved.guesses?.length === ROUNDS && saved.misses?.length === ROUNDS ? saved : null;
-  } catch {
-    return null;
+  const saved = recall(SAVE, null);
+  if (saved?.moves?.length !== ROUNDS || saved.day > thisDay()) return null;
+  if (saved.day === thisDay()) return saved;
+  if (!saved.over && isUnderWay(saved)) {
+    const day = firstDay(saved.day, TREES);
+    store(BEGUN, { [day]: { ...saved, day }, ...recall(BEGUN) });
   }
+  localStorage.removeItem(keep(SAVE));
+  return null;
 }
 
-// The words with cards that the player has found, over all the days they've played.
-
-const collectionKey = (tree, id) => `${tree.word}|${nodeKey(tree.nodes[id])}`;
-/** A tree's words with cards that can be found by guessing. The puzzle word itself can't. */
-const collectable = (tree) => carded(tree).filter((id) => guessable(tree, tree.nodes[id]) && !tree.nodes[id].affix);
-
-function collection() {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(keep('collection'))) ?? []);
-  } catch {
-    return new Set();
-  }
+/** Keep the player's best game of a word. */
+function keepBest(i) {
+  const tree = game.trees[i];
+  const played = recall(PLAYED);
+  played[tree.word] = better(played[tree.word], { day: game.day, score: replay(tree, game.moves[i]).score, moves: game.moves[i] });
+  store(PLAYED, played);
 }
 
-function collect(tree, ids) {
-  const mine = collection();
-  ids.filter((id) => tree.nodes[id].card).forEach((id) => mine.add(collectionKey(tree, id)));
-  localStorage.setItem(keep('collection'), JSON.stringify([...mine]));
-}
+const allDays = () => days(thisDay(), TREES, recall(PLAYED), recall(BEGUN));
 
 function playerId() {
+  if (test.day) return test.player;
   let id = localStorage.getItem('cognillion:player');
   if (!id) {
     id = crypto.randomUUID();
@@ -163,44 +294,79 @@ function crowdFor(day) {
   return crowds.get(address);
 }
 
+/** The line under the title. New players get a rule there, the others the rarest thing anyone found yesterday. */
+async function drawNews() {
+  const line = $('news');
+  const day = thisDay() - 1;
+  const best = recall(PLAYED);
+  const code = lang;
+  if (!Object.keys(best).length || day < 1) {
+    line.textContent = T.page.fine;
+    return;
+  }
+  line.textContent = '\u00a0'; // keeps its place
+  const address = `/api/rarest?lang=${lang}&day=${day}`;
+  if (!rarest.has(address)) rarest.set(address, fetch(address).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+  const find = await Promise.race([rarest.get(address), wait(1500)]);
+  if (code !== lang) return;
+  const tree = find && TREES.find((t) => t.word === find.word);
+  const node = tree?.nodes.find((n) => nodeKey(n) === find.node);
+  if (!node) {
+    line.textContent = T.page.fine;
+    return;
+  }
+  const facts = { word: bold(node.form), start: tree.word, place: treesFor(day, TREES).indexOf(tree), players: find.players, among: find.among };
+  const played = best[tree.word];
+  if (played) {
+    line.replaceChildren(...T.rarest({ ...facts, mine: replay(tree, played.moves).found.has(node.id) }));
+    return;
+  }
+  // It would be an answer to a word they can still play.
+  const button = press('quiet', () => {
+    const missed = firstDay(day, TREES);
+    sound.wake();
+    newGame({ day: missed, saved: recall(BEGUN)[missed] });
+  }, T.tryIt);
+  line.replaceChildren(...T.rarestHidden(facts, button));
+}
+const rarest = new Map(); // address -> promise
+
 // ---- Starting ----
 
 /**
- * A practice game is seven random words that aren't today's, or, with `from`, the word at that place in the list
- * and the six after it. Neither is saved or compared with other players.
+ * Today's words, or those of an earlier day that the player missed or wants to play again. Only today's are ranked.
+ * `saved` is a game to go on with.
  */
-async function newGame({ practice = false, saved = null, from = null } = {}) {
+async function newGame({ day = thisDay(), saved = null } = {}) {
   if (game?.starting) return;
-  const day = localDay();
   if (!game) game = { starting: true }; // stops the title animation
   else game.starting = true;
-  const crowd = practice ? null : saved?.crowd ?? await Promise.race([crowdFor(day), wait(1200)]) ?? null;
+  const crowd = saved?.crowd ?? await Promise.race([crowdFor(day), wait(1200)]) ?? null;
   applyCrowd(TREES, crowd);
-  const today = treesFor(day, TREES);
-  const trees = from !== null ? Array.from({ length: ROUNDS }, (_, k) => TREES[(from + k) % TREES.length])
-    : practice ? shuffle(TREES.filter((t) => !today.includes(t))).slice(0, ROUNDS) : today;
+  const trees = treesFor(day, TREES);
+  const played = recall(PLAYED);
   game = {
+    ...blank(),
+    mode: day === thisDay() ? 'today' : 'past',
     day,
-    practice,
-    from,
     trees,
     round: saved?.round ?? 0,
-    left: saved?.left ?? SECONDS,
-    guesses: saved?.guesses ?? trees.map(() => []),
-    misses: saved?.misses ?? trees.map(() => []),
+    moves: saved?.moves ?? trees.map(() => []), // what the player did in each round: see replay() in game.js
+    chances: saved?.chances ?? trees.map(() => null), // the three words that each round's last chance offered: { choices, right }
     crowd,
+    old: saved?.old ?? trees.map((t) => played[t.word]?.score ?? null), // the player's best for each word before this game
     over: saved?.over ?? false,
-    found: new Set(),
-    shown: new Set(), // every word on the drawing
-    queue: [],
-    playing: false,
-    shownScore: 0,
   };
   if (game.over) finish();
   else startRound();
 }
 
-const totalScore = () => game.trees.reduce((sum, t, i) => sum + replay(t, game.guesses[i]).score, 0);
+const blank = () => ({ now: null, queue: [], playing: false, shownScore: 0 });
+
+/** Has the player played any of these words before? Then they know some of the answers. */
+const isAgain = () => game.old.some((score) => score !== null);
+
+const totalScore = () => game.trees.reduce((sum, t, i) => sum + replay(t, game.moves[i]).score, 0);
 
 function drawScore() {
   $('score').textContent = T.number(game.shownScore);
@@ -212,370 +378,631 @@ function addPoints(n) {
 }
 
 function drawPips() {
-  $('pips').replaceChildren(...game.trees.map((_, i) => {
-    const li = document.createElement('li');
-    li.className = i < game.round ? 'done' : i === game.round ? 'now' : '';
-    return li;
-  }));
-  $('pips').setAttribute('aria-label', T.place(game.round + 1, ROUNDS));
+  $('pips').replaceChildren(...game.trees.map((_, i) => el('li', i < game.round ? 'done' : i === game.round ? 'now' : '')));
+  $('pips').setAttribute('aria-label', T.place(Math.min(game.round + 1, game.trees.length), game.trees.length));
 }
 
 // ---- A round ----
 
 function startRound() {
-  if (game.left <= 0) { // the page was reloaded during the look back
-    game.shownScore = totalScore();
-    drawScore();
-    drawPips();
+  const tree = game.trees[game.round];
+  const moves = game.moves[game.round];
+  const now = replay(tree, moves); // how the round stands
+  Object.assign(game, {
+    now,
+    queue: [],
+    offer: null, // a word the player may have meant
+    shownScore: totalScore(),
+    playing: true,
+  });
+  drawScore();
+  drawPips();
+  if (now.phase === 'over') { // the page was reloaded after the last guess
     lookBack(game.round);
     return;
   }
-  const tree = game.trees[game.round];
+  fall.clear();
   show('play');
-  drawPips();
-
-  const past = replay(tree, game.guesses[game.round]);
-  game.found = past.found;
-  game.shown = past.shown;
-  game.earned = past.score; // in this round
-  game.queue = [];
-  game.skipping = false;
-  game.wrong = 0; // wrong answers since the last find, or since help was last given
-  game.helped = game.guesses[game.round].some(isHelp);
-  game.offer = null; // a word the player may have meant
-  game.meaning = new Map(); // which of two words of the same spelling the player said they meant
-  game.readUntil = 0; // the clock waits while the player reads a note
-  game.shownScore = totalScore();
-  drawScore();
-  hideHint();
-  view?.destroy();
-  view = new TreeView($('stage'), tree, { translate: (n) => translation(tree, n, game.shown), say: (n) => pronunciation(tree, n, game.shown), keep: true });
-  view.restore(past.trips);
-  drawHelp();
-
+  draw(tree, {
+    translate: (n) => translation(tree, n, game.now.shown),
+    say: (n) => pronunciation(tree, n, game.now.shown),
+    veil: (n) => !n.ghost && !game.now.shown.has(n.id),
+    keep: true,
+  });
+  drawMap(tree);
   $('prompt').textContent = tree.word;
-  $('stage').setAttribute('aria-label', T.treeOf(tree.word));
   $('guess').value = '';
-  say(game.round === 0 && !past.found.size ? T.opening : T.place(game.round + 1, ROUNDS));
-  game.playing = true;
-  drawClock();
-  $('guess').focus();
-}
-
-/** What a word means, unless that would give away another answer. */
-const hushed = (tree, n) => quoted(n.gloss && n.gloss !== tree.word && !tells(tree, game.shown, n.gloss) ? n.gloss : '');
-
-/** The clock of each round stands still until the first right answer, so there's time to try things out. */
-const started = () => game.found.size > 0;
-
-let lastFrame = performance.now();
-setInterval(() => {
-  const now = performance.now();
-  const passed = (now - lastFrame) / 1000;
-  lastFrame = now;
-  if (!game?.playing) return;
-  const waiting = view.busy || game.queue.length > 0 || now < game.readUntil;
-  $('play').classList.toggle('waiting', waiting);
-  if (waiting) return;
-  if (game.skipping) { endRound(); return; }
-
-  if (!started()) return;
-  if (game.left <= HINT_AT) showHint();
-  const before = Math.ceil(game.left);
-  game.left = Math.max(0, game.left - passed);
-  const after = Math.ceil(game.left);
-  if (after !== before) {
-    save();
-    if (after > 0 && after <= 5) sound.tick();
+  $('notes').scrollTop = $('feed').scrollTop = 0;
+  $('clue-list').replaceChildren();
+  read = null;
+  $('reply').replaceChildren();
+  view.onTap = (id) => {
+    const one = game.now.accepted.find((find) => find.targets.includes(id) || bonusFor(tree, find.targets).id === id);
+    if (one) readAbout(one);
+  };
+  if (plant?.kind !== kindOn(game.day)) {
+    plant?.destroy();
+    plant = new { radish: Radish, owls: Owls }[kindOn(game.day)]($('leaves'));
   }
-  drawClock();
-  if (game.left > 0) return;
+  drawLeaves();
+  drawFinds();
+  drawClues();
+  if (now.accepted.length) showCard(now.accepted.at(-1).guess);
 
-  // Time's up, but a right answer already typed still counts.
-  const typed = $('guess').value;
-  if (judge(typed).type === 'hit') submit(typed);
-  else endRound();
-}, 100);
-
-/** The hint comes by itself when 30 seconds are left. While HINT_BUTTON is on, a button also shows it at once, for playtesting. */
-function showHint() {
-  if (!$('hint').hidden) return;
-  $('hint').replaceChildren(bold(T.hint), ' ', tidy(game.trees[game.round].hint));
-  $('hint').hidden = false;
-  $('show-hint').hidden = true;
+  const old = game.old[game.round];
+  say(...(moves.length ? [T.place(game.round + 1, ROUNDS)] : old !== null ? T.before(old) : T.opening));
+  if (moves.length) view.restore(now.trips);
+  if (now.phase === 'last') askLast();
+  else askWord();
+  if (!moves.length) begin();
 }
 
-function hideHint() {
-  $('hint').hidden = true;
-  $('show-hint').hidden = !HINT_BUTTON;
+function askWord() {
+  $('form').hidden = false;
+  $('last').hidden = true;
+  $('skip').hidden = false;
+  $('guess').focus({ preventScroll: true });
 }
 
-/** A player who keeps guessing wrong is offered help: the puzzle word's roots first, then one answer at a time. */
-function drawHelp() {
-  const next = game.wrong >= (game.helped ? MORE_MISSES : HELP_MISSES) && nextHelp(game.trees[game.round], game.shown);
-  if (next && $('help').hidden) {
-    const fine = Object.assign(document.createElement('span'), { textContent: `(${T.helpFine})` });
-    $('help').replaceChildren(`${T.help(nextHelp(game.trees[game.round], new Set()) === next)} `, fine);
-  }
-  $('help').hidden = !next;
+/** One line above the input that comes and goes: what doesn't count, and what the player typed. */
+function say(...parts) {
+  $('status').replaceChildren(el('span', '', ...parts));
 }
 
-/** A wrong answer brings the offer of help closer. */
-function countWrong() {
-  game.wrong++;
-  drawHelp();
+/**
+ * The leaves the player has left. One that goes turns into the clue that it paid for, `clue`, and lands there. The others fall
+ * across the page, past the tree.
+ */
+function drawLeaves(moving = false, clue = null) {
+  const { leaves, places, accepted } = game.now;
+  const room = $('room').getBoundingClientRect();
+  const panel = $('play').getBoundingClientRect();
+  const beside = panel.top < room.bottom - 1; // or else the panel is below the tree, and the leaf starts from down there
+  const lost = plant.set({ leaves, places, gems: accepted.map((find) => tierOf(RULES, find.points) === GEM) }, moving);
+  if (clue && lost.length) fall.land(lost.shift(), clue.querySelector('svg'), () => reveal(clue));
+  else if (clue) reveal(clue);
+  lost.forEach((from, i) => fall.drop(from, {
+    to: room.left + room.width * (0.24 + 0.52 * Math.random()),
+    delay: i * 260,
+    ...(beside ? { lift: Math.max(0, from.y - innerHeight * 0.3), floor: innerHeight - 9 - 7 * Math.random(), stay: true } : { lift: from.y - room.top - 20, floor: panel.top + panel.height * 0.55, wide: 0.6 }),
+  }));
+  $('leaves').setAttribute('aria-label', T.leaves(leaves));
+  drawWaiting();
 }
 
-/** Uncover what comes next, for no points and no time. */
-async function uncover() {
+/** The leaf has come down on its clue. */
+function reveal(clue) {
+  clue.classList.remove('coming');
+  sound.clue();
+}
+
+let read = null; // the guess whose card is up: the latest find's, until another word is pressed
+
+/**
+ * What has been found, on shelves by how rare it is, the rarest first. Pressing a word brings back its card. A word whose card has
+ * a gap is marked, since what's in the gap is still to be found.
+ */
+function drawFinds(fresh = null) {
   const tree = game.trees[game.round];
-  const help = nextHelp(tree, game.shown);
-  game.wrong = 0;
-  game.helped = true;
-  if (!help) return;
-  const trips = helpTrips(tree, help);
-  game.guesses[game.round].push(help);
-  trips.forEach((trip) => trip.all.forEach((id) => game.shown.add(id)));
-  save();
+  const shelves = [4, 3, 2, 1].map((rank) => {
+    const here = game.now.accepted.filter((find) => rankOf(tree, find) === rank);
+    if (!here.length) return null;
+    const words = here.map((find) => {
+      const n = tree.nodes[bonusFor(tree, find.targets).id];
+      const gap = n.card && veiled(tree, game.now.shown, n.card, n.id).includes(null);
+      const button = press(find.guess === fresh ? 'new' : '', () => readAbout(find), bold(n.form), ...(gap ? [el('i', 'gap')] : []));
+      button.dataset.guess = find.guess;
+      return button;
+    });
+    const shelf = el('li', '', el('h3', '', T.tier(rank, here.length)), ...words);
+    shelf.dataset.rank = rank;
+    return shelf;
+  });
+  $('finds').replaceChildren(...shelves.filter(Boolean));
+  drawWaiting();
+}
+
+/** The player wants to read about a find again, and to see where it is. */
+function readAbout(find) {
+  showCard(find.guess);
+  view.point(find.targets);
+}
+
+/** Put up the card of a find, in place of the one before it. */
+function showCard(guess) {
+  const find = game.now.accepted.find((one) => one.guess === guess);
+  if (!find) return;
+  read = guess;
+  const note = noteOnFind(game.trees[game.round], find);
+  note.classList.add('new');
+  note.classList.toggle('open', Boolean(note.querySelector('.gap')));
+  $('reply').replaceChildren(note);
+  for (const button of $('finds').querySelectorAll('button')) button.setAttribute('aria-pressed', button.dataset.guess === read);
+  // Where all of the panel scrolls (see style.css), the card is brought into sight.
+  const [feed, notes] = [$('feed'), $('notes')];
+  notes.scrollTop = 0;
+  feed.scrollTop = Math.max(0, Math.min(notes.offsetTop, notes.offsetTop + notes.offsetHeight - feed.clientHeight));
+}
+
+/** Words that were typed while the light was still on its way wait in the input they came from. */
+function drawWaiting() {
+  const words = game.queue.map((text) => text.trim());
+  // Until the first leaf of the day's first word is gone, the box says what the leaves on it are.
+  const news = !words.length && game.round === 0 && !game.now.lost;
+  $('guess').classList.toggle('news', news);
+  $('guess').placeholder = words.length ? `${words.join(', ')}…` : news ? T.tries(LEAVES) : T.page.example;
+}
+
+/**
+ * The clues that are open and not solved yet, the newest first. What the root is about stands above them only as long as the
+ * drawing keeps the root's meaning back, since it would give an answer away. Without that line, a clue names the root itself.
+ */
+function drawClues() {
+  const { clues, found, leaves, more, shown } = game.now;
+  const tree = game.trees[game.round];
+  const lead = !clues.length || rootRead(tree, shown) ? '' : tidy(tree.lead); // no help before the first leaf is gone
+  $('root').textContent = lead;
+  $('root').hidden = !lead;
+  const open = clues.filter(({ id }) => !found.has(id));
+  $('clues').hidden = !lead && !open.length;
+  const there = new Map([...$('clue-list').children].map((li) => [li.dataset.word, li]));
+  $('clue-list').replaceChildren(...open.map((clue) => {
+    const li = there.get(clue.word) ?? el('li', '', leafMark(), el('p'));
+    li.lastChild.textContent = tidy(clue.text ? (lead ? clue.text : T.ofRoot(clue.text)) : T.look(clue.gloss));
+    li.dataset.word = clue.word;
+    return li;
+  }).reverse());
+  $('trade').hidden = !more || leaves < 2;
+}
+
+/** The leaf in front of a clue. It lies as one that has fallen there does: see fall.js. */
+function leafMark() {
+  const svg = make('svg', { viewBox: '-12 -12 24 24', 'aria-hidden': 'true' });
+  make('path', { d: LEAF, transform: `rotate(${LIES}) translate(-9.5 0)` }, svg);
+  return svg;
+}
+
+function noteOnFind(tree, made) {
+  const { guess, targets, points, grew, last } = made;
+  const { id, steps } = bonusFor(tree, targets);
+  const n = tree.nodes[id];
+  const rank = rankOf(tree, made);
+  const same = normalize(n.form) === normalize(guess);
+  const date = dateOf(tree, id);
+  const note = el('article', `note find${rank === GEM && !last ? ' gem' : ''}`,
+    // Another form of the word on the tree stands beside it: the one that was typed comes first, as it does there.
+    el('h3', '', el('i', '', '✓'), ...(same ? [bold(n.form)] : [bold(guess), el('span', 'form', `/ ${n.form}`)]), el('span', 'rank', T.tier(rank))));
+  note.dataset.rank = rank;
+  if (grew) note.append(el('p', 'aside leafy', T.grew));
+  if (n.card) note.append(cardText(tree, n));
+  else if (origin(tree, n)) note.append(filling((p) => p.replaceChildren(origin(tree, n, game.now.shown))));
+  // The rest is by the way, and in small print.
+  note.append(el('p', 'facts', [T.away(steps), ...(date ? [T.since(date.text)] : [])].join(' · ')));
+  // A word made of two: say so when the first of its halves turns up.
+  if (tree.join && journey(tree, targets).up.includes(tree.trunks[n.side].at(-1)) && !tree.trunks[1 - n.side].slice(tree.trunk.indexOf(tree.join.child) + 1).some((up) => game.now.found.has(up))) note.append(el('p', 'aside', T.half(tree.word)));
+  return note;
+}
+
+/**
+ * What a card says while the round is on: with a gap for every word that is still to be found. It's written when the card is put up,
+ * so the gaps are filled with whatever has turned up by then.
+ */
+const cardText = (tree, n) => filling((p) => p.replaceChildren(...veiled(tree, game.now.shown, n.card, n.id).map((piece) => (piece === null ? Object.assign(el('i', 'gap'), { role: 'img', ariaLabel: T.empty }) : tidy(piece)))));
+
+/** A paragraph of a card, written by `write`. */
+function filling(write) {
+  const p = el('p', 'text');
+  write(p);
+  return p;
+}
+
+/** A wrong guess, in the line above the input, and why it isn't family if that can be said. It doesn't stay. */
+function missLine({ text, type, note: why, root }) {
+  const tree = game.trees[game.round];
+  const gloss = root ? meaning(tree, root, game.now.shown) : '';
+  const reason = type === 'decoy' && why ? tidy(why)
+    : root ? T.elsewhere({ form: tidy(face(root)), language: RULES.fullName(root.lang), gloss: root.lang === 'שורש שמי' ? tidy(gloss) : quoted(gloss) }) : '';
+  return [el('i', 'no', '✗'), ' ', bold(text), ` ${T.notKin}.`, ...(reason ? [' ', el('small', '', reason)] : [])];
+}
+
+/** Everything that happens on a journey: the sounds, and what `on` adds. */
+function along(tree, on = {}) {
   let step = 0;
+  return {
+    branch(ids) {
+      sound.branch(step);
+      on.branch?.(ids);
+    },
+    cross: (into, toPast) => sound.cross(into[0].family, toPast),
+    word(ids, isTop) {
+      if (!isTop) sound.word(step, ids.map((id) => tree.nodes[id].family));
+      step++;
+      on.word?.(ids);
+    },
+    ancestor: on.ancestor,
+    arrive: on.arrive,
+    stay: on.stay,
+    move: on.move,
+  };
+}
+
+/** Before anyone guesses, the light goes from the root down to the puzzle word: the same start for every player. */
+async function begin() {
+  const tree = game.trees[game.round];
   const drawing = view;
-  for (const trip of trips) {
-    await drawing.travel(trip, {
-      branch: () => sound.branch(step),
-      cross: (into, toPast) => sound.cross(into[0].family, toPast),
-      word: (ids) => sound.word(step++, ids.map((id) => tree.nodes[id].family)),
-    }, 0.5);
-  }
-  if (drawing.dead) return; // the player went home meanwhile
-  const { word } = trips[0];
-  if (word === undefined) say(...T.roots(bold(tree.word), trips.length > 1));
-  else say(...T.given(bold(face(tree.nodes[word], tree)), hushed(tree, tree.nodes[word])));
-}
-
-/** A right answer wins back time, the more the better it is, but never past the 60 seconds a word starts with. */
-function addTime(points) {
-  const won = Math.min(secondsFor(game.earned + points) - secondsFor(game.earned), SECONDS - game.left);
-  game.earned += points;
-  if (won <= 0) return;
-  game.left += won;
-  drawClock();
-  if (Math.round(won) < 1) return;
-  $('extra').textContent = `+${Math.round(won)}`;
-  $('extra').classList.remove('on');
-  void $('extra').offsetWidth; // restart its animation
-  $('extra').classList.add('on');
-}
-
-function drawClock() {
-  $('clock-bar').style.transform = `scaleX(${Math.min(1, game.left / SECONDS)})`;
-  $('seconds').textContent = Math.ceil(game.left);
-  $('play').classList.toggle('resting', !started());
-  $('resting').hidden = started();
-  document.querySelector('.under').classList.toggle('hurry', game.left <= 5);
+  dusk(true);
+  map.clear();
+  for (const trip of origins(tree)) await drawing.travel(trip, along(tree, { move: (legs) => map.wave(legs) }), OPENING);
+  dusk(false, LINGER);
+  if (view === drawing) drain(); // something may have been typed meanwhile
 }
 
 function submit(text) {
-  if (!game.playing || game.skipping || !text.trim()) return;
+  if (!game?.playing || game.now.phase !== 'play' || !text.trim()) return;
+  const key = normalize(text);
+  if (key.length === 1 && !game.trees[game.round].byKey.has(key)) { // a slip of the finger: the letter stays, for the rest to follow
+    shake();
+    return;
+  }
   $('guess').value = '';
   game.queue.push(text);
-  if (game.queue.length === 1 && !view.busy) drain();
-}
-
-const HELP_ME = Symbol('help'); // in the queue, in place of a guess
-
-/** Check a guess. One with a clear slip of the pen counts as the word that was meant, named in `text`. */
-function judge(text) {
-  const tree = game.trees[game.round];
-  const result = { ...check(tree, game.found, text, game.shown, undefined, game.meaning.get(normalize(text)) ?? 'ask'), text };
-  if (result.type !== 'miss') return result;
-  const slip = meant(tree, text);
-  if (!slip) return result;
-  const right = { ...check(tree, game.found, slip.form, game.shown, undefined, 'tree'), text: slip.form, typed: text.trim() };
-  if (right.type === 'decoy') right.text = text;
-  return slip.sure || right.type !== 'hit' ? right : { type: 'offer', text, meant: slip.form };
+  drawWaiting();
+  if (view.busy) view.speed = HURRY; // they know what comes next: let the journey under way be quick
+  else drain();
 }
 
 /** Work through guesses in order; ones typed during an animation wait their turn. */
 async function drain() {
   const mine = game;
-  while (game === mine && mine.queue.length) {
-    if (mine.queue[0] === HELP_ME) await uncover();
-    else await answer(mine.queue[0]);
-    mine.queue.shift();
+  if (mine.draining) return;
+  mine.draining = true;
+  try {
+    while (game === mine && mine.queue.length && mine.now.phase === 'play') {
+      const typed = mine.queue.shift();
+      drawWaiting();
+      if (view) view.speed = mine.queue.length ? HURRY : 1;
+      await answer(typed);
+    }
+  } finally {
+    mine.draining = false;
+    if (view) view.speed = 1;
   }
 }
 
-/** A guess that earns no journey gets a line in reply. */
-function brushOff(tree, result, text) {
-  const word = bold(text.trim());
-  if (result.type === 'decoy' || result.type === 'affix') {
-    if (result.type === 'decoy') say(...T.decoy(word, tidy(result.note)));
-    else say(...(result.alone ? T.affix(bold(result.form)) : T.sharesAffix(word, bold(result.form))));
-    sound.aside();
-    game.readUntil = performance.now() + 3500;
-    countWrong();
-    return;
-  }
-  say(...T[result.type](word, RULES.fullName(result.lang ?? '')));
+/** Add a move to the round, and see how it stands now. Punctuation around a word would be taken for a sign: see replay(). */
+function move(sign, text = '') {
+  const tree = game.trees[game.round];
+  const moves = game.moves[game.round];
+  const before = game.now;
+  moves.push(sign + text.replace(/^[^\p{L}\p{M}\p{Nd}]+|[^\p{L}\p{M}\p{Nd}]+$/gu, ''));
+  game.now = replay(tree, moves);
+  save();
+  return { tree, before, now: game.now };
+}
+
+async function answer(typed) {
+  const tree = game.trees[game.round];
+  const result = judge(tree, game.now, typed, { trees: TREES });
+  game.offer = null;
+  if (result.type === 'offer') offer(result.meant);
+  else if (result.type === 'hit') await find(result);
+  else if (result.costs) miss(result);
+  else brushOff(tree, result);
+}
+
+/** A guess that costs nothing and wins nothing gets a line in reply. */
+function brushOff(tree, result) {
+  const word = bold(result.text);
+  const { type } = result;
+  const line = type === 'affix' ? (result.alone ? T.affix(bold(result.form)) : T.sharesAffix(word, bold(result.form)))
+    : type === 'repeat' && result.built ? T.repeatBuilt(word, bold(tree.nodes[result.ids[0]].form))
+      : type === 'near' ? T.near(word, tree.word)
+        : type === 'foreign' ? T.foreign(word, RULES.fullName(result.lang))
+          : type === 'empty' ? T.nothing
+            : typeof T[type] === 'function' ? T[type](word) : T[type];
+  say(...line, ...(type === 'fits' && result.note ? [` ${result.note}`] : []));
   if (result.ids) view.point(result.ids);
-  if (['miss', 'foreign'].includes(result.type)) countWrong();
-  if (result.type === 'miss' && game.misses[game.round].length < 20) {
-    game.misses[game.round].push(text.trim());
-    save();
-  }
-  sound.wrong();
-  $('form').classList.remove('no');
-  void $('form').offsetWidth; // restart the shake
-  $('form').classList.add('no');
+  sound.aside();
+  shake();
+}
+
+function shake() {
+  $('desk').classList.remove('no');
+  void $('desk').offsetWidth; // restart its animation
+  $('desk').classList.add('no');
 }
 
 /** Not quite a word on the tree, but nearly: ask. Pressing the word, or Enter on an empty line, says yes. */
 function offer(form) {
   game.offer = form;
-  const button = Object.assign(document.createElement('button'), { type: 'button', dir: 'auto', textContent: form });
-  button.onclick = () => { game.offer = null; submit(form); $('guess').focus(); };
+  const button = press('', () => { game.offer = null; submit(form); $('guess').focus(); }, form);
+  button.dir = 'auto';
   say(...T.didYouMean(button));
   sound.aside();
-  game.readUntil = performance.now() + 4000;
 }
 
-/** A spelling that is two words, one of them on the tree: ask which was meant. Hebrew shows the vowel marks that tell them apart. */
-function which(tree, result, text) {
-  const reading = (meaning, word, mean) => {
-    const button = Object.assign(document.createElement('button'), { type: 'button', dir: 'auto', textContent: `${tidy(word)} · ${tidy(mean)}` });
-    button.onclick = () => {
-      game.meaning.set(normalize(text), meaning);
-      submit(text);
-      $('guess').focus();
-    };
-    return button;
-  };
-  const nodes = result.ids.map((id) => tree.nodes[id]);
-  const meanings = [...new Set(nodes.map((n) => n.gloss).filter(Boolean))];
-  const choices = [reading('tree', nodes[0].form, meanings.join(' / ') || nodes[0].form), ...result.twins.map((d) => reading('other', d.word, d.mean))];
-  say(...T.which(bold(text.trim()), choices));
-  sound.aside();
-  game.readUntil = performance.now() + 20000; // the clock waits for the answer
+/** Not family. The tree shakes, a leaf falls, and another clue opens. */
+function miss(result) {
+  const { before } = move('!', result.text);
+  say(...missLine(result));
+  rattle();
+  loseLeaf(before);
 }
 
-async function answer(typed) {
-  const tree = game.trees[game.round];
-  const result = judge(typed);
-  game.offer = null;
-  if (result.type === 'offer') {
-    offer(result.meant);
-    return;
-  }
-  if (result.type === 'which') {
-    which(tree, result, typed);
-    return;
-  }
-  const { text } = result;
-  if (result.type !== 'hit') {
-    brushOff(tree, result, text);
-    return;
-  }
-  if (result.typed) say(...T.corrected(bold(result.typed), bold(text)));
+function rattle() {
+  view.shiver();
+  if (!calm.matches) $('play').animate([0, -9, 8, -6, 4, -2, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 480, easing: 'ease-out' });
+}
 
-  const { targets } = result;
-  const { base, card, steps, id: scored } = bonusFor(tree, targets);
-  const points = pointsFor(tree, targets);
-  const tier = tierOf(points);
-  const trip = { ...journey(tree, targets), targets, spelling: text };
-  // A word made of two: say so when the first of its halves turns up.
-  const halfway = tree.join && trip.up.length > tree.trunk.indexOf(tree.join.child) + 1
-    && !tree.nodes.some((n) => n.parent >= 0 && [tree.join.child, tree.join.ghost].includes(n.id) && game.shown.has(n.parent));
-  game.guesses[game.round].push(text.trim());
-  targets.forEach((id) => game.found.add(id));
-  trip.all.forEach((id) => game.shown.add(id));
-  addTime(points);
-  game.wrong = 0;
-  drawHelp();
-  hideHint(); // leave room for the tree; it comes back once the tree has grown, if time is short
-  collect(tree, targets);
-  save();
+async function loseLeaf(before) {
+  const mine = game;
+  const { phase, clues } = game.now;
+  if (phase === 'last') askLast(); // first, since it moves what's below
+  drawClues();
+  const clue = clues.length > before.clues.length ? $('clue-list').firstElementChild : null; // the leaf turns into this one
+  clue?.classList.add('coming');
+  $('clues').scrollTop = 0;
+  clue?.scrollIntoView({ block: 'nearest' }); // when all of the panel scrolls: see style.css
+  drawLeaves(true, clue);
+  sound.fall();
+  if (phase !== 'over') return;
+  game.playing = false; // the last chance has been taken already
+  await wait(1900); // time to see what became of the guess
+  if (game === mine) endRound();
+}
 
-  let step = 0;
-  const families = (ids) => ids.map((id) => tree.nodes[id].family);
-  await view.travel(trip, {
+/** The player would rather have a clue than a leaf. */
+$('trade').addEventListener('click', async () => {
+  if (!game?.playing || game.now.phase !== 'play') return;
+  sound.wake();
+  if (!await settled($('trade')) || $('trade').hidden) return;
+  const before = game.now;
+  move('?');
+  say();
+  $('feed').scrollTop = 0;
+  $('trade').disabled = true;
+  await clip(plant.stalk(before.leaves), RULES.rtl);
+  $('trade').disabled = false;
+  loseLeaf(before);
+  $('guess').focus({ preventScroll: true });
+});
+
+/** A button that was pressed while the light is on its way waits for it, and for the guesses before it. False if the round is over by then. */
+async function settled(button) {
+  const [mine, i] = [game, game.round];
+  comeBack();
+  button.disabled = true;
+  while (game === mine && mine.now.phase === 'play' && (view.busy || mine.draining || mine.queue.length)) {
+    view.speed = HURRY;
+    await wait(40);
+  }
+  button.disabled = false;
+  if (game !== mine || mine.round !== i || !mine.playing || mine.now.phase !== 'play') return false;
+  view.speed = 1;
+  return true;
+}
+
+/** End the turn and see the words, whenever the player likes. One press does it: the button is out of the way, up in the top bar. No leaf falls for it. */
+$('skip').addEventListener('click', async () => {
+  if (!game?.playing || game.now.phase !== 'play') return;
+  sound.wake();
+  if (!await settled($('skip'))) return;
+  move('>');
+  endRound();
+});
+
+/** Family! The light goes there, and then its place is filled. */
+async function find(result) {
+  const { tree, before, now } = move('', result.text);
+  const made = now.accepted.at(-1);
+  if (now.accepted.length === before.accepted.length) return; // can't be, but then nothing is lost
+  plant.sway();
+  const { id } = bonusFor(tree, made.targets);
+  const rank = tierOf(RULES, made.points);
+  const old = new Set(view.ids); // what was there already earns nothing on the way, and all that's left is given at the end
+  let rest = made.points;
+  const earn = (points) => { rest -= points; addPoints(points); };
+  say(...(result.typed ? T.corrected(bold(result.typed), bold(result.text)) : []));
+  await go(made, {
     branch(ids) {
-      sound.branch(step);
-      for (const id of ids) {
-        view.float(id, `+${BRANCH_POINTS}`, 'branch');
-        addPoints(BRANCH_POINTS);
+      for (const edge of ids.filter((one) => !old.has(one))) {
+        view.float(edge, `+${BRANCH_POINTS}`, 'branch');
+        earn(BRANCH_POINTS);
       }
     },
-    cross: (into, toPast) => sound.cross(into[0].family, toPast),
-    word(ids, isTop) {
-      if (!isTop) sound.word(step, families(ids));
-      step++;
-      for (const id of ids) {
-        view.float(id, `+${WORD_POINTS}`);
-        addPoints(WORD_POINTS);
+    word(ids) {
+      for (const word of ids.filter((one) => !old.has(one))) {
+        view.float(word, `+${WORD_POINTS}`);
+        earn(WORD_POINTS);
       }
-    },
-    ancestor(id) {
-      const n = tree.nodes[id];
-      if (id === tree.start) {
-        say(...T.itself(bold(n.form)));
-        return;
-      }
-      sound.ancestor();
-      say(...T.meet(bold(face(n, tree)), RULES.fullName(n.lang), hushed(tree, n)));
     },
     arrive() {
-      const best = tree.nodes[scored];
-      const gloss = targets.length === 1 ? hushed(tree, best) : '';
-      sound.arrive(tier.leaves);
-      view.float(scored, `+${base + card}`, 'bonus');
-      addPoints(base + card);
-      say(...T.arrive({ word: bold(text.trim()), formOf: result.form && best.form, gloss, away: steps, leaves: tier.leaves, worth: points, half: halfway && tree.word }));
+      sound.arrive(rank);
+      view.float(id, `+${rest}`, 'bonus', rank);
+      view.shine(id, rank);
+      addPoints(rest);
     },
   });
 }
 
-// ---- The look back ----
-// The whole tree grows in about three seconds. Choosing a word, on the tree or in the list, opens its card
-// and lights its branch until the player lets go of it.
+/**
+ * Night falls while the light is on its way, so that it can be followed both on the tree and on the map behind it.
+ * It ends `after` a moment, unless the next journey has set out by then.
+ */
+function dusk(on, after = 350) {
+  clearTimeout(dusk.timer);
+  if (on) document.documentElement.dataset.dusk = '';
+  else dusk.timer = setTimeout(() => { delete document.documentElement.dataset.dusk; }, after);
+}
 
-const back = { tree: null, found: new Set(), accepted: [], chips: new Map(), card: -1, chosen: null };
+/**
+ * Send the light to a find, and fill its place once it's there. Meanwhile the box makes way. The branch and the map stay lit for a
+ * moment, and only then it's back, with what there is to read, and with whatever the leaves have to say to it.
+ */
+async function go(made, { branch, word, arrive }, pace = 1) {
+  const mine = game;
+  const tree = game.trees[game.round];
+  const trip = game.now.trips.at(-1);
+  dusk(true);
+  map.clear();
+  stepAside(trip);
+  const drawing = view;
+  await drawing.travel(trip, along(tree, {
+    branch,
+    word,
+    move: (legs) => map.wave(legs),
+    ancestor(id) {
+      if (id !== tree.start) sound.ancestor();
+    },
+    arrive() {
+      arrive();
+      map.glow(tree.nodes[bonusFor(tree, made.targets).id].lang);
+    },
+    async stay() {
+      const hidden = Boolean(away.trip);
+      await savour(hidden ? LINGER : 500);
+      if (game !== mine || drawing.dead) return;
+      comeBack();
+      dusk(false, mine.queue.length ? 350 : hidden ? 0 : LINGER - 500);
+      say();
+      drawFinds(made.guess);
+      showCard(made.guess);
+      drawClues();
+      if (hidden) await savour(350); // it has to be seen again first
+      if (game !== mine || drawing.dead) return;
+      drawLeaves(true);
+      if (made.grew || made.last) sound.grow();
+    },
+  }), pace);
+  if (mine.queue.length || view?.dead) dusk(false);
+  const { now } = mine;
+  if (now?.full && made === now.accepted[now.places - 1]) await payLeaves(mine);
+  if (game === mine && game.now.phase === 'over') endRound();
+}
+
+/**
+ * That was the fifth: every leaf that's left pays, one after the other, and stays where it is. From here on the player goes on
+ * for as long as they like.
+ */
+async function payLeaves(mine) {
+  const { now, round } = mine;
+  if (now.phase === 'play') say(T.full(now.places, now.spared));
+  const pause = mine.queue.length ? 70 : 190;
+  for (let i = 0; i < now.leaves; i++) {
+    await wait(i ? pause : 2 * pause);
+    if (game !== mine || mine.round !== round || !mine.playing) return; // the round is over by now, and the score is drawn
+    plant.pay(i);
+    sound.word(5 + i, ['hellenic'], 0.7);
+    addPoints(LEAF_POINTS);
+  }
+}
+
+// ---- The last chance ----
+// Without a leaf left, the player may still choose one of three words. If it's the right one, a leaf grows back and the round goes on.
+
+function askLast() {
+  const i = game.round;
+  const tree = game.trees[i];
+  game.chances[i] ??= lastChance(tree, game.now);
+  if (!game.chances[i]) { // nothing is left to choose from
+    move('=!');
+    endRound();
+    return;
+  }
+  save();
+  $('form').hidden = true;
+  $('skip').hidden = true;
+  $('last').hidden = false;
+  $('last-ask').replaceChildren(...T.lastAsk(bold(tree.word)));
+  $('last-choices').replaceChildren(...game.chances[i].choices.map((word) => press('', () => takeLast(word), word)));
+  $('last-ask').focus({ preventScroll: true });
+}
+
+async function takeLast(word) {
+  const { right } = game.chances[game.round];
+  const tree = game.trees[game.round];
+  const { form } = tree.nodes.find((n) => nodeKey(n) === right);
+  if (game.now.phase !== 'last') return;
+  sound.wake();
+  for (const button of $('last-choices').children) {
+    button.disabled = true;
+    button.classList.toggle('right', button.textContent === form);
+  }
+  if (word !== form) {
+    move('=!', word);
+    sound.fall();
+    await wait(900);
+    endRound();
+    return;
+  }
+  const { now } = move('=', form);
+  const made = now.accepted.at(-1);
+  if (now.phase !== 'over') askWord();
+  $('last').hidden = true;
+  await go(made, {
+    arrive() {
+      sound.arrive(3);
+      view.float(bonusFor(tree, made.targets).id, `+${made.points}`, 'bonus', rankOf(tree, made));
+      addPoints(made.points);
+    },
+  }, 0.7);
+  if (game?.now === now && now.phase === 'play' && !(now.full && now.accepted.length === now.places)) say(T.lastRight);
+  drain(); // something may have been typed meanwhile
+}
+
+// ---- The look back ----
+// The rest of the tree shows itself, from the oldest age to the latest. Choosing a word, on the tree or in the list, opens its card and
+// lights the way to it until the player lets go of it.
+
+const back = { tree: null, round: null, chips: new Map(), card: -1, chosen: null };
 
 function endRound() {
   game.playing = false;
-  game.left = 0;
   save();
-  sound.timeUp();
-  lookBack(game.round);
+  game.shownScore = totalScore();
+  drawScore();
+  if (game.now.full) sound.finale();
+  lookBack(game.round, true);
 }
 
-function lookBack(i) {
+/** `live`: the round has only just ended, and its drawing is still there. */
+function lookBack(i, live = false) {
   const tree = game.trees[i];
-  markSeen(tree.word);
-  const { score, found, accepted, trips } = replay(tree, game.guesses[i]);
-  Object.assign(back, { tree, found, accepted, chosen: null });
-  $('summary-title').textContent = T.found(accepted.length, score);
-  $('whole').hidden = true;
-  drawWords();
-  $('next').textContent = game.over ? T.back : game.round + 1 < ROUNDS ? T.next : T.last;
+  if (game.mode !== 'look') keepBest(i);
+  const round = replay(tree, game.moves[i]);
+  game.now = round;
+  game.playing = false;
+  Object.assign(back, { tree, round, chosen: null });
   show('summary');
-  $('panel').scrollTop = 0;
-
-  view?.destroy();
-  view = new TreeView($('stage'), tree, { translate: (n) => translation(tree, n), say: (n) => pronunciation(tree, n) });
+  const open = { translate: (n) => translation(tree, n), say: (n) => pronunciation(tree, n), veil: () => false };
+  if (live) Object.assign(view, open);
+  else {
+    draw(tree, open);
+    view.restore(round.trips);
+  }
   view.onTap = (id) => (id === null || id === tree.start ? putBack() : choose(id));
-  for (const trip of trips) view.wear(trip); // the branches stay as thick as they grew
-  view.prepare(highlights(tree, found), found);
-  openCard(tree.start);
-  view.unfurl({ level: (n) => sound.word(n, [tree.nodes[tree.start].family], 0.35) });
-  $('summary-title').focus({ preventScroll: true });
+  drawMap(tree);
+
+  drawWords();
+  $('next').textContent = game.mode === 'look' ? T.backToDays : game.over ? T.back : game.round + 1 < ROUNDS ? T.next : T.last;
+  $('panel').scrollTop = 0;
+  // The card to begin with: of the word they missed on their last chance, or found last, so that nothing goes by unread.
+  // What there is to say about the wrong choice stands on it until they open another one, or this one again.
+  const missed = round.chance === false && game.chances[i] ? tree.nodes.find((n) => nodeKey(n) === game.chances[i].right) : null;
+  const wrong = missed && tree.decoys.find((d) => d.word === game.moves[i].find((m) => m.startsWith('=!'))?.slice(2));
+  const last = missed?.id ?? (live && round.accepted.length ? bonusFor(tree, round.accepted.at(-1).targets).id : tree.start);
+  openCard(last);
+  if (missed) $('card-text').replaceChildren(...T.lastWrong(bold(missed.form)), ...(wrong ? [bold(wrong.word), '? ', tidy(wrong.told)] : [$('card-text').textContent]));
+  view.unveil({ stay: [last], row: (n, finds) => sound.word(n, finds.length ? finds.map((f) => f.family) : [tree.nodes[tree.start].family], finds.length ? 0.6 : 0.25) }, live ? undefined : 1400);
+  $('card-word').focus({ preventScroll: true });
 }
 
-/** The list: the player's finds and every other word with a card, the rarest tier first. */
+/** The words with cards, which are the ones that can be asked about, and whatever else the player found, the rarest first. */
 function drawWords() {
-  const { tree, accepted } = back;
-  const entries = accepted.map(({ targets, points }) => ({ id: bonusFor(tree, targets).id, ids: targets, points, mine: true }));
+  const { tree, round } = back;
+  const entries = round.accepted.map(({ targets, points, last }) => ({ id: bonusFor(tree, targets).id, ids: targets, points: Math.max(points, pointsFor(tree, targets)), mine: true, last }));
   const listed = new Set(entries.flatMap((e) => e.ids));
-  for (const id of collectable(tree)) {
+  for (const id of answers(tree)) {
     if (listed.has(id)) continue;
     const ids = alike(tree, id); // two words may share a spelling, and one guess would have found both
     ids.forEach((same) => listed.add(same));
@@ -584,81 +1011,63 @@ function drawWords() {
   entries.sort((a, b) => b.points - a.points);
 
   back.chips = new Map();
-  $('tiers').replaceChildren(...TIERS.flatMap((tier) => {
-    const here = entries.filter((e) => tierOf(e.points) === tier);
+  const more = cousins(tree).filter((id) => !listed.has(id));
+  $('tiers').replaceChildren(...[4, 3, 2, 1].flatMap((rank) => {
+    const here = entries.filter((e) => tierOf(RULES, e.points) === rank);
     if (!here.length) return [];
-    const shelf = document.createElement('li');
-    shelf.className = `tier tier-${tier.leaves}`;
-    const title = document.createElement('h3');
-    const from = Object.assign(document.createElement('span'), { textContent: tier.from ? T.from(tier.from) : T.under(TIERS.at(-2).from) });
-    title.append(sprig(tier.leaves), T.tier(tier.leaves, 2), from);
-    const words = document.createElement('ul');
-    words.append(...here.map((entry) => {
-      const li = document.createElement('li');
-      li.append(chip(entry));
-      return li;
-    }));
-    shelf.append(title, words);
+    const shelf = el('li', 'tier', el('h3', '', T.tier(rank, 2)), el('ul', '', ...here.map((entry) => el('li', '', chip(entry)))));
+    shelf.dataset.rank = rank;
     return [shelf];
-  }));
+  }), ...(more.length ? [el('li', 'tier', el('h3', '', T.cousins), el('ul', '', ...more.map((id) => el('li', '', chip({ id, ids: [id], mine: false })))))] : []));
 }
 
-function chip({ id, ids, points, mine }) {
+/** One word on its shelf. What it was worth isn't shown: only the total is. */
+function chip({ id, ids, mine, last }) {
   const n = back.tree.nodes[id];
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = mine ? 'mine' : '';
-  button.style.setProperty('--tint', colour(n));
-  const small = (text) => Object.assign(document.createElement('span'), { textContent: text });
-  button.append(bold(n.form), ' ', small(points));
-  button.setAttribute('aria-label', T.chip(n.form, points, mine));
-  button.onclick = () => choose(id);
+  const button = press(mine ? 'mine' : '', () => choose(id), bold(face(n)), ...(last ? [' ', el('span', '', T.lastChance)] : []));
+  button.setAttribute('aria-label', T.chip(face(n), mine));
   ids.forEach((same) => back.chips.set(same, button));
   return button;
 }
 
 /** A word and what it means, inside a line of text. */
-const named = (n) => `${tidy(face(n))}${n.gloss ? `, ${quoted(n.gloss)}` : ''}`;
+const named = (n, gloss) => `${tidy(face(n))}${gloss ? `, ${quoted(gloss)}` : ''}`;
 
-/** How a word without a card of its own came about, in a few words. */
-function origin(tree, n) {
+/** How a word without a card of its own came about, in a few words. During a round, pass `shown`, as for translation(). */
+function origin(tree, n, shown = null) {
+  const name = (one) => named(one, meaning(tree, one, shown));
   if (n.reconstructed) return T.reconstructed(n.lang);
   if (n.parent < 0) return '';
   const from = tree.nodes[n.parent];
-  if (n.id === tree.join?.child) {
-    return T.halves(...[from, tree.nodes[tree.join.parent]].map(named));
-  }
-  return T.origin(n.borrowed ? 'borrowed' : n.built ? 'built' : 'grown', RULES.fullName(from.lang), named(from));
+  if (n.id === tree.join?.child) return T.halves(...[from, tree.nodes[tree.join.parent]].map(name));
+  return T.origin(n.borrowed ? 'borrowed' : n.built ? 'built' : 'grown', RULES.fullName(from.lang), name(from));
 }
 
 function openCard(id) {
-  const { tree, found } = back;
+  const { tree, round } = back;
   const n = tree.nodes[id];
   back.card = id;
-  $('card').style.setProperty('--tint', colour(n));
-  const name = RULES.fullName(n.lang);
-  $('card-lang').textContent = face(n) === n.form ? name : n.form.startsWith('*') ? T.notation(name, tidy(n.form)) : T.spelled(name, tidy(n.form));
+  // An own word says since when it's been there, and another when its language was spoken.
+  const own = n.lang === RULES.language;
+  const date = dateOf(tree, id);
+  const name = T.spoken(RULES.fullName(n.lang), own ? '' : RULES.spoken(n.lang).years);
+  $('card-lang').textContent = own ? (date ? T.since(date.text) : name) : face(n) === n.form ? name : n.form.startsWith('*') ? T.notation(name, tidy(n.form)) : T.spelled(name, tidy(n.form));
   $('card-word').textContent = tidy(face(n));
   $('card-gloss').textContent = quoted(n.gloss);
   $('card-text').textContent = n.card ? tidy(n.card) : origin(tree, n);
-  const answer = guessable(tree, n) && !n.affix;
-  const worth = answer ? back.accepted.find((a) => a.targets.includes(id))?.points ?? pointsFor(tree, alike(tree, id)) : null;
-  $('card-worth').textContent = T.worth({ away: n.steps, worth, mine: found.has(id) });
+  $('why').textContent = T.why(tree.word);
+  $('why').hidden = id === tree.start;
+  $('card-away').textContent = T.distance({ away: n.steps, mine: round.found.has(id) });
   $('card-link').hidden = n.reconstructed;
-  $('card-link').href = T.dictionary(n.form, n.lang === RULES.language);
+  $('card-link').href = T.dictionary(n.form, own);
 
-  // The way from the puzzle word up to the common ancestor, and down again.
-  const { up, down } = journey(tree, [id]);
-  const way = [...up.map((to, i) => [to, i ? '↑' : '']), ...down.flat().map((to) => [to, '↓'])];
+  // Everything that the word once was, the root first.
+  const { up, down } = descent(tree, [id]);
+  const way = [...up, ...down.flat()].map((to, i) => [to, i ? (RULES.rtl ? '←' : '→') : '']);
   $('trail').replaceChildren(...way.map(([to, arrow]) => {
-    const li = document.createElement('li');
-    const button = Object.assign(document.createElement('button'), { type: 'button', dir: 'auto', textContent: face(tree.nodes[to]), title: RULES.fullName(tree.nodes[to].lang) });
-    button.style.setProperty('--tint', colour(tree.nodes[to]));
+    const button = Object.assign(press('', () => (to === tree.start ? putBack() : choose(to)), face(tree.nodes[to])), { dir: 'auto', title: RULES.fullName(tree.nodes[to].lang) });
     if (to === id) button.setAttribute('aria-current', 'true');
-    button.onclick = () => (to === tree.start ? putBack() : choose(to));
-    if (arrow) li.append(Object.assign(document.createElement('i'), { textContent: arrow, ariaHidden: 'true' }));
-    li.append(button);
-    return li;
+    return el('li', '', ...(arrow ? [Object.assign(el('i', '', arrow), { ariaHidden: 'true' })] : []), button);
   }));
   $('trail').hidden = way.length < 2;
 
@@ -669,199 +1078,239 @@ function openCard(id) {
   $('card').classList.add('new');
 }
 
-const softly = (tree) => {
-  let step = 0;
-  return {
-    cross: (into, toPast) => sound.cross(into[0].family, toPast, 0.3),
-    step: (id) => sound.word(step++ % 10, [tree.nodes[id].family], 0.35),
-  };
-};
-
-/** Open a word's card, darken the tree, and light that word's branch. */
+/** Open a word's card, let the tree step back, and light the way there. */
 function choose(id) {
+  const { tree } = back;
+  let step = 0;
   sound.wake();
   back.chosen = id;
   $('whole').hidden = false;
   openCard(id);
   $('card').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  view.trace(id, softly(back.tree));
+  const mine = ++choose.run;
+  if (!calm.matches) dusk(true);
+  map.clear();
+  view.trace(id, { step: (to) => sound.word(step++ % 10, [tree.nodes[to].family], 0.35), move: (legs) => map.wave(legs) })
+    .then(() => { if (mine === choose.run) dusk(false, LINGER); });
+  seatButton(id);
 }
 
-/** Light the whole tree again, and go back to the puzzle word's own card. */
+/** The button back to the tree lies over the lower end of it: put it where it's in nobody's way. */
+function seatButton(id) {
+  const button = $('whole');
+  button.style.translate = '';
+  const { left, right, top, bottom, width } = button.getBoundingClientRect();
+  const room = $('room').getBoundingClientRect();
+  const [least, most] = [room.left + 12 - left, room.right - 12 - right];
+  const aside = [0, 0.33, 0.66, 1].flatMap((share) => [most * share, least * share]).slice(1);
+  if (width) button.style.translate = `${Math.round(aside[view.vacant(aside.map((x) => ({ left: left + x, right: right + x, top, bottom })), id)])}px`;
+}
+choose.run = 0; // goes up when another word is chosen, or none
+
+/** The whole tree again, and the puzzle word's own card. */
 function putBack() {
   if (back.card !== back.tree.start) openCard(back.tree.start);
   if (back.chosen === null) return;
   back.chosen = null;
+  map.clear();
+  choose.run++;
+  dusk(false, 0);
   $('whole').hidden = true;
   view.untrace();
 }
 
 function next() {
+  if (game.mode === 'look') {
+    pastDays(game.day);
+    return;
+  }
   if (game.over) { // looking at a tree again from the results
-    view?.destroy();
-    view = null;
+    clear();
     show('results');
-    $('forest').scrollIntoView({ block: 'center' });
+    $('words').scrollIntoView({ block: 'center' });
     return;
   }
   game.round++;
-  game.left = SECONDS;
-  if (game.round >= ROUNDS) game.over = true;
+  game.over = game.round >= ROUNDS;
   save();
   if (game.over) finish();
   else startRound();
 }
 
 // ---- The end ----
+// The score, and how it compares: that's what a player wants to know. Everything else is a press away.
 
 async function finish() {
-  view?.destroy();
-  view = null;
+  clear();
   game.playing = false;
-  const { practice, day } = game;
+  const { day } = game;
+  const today = game.mode === 'today';
   show('results');
   scrollTo(0, 0);
   drawResult();
-  $('results-day').textContent = practice ? T.practice : T.issue(day);
+  $('results-day').textContent = today ? T.issue(day) : T.later(day);
   $('results-score').focus({ preventScroll: true });
   $('chart').hidden = true;
   $('retry').hidden = true;
-  $('share').hidden = practice;
-  $('share').textContent = T.copy;
-  const more = TREES.length > ROUNDS; // are there other words than today's?
-  $('tomorrow').textContent = practice ? T.notCompared : T.tomorrow(more);
-  $('practice').textContent = game.from !== null ? T.nextSeven : practice ? T.again : T.random;
-  $('practice').hidden = !more;
-  $('list').hidden = game.from === null;
+  $('share').textContent = SHEET ? T.send : T.copy;
+  $('picture').textContent = SHEET ? T.sendPicture : T.savePicture;
+  $('chart-title').textContent = T.chart(today);
+  $('tomorrow').textContent = today ? T.tomorrow(firstDay(day + 1, TREES) === day + 1) : T.unranked;
+  $('missed').hidden = !nextMissed(allDays());
   game.beat = null;
 
   sound.finale();
-  if (practice) $('standing').textContent = '';
-  else await compare();
+  await compare();
 }
 
-function drawResult() {
-  const { trees, guesses } = game;
+/** The score, and what each word brought in. `averages` is what the day's players got for each, on average. */
+function drawResult(averages = null) {
+  const { trees, moves } = game;
   const score = totalScore();
-  const unit = Object.assign(document.createElement('small'), { textContent: ` ${T.total(score)}` });
-  $('results-score').replaceChildren(T.number(score), unit);
+  $('results-score').replaceChildren(T.number(score), el('small', '', ` ${T.total(score)}`));
+  const rounds = trees.map((tree, i) => replay(tree, moves[i]));
+  const scores = rounds.map((round) => round.score);
+  const against = rematch(game.old, scores);
+  $('rematch').hidden = !against;
+  if (against) $('rematch').textContent = T.rematch(against);
 
-  let best = null;
-  const tally = new Map(TIERS.map((tier) => [tier, 0]));
-  $('forest').replaceChildren(...trees.map((tree, i) => {
-    const r = replay(tree, guesses[i]);
-    for (const { guess, targets, points } of r.accepted) {
-      const tier = tierOf(points);
-      tally.set(tier, tally.get(tier) + 1);
-      if (!best || points > best.points) best = { guess, start: tree.word, tier, points };
-    }
-    const button = Object.assign(document.createElement('button'), { type: 'button' });
-    const pic = Object.assign(document.createElement('div'), { className: 'pic' });
-    pic.append(thumbnail(tree, r.shown, r.found));
-    const detail = document.createElement('span');
-    detail.textContent = T.tree(r.accepted.length, r.score);
-    button.append(pic, bold(tree.word), detail);
-    button.onclick = () => lookBack(i);
-    const li = document.createElement('li');
-    li.append(button);
-    return li;
+  $('words').classList.toggle('alone', !averages);
+  $('by-word').replaceChildren(...trees.map((tree, i) => {
+    const button = Object.assign(press('', () => lookBack(i), bold(tree.word)), { title: T.page.toTree });
+    const head = Object.assign(el('th', '', button, el('span', 'marks', ...marks(tree, moves[i]))), { scope: 'row' });
+    return el('tr', '', head, el('td', averages && scores[i] > averages[i] ? 'mine ahead' : 'mine', T.number(scores[i])), el('td', 'average', averages ? T.number(averages[i]) : ''));
   }));
-  $('best').hidden = !best;
-  if (best) $('best').replaceChildren(...T.best(bold(best.guess), best.start, best.tier.leaves, best.points));
-
-  $('tally').hidden = !best;
-  $('tally').replaceChildren(...[...tally].map(([tier, count]) => {
-    const li = document.createElement('li');
-    li.className = `tier-${tier.leaves}${count ? '' : ' none'}`;
-    li.append(sprig(tier.leaves), bold(T.number(count)), ` ${T.count(tier.leaves, count)}`);
-    return li;
-  }));
-
-  const mine = collection();
-  const all = TREES.flatMap((tree) => collectable(tree).map((id) => collectionKey(tree, id)));
-  $('collection').textContent = T.collection(all.filter((key) => mine.has(key)).length, all.length);
 }
 
+/** What became of every guess at a word, in order: a mark for each. */
+function marks(tree, moves) {
+  let n = 0;
+  const { accepted } = replay(tree, moves);
+  return moves.flatMap((one) => {
+    if (one === '?' || one.startsWith('!')) return [el('i', 'lost')];
+    if (one === '>' || one.startsWith('=!')) return [];
+    const find = accepted[n++];
+    if (!find) return [];
+    const mark = el('i', find.last ? 'late' : tierOf(RULES, find.points) === GEM ? 'gem' : 'hit');
+    return [mark];
+  });
+}
+
+/** Today's game goes to the scoreboard. One of an earlier day is only held up against that day's scores. */
 async function compare() {
   const mine = game;
-  const { day, guesses, misses } = mine;
+  const { day, moves } = mine;
+  const today = mine.mode === 'today';
+  const again = isAgain();
   $('retry').hidden = true;
-  $('standing').textContent = T.comparing;
+  if (!today && again) { // a rematch at a time of the player's own choosing: they have only themselves to beat
+    for (const line of ['standing', 'ahead']) $(line).textContent = '';
+    return;
+  }
+  $('standing').textContent = '';
+  $('ahead').textContent = T.comparing;
   try {
-    const res = await fetch('/api/results', {
+    const res = await (today ? fetch('/api/results', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ lang, day, player: playerId(), guesses, misses }),
-    });
+      body: JSON.stringify({ lang, day, player: playerId(), moves, again }),
+    }) : fetch(`/api/scores?lang=${lang}&day=${day}`));
     if (!res.ok) throw new Error(`status ${res.status}`);
-    const answer = await res.json();
-    if (game !== mine) return; // a practice game has started meanwhile
+    const reply = await res.json();
+    if (!today) reply.crowd = await crowdFor(day) ?? mine.crowd ?? {};
+    if (game !== mine) return; // another game has started meanwhile
     // If the other players' answers couldn't be had at the start, the server has scored with them now.
-    if (JSON.stringify(answer.crowd) !== JSON.stringify(mine.crowd ?? {})) {
-      mine.crowd = answer.crowd;
+    if (JSON.stringify(reply.crowd) !== JSON.stringify(mine.crowd ?? {})) {
+      mine.crowd = reply.crowd;
       applyCrowd(TREES, mine.crowd);
       save();
-      drawResult();
+      mine.trees.forEach((_, i) => keepBest(i));
     }
-    drawStanding(answer);
+    drawStanding({ score: totalScore(), ...reply });
   } catch (error) {
     console.warn('Could not compare scores:', error);
     if (game !== mine) return;
-    $('standing').textContent = T.offline;
+    $('ahead').textContent = T.offline;
     $('retry').hidden = false;
   }
 }
 
-/** `scores` is a list of [score, number of players], lowest first, and includes this player. */
-function drawStanding({ score, scores }) {
-  const players = scores.reduce((n, [, count]) => n + count, 0);
-  const others = players - 1;
-  if (others < 1) {
-    $('standing').textContent = T.first;
+/**
+ * `scores` is a list of [score, number of players], lowest first. It includes this player only if the game is today's.
+ * `words` has the players' average for each of the three words.
+ */
+function drawStanding({ score, scores, words }) {
+  const today = game.mode === 'today';
+  const again = isAgain();
+  const { place, players, share, best, average } = standing(score, scores, today);
+  drawResult(players > 1 ? words : null);
+  if (players < 2) {
+    $('ahead').textContent = today ? T.first(again) : T.nobody;
     return;
   }
-  const beaten = scores.reduce((n, [s, count]) => n + (s < score ? count : 0), 0);
-  const share = Math.floor((beaten / others) * 100);
-  game.beat = share;
-  $('standing').textContent = others === 1 ? T.oneOther(beaten > 0) : T.beat(share, others);
+  if (today && !again) game.beat = share;
+  $('standing').textContent = T.standing({ place, players, today, again });
+  $('ahead').textContent = T.ahead({ share, best, average, today });
 
   // Group the scores into at most 16 bars of a round width.
-  const best = scores.at(-1)[0];
   const size = [25, 50, 100, 200, 250, 500, 1000].find((s) => best / s < 16) ?? Math.ceil(best / 16);
   const bins = Array(Math.floor(best / size) + 1).fill(0);
   for (const [s, count] of scores) bins[Math.floor(s / size)] += count;
   const tallest = Math.max(...bins);
   const mine = Math.floor(score / size);
-  const describe = (i) => T.bar(i * size, (i + 1) * size - 1, bins[i], i === mine);
+  const describe = (i) => T.bar(i * size, (i + 1) * size - 1, bins[i], i === mine, !today);
   const rest = () => { $('bar-note').textContent = describe(mine); };
   $('bars').replaceChildren(...bins.map((count, i) => {
-    const col = document.createElement('div');
-    if (i === mine) col.className = 'you';
+    const bar = el('i', '');
+    bar.style.height = count ? `max(4px, ${(count / tallest) * 80}%)` : '0';
+    const col = el('div', i === mine ? 'you' : '', bar);
     col.setAttribute('role', 'img');
     col.setAttribute('aria-label', describe(i));
-    const bar = document.createElement('i');
-    bar.style.height = count ? `max(4px, ${(count / tallest) * 80}%)` : '0';
-    col.append(bar);
     col.onpointerenter = () => { $('bar-note').textContent = describe(i); };
     col.onpointerleave = rest;
     return col;
   }));
-  $('axis').replaceChildren(...[0, bins.length * size].map((n) => Object.assign(document.createElement('span'), { textContent: T.number(n) })));
+  $('axis').replaceChildren(...[0, bins.length * size].map((n) => el('span', '', T.number(n))));
   rest();
   $('chart').hidden = false;
 }
 
+// Phones have a menu of their own for sending things to an app or a person. Computers copy the text, and save the picture.
+const SHEET = Boolean(navigator.share) && matchMedia('(pointer: coarse)').matches;
+
+/** The result in a few lines. Every round is a row of leaves: one for each find, a gem, and the ones that fell. */
 function shareText() {
-  const gems = game.trees.flatMap((t, i) => replay(t, game.guesses[i]).accepted).filter((a) => tierOf(a.points) === TIERS[0]).length;
-  // One plant per word: bare ground, seedling, herb, tree.
-  const trees = game.trees.map((t, i) => {
-    const n = replay(t, game.guesses[i]).accepted.length;
-    return n === 0 ? '🟫' : n < 3 ? '🌱' : n < 6 ? '🌿' : '🌳';
-  }).join('');
-  const lines = T.share({ day: game.day, score: totalScore(), beat: game.beat, gems, trees });
+  const rounds = game.trees.map((tree, i) => marks(tree, game.moves[i]).map(({ className }) => ({ hit: '🌿', gem: '💎', late: '🌱', lost: '🍂' }[className])).join('') || '🍃');
+  const lines = T.share({ day: game.day, score: totalScore(), beat: game.beat || null, rounds }); // nobody wants to boast of beating 0%
   // Whoever opens an English result gets the game in the language of their own browser.
-  if (location.protocol === 'https:') lines.push(location.origin + (lang === 'en' ? '' : `/?lang=${lang}`));
+  if (location.protocol === 'https:') lines.push(location.origin + (lang === 'en' ? '' : `/${lang}`));
   return lines.filter(Boolean).join('\n');
+}
+
+/** The result as a picture, in a file. */
+function shareFile() {
+  const score = totalScore();
+  const [, beat] = T.share({ day: game.day, score, beat: game.beat || null, rounds: [] });
+  const canvas = picture({
+    name: T.issue(game.day),
+    score: T.number(score),
+    unit: T.total(score),
+    beat: beat ?? '',
+    trees: game.trees.map((tree, i) => ({ tree, round: replay(tree, game.moves[i]) })),
+    address: PLAYTEST ? 'cognillion.cognillion.workers.dev' : location.host,
+    rtl: Boolean(RULES.rtl),
+  });
+  return new Promise((done, failed) => {
+    canvas.toBlob((blob) => (blob ? done(new File([blob], `cognillion-${game.day}.png`, { type: 'image/png' })) : failed(new Error('No picture'))), 'image/png');
+  });
+}
+
+/** Say on the button itself how it went, for a moment. */
+function reply(button, text) {
+  const before = button.dataset.before ??= button.textContent;
+  button.textContent = text;
+  clearTimeout(button.timer);
+  button.timer = setTimeout(() => { button.textContent = before; delete button.dataset.before; }, 2000);
 }
 
 // ---- Buttons ----
@@ -872,24 +1321,13 @@ $('form').addEventListener('submit', (e) => {
   submit($('guess').value.trim() || game.offer || '');
   $('guess').focus();
 });
-$('help').addEventListener('click', () => {
-  sound.wake();
-  $('help').hidden = true;
-  if (!game.playing || game.skipping) return;
-  game.queue.push(HELP_ME);
-  if (game.queue.length === 1 && !view.busy) drain();
-  $('guess').focus();
-});
-$('show-hint').addEventListener('click', () => {
-  sound.wake();
-  showHint();
-  $('guess').focus();
-});
-$('skip').addEventListener('click', () => {
-  sound.wake();
-  game.skipping = true; // the round ends as soon as any journey under way has finished
-});
 $('next').addEventListener('click', next);
+$('why').addEventListener('click', () => {
+  sound.wake();
+  putBack();
+  $('panel').scrollTop = 0;
+  $('card-word').focus({ preventScroll: true });
+});
 $('whole').addEventListener('click', putBack);
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && document.body.dataset.screen === 'summary') putBack();
@@ -898,24 +1336,70 @@ $('start').addEventListener('click', () => {
   sound.wake();
   newGame({ saved: load() });
 });
-$('practice').addEventListener('click', () => {
+$('missed').addEventListener('click', () => {
+  const { day } = nextMissed(allDays());
   sound.wake();
-  const from = game?.from ?? null;
-  newGame({ practice: true, from: from === null ? null : (from + ROUNDS) % TREES.length });
+  newGame({ day, saved: recall(BEGUN)[day] });
 });
 $('retry').addEventListener('click', compare);
-$('share').addEventListener('click', async () => {
+
+/** Open the phone's own menu. False if it couldn't be opened; a player who closes it again has had their way. */
+async function send(what) {
   try {
-    await navigator.clipboard.writeText(shareText());
-    $('share').textContent = T.copied;
-  } catch {
-    $('share').textContent = T.notCopied;
+    await navigator.share(what);
+    return true;
+  } catch (error) {
+    return error.name === 'AbortError';
   }
-  setTimeout(() => { $('share').textContent = T.copy; }, 2000);
+}
+$('share').addEventListener('click', async () => {
+  const text = shareText();
+  if (SHEET && await send({ text })) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    reply($('share'), T.copied);
+  } catch {
+    reply($('share'), T.notCopied);
+  }
+});
+$('picture').addEventListener('click', async () => {
+  try {
+    const file = await shareFile();
+    const what = { files: [file], text: shareText() };
+    if (SHEET && navigator.canShare?.(what) && await send(what)) return;
+    const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+    reply($('picture'), T.saved);
+  } catch (error) {
+    console.warn('No picture:', error);
+    reply($('picture'), T.notSaved);
+  }
+});
+
+// ---- Light and dark ----
+// The script at the top of index.html has already picked one. The page follows the device until the player chooses.
+
+const night = matchMedia('(prefers-color-scheme: dark)');
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $('theme').setAttribute('aria-pressed', String(theme === 'dark'));
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--sky').trim();
+}
+setTheme(document.documentElement.dataset.theme);
+$('theme').addEventListener('click', () => {
+  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('cognillion:theme', theme);
+  setTheme(theme);
+  if (game?.playing) $('guess').focus();
+});
+night.addEventListener('change', () => {
+  if (!localStorage.getItem('cognillion:theme')) setTheme(night.matches ? 'dark' : 'light');
 });
 
 function drawSound() {
-  $('sound').textContent = T.sound(!sound.isMuted());
+  $('sound').title = T.sound(!sound.isMuted());
+  $('sound').setAttribute('aria-label', T.page.sound);
   $('sound').setAttribute('aria-pressed', String(!sound.isMuted()));
 }
 $('sound').addEventListener('click', () => {
@@ -934,8 +1418,8 @@ function goHome(code = lang) {
   if (game?.starting) return;
   if (game) save();
   showing++; // stops a lesson
-  view?.destroy();
-  [game, view] = [null, null];
+  clear();
+  game = null;
   show('intro');
   scrollTo(0, 0);
   speak(code);
@@ -949,71 +1433,71 @@ $('how').addEventListener('click', async () => {
   if (game || !LESSON) return;
   sound.wake();
   const mine = ++showing; // stops the title animation
-  view?.destroy();
   show('learn');
-  view = new TreeView($('stage'), LESSON, { translate: (n) => translation(LESSON, n), say: (n) => n.said });
+  const shown = new Set(LESSON.trunk);
+  draw(LESSON, { translate: (n) => translation(LESSON, n), say: (n) => n.said, veil: (n) => guessable(LESSON, n) && !shown.has(n.id) });
   if (await teach({ view, tree: LESSON, steps: T.learn, stale: () => mine !== showing })) newGame({ saved: load() });
 });
 
-// ---- Every word ----
-// While the game is being tested, every puzzle is open: the list shows them all, in the order the days serve them.
-// The words whose trees the player has seen are marked, so that they can go through them all.
+// ---- Past days ----
+// Every day that has opened, with the player's best game of its words. The days they missed can be played at any time.
+// Words that are still to come aren't mentioned, since they will be ranked one day.
 
-function seen() {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(keep('seen'))) ?? []);
-  } catch {
-    return new Set();
-  }
-}
-
-function markSeen(word) {
-  const mine = seen();
-  if (mine.has(word)) return;
-  mine.add(word);
-  localStorage.setItem(keep('seen'), JSON.stringify([...mine]));
-}
-
-function browse() {
-  if (game || !TREES.length) return;
+/** `at` is the day to show first. */
+function pastDays(at = null) {
+  if (game?.starting || !TREES.length) return;
   sound.wake();
+  if (game) save();
   showing++; // stops the title animation
-  view?.destroy();
-  view = null;
-  show('browse');
-  scrollTo(0, 0);
-  const mine = seen();
-  const today = treesFor(localDay(), TREES)[0];
-  $('checked').textContent = T.checked(TREES.filter((t) => mine.has(t.word)).length, TREES.length);
-  $('days').replaceChildren(...Array.from({ length: Math.ceil(TREES.length / ROUNDS) }, (_, d) => {
-    const trees = TREES.slice(d * ROUNDS, (d + 1) * ROUNDS);
-    const li = document.createElement('li');
-    if (trees.includes(today)) li.className = 'today';
-    const words = document.createElement('ul');
-    words.append(...trees.map((tree) => {
-      const button = Object.assign(document.createElement('button'), { type: 'button', dir: 'auto', textContent: tree.word });
-      if (mine.has(tree.word)) {
-        button.className = 'seen';
-        button.setAttribute('aria-label', T.seenWord(tree.word));
-      }
-      button.onclick = () => newGame({ practice: true, from: TREES.indexOf(tree) });
-      const item = document.createElement('li');
-      item.append(button);
-      return item;
-    }));
-    li.append(Object.assign(document.createElement('h3'), { textContent: T.set(d + 1, trees.includes(today)) }), words);
-    return li;
-  }));
-  $('days').querySelector('button')?.focus({ preventScroll: true });
+  clear();
+  game = null;
+  show('days');
+  drawDays(load()); // it may turn yesterday's game into a missed day
+  const here = at && $(`day-${at}`);
+  if (here) here.scrollIntoView({ block: 'center' });
+  else scrollTo(0, 0);
+  (here ? here.querySelector('.act') : $('days-title')).focus({ preventScroll: true });
 }
-$('all').addEventListener('click', browse);
-$('list').addEventListener('click', () => {
-  if (game?.starting) return;
-  showing++;
-  view?.destroy();
-  [game, view] = [null, null]; // a game from the list is practice, and isn't kept
-  browse();
-});
+
+function drawDays(saved) {
+  const all = allDays();
+  $('played').textContent = T.played(all.flatMap(({ best }) => best).filter(Boolean).length, all.length * ROUNDS, TREES.length);
+  $('list').replaceChildren(...all.sort((a, b) => b.today - a.today || b.day - a.day).map((one) => drawDay(one, saved)));
+}
+
+/** One day: its number, the words the player knows from it, what they got for them, and what can be done with it. */
+function drawDay(one, saved) {
+  const { day, today, trees, best, begun } = one;
+  const complete = best.every(Boolean);
+  const words = el('span', 'day-words', ...trees.flatMap((tree, i) => (best[i]
+    ? [Object.assign(press('', () => look(one, i), tree.word), { dir: 'auto', title: T.wordScore(tree.word, best[i].score) })] : [])));
+  if (!words.childElementCount) words.append(el('span', 'fine', T.unplayed));
+  const what = today ? (saved?.over ? 'result' : saved ? 'goOn' : 'play') : begun ? 'goOn' : complete ? 'again' : 'play';
+  const act = press(`act ${what === 'play' || what === 'goOn' ? 'plain' : 'quiet'}`, () => {
+    sound.wake();
+    newGame(today ? { saved: load() } : { day, saved: recall(BEGUN)[day] });
+  }, T.act[what]);
+  act.setAttribute('aria-label', `${T.act[what]}, ${T.dayName(day, today)}`);
+  const li = el('li', today ? 'today' : '', el('span', 'day-name', T.dayName(day, today)), words,
+    el('span', 'day-score', complete ? T.number(best.reduce((n, { score }) => n + score, 0)) : ''), act);
+  li.id = `day-${day}`;
+  return li;
+}
+
+/** Look at a word of an earlier day again, with its whole tree and all the cards. */
+async function look(one, i) {
+  if (game) return;
+  sound.wake();
+  game = { starting: true };
+  const { day, moves } = one.best[i];
+  applyCrowd(TREES, await Promise.race([crowdFor(day), wait(1200)]) ?? null); // the words are worth what they were then
+  game = { ...blank(), mode: 'look', day: one.day, trees: [one.trees[i]], moves: [moves], chances: [null], old: [null], round: 1, over: true };
+  game.shownScore = totalScore();
+  drawScore();
+  drawPips();
+  lookBack(0);
+}
+$('all').addEventListener('click', () => pastDays());
 
 // Someone who forgot to switch their keyboard to the language of the game still gets the letters they meant.
 let wrongKeys = false;
@@ -1029,63 +1513,57 @@ $('guess').addEventListener('input', (e) => {
   field.setSelectionRange(at, at);
 });
 
+/** A phone with its keyboard up has little height left. style.css and view.js save some of it then. */
+const fit = () => document.documentElement.classList.toggle('low', (window.visualViewport?.height ?? innerHeight) <= 560);
+fit();
+
 // Phone keyboards cover the page on iOS; shrink the game to the part still visible.
 window.visualViewport?.addEventListener('resize', () => {
   if (visualViewport.scale > 1.01) return; // the player has enlarged the page with two fingers: let them
+  fit();
   document.documentElement.style.setProperty('--screen', `${visualViewport.height}px`);
   scrollTo(0, 0);
 });
 
 // ---- Title screen ----
-
-// A different tree each time, with different words in a different order.
-
-const shuffle = (list) => list.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
-
-/** Demo trees in random order, never opening with the one seen last time. */
-function* demoTrees() {
-  let last = localStorage.getItem(keep('title'));
-  while (true) {
-    const order = shuffle(DEMO_TREES);
-    if (order[0].word === last) order.push(order.shift());
-    for (const tree of order) {
-      last = tree.word;
-      localStorage.setItem(keep('title'), last);
-      yield tree;
-    }
-  }
-}
-
-/** Words for the title animation: one from each branch of the family first, so the tree spreads out. */
-function demoWords(tree) {
-  const branchOf = (id) => { let n = id; while (tree.nodes[n].parent > 0) n = tree.nodes[n].parent; return n; };
-  const tips = shuffle(tree.nodes.filter((n) => !n.kids.length && n.id !== tree.start).map((n) => n.id));
-  const picked = [];
-  for (const fresh of [true, false]) {
-    for (const id of tips) {
-      if (picked.length < 5 && !picked.includes(id) && (!fresh || !picked.some((p) => branchOf(p) === branchOf(id)))) picked.push(id);
-    }
-  }
-  return shuffle(picked);
-}
+// The tree of the game's own name: the light goes from its root down to the word, and stays there.
 
 async function demo() {
   const mine = ++showing;
-  const stale = () => game || mine !== showing;
-  view?.destroy();
-  for (const tree of demoTrees()) {
-    const drawing = new TreeView($('stage'), tree, { translate: (n) => translation(tree, n), say: (n) => pronunciation(tree, n), labels: true });
-    view = drawing;
-    await wait(900);
-    for (const id of demoWords(tree)) {
-      if (stale()) return;
-      await drawing.travel({ ...journey(tree, [id]), targets: [id] });
-      await wait(600);
-    }
-    await wait(3000);
-    if (stale()) return;
-    drawing.destroy();
+  const tree = DEMO_TREES[0];
+  draw(tree, { translate: (n) => translation(tree, n), say: (n) => pronunciation(tree, n), labels: true });
+  const drawing = view;
+  await wait(900);
+  for (const trip of origins(tree)) {
+    if (game || mine !== showing) return;
+    await drawing.travel(trip);
   }
+}
+
+if (PLAYTEST) {
+  const { playtest } = await import('./playtest.js');
+  playtest({
+    thisDay, allDays, pastDays, goHome, newGame,
+    today: localDay,
+    language: () => ({ lang, trees: TREES }),
+    /** Leave whatever is open, and make it that day. Null is the real one. */
+    pretend(day) {
+      if (game?.starting) return false;
+      if (game) save();
+      game = null;
+      showing++;
+      Object.assign(test, { day, player: day && crypto.randomUUID() });
+      if (day) localStorage.removeItem(keep(SAVE));
+      return true;
+    },
+    /** Take these for the words that were played before. */
+    fill(played) {
+      store(PLAYED, played);
+      localStorage.removeItem(keep(BEGUN));
+    },
+    refresh: () => rarest.clear(),
+    now: () => ({ game, view }),
+  });
 }
 
 // The address has done its work. Without this, a reload would undo the player's own choice.

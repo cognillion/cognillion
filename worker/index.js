@@ -1,4 +1,4 @@
-// The only server code. It takes in finished games, reports everyone's scores for the day, and
+// The only server code. It takes in finished games, reports everyone's scores and the rarest find of the day, and
 // turns past players' answers into part of each word's rarity.
 // Pages, scripts and fonts are served straight from public/ without reaching this file.
 
@@ -8,9 +8,9 @@ import { RULES as ENGLISH_RULES } from '../public/js/en/rules.js';
 import * as hebrew from '../public/js/he/words.js';
 import { LEXICON as HEBREW_LEXICON } from '../public/js/he/lexicon.js';
 import { RULES as HEBREW_RULES } from '../public/js/he/rules.js';
-import { parse, replay, check, treesFor, utcDay, applyCrowd, nodeKey, ROUNDS } from '../public/js/game.js';
+import { parse, replay, bonusFor, treesFor, utcDay, applyCrowd, nodeKey, ROUNDS } from '../public/js/game.js';
 
-// Each tree stands alone in the word list, so only the seven of the day need to be read.
+// Each tree stands alone in the word list, so only the ones of the day need to be read.
 // Reading every tree at once made the worker too slow to start once the lists grew long.
 const blocks = (source) => source.split(/\n(?=# )/).map((b) => b.trimStart()).filter((b) => b.startsWith('# '));
 const EDITIONS = new Map([
@@ -18,6 +18,9 @@ const EDITIONS = new Map([
   ['he', { blocks: blocks(hebrew.WORDS), rules: HEBREW_RULES, lexicon: HEBREW_LEXICON }],
 ]);
 const parsed = new Map();
+
+/** The day's words alone, for days that have only to be looked up. */
+const dayWords = (lang, day) => treesFor(day, EDITIONS.get(lang).blocks).map((b) => b.slice(2, b.indexOf('\n')).trim());
 
 /** The day's trees, read once and kept. */
 function dayTrees(lang, day) {
@@ -30,25 +33,29 @@ function dayTrees(lang, day) {
 
 // Read the days that can be played right now ahead of time, so a request seldom has to wait for it.
 for (const lang of EDITIONS.keys()) for (const d of [-1, 0, 1]) dayTrees(lang, utcDay() + d);
-const MAX_BODY = 120_000;
-const MAX_GUESSES = 300; // a word. Right answers win more time, so a good player can go on for long.
+const MAX_BODY = 60_000;
+const MAX_MOVES = 400; // a word. The largest family has about 160 words to find, and every hidden gem allows for one more wrong guess
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 const reply = (body, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
 
-// Players use their own calendar, which can be a day either side of UTC.
-const isOpen = (day) => Number.isInteger(day) && day >= 1 && Math.abs(day - utcDay()) <= 1;
+// Players use their own calendar, which can be a day either side of UTC. On this computer (npm run dev) any day can be
+// tried out.
+const isOpen = (day, local) => Number.isInteger(day) && day >= 1 && (local || Math.abs(day - utcDay()) <= 1);
+/** A day that has come, whether or not its scores are closed. A player who missed it can still play it. */
+const hasCome = (day, local) => Number.isInteger(day) && day >= 1 && (local || day <= utcDay() + 1);
 
 const areRounds = (rounds) => Array.isArray(rounds) && rounds.length === ROUNDS && rounds.every(
-  (round) => Array.isArray(round) && round.length <= MAX_GUESSES && round.every((g) => typeof g === 'string' && g.length <= 60),
+  (round) => Array.isArray(round) && round.length <= MAX_MOVES && round.every((move) => typeof move === 'string' && move.length > 0 && move.length <= 60),
 );
 
 /** Returns a description of what's wrong with a submission, or null if it's fine. */
-function problem({ lang, day, player, guesses, misses }) {
+function problem({ lang, day, player, moves, again }, local) {
   if (!EDITIONS.has(lang)) return 'No such language.';
-  if (!isOpen(day)) return 'That puzzle is closed.';
+  if (!isOpen(day, local)) return 'That puzzle is closed.';
+  if (again !== undefined && typeof again !== 'boolean') return 'Bad request.';
   if (typeof player !== 'string' || !UUID.test(player)) return 'Bad player id.';
-  return areRounds(guesses) && (misses === undefined || areRounds(misses)) ? null : 'Bad guesses.';
+  return areRounds(moves) ? null : 'Bad moves.';
 }
 
 /**
@@ -65,10 +72,10 @@ async function crowdFor(lang, day, env) {
     INSERT OR IGNORE INTO finds (lang, word, node, day, players)
     SELECT r.lang, json_extract(f.value, '$[0]'), json_extract(f.value, '$[1]'), r.day, COUNT(*)
     FROM results r, json_each(r.finds) f
-    WHERE r.day <= ? AND r.day > COALESCE((SELECT MAX(day) FROM finds), 0)
+    WHERE r.again = 0 AND r.day <= ? AND r.day > COALESCE((SELECT MAX(day) FROM finds), 0)
     GROUP BY 1, 2, 3, 4`).bind(closed).run();
 
-  const words = dayTrees(lang, day).map((t) => t.word);
+  const words = dayWords(lang, day);
   const { results: rows } = await env.SCORES.prepare(`
     SELECT word, node, SUM(players) AS players FROM finds
     WHERE lang = ? AND word IN (${words.map(() => '?').join(', ')}) AND day <= ? GROUP BY word, node`).bind(lang, ...words, closed).all();
@@ -82,7 +89,46 @@ async function crowdFor(lang, day, env) {
   return crowd;
 }
 
-async function results(request, env) {
+/** Everyone's scores for a day: [score, players], lowest first. Those who knew some of the words are counted apart. */
+async function scoresOf(lang, day, again, env) {
+  const { results: rows } = await env.SCORES
+    .prepare('SELECT score, players FROM tally WHERE lang = ? AND day = ? AND again = ? ORDER BY score').bind(lang, day, again).all();
+  return rows.map((r) => [r.score, r.players]);
+}
+
+/** What the day's players got for each of the three words, on average. Null if nobody has played. */
+async function averagesOf(lang, day, again, env) {
+  const row = await env.SCORES.prepare('SELECT players, word1, word2, word3 FROM averages WHERE lang = ? AND day = ? AND again = ?').bind(lang, day, again).first();
+  return row && [row.word1, row.word2, row.word3].map((sum) => Math.round(sum / row.players));
+}
+
+/** What a player thought of by themselves. One that was picked out of three says nothing about how rare it is. */
+const own = ({ accepted }) => accepted.filter((a) => !a.last);
+
+/** The rarest thing a player found, the one worth the most: { word, node, points }. Null if they found nothing. */
+function rarestOf(trees, rounds) {
+  const finds = rounds.flatMap((r, i) => own(r).map(({ targets, points }) => (
+    { word: trees[i].word, node: nodeKey(trees[i].nodes[bonusFor(trees[i], targets).id]), points })));
+  const name = (f) => `${f.word}|${f.node}`;
+  // Between equals the order is the same for everyone, or the players who had one couldn't be counted.
+  return finds.sort((a, b) => b.points - a.points || (name(a) < name(b) ? -1 : 1))[0] ?? null;
+}
+
+/** Put a player's rarest find in place of the day's if it's rarer, or count one player more if it's the same one. */
+const keepRarest = (lang, day, { word, node, points }, env) => env.SCORES.prepare(`
+  INSERT INTO rarest (lang, day, word, node, points, players) VALUES (?, ?, ?, ?, ?, 1)
+  ON CONFLICT (lang, day) DO UPDATE SET
+    players = CASE WHEN word = excluded.word AND node = excluded.node THEN players + 1 ELSE 1 END,
+    word = excluded.word, node = excluded.node, points = excluded.points
+  WHERE excluded.points > points
+    OR (excluded.points = points AND excluded.word || '|' || excluded.node <= word || '|' || node)`).bind(lang, day, word, node, points);
+
+/** The rarest find of a day, with how many players had it and how many played. Null if there's none. */
+const rarestFind = (lang, day, env) => env.SCORES.prepare(`
+  SELECT word, node, players, (SELECT SUM(players) FROM tally t WHERE t.lang = r.lang AND t.day = r.day AND t.again = 0) AS among
+  FROM rarest r WHERE lang = ? AND day = ?`).bind(lang, day).first();
+
+async function results(request, env, local) {
   const text = await request.text();
   if (text.length > MAX_BODY) return reply({ error: 'Too large.' }, 413);
   let body;
@@ -91,55 +137,73 @@ async function results(request, env) {
   } catch {
     return reply({ error: 'Not JSON.' }, 400);
   }
-  const error = problem(body ?? {});
+  const error = problem(body ?? {}, local);
   if (error) return reply({ error }, 400);
 
-  // Work the score out here from the guesses, rather than trusting one sent by the page.
-  const { lang, day, player, misses = [] } = body;
+  // Work the score out here from the moves, rather than trusting one sent by the page.
+  const { lang, day, player, moves } = body;
+  let again = Number(body.again ?? false);
   const crowd = await crowdFor(lang, day, env);
   const trees = dayTrees(lang, day);
   applyCrowd(trees, crowd); // the same for everyone that day, and nothing below waits before using it
-  const rounds = trees.map((tree, i) => replay(tree, body.guesses[i]));
+  const rounds = trees.map((tree, i) => replay(tree, moves[i]));
   const score = rounds.reduce((sum, r) => sum + r.score, 0);
-  const guesses = rounds.map((r) => r.accepted.map((a) => a.guess));
   const finds = rounds.flatMap((r, i) => [
     [trees[i].word, ''],
-    ...r.accepted.flatMap((a) => a.targets.map((id) => [trees[i].word, nodeKey(trees[i].nodes[id])])),
+    ...own(r).flatMap((a) => a.targets.map((id) => [trees[i].word, nodeKey(trees[i].nodes[id])])),
   ]);
-  const missed = misses.map((round, i) => round.slice(0, 20).filter((g) => check(trees[i], new Set(), g).type === 'miss'));
+  const best = again ? null : rarestOf(trees, rounds);
 
   // A player's first result of the day is the one that counts.
   const added = await env.SCORES
-    .prepare('INSERT OR IGNORE INTO results (lang, day, player, score, guesses, finds, misses) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .bind(lang, day, player, score, JSON.stringify(guesses), JSON.stringify(finds), JSON.stringify(missed))
+    .prepare('INSERT OR IGNORE INTO results (lang, day, player, again, score, guesses, finds, misses) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(lang, day, player, again, score, JSON.stringify(moves), JSON.stringify(finds), JSON.stringify(rounds.map((r) => r.wrong)))
     .run();
   let mine = score;
   if (added.meta.changes) {
     // A running tally per score keeps comparisons cheap: one row per score, not per player.
-    await env.SCORES
-      .prepare('INSERT INTO tally (lang, day, score, players) VALUES (?, ?, ?, 1) ON CONFLICT (lang, day, score) DO UPDATE SET players = players + 1')
-      .bind(lang, day, score)
-      .run();
+    const tally = env.SCORES
+      .prepare('INSERT INTO tally (lang, day, again, score, players) VALUES (?, ?, ?, ?, 1) ON CONFLICT (lang, day, again, score) DO UPDATE SET players = players + 1')
+      .bind(lang, day, again, score);
+    const averages = env.SCORES
+      .prepare(`INSERT INTO averages (lang, day, again, players, word1, word2, word3) VALUES (?, ?, ?, 1, ?, ?, ?)
+        ON CONFLICT (lang, day, again) DO UPDATE SET
+          players = players + 1, word1 = word1 + excluded.word1, word2 = word2 + excluded.word2, word3 = word3 + excluded.word3`)
+      .bind(lang, day, again, ...rounds.map((r) => r.score));
+    await env.SCORES.batch([tally, averages, ...(best ? [keepRarest(lang, day, best, env)] : [])]);
   } else {
-    mine = await env.SCORES.prepare('SELECT score FROM results WHERE lang = ? AND day = ? AND player = ?').bind(lang, day, player).first('score');
+    ({ score: mine, again } = await env.SCORES.prepare('SELECT score, again FROM results WHERE lang = ? AND day = ? AND player = ?').bind(lang, day, player).first());
   }
 
-  const { results: rows } = await env.SCORES.prepare('SELECT score, players FROM tally WHERE lang = ? AND day = ? ORDER BY score').bind(lang, day).all();
-  return reply({ score: mine, scores: rows.map((r) => [r.score, r.players]), crowd });
+  const [scores, words] = await Promise.all([scoresOf, averagesOf].map((of) => of(lang, day, again, env)));
+  return reply({ score: mine, scores, words, crowd });
 }
 
 export default {
   async fetch(request, env) {
-    const { pathname, searchParams } = new URL(request.url);
+    const { pathname, searchParams, hostname } = new URL(request.url);
+    const local = ['localhost', '127.0.0.1'].includes(hostname);
     try {
       if (pathname === '/api/results') {
-        return request.method === 'POST' ? await results(request, env) : reply({ error: 'Use POST.' }, 405);
+        return request.method === 'POST' ? await results(request, env, local) : reply({ error: 'Use POST.' }, 405);
       }
-      if (pathname === '/api/crowd') {
+      if (pathname === '/api/crowd' || pathname === '/api/scores') {
         const lang = searchParams.get('lang');
         const day = Number(searchParams.get('day') ?? NaN);
         if (!EDITIONS.has(lang)) return reply({ error: 'No such language.' }, 400);
-        return isOpen(day) ? reply(await crowdFor(lang, day, env)) : reply({ error: 'That puzzle is closed.' }, 400);
+        if (!hasCome(day, local)) return reply({ error: 'That puzzle isn’t open yet.' }, 400);
+        // Someone who plays a day they missed sees how they would have done among those who were there.
+        if (pathname === '/api/crowd') return reply(await crowdFor(lang, day, env));
+        const [scores, words] = await Promise.all([scoresOf, averagesOf].map((of) => of(lang, day, 0, env)));
+        return reply({ scores, words });
+      }
+      if (pathname === '/api/rarest') {
+        const lang = searchParams.get('lang');
+        const day = Number(searchParams.get('day') ?? NaN);
+        if (!EDITIONS.has(lang)) return reply({ error: 'No such language.' }, 400);
+        // It's an answer, so a day has to be over before it's told: over for those furthest east, who are the first to ask.
+        if (!hasCome(day + 1, local)) return reply({ error: 'That day isn’t over.' }, 400);
+        return reply(await rarestFind(lang, day, env));
       }
     } catch (error) {
       console.error(error);

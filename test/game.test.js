@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as g from '../public/js/game.js';
 import { meant } from '../public/js/spelling.js';
-import { EN, forms } from './editions.js';
+import { EN, TWO, forms } from './editions.js';
 
 const { trees, tree, check, worth, rules } = EN;
 
@@ -15,20 +15,6 @@ test('words in other alphabets have a pronunciation guide', () => {
     }
   }
 });
-
-// No puzzle has two roots, since that sets two trees on the screen at once. But the rules allow it.
-const TWO = `
-# window
-? A hint
-*h₃ekʷ- | PIE | to see, eye
-  auga | Old Norse | eye
-    vindauga | Old Norse | wind-eye
-      ~window | English | wind-eye | A card
-  ocular | English | of the eye
-*h₂weh₁- | PIE | to blow
-  vindr | Old Norse | wind
-    > vindauga
-    wind | English | moving air`;
 
 test('a puzzle may have two roots, with a journey into the second half through the place where the halves meet', () => {
   const t = g.parse(TWO, rules)[0];
@@ -169,30 +155,19 @@ test('common prefixes and suffixes earn nothing, nor do words that only share on
   assert.deepEqual(check('onion', 'uni'), { type: 'affix', form: 'uni-', alone: true });
 });
 
-test('a word built on another word is worth little, however far away it is', () => {
+test('a word built on another word counts as that one', () => {
   for (const [word, guesses] of Object.entries({
     nirvana: ['windmill', 'windbag'], vodka: ['watermelon', 'waterfall'], organ: ['homework', 'network'],
   })) for (const guess of guesses) {
-    const { score } = g.replay(tree(word), [guess]);
-    assert.ok(score > 0 && score < 80, `${word}: ${guess} ${score}`);
-    assert.equal(g.tierOf(score).leaves, 1);
-  }
-});
-
-test('time is won by points, so many small answers make one good one', () => {
-  assert.equal(g.secondsFor(0), 0);
-  assert.equal(g.secondsFor(200), 10);
-  // Won one at a time, the seconds add up to what the whole round's points are worth
-  for (const answers of [[43, 43, 43, 43, 43], [5, 5, 5, 5], [348], [17, 190, 61]]) {
-    let [score, left] = [0, 0];
-    for (const points of answers) { left += g.secondsFor(score + points) - g.secondsFor(score); score += points; }
-    assert.equal(left, g.secondsFor(score));
+    const { score, accepted: [{ targets }] } = g.replay(tree(word), [guess]);
+    assert.equal(score, g.pointsFor(tree(word), targets));
   }
 });
 
 test('tiers run from the best down', () => {
-  assert.deepEqual(g.TIERS.map((t) => t.from), g.TIERS.map((t) => t.from).sort((a, b) => b - a));
-  assert.equal(g.TIERS.at(-1).from, 0);
+  const { tiers } = rules;
+  assert.deepEqual(tiers, [...tiers].sort((a, b) => a - b));
+  assert.deepEqual([0, tiers[0] - 1, tiers[0], tiers[1], tiers[2]].map((points) => g.tierOf(rules, points)), [1, 1, 2, 3, g.GEM]);
 });
 
 test('other players move rarity, the more the more of them there are', () => {
@@ -235,8 +210,11 @@ test('clues that would give an answer away are noticed', () => {
 test('days run in order and wrap around', () => {
   assert.equal(g.localDay(new Date(2026, 11, 18, 23, 59)), 1);
   assert.equal(g.localDay(new Date(2026, 11, 19, 0, 1)), 2);
-  assert.deepEqual(g.treesFor(1, trees), trees.slice(0, 7));
-  assert.deepEqual(g.treesFor(1 + trees.length / 7, trees), trees.slice(0, 7));
+  const all = trees.length / g.ROUNDS; // how many days until the first words come back
+  assert.deepEqual(g.treesFor(1, trees), trees.slice(0, 3));
+  assert.deepEqual(g.treesFor(all, trees), trees.slice(-3));
+  assert.deepEqual(g.treesFor(1 + all, trees), trees.slice(0, 3));
+  assert.deepEqual([1, all, all + 1, 2 * all + 5].map((day) => g.firstDay(day, trees)), [1, all, 1, 5]);
 });
 
 test('misspellings find the word that was meant, and real words are left alone', () => {

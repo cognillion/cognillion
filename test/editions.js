@@ -26,3 +26,17 @@ function edition(name, { WORDS, DEMO, LEARN }, lexicon, rules, text) {
 export const EN = edition('English', english, ENGLISH_LEXICON, ENGLISH_RULES, ENGLISH_TEXT);
 export const HE = edition('Hebrew', hebrew, HEBREW_LEXICON, HEBREW_RULES, HEBREW_TEXT);
 export const forms = (t, ids) => ids.map((id) => t.nodes[id].form);
+
+// No puzzle has two roots, since that sets two trees on the screen at once. But the rules allow it.
+export const TWO = `
+# window
+? A hint
+*h₃ekʷ- | PIE | to see, eye
+  auga | Old Norse | eye
+    vindauga | Old Norse | wind-eye
+      ~window | English | wind-eye | A card
+  ocular | English | of the eye
+*h₂weh₁- | PIE | to blow
+  vindr | Old Norse | wind
+    > vindauga
+    wind | English | moving air`;

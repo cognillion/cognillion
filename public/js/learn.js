@@ -1,7 +1,7 @@
 // "How to play": a short round with a word of its own, played by pressing instead of typing. What it says is in
 // the text.js of each language, under `learn`, and its tree is LEARN in words.js.
 
-import { check, journey } from './game.js';
+import { check, descent, origins } from './game.js';
 import * as sound from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -17,23 +17,26 @@ const pressed = (buttons) => new Promise((resolve) => { for (const button of but
  * Resolves to true once they want to play.
  */
 export async function teach({ view, tree, steps, stale }) {
-  const [line, choices, tips, go] = ['lesson', 'choices', 'tips', 'go'].map($);
+  const [line, choices, tips, button] = ['lesson', 'choices', 'tips', 'go'].map($);
   const say = (text) => line.replaceChildren(...rich(text));
   const draw = async (word) => {
     const { targets } = check(tree, new Set(), word);
+    await go({ ...descent(tree, targets), targets, spelling: word });
+  };
+  const go = async (trip) => {
     let step = 0;
-    await view.travel({ ...journey(tree, targets), targets, spelling: word }, {
+    await view.travel(trip, {
       branch: () => sound.branch(step),
       cross: (into, toPast) => sound.cross(into[0].family, toPast),
       word: (ids) => sound.word(step++, ids.map((id) => tree.nodes[id].family)),
       ancestor: () => sound.ancestor(),
-      arrive: () => sound.arrive(2),
+      arrive: () => { if (trip.targets.length) sound.arrive(2); },
     }, 0.8);
   };
 
   for (const { text, show, ask, right, wrong, list, next } of steps) {
     tips.hidden = true;
-    go.hidden = true;
+    button.hidden = true;
     choices.hidden = true;
     say(text);
     if (ask) {
@@ -45,7 +48,8 @@ export async function teach({ view, tree, steps, stale }) {
         if (stale()) return false;
         sound.wake();
         if (chosen.textContent === right.word) break;
-        sound.wrong();
+        sound.fall();
+        view.shiver();
         chosen.disabled = true;
         say(wrong[chosen.textContent]);
       }
@@ -54,6 +58,8 @@ export async function teach({ view, tree, steps, stale }) {
       await draw(right.word);
     } else if (show) {
       await draw(show);
+    } else if (!list) {
+      for (const trip of origins(tree)) await go(trip); // to begin with, only the puzzle word's own line
     }
     if (stale()) return false;
     if (list) {
@@ -64,10 +70,10 @@ export async function teach({ view, tree, steps, stale }) {
       }));
       tips.hidden = false;
     }
-    go.textContent = next;
-    go.hidden = false;
-    go.focus({ preventScroll: true });
-    await pressed([go]);
+    button.textContent = next;
+    button.hidden = false;
+    button.focus({ preventScroll: true });
+    await pressed([button]);
     if (stale()) return false;
     sound.wake();
   }

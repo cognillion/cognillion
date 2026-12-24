@@ -1,0 +1,32 @@
+// Where the languages on the trees were spoken, as in en/places.js. A Semitic root stands for the family's common
+// ancestor, whose likely home was the Levant.
+
+export const PLACES = [
+  { at: [36.8, 34], language: 'שורש שמי' },
+  { at: [35.2, 31.6], language: 'עברית' },
+  { at: [38.6, 36.6], language: 'ארמית' },
+  { at: [44.4, 33], language: 'אכדית' },
+  { at: [42.5, 24.5], language: 'ערבית' },
+  { at: [38.7, 14.1], language: 'אמהרית' },
+  { at: [35.6, 36], language: 'אוגריתית' },
+  { at: [34.6, 33.7], language: 'פונית' },
+  { at: [23.7, 38], language: 'יוונית' },
+  { at: [23.7, 38], language: 'יוונית עתיקה' },
+  { at: [12.5, 41.9], language: 'לטינית' },
+  { at: [12.5, 41.9], language: 'לטינית של ימי הביניים' },
+  { at: [32.9, 39.9], language: 'טורקית' },
+  { at: [52.7, 30.6], language: 'פרסית' },
+  { at: [31.2, 27.5], language: 'מצרית עתיקה' },
+  { at: [11.2, 43.9], language: 'איטלקית' },
+  { at: [2.4, 48.8], language: 'צרפתית' },
+  { at: [-3.9, 40.4], language: 'ספרדית' },
+  { at: [-9, 38.8], language: 'פורטוגזית' },
+  { at: [-1.1, 52.3], language: 'אנגלית' },
+  { at: [4.9, 52.6], language: 'הולנדית' },
+  { at: [11, 50.3], language: 'גרמנית' },
+  { at: [9.4, 56], language: 'פרוטו־גרמאנית' },
+  { at: [7.5, 60.8], language: 'נורדית עתיקה' },
+  { at: [25.2, 54.8], language: 'יידיש' },
+  { at: [20, 50.1], language: 'פולנית' },
+  { at: [37.6, 55.7], language: 'רוסית' },
+];

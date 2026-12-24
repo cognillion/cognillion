@@ -3,6 +3,10 @@
 // The English edition has a file just like this one. game.js and view.js work from either.
 
 import { PLAIN } from './plain.js';
+import { KNOWN } from './known.js';
+import { DATES } from './dates.js';
+import { filter } from '../known.js';
+import { readDates } from '../ages.js';
 
 // Every language on the trees, by family. Answers are in Hebrew; the others are the way there.
 // The family decides the instrument a word is played on when the tree crosses into it.
@@ -19,6 +23,35 @@ const languages = new Map();
 for (const [family, names] of Object.entries(FAMILIES)) {
   // A Semitic root is three consonants that nobody ever said by themselves.
   for (const name of names.split(', ')) languages.set(name, { family, root: name === 'שורש שמי' });
+}
+
+// The ages behind the tree, the oldest first, with their years.
+const AGES = [
+  { name: 'לפני הכתב', years: 'עד 3000 לפנה״ס בערך' },
+  { name: 'ימי התנ״ך', years: 'עד 200 לפנה״ס בערך' },
+  { name: 'ימי המשנה והתלמוד', years: '200 לפנה״ס עד 600' },
+  { name: 'ימי הביניים', years: '600 עד 1800' },
+  { name: 'העת החדשה', years: 'מ־1800 ועד היום' },
+];
+// Which of them each language is from, and roughly when people spoke it. One that isn't listed is still spoken.
+const SPOKEN = new Map(Object.entries({
+  'שורש שמי': [0, ''], 'הודו־אירופית': [0, '4500–2500 לפנה״ס'],
+  שומרית: [1, '3000–2000 לפנה״ס'], 'מצרית עתיקה': [1, '2700–700 לפנה״ס'], אכדית: [1, '2500–500 לפנה״ס'], סנסקריט: [1, 'מ־1500 לפנה״ס בערך'],
+  אווסטית: [1, '1500–400 לפנה״ס'], אוגריתית: [1, '1400–1200 לפנה״ס'], ארמית: [1, 'מ־900 לפנה״ס בערך'], פונית: [1, '900 לפנה״ס עד 400'],
+  'יוונית עתיקה': [1, '800 לפנה״ס עד 300'], 'פרוטו־גרמאנית': [1, '500 לפנה״ס עד 200'],
+  לטינית: [2, '700 לפנה״ס עד 500'], 'לטינית עממית': [2, 'עד 700 בערך'],
+  'אנגלית עתיקה': [3, '450–1100'], ערבית: [3, 'מ־500 בערך'], 'לטינית של ימי הביניים': [3, '600–1500'], 'נורדית עתיקה': [3, '700–1350'], 'צרפתית עתיקה': [3, '850–1350'],
+}).map(([name, [age, years]]) => [name, { age, years }]));
+const STILL = { age: AGES.length - 1, years: '' };
+
+const dates = readDates(DATES);
+const BOOKS = { T: ['כבר בתנ״ך', 1], M: ['מימי המשנה והתלמוד', 2], B: ['מימי הביניים', 3], N: ['מן העת החדשה', 4] };
+/** What he/dates.js says about a word, in words, and the age it puts it in. `brief` is empty if the age says as much. */
+function dated(date) {
+  if (BOOKS[date]) return { text: BOOKS[date][0], brief: '', tiny: '', age: BOOKS[date][1] };
+  const year = parseInt(date.replace('c', ''), 10);
+  const text = date.startsWith('c') ? `בערך ${year}` : date;
+  return { text, brief: text, tiny: date.startsWith('c') ? `כ־${year}` : date, age: year < 1800 ? 3 : 4 };
 }
 
 const fullName = (language) => (language === 'הודו־אירופית' ? 'פרוטו־הודו־אירופית' : language);
@@ -47,6 +80,31 @@ function loose(key) {
   return bones.length >= 3 ? bones : '';
 }
 
+const patterns = new Map(); // root -> what its words look like
+/**
+ * Could this word be from this root? Its three letters come in order, with nothing else around them than Hebrew adds to a
+ * root. Some letters come and go: ו and י in the middle, ה at the end, the second of two that are the same.
+ */
+function pattern(root) {
+  if (!patterns.has(root)) {
+    const letters = root.split('־').map((c) => ({ ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' })[c] ?? c);
+    const parts = letters.map((c, i) => {
+      if (i === 0) return c === 'י' ? '[יו]' : /[שסצז]/.test(c) ? `${c}[תטד]?` : c;
+      if (/[וי]/.test(c) && i < letters.length - 1) return '';
+      if (i < letters.length - 1) return c;
+      return c === 'ה' ? '[היות]?' : c === letters[i - 1] ? `(?:[וי]?${c})?` : c;
+    });
+    patterns.set(root, new RegExp(`^[אהוימנשתלכב]{0,4}${parts.join('[ויא]?')}[היתונמכא]{0,5}$`));
+  }
+  return patterns.get(root);
+}
+
+const akin = (key, { roots }) => roots.some((root) => pattern(root).test(key));
+
+const exists = filter(KNOWN);
+/** A word is known with "and", "the" and their like in front of it too. */
+const knows = (key) => exists(key) || (/^[ומשהכלב]/.test(key) && key.length > 3 && knows(key.slice(1)));
+
 /** Roughly how a word sounds. These letters are told apart on paper only: ט and ת, כ, ק and ח, ס and ש, א, ה and ע. */
 function sounds(key) {
   return key.replace(/ט/g, 'ת').replace(/[קח]/g, 'כ').replace(/ש/g, 'ס').replace(/[העא]/g, 'א').replace(/(?<=.)[ויא]/g, '').replace(/(.)\1+/g, '$1');
@@ -71,15 +129,28 @@ export const RULES = {
   script: /\p{Script=Hebrew}/u, // the letters players can read
   rtl: true,
   far: 4, // this many steps from the puzzle word, a word earns its points in full. A Hebrew root branches all at once, so its families are broad, not tall
+  tiers: [80, 120, 150], // what an uncommon word, a rare one and a hidden gem are worth at least
   plain: PLAIN,
+  knows,
+  akin,
   stems,
+  withoutThe: (key) => (key.startsWith('ה') ? key.slice(1) : undefined),
   loose,
   sounds,
   prefixes: new Set(), // none of Hebrew's is also a word in its own right
+  ages: AGES,
+  spoken: (language) => SPOKEN.get(language) ?? STILL,
+  dates,
+  dated,
+  oldest: 1, // the first of the ages that had any Hebrew
+  /** What to call an age, by the languages on the tree that are from it. Without a word of the Bible it isn't the Bible's. */
+  ageName: (age, there) => (age === 1 && !there.includes('עברית') ? { ...AGES[1], name: 'העולם העתיק' } : AGES[age]),
+  apart: () => undefined, // not measured in Hebrew
   fullName,
   /** On the drawing, where room is short. The card has the name in full. */
   shortName: (language) => SHORT[language] ?? language,
-  quote: (text) => `״${text}״`,
+  /** Quotation marks inside others become single ones: ״שד, ׳הנסתר׳״. The ״ of an acronym stays. */
+  quote: (text) => `״${text.replace(/(?<![\p{L}\p{M}])״([^״]+)״(?!\p{L})/gu, '׳$1׳')}״`,
   isolate,
   /** The words a reader would hear in this one: "and", "the", "in", "from" and their like are written onto the next word. */
   within(word) {

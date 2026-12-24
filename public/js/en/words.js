@@ -1,17 +1,27 @@
 // The word list. This is the file to edit when you want to add or fix words.
 //
 //   # eye                             starts a puzzle; the word the player is shown
-//   ? You’re using two of them...     a hint, shown if the player is stuck
+//   ? The root sees. Look for {a hole in a wall = window} and {a spring flower = daisy}.
+//                                     the hint. First what the root is about, which is in view while its meaning can't be
+//                                     on the tree yet because it would give an answer away, then the
+//                                     clues, each in braces with its answer. They open in this order,
+//                                     one for each leaf that is lost. Each is shown by itself, with the start of its sentence:
+//                                     "Look for a spring flower." has to read well
 //   *h₃ekʷ- | PIE | to see            one word per line: form | language | meaning | card
 //     oculus | Latin | eye            indent by two spaces to hang a word under its ancestor
 //     ὤψ = ops | Ancient Greek | eye  after "=": how to say it, or other spellings the player may type
 //     bœuf = “buf” | French | ox      in quotes after "=": how it sounds, where say.js gets it wrong
 //       ~autopsy | English | ... | “Seeing for yourself”...   "~" marks a borrowing
 //   + oculus | English | ocular       quick way to add more answers under a word already on the tree.
-//                                     Write "ne (Latin)" if it has several words spelled ne
+//                                     Write "ne (Latin)" if it has several words spelled ne, and "ocular/oculars" to
+//                                     give the other forms of a new word
 //   / dis- | *dwís | dismal*          a common prefix or suffix (see below)
 //   ! widow | why not                 a tempting wrong answer, with something worth knowing about it
-//   ! light | not heavy | why not      a twin: spelled like a word on this tree but another word. Typing it asks which
+//   !! mono | why not // try Latin    the same for a false friend: it looks or sounds like family, and surely isn't.
+//                                     The last chance offers it as a wrong answer, and tells about it afterwards. After " // "
+//                                     comes what only helps while the round is on; that is left out afterwards. Every
+//                                     puzzle needs two of these at least
+//   ! light | not heavy | why not      a twin: spelled like a word on this tree but another word. It counts as the one on the tree
 //                                     was meant (the tree's word, or this one). If both are on the tree, both count.
 //
 // Give every puzzle one root. A word made of two, like window from wind and eye, needs two trees side by side, and
@@ -24,18 +34,20 @@
 // Every foreign word is shown as it sounds, so that a player can hear the likeness without knowing Greek. say.js works
 // it out from the language; a word in another alphabet needs its sound here.
 //
-// Only English words are answers. The others show how the English ones hang together, so a foreign word
-// needs an English one somewhere below it. "*" marks a reconstructed form, which nobody wrote down.
+// Only English words are answers, and only single words: nobody should have to think of every phrase and saying that a
+// word is part of. The others show how the English ones hang together, so a foreign word needs an English one somewhere
+// below it. "*" marks a reconstructed form, which nobody wrote down.
 // Meaning: keep it to a word or two, since a foreign word's meaning stands under it on the drawing. If it
 // runs on, put the best part first and the rest after a comma, where it can be cut.
 // Hints and notes must never contain an answer. The tests check this.
-// Card: two or three sentences, shown after the round. A word with a card of its own is worth a
-// bonus, and the automatic tree is built from them. Say so when scholars aren't sure.
+// Card: two or three sentences, shown when the word is found and after the round. A word with a card of its own is worth
+// a bonus, and these are the ones on the whole tree after the round. Say so when scholars aren't sure.
+// Every English word written here needs its year or its century in dates.js.
 // A "/" line is for a prefix or suffix so common that sharing it proves nothing: after "/ tri- | *tréyes | triple*",
 // tricycle earns no points, as long as it's on the tree under *tréyes. The words at the end of the
 // line count all the same; "triple*" means everything that starts with triple.
 //
-// Accents, capitals and punctuation are ignored when a guess is checked. Puzzles are served seven a
+// Accents, capitals and punctuation are ignored when a guess is checked. Puzzles are served three a
 // day, in the order they appear here. Add new ones at the end, then run tools/build_lexicon.py,
 // which measures how common each word is and adds thousands of extra answers.
 //
@@ -44,7 +56,7 @@
 export const WORDS = String.raw`
 
 # king
-? The root is about being born. Look for a garden full of small children, a spirit trapped in a lamp, and a machine that pulls the seeds out of cotton.
+? The root is about being born. Look for {a garden full of small children = kindergarten ~ nursery, preschool, playgroup, daycare}, {a spirit trapped in a lamp = genie ~ djinn, jinn}, and {a machine that pulls the seeds out of cotton = gin}.
 *ǵenh₁- | PIE | to give birth
   *kunją | Proto-Germanic | family
     cynn | Old English | family
@@ -121,14 +133,14 @@ export const WORDS = String.raw`
 + gignere | English | progeny, progenitor, primogeniture, congenital, genital, genitive, indigenous, ingenue, ingenuous, engineer, homogeneous, degenerate, regenerate, generation, congenial
 + γένος | English | genealogy, hydrogen, nitrogen, pathogen, hallucinogen, genocide, Diogenes, heterogeneous, theogony, cosmogony, Iphigenia
 + genus | English | generate, generation, generator, regenerate, degenerate
-! genuflect = knee, diagonal | There’s a knee at the front of that one. Romans may have mixed up the two: a father is said to have put a newborn on his knee to show that it was his.
-! know = gnosis, cognition | Almost the same sounds, but a different root. You’re not the first to wonder.
-! juniper = Geneva, genever | That’s the drink! It’s Dutch genever, “juniper”.
-! queen | Wife of the last guess, but not family: a very old word that meant simply “woman”.
+!! genuflect = knee, diagonal | There’s a knee at the front of that one. Romans may have mixed up the two: a father is said to have put a newborn on his knee to show that it was his.
+!! know = gnosis, cognition | Almost the same sounds, but a different root. You’re not the first to wonder.
+!! juniper = Geneva, genever | That’s the drink! It’s Dutch genever, “juniper”.
+! queen | Married into the king’s family, but not born to it: a very old word that meant simply “woman”.
 ! royal = reign, regal, rule, ruler, crown, throne, prince, monarch, rex, castle, duke | Right room in the palace. But Latin rex was someone who kept things straight. This one is here because of his parents.
 
 # onion
-? The root is the smallest number you can count to. Look for a horse with a horn on its forehead, a twelfth of a foot, and making your peace with God.
+? The root is the smallest number you can count to. Look for {a horse with a horn on its forehead = unicorn}, {a twelfth of a foot = inch}, {making your peace with God = atone ~ repent, reconcile, confess}, {a group of workers that can call a strike = union}, and {everything there is, stars and all = universe ~ cosmos}.
 *óynos | PIE | one
   *ainaz | Proto-Germanic | one
     ān | Old English | one
@@ -157,15 +169,15 @@ export const WORDS = String.raw`
         inch | English | a twelfth | Latin uncia was one part in twelve. A twelfth of a foot became an inch, and a twelfth of a Roman pound became an ounce. It’s one word, measured twice.
       ~ounce | English | a twelfth
 + ūnus | English | uniform, unison, unify, unicameral
-/ uni- | *óynos | unio*, unit*, uniqu*, univers*
-! mono = monologue, monopoly, monarch, monk, monocle, monotone, monogamy | Greek monos is the right number, but from a different root. Try it in Latin.
+/ uni- | *óynos | unicorn*, unio*, unit*, uniqu*, univers*
+!! mono = monologue, monopoly, monarch, monk, monocle, monotone, monogamy | Greek monos is the right number, but from a different root. // Try it in Latin.
 ! garlic = leek, shallot, chive, vegetable, tears, soup, peel, layer, cry | Into the pan with it. The word is about how many pieces it’s in.
-! ion = lion, million | It’s in there, letter by letter, and that’s all it is.
+!! ion = lion, million | It’s in there, letter by letter, and that’s all it is.
 ! pearl = bulb, round, single, whole | You must have read the old farmers. Now say “single” in Latin.
 ! two = three, first, number | You’ve started counting. Good. Go back by a step.
 
 # journal
-? The root is the bright sky, and what it brings you every morning. A few gods live up there too.
+? The root is the bright sky, and what it brings you every morning. {A few gods live up there too = Jupiter}.
 *dyew- | PIE | sky, daylight
   *dyḗws | PIE | sky god, day
     diēs | Latin | day
@@ -214,13 +226,13 @@ export const WORDS = String.raw`
 + devá | English | Devanagari, Devi
 + journal | English | journalism, journalistic
 + deus (Latin) | English | deify, deicide
-! day = daily, days, Tag, dag, today | The most famous false friends in the language. The Latin for it looks like a twin, and isn’t related at all. The English word seems to come from one for burning.
-! devil = diabolic, diablo, diabolical | No god in the devil: Greek diabolos is “one who throws things across”, a slanderer.
-! theology = theos, atheist, theism, enthusiasm, atheism | It means “god”, and so does a Latin word that looks very like it. But the two aren’t related. Scholars were amazed as well.
+!! day = daily, days, Tag, dag, today | The most famous false friends in the language. The Latin for it looks like a twin, and isn’t related at all. The English word seems to come from one for burning.
+!! devil = diabolic, diablo, diabolical | No god in the devil: Greek diabolos is “one who throws things across”, a slanderer.
+!! theology = theos, atheist, theism, enthusiasm, atheism | It means “god”, and so does a Latin word that looks very like it. But the two aren’t related. Scholars were amazed as well.
 ! July = Julius, Julia, julio, juillet | Maybe! The month is named for Julius Caesar, and his name may mean “descended from the king of the gods”. That would put it here, but it’s only a theory.
 
 # eye
-? One is in a wall, one closes at dusk on the lawn, and one is cut open by doctors who want to look for themselves.
+? Look for {an eye in a wall = window}, {a flower that closes at dusk on the lawn = daisy}, and {a body cut open by doctors who want to look for themselves = autopsy ~ necropsy, postmortem, dissection}.
 *h₃ekʷ- | PIE | to see, eye
   *augô | Proto-Germanic | eye
     ēage | Old English | eye
@@ -270,12 +282,12 @@ export const WORDS = String.raw`
 + oculus | English | eyelet, ullage, oculist, binocular
 ! glass = pane, opening, hole, door, frame | The Vikings had no glass in theirs. So what came in through it?
 ! see = sight, look, watch, vision, view, seen, saw | That’s its job. Those words have roots of their own.
-! I = aye | It sounds just right. Nothing else about it does.
+!! I = aye | It sounds just right. Nothing else about it does.
 ! lash = brow, lid, tear, iris, pupil, retina, blink, wink | All within half an inch of it. But not on this tree.
-! egg = egg on | Round and white, and from a bird’s root.
+!! egg = egg on | Round and white, and from a bird’s root.
 
 # yoga
-? The root harnesses two animals side by side. English has its own version, and an ox used to wear it.
+? The root harnesses two animals side by side. English has its own version, and {an ox used to wear it = yoke}. Look for {a group of officers who have seized power = junta}, {the big vein in the neck that vampires go for = jugular}, {a duel on horseback with lances = joust}, and {an egg the moment after it is fertilized = zygote ~ embryo}.
 *yewg- | PIE | to join
   yóga | Sanskrit | a harnessing
     ~yoga | English | a harnessing | “A yoking”: in the oldest hymns it was horses and chariots. Then it was the mind that had to be harnessed. The stretchy trousers came some three thousand years later.
@@ -307,12 +319,13 @@ export const WORDS = String.raw`
     ζεῦγμα = zeugma | Ancient Greek | a yoking
       ~zeugma | English | a yoking | One verb yoked to two things that don’t match. “He took his hat and his leave.” “She left in a taxi and a rage.”
 + iungere | English | enjoin, injunction, conjoined, rejoin, rejoinder, disjointed, adjunct, subjunctive
-! yogurt = yoghurt | It’s in the same café, but that’s Turkish, “to thicken”.
+!! yogurt = yoghurt | It’s in the same café, but that’s Turkish, “to thicken”.
 ! adjust = just, justice | That one’s mostly Latin iustus, “right”, though a word from this tree did lean on it.
 ! stretch = exercise, mat, pose, meditation | That’s how it looks from outside. From inside it’s about harnessing something.
+!! yolk = yolks | The yellow of an egg, from Old English geolu, yellow. One letter makes all the difference.
 
 # escape
-? The root is something you wear over your shoulders. Look for a friar’s hood floating on your coffee, and a choir that sings with no instruments.
+? The root is something you wear over your shoulders. Look for {a friar’s hood floating on your coffee = cappuccino}, and {a small church, named after half a saint’s cloak = chapel}.
 cappa | Late Latin | hooded cloak
   *excappāre | Vulgar Latin | to get out of one’s cloak
     ~escape | English | to get out of one’s cape | Ex cappa, “out of one’s cape”. The guard has hold of it, and you’re round the corner in your shirt. So what Superman does with his is the wrong way round.
@@ -328,7 +341,7 @@ cappa | Late Latin | hooded cloak
   cappella | Late Latin | little cloak
     ~chapel | English | little cloak | Saint Martin cut his cloak in two and gave half to a beggar. The Frankish kings kept the other half in a shrine, and the shrine took the name of the “little cloak”.
       ~chaplain | English | keeper of the cloak
-    ~a cappella = acapella | English | in chapel style | “In the style of the chapel”: no instruments, just voices. Every student group that sings in an underpass is, word for word, in a little cloak.
+  ~chapeau = chapeaux | English | a hat | French for a hat, which began as the hood of a cloak. Cyclists say it to a rival who has ridden well, as if they had taken theirs off.
   ~chaperone = chaperon | English | hood | A hood. She covered up the young lady, just as a hood does, and had about as much conversation.
   cappuccio | Italian | hood
     ~capuchin | English | friar with a hood | Friars with a pointed hood. A brown monkey with a dark patch on its head reminded somebody of them.
@@ -337,13 +350,14 @@ cappa | Late Latin | hooded cloak
   ~kepi | English | little cap | The flat-topped hat of the French Foreign Legion. They got it from the Swiss, Käppi, a little cap.
 + cappa | English | capelet, mobcap, madcap, ice-cap, kneecap, escapee, escapologist, inescapable
 ! capital = captain, chapter, chef, chief, cattle, decapitate, achieve, mischief | Latin caput, “head”. A hood does go on one, and the two may well be family. But nobody has proved it.
-! landscape = seascape, cityscape | Dutch landschap, with the -ship of friendship. Nobody is getting away in it.
+!! landscape = seascape, cityscape | Dutch landschap, with the -ship of friendship. Nobody is getting away in it.
 ! exit = leave, run, prison, jail, freedom, flee | That’s the idea. Now, what were you wearing?
 ! cloak = clock, coat, jacket | Yes! That’s what he’s left holding. Now say it in Latin.
 ! cope = copes, coped, coping | to manage | Plain English cope, to deal with something hard, from French couper, to strike: another word, spelled the same.
+!! escalate = escalator | Latin scala, a ladder. A way up, not a way out.
 
 # villain
-? The root is a household and the houses around it. Look for running a household’s money, a London district that ends in -wich, and the whole inhabited world.
+? The root is a household and the houses around it. Look for {the running of a household’s money = economy ~ budget, housekeeping}, {a London district that ends in -wich = Greenwich ~ Woolwich, Dulwich}, and {the whole inhabited world = ecumenical ~ world, earth, globe}.
 *weyḱ- | PIE | household, village
   οἶκος = oikos | Ancient Greek | house
     οἰκονομία = oikonomia | Ancient Greek | household management
@@ -365,17 +379,17 @@ cappa | Late Latin | hooded cloak
       ~Viking | English | one who camps? | Maybe from wic, a camp on somebody else’s shore. Or maybe from Norse vik, a creek. They didn’t stay long enough for anybody to ask.
   vīlla | Latin | country house
     ~villa | English | country house
-      ~village | English | houses round a villa | What grew up around the big house: huts, smoke, chickens. The villa has gone, as a rule, and the chickens are still there.
+    ~village | English | houses round a villa | What grew up around the big house: huts, smoke, chickens. The villa has gone, as a rule, and the chickens are still there.
     ~villain | English | farmhand | A farmhand, tied to the villa. The people in the big house decided that he must be rude, and then dishonest, and then that he tied girls to railway lines.
 / eco- | οἶκος | econom*, ecolog*, ecumen*
-! echo = eco-friendly | She was a nymph who pined away for Narcissus. Nothing left of her but the voice.
-! vile = vilify, revile, evil, vill | The French thought so too, and it made him worse. But Latin vilis was “cheap”, another word.
+!! echo = eco-friendly | She was a nymph who pined away for Narcissus. Nothing left of her but the voice.
+!! vile = vilify, revile, evil, vill | The French thought so too, and it made him worse. But Latin vilis was “cheap”, another word.
 ! hero = bad, crook, criminal, enemy, wicked, Joker | That’s his part in the film. Where did he live before that?
 ! farm = peasant, farmer, house, home, town, hamlet | You’re walking up to the door. Now in Latin, or in Greek.
-! violin = villi, villus | Vibrating strings, or very small hairs. Nobody lives there.
+!! violin = villi, villus | Vibrating strings, or very small hairs. Nobody lives there.
 
 # feather
-? The root flies, or rushes at something. Look for what wrote most of the world’s books before ink came in tubes, a reptile with wings on its fingers, and a hungry rush at your dinner.
+? The root flies, or rushes at something. Look for {what wrote most of the world’s books before ink came in tubes = pen ~ quill}, {a reptile with wings on its fingers = pterodactyl}, and {a hungry rush at your dinner = appetite ~ hunger, craving}.
 *peth₂- | PIE | to fly, to rush
   *feþrō | Proto-Germanic | feather
     feþer = fether | Old English | feather
@@ -418,16 +432,16 @@ cappa | Late Latin | hooded cloak
 + petere | English | centripetal, impetigo, appetizer, repetition, competitor, in-petto
 + πίπτω | English | peripeteia, ptosis, symptomatic
 + πτερόν | English | peripteral, pterosaur, apteryx, diptera, pteridology
-! pencil = pencils, penicillin | The most surprising one here. It isn’t a smaller version of what you’d think. It’s Latin penicillus, a “little tail”, for a paintbrush. So is penicillin.
-! plume = plumage, pluma | That’s another family, related to fleece. But it’s just the right idea.
+!! pencil = pencils, penicillin | It’s Latin penicillus, a “little tail”, for a paintbrush. So is penicillin. // It isn’t a smaller version of what you’d think.
+!! plume = plumage, pluma | That’s another family, related to fleece. // But it’s just the right idea.
 ! wing = wings, fly, flight | Pter means exactly that, but English wing comes from something like “to blow”. Its real English cousin is on every bird.
 ! hippopotamus = potamos, Mesopotamia | Perhaps! Greek potamos, river, may be “the rushing one”. Nobody’s sure.
-! father = leather, weather | It rhymes with one and looks like another. No.
+!! father = leather, weather | It rhymes with one and looks like another. No.
 ! down = bird, quill, duck, goose, nest, pillow, boa, beak | All soft, and all from somewhere else.
 ! pen = pens | for animals | Plain English pen, a small yard for sheep or pigs: another word, spelled the same.
 
 # monster
-? The root is about what goes on in your head. Look for the place where coins are struck, the nine goddesses of the arts, and an insect that seems to be praying.
+? The root is about what goes on in your head. Look for {the place where coins are struck = mint}, {the nine goddesses of the arts = muse}, and {an insect that seems to be praying = mantis}.
 *men- | PIE | to think
   *gamundiz | Proto-Germanic | mind
     gemynd | Old English | memory, mind
@@ -496,17 +510,17 @@ cappa | Late Latin | hooded cloak
       ~mandarin | English | counsellor | Sanskrit mantrin, “counsellor”, became a Malay word for minister, and the Portuguese took it to China. The little orange was probably named for the officials’ robes.
 + mēns | English | dementia, vehement, mentality, commentary, mendacious
 + monēre | English | monition, remonstrate, demonstration, monstrous, monstrosity
-! amuse = amusing, bemuse, amusement | It looks like the work of a Greek goddess, but it’s French for “to stand about gaping”.
+!! amuse = amusing, bemuse, amusement | It looks like the work of a Greek goddess, but it’s French for “to stand about gaping”.
 ! mathematics = math, maths | A good guess, but Greek manthanein, “to learn”, is usually given a root of its own.
 ! man = woman, human | People have tried: man, the thinking animal. Most dictionaries don’t dare.
-! moment = momento, momentum | Those are from Latin movere, to move. But change the last few letters, and you may have something.
+!! moment = momento, momentum | Those are from Latin movere, to move. // But change the last few letters, and you may have something.
 ! show = shows | That’s what the Latin means, so you’re close. But the English word is another one, and once meant “to look”.
-! Minotaur | Every inch a monster, but the name is “the bull of Minos”: Minos plus taurus.
+!! Minotaur | Every inch a monster, but the name is “the bull of Minos”: Minos plus taurus.
 ! memory = remember, memorial, commemorate, mémoire, memorable | It feels right, but most dictionaries give it a root of its own. A keepsake would be another matter.
 ! mint = mints | the herb | Plain English mint, the herb, from Latin mentha: another word, though the coin one is Latin too.
 
 # soccer
-? The root follows. Look for the film that comes after the first one, a set of hotel rooms in a row, and a servant who agrees with everything.
+? The root follows. Look for {the film that comes after the first one = sequel}, {a set of hotel rooms in a row = suite}, and {a servant who agrees with everything = obsequious ~ sycophant, lackey, flunky, toady}.
 *sekʷ- | PIE | to follow
   socius | Latin | companion
     ~social | English | of companions
@@ -539,12 +553,12 @@ cappa | Late Latin | hooded cloak
 + sequī | English | consecutive, executive, subsequent, prosecute, sequin, suitor, suitable, executioner, segue, non-sequitur
 ! friend = friendship, follower, fan | That’s the feeling it’s about. Think of how Latin would say “companion”.
 ! football = ball, goal, kick, team, World Cup, league, player, FIFA, Messi | That’s what they were playing. But the name was cut from the other word, the one about a club.
-! sock = socket, socks, suck | Worn for it, by everybody. It isn’t where it comes from.
-! rugby = rugger, cricket | The same students called that one rugger. It’s named after a school.
+!! sock = socket, socks, suck | Worn for it, by everybody. It isn’t where it comes from.
+!! rugby = rugger, cricket | The same students called that one rugger. It’s named after a school.
 ! sack = sucker, success, succeed | Those are all after something else.
 
 # dress
-? The root draws a straight line, and leads. Look for the priest in charge of a parish, a balloon you can steer, and the last bit of the gut.
+? The root draws a straight line, and leads. Look for {the priest in charge of a parish = rector ~ vicar, pastor, parson, priest}, {a balloon you can steer = dirigible ~ blimp, zeppelin, airship}, and {the last bit of the gut = rectum ~ colon, anus}.
 *h₃reǵ- | PIE | to make straight, to lead
   *rehtaz | Proto-Germanic | straight
     riht | Old English | straight, just
@@ -627,13 +641,14 @@ cappa | Late Latin | hooded cloak
 + regere | English | regent, incorrigible, corrigible, corrigendum, dirigiste, dirge
 + rēgālis | English | regalia, royalist
 ! skirt = gown, clothes, shirt, suit, wear, blouse, clothing, fashion, outfit, garment, robe, costume | That’s what’s in the closet. But soldiers do this to a line, cooks to a salad, and nurses to a wound. What do all three have in common?
-! press = stress, mattress, trespass, tress | It only rhymes.
+!! press = mattress, trespass, tress | It only rhymes.
 ! naked = undress, undressed | Getting out of one doesn’t get you off the tree. Try to think of things that are straight.
 ! straight = line, lead, leader, king, stretch, reach | That’s just what the root means. Now say it in Latin, or think of who sits on a throne.
 ! rail = rails | to complain | Plain English rail, to scold, from French railler, to tease: another word, spelled the same.
+!! distress = stress | Latin stringere, to draw tight. Getting into one may cause it, but it’s another root.
 
 # vodka
-? The root is what comes out of the tap. Look for a playful river animal, the red pipe on a street corner that firefighters open, and a clock that told the hours by dripping.
+? The root is what comes out of the tap. Look for {a playful river animal = otter}, {the red pipe on a street corner that firefighters open = hydrant}, and {a clock that told the hours by dripping = clepsydra}.
 *wódr̥ | PIE | water
   *watōr | Proto-Germanic | water
     wæter = waeter | Old English | water
@@ -679,12 +694,13 @@ cappa | Late Latin | hooded cloak
       uisce beatha = usquebaugh, uisge beatha | Irish | water of life
         ~whiskey = whisky | English | water of life | Irish uisce beatha, “water of life”. English speakers managed the first word and gave up. So whiskey and vodka are the same word: water.
 / hydro- | ὕδωρ | hydrogen*, hydrops
-! aqua = agua, acqua, aquarium, aquatic, eau, aquavit, água, aqueduct | The Romans said that, yes, but it’s not this word. The ancients had two: one for the stuff, and one, perhaps, for the stuff on the move.
+!! aqua = agua, acqua, aquarium, aquatic, eau, aquavit, água, aqueduct | The Romans said that, yes, but it’s not this word. // The ancients had two: one for the stuff, and one, perhaps, for the stuff on the move.
 ! winter | Maybe “the rainy season”! It’s an old suggestion, but far from certain.
 ! votka | Close, but check the spelling.
+!! wade = wading | It takes a pond or a puddle, but the root is about going: the same as in Latin vadere.
 
 # true
-? The root is wood that stands firm, like an oak. Look for the nymph who lives inside one, the priests who knew the oaks, and a promise to marry.
+? The root is wood that stands firm, like an oak. Look for {the nymph who lives inside one = dryad}, {the priests who knew the oaks = druid}, and {a promise to marry = betroth ~ engagement}.
 *dóru | PIE | tree, wood
   *trewą | Proto-Germanic | tree
     trēow = treow | Old English | tree
@@ -737,10 +753,11 @@ cappa | Late Latin | hooded cloak
 ! real = fact, right, correct, honest, false, actual | That’s what it means now. It used to be about people: steady, and hard to push over.
 ! faith = faithful, loyal, belief, believe | The meaning is spot on, but it’s Latin fides. Look for something with roots and branches.
 ! wood = forest, branch, leaf, bark, timber, plant | You’re among them already! What do you call one of them?
-! through = threw | Only the sound. That’s a word for crossing over.
+!! through = threw | Only the sound. That’s a word for crossing over.
+!! trunk = trunks | Latin truncus, lopped off: what’s left standing when the rest has been cut away.
 
 # punch
-? The root counts every digit on one hand. Look for an Indian land of rivers, the element that outranks the other four, and a girl’s coming-of-age party in Mexico.
+? The root counts every digit on one hand. Look for {an Indian land of rivers = Punjab}, {the element that outranks the other four = quintessence ~ ether, aether}, and {a girl’s coming-of-age party in Mexico = quinceañera}.
 *pénkʷe | PIE | five
   pañca = pancha | Sanskrit | five
     pā̃c = paanch, पाँच | Hindi | five
@@ -781,12 +798,12 @@ cappa | Late Latin | hooded cloak
 + *fimf | English | fiver, fivefold, fifteenth
 + finger | English | fingernail, fingerprint
 + πέντε | English | Pentateuch, pentatonic, pentacle, pentatonix
-! punchline = puncture, point, pungent, puncheon, punctual, pinch | That’s the one that leaves a bruise or a hole, from Latin for “to prick”. Put the kettle on and count again.
+!! punchline = puncture, point, pungent, puncheon, punctual, pinch | That’s the one that leaves a bruise or a hole, from Latin for “to prick”. // Put the kettle on and count again.
 ! drink = bowl, rum, party, lemon, sugar, brandy, cocktail | All very good things, and each of them is only one of the ingredients. How many were there?
-! Punchinello = puppet, Judy | Mr. Punch is an Italian, Pulcinella, perhaps a “little chick” for his nose. He’d enjoy a glass.
+!! Punchinello = puppet, Judy | Mr. Punch is an Italian, Pulcinella, perhaps a “little chick” for his nose. He’d enjoy a glass.
 
 # restaurant
-? The root is what your feet do when you aren’t walking. Look for a horse kept for breeding, the day the sun seems to stop, and the doctor who delivers babies.
+? The root is what your feet do when you aren’t walking. Look for {a horse kept for breeding = stallion ~ mare, sire}, {the day the sun seems to stop = solstice}, and {the doctor who delivers babies = obstetrician ~ midwife, gynecologist}.
 *steh₂- | PIE | to stand
   *standaną | Proto-Germanic | to stand
     standan | Old English | to stand
@@ -887,13 +904,13 @@ cappa | Late Latin | hooded cloak
 + ἵστημι | English | static, statistics, aerostat
 ! food = menu, waiter, chef, dinner, lunch, table, meal, soup, eat, kitchen, cook, dish, bistro, cafe, café, diner | Bon appétit. But the word isn’t about eating. It’s about how you felt after the soup.
 ! taurus = steer, Minotaur, toro, bull | Maybe! A bull may be “the sturdy one”, and some books do put him here. Others say his name came in from the Near East.
-! star = stars, stare, start, Michelin | A place may have three of them. But they’re up in the sky, and the word is too.
-! rust = roast, rent, aunt | A few of the same letters, and nothing on its feet.
+!! star = stars, stare, start, Michelin | A place may have three of them. But they’re up in the sky, and the word is too.
+!! rust = roast, rent, aunt | A few of the same letters, and nothing on its feet.
 ! foot = feet, leg, legs, upright, up, rise | The right end of the body. What do you do on them?
 ! rest = rests | to relax | Plain English rest, to lie quiet, from Old English ræst: another word, spelled the same.
 
 # lunatic
-? The root shines. Look for a fallen angel who once carried it, a wild cat with bright eyes, and a battle fought in a wet clearing in Belgium.
+? The root shines. Look for {a fallen angel who once carried it = Lucifer ~ Satan, devil}, {a wild cat with bright eyes = lynx ~ bobcat, ocelot, caracal}, and {a battle fought in a wet clearing in Belgium = Waterloo}.
 *lewk- | PIE | light, bright
   *leuhtą | Proto-Germanic | light
     lēoht = leoht | Old English | light
@@ -940,16 +957,16 @@ cappa | Late Latin | hooded cloak
 + lēoht | English | enlighten, lightning, lantern-light
 + λευκός | English | melaleuca
 + lunatic | English | loony, looney
-! lamp = lantern, lampoon | It has every right to be here, but Greek lampas comes from another root that also meant “to shine”.
-! luxury = luxurious, deluxe, luxe | Dazzling, but no. That’s Latin luxus, “excess”, which only looks like the word you’re thinking of.
-! moon = month | The right object but a different word. Moon belongs with month and measure: it was the sky’s clock.
+!! lamp = lantern, lampoon | It has every right to be here, but Greek lampas comes from another root that also meant “to shine”.
+!! luxury = luxurious, deluxe, luxe | Dazzling, but no. That’s Latin luxus, “excess”, which only looks like the word you’re thinking of.
+!! moon = month | The right object but a different word. Moon belongs with month and measure: it was the sky’s clock.
 ! mad = crazy, insane, madness, asylum, maniac, wolf, werewolf | That’s the diagnosis. What did they say was the cause?
-! lunch = lump, lunge | Full, perhaps, but only of food.
+!! lunch = lump, lunge | Full, perhaps, but only of food.
 ! star = night, sky, sun, bright, shine, tide | Wonderfully close, in the sky. Latin had one word for all this brightness.
 ! light = lights | not heavy | Plain English light, the opposite of heavy: another word, though it is spelled the same.
 
 # chess
-? The root rules a kingdom. Look for what you say when the king is under attack, the paper a bank pays out on, and the governor of an old Persian province.
+? The root rules a kingdom. Look for {what you say when the king is under attack = check}, {the paper a bank pays out on = cheque}, and {the governor of an old Persian province = satrap}.
 *tḱeh₁- | PIE | to rule, to gain
   xšāyaθiya | Old Persian | king
     šāh = shah, شاه | Persian | king
@@ -973,12 +990,12 @@ cappa | Late Latin | hooded cloak
 ! rook = pawn, knight, bishop, queen, castle, gambit | On the board, but not on this tree. Think about the one who’s in trouble.
 ! king = kings, monarch, royal | That’s who. Now try saying it in Persian.
 ! matador = mat, mattress | A tempting one: Spanish matar, “to kill”, has been traced to the end of the game. It’s more likely from Latin.
-! chest = cheese, chessman | A box, or lunch. He’s in neither.
+!! chest = cheese, chessman | Old English cest, a box, from Greek kistē. Any king in there is taking a nap.
 ! game = board, play, piece, move, player, clock, strategy, rules | Everything is on the table except the word you want. What do you say when he’s in danger?
-! Sheikh = sheik, shake | An Arabic word for an old man. The one on the board is Persian.
+!! Sheikh = sheik, shake | An Arabic word for an old man. The one on the board is Persian.
 
 # zodiac
-? The root is something animals have and stones don’t. Look for a metal that runs like water, a snake that gives birth without laying eggs, and the old Gaelic name for Scotland’s favorite spirit.
+? The root is something animals have and stones don’t. Look for {a metal that runs like water = quicksilver ~ mercury}, {a snake that gives birth without laying eggs = viper ~ boa, anaconda, adder, rattlesnake}, and {the old Gaelic name for Scotland’s favorite spirit = usquebaugh}.
 *gʷeyh₃- | PIE | to live
   *kwikwaz | Proto-Germanic | alive
     cwic | Old English | alive
@@ -1036,11 +1053,11 @@ cappa | Late Latin | hooded cloak
 + ζωή | English | Zoey
 / bio- | βίος | bios, biolog*, biograph*, biome, bionic*, biopsy, biosphere
 / zoo- | ζῷον | zoo, zoos, zoon, zoolog*
-! life = live, alive, Leben, living | Not related, oddly. English life is cousin to leave: what remains, what stays behind.
-! animal = animals | What most of the signs are! But an animal is a “breathing thing”, from Latin anima. A different way to be alive.
+!! life = live, alive, Leben, living | Not related, oddly. English life is cousin to leave: what remains, what stays behind.
+!! animal = animals | What most of the signs are! But an animal is a “breathing thing”, from Latin anima. A different way to be alive.
 
 # corner
-? The root grows in pairs on a bull’s head. A snail seems to have them too, a creature nobody has ever seen has only one, and a goat lends its name to a star sign.
+? The root grows in pairs on a bull’s head. {A snail seems to have them too = horn ~ antennae, tentacles, feelers}, {a creature nobody has ever seen has only one = unicorn}, and {a goat lends its name to a star sign = Capricorn}.
 *ḱerh₂- | PIE | horn, head
   *hurną | Proto-Germanic | horn
     horn | Old English | horn
@@ -1090,15 +1107,15 @@ cappa | Late Latin | hooded cloak
   *kornu | Proto-Celtic | horn
     ~Cornwall = Cornish | English | horn of Britain | The horn sticking out of the bottom of Britain. The -wall is the same word as Wales: “foreigners”, which was rude of the English, who had just arrived.
 ! carrot | Maybe! It has the right shape, and Greek karoton has been put on this tree. But it may belong with caraway instead.
-! ginger | A famous trap. The Sanskrit looks as if it describes the shape of the root, and people believed it. But the word came from southern India, and the shape was read into it later.
+!! ginger | A famous trap. The Sanskrit looks as if it describes the shape of the root, and people believed it. But the word came from southern India, and the shape was read into it later.
 ! popcorn = maize, cornflakes, kernel, grain | That’s the kind you eat, and it meant “grain”. The kind on your toe is worth a thought.
-! crown = corona, coronation | That curves, and what you’re looking for sticks out. Latin corona came from Greek, and from a different root.
-! coroner = corona | He’s an officer of the Crown. That’s a curve, and this is a point.
+!! crown = corona, coronation | Latin corona, a wreath, came from Greek, and from a different root. That one curves, and this one sticks out.
+!! coroner = corona | He’s an officer of the Crown. That’s a curve, and this is a point.
 ! angle = edge, square, street, box, room | The right place to stand. Now, what would a goat call it?
-! coin = quoin, coign | Nice try! A quoin is a corner, and coin is the same word. But it’s Latin cuneus, a wedge.
+!! coin = quoin, coign | Nice try! A quoin is a corner, and coin is the same word. But it’s Latin cuneus, a wedge.
 
 # fairy
-? The root speaks. Look for a far-off voice in your pocket, a baby who can’t talk yet, and something too holy to say out loud.
+? The root speaks. Look for {a far-off voice in your pocket = telephone}, {a baby who can’t talk yet = infant ~ newborn}, and {something too holy to say out loud = ineffable ~ unspeakable, sacred}.
 *bʰeh₂- | PIE | to speak
   φωνή = phone | Ancient Greek | voice
     ~telephone | English | far voice | Older than Bell. In the 1830s a telephone could be a foghorn, or a way of sending messages with musical notes. “Far voice” was a name waiting for the right machine.
@@ -1153,13 +1170,13 @@ cappa | Late Latin | hooded cloak
     ~boon | English | prayer | A boon was what you asked for, a prayer. By and by it became what you got.
 + φωνή | English | microphone, xylophone, homophone, polyphony, headphone, phoneme, antiphon, anthem
 + fārī | English | infancy, fateful, fatal, confession, profession, fabulist, famous
-! profane = fanatic | Latin fanum, “temple”, has another root. Profane is “outside the temple door”.
-! fair = fairness, fairly | The one who’s “fairest of them all” has an English word of her own. The ones with wings flew in from France.
-! ferry = ferries | One letter out. That’s a word for traveling.
+!! profane = fanatic | Latin fanum, “temple”, has another root. Profane is “outside the temple door”.
+!! fair = fairness, fairly | The one who’s “fairest of them all” has an English word of her own. The ones with wings flew in from France.
+!! ferry = ferries | One letter out. That’s a word for traveling.
 ! magic = wand, wings, elf, witch, pixie, spell, sprite | Right part of the woods. But think of speech, not of spells.
 
 # quarantine
-? The root is a number: count the legs under a table. Look for two weeks of nights, the blocks that fall in an old video game, and the smallest coin England ever had.
+? The root is a number: count the legs under a table. Look for {two weeks of nights = fortnight}, {the blocks that fall in an old video game = Tetris}, and {the smallest coin England ever had = farthing ~ penny, halfpenny}.
 *kʷetwóres | PIE | four
   *fedwōr | Proto-Germanic | four
     fēower | Old English | four
@@ -1206,10 +1223,11 @@ cappa | Late Latin | hooded cloak
 + quattuor | English | quarto, quadruple, quadruplet
 ! plague = virus, isolation, lockdown, mask, disease | That’s what it was for. But the word itself only counts.
 ! cage = jail, prison | It feels like it. But all the word does is count days.
-! quaint = queen, quiet, quit | Beware of q. There aren’t many of them, and they’re mostly not related.
+!! quaint = queen, quiet, quit | Beware of q. This one came through French from Latin cognitus, “known”.
+!! quay | Where the ships were kept waiting: from Gaulish, an enclosure. Only the q matches.
 
 # nest
-? The root is for taking the weight off your feet. Look for a bishop’s great church, the black dust inside a chimney, and a gathering where the dead are called on.
+? The root is for taking the weight off your feet. Look for {a bishop’s great church = cathedral ~ minster}, {the black dust inside a chimney = soot ~ ash}, and {a gathering where the dead are called on = séance}.
 *sed- | PIE | to sit
   *nizdós | PIE | a place to sit down
     nest | Old English | nest
@@ -1293,12 +1311,12 @@ cappa | Late Latin | hooded cloak
 + settan | English | reset, setback, offset, outset, sunset, mindset
 + sedēre | English | dissidence, preside, possess
 ! bird = egg, eggs, birds, hatch, branch, twig, twigs, tree, wasp, eagle, cuckoo | They’re all at home. But what do they do there?
-! site = situation, situated, situate, sitar | Latin situs, “left lying there”. Close, but that’s another root. And a sitar is Persian for “three strings”.
-! nexus = next, net, knit, neat | A different family. Those tie things together.
+!! site = situation, situated, situate, sitar | Latin situs, “left lying there”. Close, but that’s another root. And a sitar is Persian for “three strings”.
+!! nexus = next, net, knit, neat | A different family. Those tie things together.
 ! city = citizen, civil, stand, squat, perch | Keep it simple. What does a hen do on her eggs?
 
 # demon
-? The root cuts things up and shares them out. Look for a sickness that reaches all the people, what the sea does twice a day, and a room where everything is in its place.
+? The root cuts things up and shares them out. Look for {a sickness that reaches all the people = epidemic ~ plague, pestilence}, {what the sea does twice a day = tide}, and {a room where everything is in its place = tidy}.
 *deh₂- | PIE | to divide
   δῆμος = demos | Ancient Greek | district, people
     πάνδημος = pandemos | Ancient Greek | of all the people
@@ -1321,13 +1339,13 @@ cappa | Late Latin | hooded cloak
   δαίω = daio | Ancient Greek | to divide
     ~geodesic = geodesy | English | earth-dividing | “Earth-dividing”: surveying. A geodesic is the shortest way over a curved world, which is why the plane to Tokyo goes past Alaska.
 ! devil = hell, evil, Satan, angel, spirit, ghost, exorcist, hellish | That’s who he fell in with later. Before that he was only dividing things.
-! lemon = demean, demand, domain | It has most of the right letters. That’s all.
-! monster = demonstrate, demonstration, monstrous | The de- comes off there: those belong with Latin “to warn”.
+!! lemon = demean, demand, domain | It has most of the right letters. That’s all.
+!! monster = demonstrate, demonstration, monstrous | The de- comes off there: those belong with Latin “to warn”.
 ! divide = slice, share, part, cut, piece, divine | That’s the very idea. Now what do we slice up every day, all day long?
-! damn = condemn, damage | He’d like you to think so. It’s Latin for a loss.
+!! damn = condemn, damage | He’d like you to think so. It’s Latin for a loss.
 
 # shirt
-? The root is what scissors do. Look for a party before Lent when the meat is taken away, a flower named for the color of flesh, and the wrinkled outer layer of the brain.
+? The root is what scissors do. Look for {a party before Lent when the meat is taken away = carnival}, {a flower named for the color of flesh = carnation}, and {the wrinkled outer layer of the brain = cortex}.
 *(s)ker- | PIE | to cut
   carō = carnem | Latin | flesh, a cut of meat
     carnelevāre | Medieval Latin | taking away the meat
@@ -1367,11 +1385,11 @@ cappa | Late Latin | hooded cloak
 + *skeraną | English | shard, sherd, shore
 ! cart = car, cargo, naval, navy | Some have seen a carrus navalis here, a “ship on wheels” in a Roman parade. It’s a lovely picture without much evidence.
 ! blouse = tie, collar, sleeve, button, dress, pants, trousers, clothes, jacket | They hang in the same closet. Think of how the thing was made.
-! cut = cutting, scissors, knife, tailor, slice | Just what the root means! The word itself turned up late, and nobody knows from where.
-! shirk = shirker | Nobody’s sure where that one came from. It was probably avoiding the question.
+!! cut = cutting, scissors, knife, tailor, slice | Just what the root means! The word itself turned up late, and nobody knows from where.
+!! shirk = shirker | Nobody’s sure where that one came from. It was probably avoiding the question.
 
 # history
-? The root sees, and so it knows. Look for the god of the unseen underworld, a fortune-teller who sees clearly, and the evil eye you turn on a neighbor’s luck.
+? The root sees, and so it knows. Look for {the god of the unseen underworld = Hades}, {a fortune-teller who sees clearly = clairvoyant ~ psychic, seer, medium}, and {the evil eye you turn on a neighbor’s luck = envy ~ jealousy}.
 *weyd- | PIE | to see, to know
   *witaną | Proto-Germanic | to know
     witan | Old English | to know
@@ -1432,13 +1450,13 @@ cappa | Late Latin | hooded cloak
 + ἵστωρ | English | polyhistor
 / -oid | εἶδος
 / -wise | *wīsǭ
-! herstory = his, hers, him | A good joke, but the his- has nothing to do with him.
-! hysteria = hysterical, hysterectomy | That’s hystera, “womb”. Greek doctors blamed wandering ones for nearly everything.
+!! herstory = his, hers, him | A good joke, but the his- has nothing to do with him.
+!! hysteria = hysterical, hysterectomy | That’s hystera, “womb”. Greek doctors blamed wandering ones for nearly everything.
 ! witch | Surprisingly uncertain, unlike the Slavic ones.
 ! see = seen, sight, saw | You’re thinking the right way, but it’s a different root. It may be a cousin of sequel: following with your eyes. English has other words from this one.
 
 # cursor
-? The root runs. Look for the money that runs from hand to hand, a raider of the Mediterranean, and a tusked sea animal of the Arctic.
+? The root runs. Look for {the money that runs from hand to hand = currency ~ cash}, {a raider of the Mediterranean = corsair ~ pirate, buccaneer}, and {a tusked sea animal of the Arctic = walrus}.
 *ḱers- | PIE | to run
   currere = curro | Latin | to run
     currentia | Medieval Latin | a running
@@ -1477,13 +1495,13 @@ cappa | Late Latin | hooded cloak
       ~walrus | English | whale-horse | Dutch for “whale-horse”. Old English had it the other way round, horse-whale. Nobody, apparently, could think of a third animal.
 + currere | English | concur, incur, recur, recurrent, precursor, intercourse, incursion, recourse
 ! hurry = scurry, hurried | It sounds as if it should run on this tree, but nobody knows where it came from. It may just be the noise of somebody doing it.
-! curse = cursed, curses | Easily muttered at one, but nobody knows where that comes from.
-! mouse = click, screen, pointer, arrow, computer, blink, type | It follows one about all day. The word is older than both.
+!! curse = cursed, curses | Easily muttered at one, but nobody knows where that comes from.
+!! mouse = click, screen, pointer, arrow, computer, blink, type | It follows one about all day. The word is older than both.
 ! run = runner, running, race, fast, speed, messenger | That’s what it means! Now try it in Latin, or on four wheels.
-! curl = curve, curb | Round things. This tree only goes straight ahead.
+!! curl = curve, curb | Round things. This tree only goes straight ahead.
 
 # guru
-? The root is hard to lift. English has it in a solemn mood, in what pulls apples down, and in a man’s low singing voice.
+? The root is hard to lift. English has it {in a solemn mood = grave}, {in what pulls apples down = gravity}, and {in a man’s low singing voice = baritone ~ bass}.
 *gʷréh₂us | PIE | heavy
   gurú = guru | Sanskrit | heavy, weighty
     ~guru | English | weighty | It means “heavy”. A teacher is someone with weight. Popular books say it’s gu, darkness, plus ru, remover: a lovely lesson, but not where the word comes from.
@@ -1511,13 +1529,14 @@ cappa | Late Latin | hooded cloak
       quern | English | a heavy stone | The “heavy stone” for grinding corn by hand, round and round, for some thousands of years. It was usually somebody’s daughter doing the rounds.
 + gravis | English | gravid, graviton
 + βαρύς | English | barysphere, barycenter, barycentre
-! engrave = engraving, gravel, graveyard, groove | That’s to dig or scratch, a Germanic word. It has landed on the same spelling as one you may be looking for.
+!! engrave = engraving, gravel, graveyard, groove | That’s to dig or scratch, a Germanic word. // It has landed on the same spelling as one you may be looking for.
 ! teacher = master, mentor, expert, yogi, coach | That’s who it is. But what does the word weigh?
 ! bar = barrier, barrister | Nobody knows where that one’s from. It isn’t from here, except on a weather map.
 ! grave = graves | where the dead lie | Plain English grave, a burial place, from Old English græf: another word, spelled the same.
+!! goulash | Hungarian gulyás, a herdsman, and then his lunch.
 
 # noun
-? The root is what you’re called. Look for a writer’s false one, a letter with no signature, and a word that sounds like what it means, like buzz.
+? The root is what you’re called. Look for {a writer’s false one = pseudonym ~ alias}, {a letter with no signature = anonymous}, and {a word that sounds like what it means, like buzz = onomatopoeia}.
 *h₁nómn̥ | PIE | name
   *namô | Proto-Germanic | name
     nama | Old English | name
@@ -1564,16 +1583,16 @@ cappa | Late Latin | hooded cloak
 + nōmen | English | nomenklatura, surname, cognomen, praenomen, agnomen, noms
 + anonymous | English | anon
 + nōmen | English | denominator, denominate
-! unanimous = animosity, animal, unanimity | Those have Latin animus, “spirit”. Unanimous is “of one mind”.
+!! unanimous = animosity, animal, unanimity | Those have Latin animus, “spirit”. Unanimous is “of one mind”.
 ! moniker | It’s a mystery! Guesses include monk, monogram, and a joke in back slang.
-! enormous = normal, ominous | It sounds like a cousin and isn’t one.
+!! enormous = normal, ominous | It sounds like a cousin and isn’t one.
 ! verb = adjective, grammar, adverb, word, sentence, language, proper | The rest of the class. What does this one do that they don’t?
-! none = no, not, nun, noon | It looks like the word for nothing at all. This one is for everything.
+!! none = no, not, nun, noon | It looks like the word for nothing at all. This one is for everything.
 ! know = knowledge, known | You’d have to, to call it by this. Another root, though.
 ! number = nimble, numb | Said fast, it’s close. That one is about sharing out.
 
 # wheel
-? The root turns. Look for a ring of wind that tears roofs off, a word that reads the same backward, and the spot in the sky the stars circle around.
+? The root turns. Look for {a ring of wind that tears roofs off = cyclone ~ tornado, hurricane, typhoon, twister}, {a word that reads the same backward = palindrome}, and {the spot in the sky the stars circle around = pole}.
 *kʷel- | PIE | to turn
   *hwehwlaz | Proto-Germanic | wheel
     hwēol | Old English | wheel
@@ -1638,17 +1657,17 @@ cappa | Late Latin | hooded cloak
 + τέλος | English | telic, entelechy, Aristotle
 + κύκλος | English | cyclical, cyclic, cyclically
 / cyclo- | κύκλος | cyclon*, cyclops, cyclopaedia
-! colonel = column | Those are pillars, not farmers: a column of soldiers, and the man in front of it.
-! circle = circus, circa, ring, search | Latin circus is a circle from another root, the turning-and-bending one.
+!! colonel = column | Those are pillars, not farmers: a column of soldiers, and the man in front of it.
+!! circle = circus, circa, ring, search | Latin circus is a circle from another root, the turning-and-bending one.
 ! clown | Maybe! It could be a Latin word for a farmer, so a bumpkin. Too shaky to count.
 ! car = tire, road, spoke, hub, drive, rubber, axle, cart | They’re all attached to one. The root is only about going round.
 ! turn = spin, rotate, round, roll | The very meaning! Try it in Greek, where the same root begins with a k.
-! while = whale, whelk, wheal | They begin with the same puff of air, and go nowhere.
-! wheeze | Older cars do. No relation.
+!! while = whale, whelk, wheal | They begin with the same puff of air, and go nowhere.
+!! wheeze | Older cars do. No relation.
 ! pole = poles | a long stick | Plain English pole, a long stick, from Latin palus: another word, spelled the same.
 
 # ferret
-? The root carries things. Look for a tree that grows cones, a Greek jar with two handles, and the saint who carried a child across a river.
+? The root carries things. Look for {a tree that grows cones = conifer ~ pine, spruce, cedar, larch}, {a Greek jar with two handles = amphora}, and {the saint who carried a child across a river = Christopher}.
 *bʰer- | PIE | to carry
   *beraną | Proto-Germanic | to carry
     beran | Old English | to carry
@@ -1706,18 +1725,18 @@ cappa | Late Latin | hooded cloak
 + ferre | English | differ, refer, confer, infer, defer, prefer, vociferous, circumference, aquifer, crucifer, opprobrium
 + φέρω | English | anaphora, tocopherol, diaphoresis
 + metaphor | English | metaphorical, metaphorically
-! ferry = fare, wayfarer, welfare | It ought to be, but no. Ferry belongs with fare, from an old word for traveling.
-! berserk | Nobody’s carrying anything there. It’s probably a shirt made out of a large furry animal.
+!! ferry = fare, wayfarer, welfare | It ought to be, but no. Ferry belongs with fare, from an old word for traveling.
+!! berserk | Nobody’s carrying anything there. It’s probably a shirt made out of a large furry animal.
 ! transport = carry, porter, import, export, portable | Right idea, wrong carrier. Those are Latin portare, and carrus, a cart. This tree uses an older verb for it.
-! simile = similar, analogy, allegory | Same trade, but no relation.
+!! simile = similar, analogy, allegory | Same trade, but no relation.
 ! weasel = stoat, polecat, rabbit, mink, rodent, pet, sock | Right family, for zoologists. We’re after what he does for a living.
 ! thief = steal, burglar, robber, theft | That’s who he is! In Latin he’s a “carrier off”. Who else carries?
-! ferrous = iron, ferric, Ferrari, Ferris | There’s iron in those. He only looks as if he had some in him.
-! fur = furry, fury | He has it on, and the Latin for a thief is spelled just like it. But they aren’t related.
+!! ferrous = iron, ferric, Ferrari, Ferris | There’s iron in those. He only looks as if he had some in him.
+!! fur = furry, fury | He has it on, and the Latin for a thief is spelled just like it. But they aren’t related.
 ! bear = bears | the animal | Plain English bear, the big furry animal, from Old English bera: another word, spelled the same.
 
 # spice
-? The root looks. Look for a ghost that appears at night, the church leader who watches over a diocese, and a chart of the hour you were born.
+? The root looks. Look for {a ghost that appears at night = specter ~ phantom, apparition, spook}, {the church leader who watches over a diocese = bishop}, and {a chart of the hour you were born = horoscope}.
 *speḱ- | PIE | to look
   specere = specio | Latin | to look
     speciēs = species | Latin | appearance, kind
@@ -1768,11 +1787,11 @@ cappa | Late Latin | hooded cloak
 + σκοπός | English | stethoscope, kaleidoscope, periscope, stroboscope, gyroscope
 + specere | English | transpicuous, perspicacious, retrospect, circumspect, special-effects, haruspex
 ! pepper = cinnamon, saffron, ginger, salt, nutmeg, cumin | In the rack, yes. On this tree, no. Think about looking, not about tasting.
-! spike = spine, spiky, aspic | No, that’s a thorn. Sharp in another way.
-! space = spacious | Latin spatium. Only the consonants agree.
+!! spike = spine, spiky, aspic | No, that’s a thorn. Sharp in another way.
+!! space = spacious | Latin spatium. Only the consonants agree.
 
 # hostile
-? The root is a stranger at the door, who may be an enemy or may be welcomed in. Look for a place that takes in the sick, someone held until a ransom is paid, and the man who looked after horses at an inn.
+? The root is a stranger at the door, who may be an enemy or may be welcomed in. Look for {a place that takes in the sick = hospital}, {someone held until a ransom is paid = hostage ~ captive, prisoner}, and {the man who looked after horses at an inn = hostler ~ groom, stableman}.
 *gʰóstis | PIE | stranger, guest
   *gastiz | Proto-Germanic | guest
     giest | Old English | guest, stranger
@@ -1800,14 +1819,14 @@ cappa | Late Latin | hooded cloak
   *gospodь | Proto-Slavic | lord of guests
     ~hospodar | English | Slavic lord | The “lord of guests”: a title of princes in Romania and Ukraine. Russian still says gospodin for Mister, so everyone is in charge of the visitors.
 ! xenophobia = xenos, xenon, xenophobe, Xena | Maybe! Greek xenos has all the right meanings, stranger among them. But linguists can’t make the sounds fit.
-! ghost = Geist, ghastly | One letter off, and no relation. Though neither can be relied on to leave.
-! gazpacho = gas, hose | No. Good lunch, though.
-! enemy = enemigo, foe | Latin inimicus, “not a friend”. Then again, a word on this tree went from “stranger” to just that.
-! Eucharist = wafer | The wafer is another word, Latin hostia, a sacrifice.
+!! ghost = Geist, ghastly | One letter off, and no relation. Though neither can be relied on to leave.
+!! gazpacho = gas, hose | No. Good lunch, though.
+!! enemy = enemigo, foe | Latin inimicus, “not a friend”. Then again, a word on this tree went from “stranger” to just that.
+!! Eucharist = wafer | The wafer is another word, Latin hostia, a sacrifice.
 ! angry = mean, unfriendly, aggressive, war, attack, fight | That’s the mood. But the root was only about someone you don’t know yet.
 
 # avatar
-? The root gets across to the other side. Look for the holes in your nose, a sweet peach without fuzz, and the friend who hands you over to the enemy.
+? The root gets across to the other side. Look for {the holes in your nose = nostril}, {a sweet peach without fuzz = nectarine}, and {the friend who hands you over to the enemy = traitor ~ Judas}.
 *terh₂- | PIE | to cross over, to get through
   tárati = tarati | Sanskrit | crosses over
     avatāra | Sanskrit | a crossing down
@@ -1844,11 +1863,12 @@ cappa | Late Latin | hooded cloak
 / trans- | trāns | transit*, transien*, transom
 + trāns | English | betray, traduce, traverse
 + terminus | English | terminology
-! tar = star, start | It’s at the end there by chance.
+!! tar = star, start | It’s at the end there by chance.
 ! blue = movie, film, icon, profile | James Cameron borrowed it too, for minds sent down into other bodies. He’d read the Sanskrit correctly.
+!! aviator = aviation | From Latin for a bird. He lands too, on wheels, with no blue skin.
 
 # robe
-? The root breaks things, and runs off with the spoils. Look for a bench broken over a moneylender’s head, a pirate, and the closet where clothes are kept.
+? The root breaks things, and runs off with the spoils. Look for {a bench broken over a moneylender’s head = bankrupt}, {a pirate = rover ~ corsair, buccaneer, privateer}, and {the closet where clothes are kept = wardrobe ~ armoire}.
 *Hrewp- | PIE | to break
   rumpere | Latin | to break
     rotta | Italian | broken
@@ -1877,14 +1897,14 @@ cappa | Late Latin | hooded cloak
     rōver | Middle Dutch | robber
       ~rover | English | pirate | Dutch for a pirate. Nobody is sure how it got mixed up with roving, but by the time one was on Mars, it had calmed down.
 + ruptus | English | disruptive, irruption, incorruptible, corruption, interruption
-! broke = break, broken, breach, bust | In meaning, exactly. But that’s another root: the Romans used a word with an r and a p.
+!! broke = break, broken, breach, bust | In meaning, exactly. But that’s another root: the Romans used a word with an r and a p.
 ! gown = dress, judge, cloak, bathrobe, coat, clothes, garment, toga, kimono | That’s what it looks like from the outside. Who had it before?
 ! steal = thief, theft, loot, pirate, plunder | You’re on to it! Now, which English words for that sound most like this one?
-! rope = ribbon | It’s a letter away, and it has never done anything wrong.
-! Robin = Robert, robot | Hood would have liked that. But the name is Germanic for “bright fame”.
+!! rope = ribbon | It’s a letter away, and it has never done anything wrong.
+!! Robin = Robert, robot | Hood would have liked that. But the name is Germanic for “bright fame”.
 
 # selfie
-? The root is what belongs to you and nobody else. Look for your parents’ other child, a Hindu holy man who is his own master, and a fool who, to the Greeks, stayed out of public life.
+? The root is what belongs to you and nobody else. Look for {your parents’ other child = sibling ~ brother}, {a Hindu holy man who is his own master = swami ~ guru, yogi}, and {a fool who, to the Greeks, stayed out of public life = idiot}.
 *swé | PIE | self
   *selbaz | Proto-Germanic | self
     self | Old English | self
@@ -1898,7 +1918,7 @@ cappa | Late Latin | hooded cloak
         gossip | English | god-kin | A “god-sib”, a godparent. Then a close friend, above all one of the women at a birth. Then whatever it was they were all talking about.
   sveinn | Old Norse | one’s own man, boy
     ~swain | English | lad
-      boatswain = bosun | English | boat-lad | Said “bosun”, and if you say it the way it’s spelled, sailors will know all about you. The swain is an Old Norse lad, perhaps “one’s own man”.
+    boatswain = bosun | English | boat-lad | Said “bosun”, and if you say it the way it’s spelled, sailors will know all about you. The swain is an Old Norse lad, perhaps “one’s own man”.
   Swēon | Old English | the Swedes
     ~Sweden | English | our own people | Perhaps “our own people”. Half the nations on the map call themselves something like that, and their neighbors something else.
   *swestēr | Proto-Germanic | sister
@@ -1942,11 +1962,12 @@ cappa | Late Latin | hooded cloak
 + ἔθνος | English | ethnicity, ethnography
 ! single = singular, simple, same, some | Those all go back to a root for “one” or “together”. Lonely, but not this kind of lonely.
 ! me = my, mine, ego, I | That’s who’s in it. The word you want can be anybody’s.
-! elf = elves, shelf | It’s hiding in there, but only by accident.
+!! elf = elves | It’s hiding in there, but only by accident.
 ! sole = soles | under the foot | Plain English sole, the underside of a foot or a flat fish, from Latin solea, a sandal: another word, spelled the same.
+!! shelf = shelve | A board split from a log, from another root. The h makes all the difference.
 
 # organ
-? The root gets things done. Look for the doctor who operates with his hands, a gas that does nothing at all, and a party that got out of hand.
+? The root gets things done. Look for {the doctor who operates with his hands = surgeon}, {a gas that does nothing at all = argon ~ neon, helium, krypton, xenon}, and {a party that got out of hand = orgy}.
 *werǵ- | PIE | to work
   *werką | Proto-Germanic | work
     weorc | Old English | work
@@ -1995,18 +2016,18 @@ cappa | Late Latin | hooded cloak
 + ἔργον | English | adrenergic, exergy, theurgy, anergy
 + ὄργανον | English | organelle, organist
 + χειρουργός | English | chirurgical, chirurgeon
-! urge = urgent | No. It looks like the ending of some words here, but Latin urgere is “to push”.
-! surge = resurgence, insurgent, source | That’s Latin surgere, “to rise”.
-! orgasm = orgasmic | It sits right beside a cousin in the dictionary, and nowhere near it in the family. In Greek it was “to swell”.
-! opera = operate, operation, cooperate, maneuver, manoeuvre | Latin opus is the same idea, so you’re thinking the right way. But it’s a different root.
+!! urge = urgent | No. It looks like the ending of some words here, but Latin urgere is “to push”.
+!! surge = resurgence, insurgent, source | That’s Latin surgere, “to rise”.
+!! orgasm = orgasmic | It sits right beside a cousin in the dictionary, and nowhere near it in the family. In Greek it was “to swell”.
+!! opera = operate, operation, cooperate, maneuver, manoeuvre | Latin opus is the same idea, so you’re thinking the right way. But it’s a different root.
 ! robot = android, machine, bot | A cousin in spirit only. That’s Czech robota, “forced labor”, from a play of 1920. Yours was coined by two men with slide rules.
 ! piano = church, pipe, music, keyboard, Bach, hymn | Right building! Now walk round behind it, and ask what it’s for.
 ! kidney = heart, liver, lung, body, donor, transplant, skin | Yes, each of them is one. But why are they called that?
 ! tool = hammer, instrument, job, labor, labour | Exactly what it meant. What do you do with one?
-! orange = origin, organza | It’s all in the first few letters.
+!! orange = origin, organza | It’s all in the first few letters.
 
 # souvenir
-? The root is about getting from one place to another. Look for a huge truck named for a Hindu god’s chariot, a house where nuns live together, and a disease that runs straight through you.
+? The root is about getting from one place to another. Look for {a huge truck named for a Hindu god’s chariot = juggernaut}, {a house where nuns live together = convent ~ nunnery, abbey, cloister}, and {a disease that runs straight through you = diabetes ~ diarrhea, dysentery}.
 *gʷem- | PIE | to go, to come
   jágat = jagat | Sanskrit | all that moves, the world
     jagannātha | Sanskrit | lord of the world
@@ -2049,10 +2070,11 @@ cappa | Late Latin | hooded cloak
 ! memory = remember, remind, memento, memorial, reminder | That’s what it’s for! But the word itself only describes a movement: something is on its way up.
 ! gift = present, fridge, magnet, shop, postcard | On the fridge, certainly. On the tree, no.
 ! go = walk, travel, trip, journey, vacation | The right idea. Now think of the same thing in Latin, or on tiptoe in Greek.
-! vein = vain, venom, Venus, venison | It starts the same way, but nobody in it is moving.
+!! vein = vain, venom, Venus, venison | It starts the same way, but nobody in it is moving.
+!! sovereign = sovereignty | Latin super, above: the one on top. Only the first letters match.
 
 # dungeon
-? The root builds, and keeps a house. Look for the Italian name for Mary in old paintings, a game of black tiles with white spots, and a tyrant who started out as the master of a household.
+? The root builds, and keeps a house. Look for {the Italian name for Mary in old paintings = Madonna}, {a game of black tiles with white spots = domino}, and {a tyrant who started out as the master of a household = despot ~ dictator}.
 *dem- | PIE | to build; house
   *timrą | Proto-Germanic | building
     timber | Old English | building
@@ -2085,22 +2107,22 @@ cappa | Late Latin | hooded cloak
         ~damsel = mademoiselle | English | little lady
       donna | Italian | lady
         ~Madonna | English | my lady
-        ~prima donna | English | first lady
+      ~duenna | English | lady of the house | Spanish dueña, the lady of the house. In English she’s the aunt in black who sat between a young lady and her admirers, and never seemed to blink.
   δόμος = domos | Ancient Greek | house
     δεσπότης = despotes | Ancient Greek | master of the house
       ~despot | English | master of the house | House-master: the des- is “of the house” and the -pot is power, as in potent. Eastern bishops are still hailed as despota in church, quite kindly.
 + dominus | English | domineer, predominate, Domingo, demesne, duenna
 + domus | English | domal
-! belladonna = bella donna | “Beautiful lady” is what people made of an older plant name, and then used its juice to widen their eyes, to match.
+!! belladonna = bella donna | “Beautiful lady” is what people made of an older plant name, and then used its juice to widen their eyes, to match.
 ! tame = wild, untamed, domitable, indomitable, daunt | Very close, but it’s a twin root, “to tame”. Scholars have argued for a century over whether it belongs in the house.
-! doom = Domesday, doomed | That’s “a judgment”, from do. The Domesday Book was the book of judgment day.
-! damage = damn, condemn, indemnity | Those are Latin damnum, “loss”. It did push a word on this tree in its own direction, though.
+!! doom = Domesday, doomed | That’s “a judgment”, from do. The Domesday Book was the book of judgment day.
+!! damage = damn, condemn, indemnity | Those are Latin damnum, “loss”. It did push a word on this tree in its own direction, though.
 ! house = home, Haus, huis | The right idea, but the English word has no certain relatives outside Germanic. How would a Roman say it?
-! lord = master, king | That’s the right idea. But a lord was a “loaf-keeper”, Old English hlafweard, and master is Latin magister.
+!! lord = master, king | That’s the right idea. But a lord was a “loaf-keeper”, Old English hlafweard, and master is Latin magister.
 ! tower = castle, prison, cell | That’s what it was: the lord’s great tower. Only later did it sink into the cellar.
 
 # pony
-? The root is for whatever is little, young, or not enough. Look for the doctor who treats children, chickens raised for the table, and the money everyone bets together.
+? The root is for whatever is little, young, or not enough. Look for {the doctor who treats children = pediatrician}, {chickens raised for the table = poultry}, and {the money everyone bets together = pool ~ kitty, jackpot}.
 *peh₂w- | PIE | small, few, young
   παῖς = pais, paidos | Ancient Greek | child
     παιδεία = paideia | Ancient Greek | upbringing
@@ -2135,11 +2157,12 @@ cappa | Late Latin | hooded cloak
 ! horse = mare, saddle, colt, stable, gallop, stallion, ride, tail, Shetland | The right paddock. But the word only tells you how big it is.
 ! small = little, tiny, mini, short, young | That’s the meaning, on the nose. Now in Latin, and for chickens.
 ! foal = filly | Very possibly! The sounds match, f for p, and many books put them here. Others keep them apart, so they don’t count.
-! phony = pond, bony | Just a rhyme, more or less.
+!! phony = pond, bony | Just a rhyme, more or less.
 ! pool = pools | for swimming | Plain English pool, where people swim, from Old English pol: another word, spelled the same.
+!! poncho = ponchos | Spanish, probably from Mapuche, a language of Chile. Riders wear them, and that’s the only link.
 
 # nirvana
-? The root blows. Look for the eye in a wall that lets the air in, what a bird flaps to stay up, and the rain or shine the air brings.
+? The root blows. Look for {the eye in a wall that lets the air in = window}, {what a bird flaps to stay up = wing}, {the rain or shine the air brings = weather}, {letting your feelings out loud = vent}, and {parting the wheat from the chaff = winnow ~ thresh, sift}.
 *h₂weh₁- | PIE | to blow
   *windaz | Proto-Germanic | wind
     wind | Old English | wind
@@ -2166,15 +2189,15 @@ cappa | Late Latin | hooded cloak
     ~nirvana | English | blown out | “Blown out”, the way you’d blow out a candle. What goes out is wanting, hating and fooling yourself. The puff that does it is the same one that’s in window.
 + fan | English | turbofan, fanlight, fantail, fan-belt, fanfold
 ! air = aria, aerial | Maybe! It could well be from the same root as half of this word. But dictionaries aren’t sure, so neither are we.
-! fenestra = defenestrate, defenestration, fenêtre, Fenster, finestra, fenster | English said fenester too, from Latin fenestra, until the Vikings’ word blew it out. Not a relative, though.
+!! fenestra = defenestrate, defenestration, fenêtre, Fenster, finestra, fenster | English said fenester too, from Latin fenestra, until the Vikings’ word blew it out. Not a relative, though.
 ! Buddha = Buddhism, karma, heaven, paradise, bliss, zen, peace, meditation, enlightenment, yoga | That’s where you’re heading. But the word describes what happens to a flame.
-! nerve = nervous | It’s the end of those, in a way. No relation.
+!! nerve = nervous | It’s the end of those, in a way. No relation.
 ! Cobain = grunge, rock, band, teen spirit | He said he wanted a name that was beautiful, not rude and angry. So do we. Think of moving air.
-! veil = vanish, vanity, vain, van | No. Nothing’s blowing in there.
+!! veil = vanish, vanity, vain, van | No. Nothing’s blowing in there.
 ! wind = winds | to coil or turn | Plain English wind, to twist or coil, as with the key of a clock: from Old English windan, another word, spelled the same.
 
 # scandal
-? The root jumps and climbs. Look for moving stairs in a shopping mall, a rung in the chain of command, and what you do to get down from a mountaintop.
+? The root jumps and climbs. Look for {moving stairs in a shopping mall = escalator}, {a rung in the chain of command = echelon ~ rank}, and {what you do to get down from a mountaintop = descend}.
 *skend- | PIE | to jump, to climb
   σκάνδαλον = skandalon | Ancient Greek | trap, stumbling block
     scandalum | Late Latin | stumbling block
@@ -2196,12 +2219,12 @@ cappa | Late Latin | hooded cloak
       ~echelon | English | rung | French for the “rung” of a ladder. Troops or planes in echelon are placed like steps, each a little behind and to the side.
 + scandere | English | scansion, scanner
 ! gossip = rumor, rumour, shame, libel | It’s what comes after. The word begins with something you step on.
-! sandal = vandal, sandalwood | It rhymes, and you may well trip over one. No relation.
-! candle = candid, candidate | Take the s off and you get Latin “to shine”. A different family, though it does go well with this one.
+!! sandal = vandal, sandalwood | It rhymes, and you may well trip over one. No relation.
+!! candle = candid, candidate | Take the s off and you get Latin “to shine”. A different family, though it does go well with this one.
 ! scale = scales | for weighing | Plain English scale, for weighing or on a fish, from other roots: another word, spelled the same.
 
 # fashion
-? The root is one of the busiest there is: to put a thing down, and so to get it made. Look for the final judgment, sweets thrown at a wedding, and a little shop of beautiful things.
+? The root is one of the busiest there is: to put a thing down, and so to get it made. Look for {the final judgment = doom ~ Armageddon}, {sweets thrown at a wedding = confetti ~ rice}, and {a little shop of beautiful things = boutique}.
 *dʰeh₁- | PIE | to put, to set
   *dōmaz | Proto-Germanic | judgment
     dōm | Old English | law, judgment
@@ -2256,10 +2279,11 @@ cappa | Late Latin | hooded cloak
 + facere | English | fashionable, effect, affect, sufficient, efficient, profit, defeat, counterfeit, facsimile, faculty, satisfy, magnificent, feature, manufacture, artifact
 ! style = clothes, dress, vogue, trend, chic, clothing, model, mode | That’s what it’s about now. Think of it as a way of making things.
 ! face = facial, facet, surface | Quite possibly! Latin facies may be the “make” of a person. But not everyone agrees, so it doesn’t count here.
-! passion = ration, cushion | It rhymes, and that’s all.
+!! passion = ration, cushion | It rhymes, and that’s all.
+!! fascinate = fascination | Latin fascinum, an evil spell. Shop windows still cast them, but it’s another root.
 
 # waltz
-? The root turns and rolls. Look for a flying machine with a spinning wing, the spiral staircase of DNA, and a book that was once a roll of paper.
+? The root turns and rolls. Look for {a flying machine with a spinning wing = helicopter}, {the spiral staircase of DNA = helix}, and {a book that was once a roll of paper = volume}.
 *welH- | PIE | to turn, to roll
   ἕλιξ = helix, helikos | Ancient Greek | something twisted
     ~hélicoptère | French | spiral wing
@@ -2290,14 +2314,14 @@ cappa | Late Latin | hooded cloak
       walk | English | to roll along | In Old English it meant “to roll and toss”, and it was often the sea that did it. Then it meant wandering about, and only later just going on foot.
 + volvere | English | convolution, convoluted, devolve, voluble
 ! willow | It bends and twists, and some scholars do put it on this tree. Others aren’t so sure.
-! heliotrope = helium, helios, heliocentric, sun | That helio- is the sun. This tree doesn’t shine. It turns.
+!! heliotrope = helium, helios, heliocentric, sun | That helio- is the sun. This tree doesn’t shine. It turns.
 ! dance = ballroom, polka, tango, Vienna, Strauss, ball, partner | That’s where you do it. What are your feet doing?
-! wall = Walter, Wales, waist | It stands still, which is the last thing this tree does.
+!! wall = Walter, Wales, waist | It stands still, which is the last thing this tree does.
 ! turn = spin, twirl, round, rotate, roll, circle | That’s the meaning exactly. Now think of things you roll up, like a scroll.
-! whirl = world, whorl | So near! But that’s a different old verb for going round.
+!! whirl = world, whorl | So near! But that’s a different old verb for going round.
 
 # bugle
-? The root chews grass and gives milk. Look for it in fields, on menus, and in the strait that runs through Istanbul.
+? The root chews grass and gives milk. Look for it {in fields = cow}, {on menus = beef}, and {in the strait that runs through Istanbul = Bosporus}.
 *gʷṓws | PIE | cow
   *kūz | Proto-Germanic | cow
     cū | Old English | cow
@@ -2335,14 +2359,14 @@ cappa | Late Latin | hooded cloak
     gorakṣa = goraksha | Sanskrit | cow-protector
       ~Gurkha = Gorkha | English | cow-protector | “Cow-protector”, from a Hindu saint, Gorakhnath, whose town gave its name to the kingdom and its soldiers. The knife they’re known for isn’t for the cows.
 ! vaca = vache, vaccine, vacca, vaquero, buckaroo, vaccination | That’s from some other field. Nobody knows which.
-! bulldoze = bull, bulldozer, bullock, ox, oxen | Not this bull, nor ox. Both are separate old words.
-! taurus = toro, taureau, Stier | He has a name of his own, shared with Semitic languages. This tree is about the other half of the herd.
+!! bulldoze = bull, bulldozer, bullock, ox, oxen | Not this bull, nor ox. Both are separate old words.
+!! taurus = toro, taureau, Stier | He has a name of his own, shared with Semitic languages. This tree is about the other half of the herd.
 ! trumpet = horn, brass, trombone, army, music, reveille, sound | That’s the tune. Who carried it on its head?
-! bug = beagle, bagel, bungle, boggle | Only a few letters shared. There’s nothing on four legs in there. Well, one of them has.
+!! bug = beagle, bagel, bungle, boggle | Only a few letters shared. There’s nothing on four legs in there. Well, one of them has.
 ! cheese = milk | It goes with one of the answers, and it’s hidden in one too. But it’s a word of its own.
 
 # bus
-? The root is about getting things done. Look for a play that is sung from start to finish, what a farmer spreads on the fields, and someone who always expects the best.
+? The root is about getting things done. Look for {a play that is sung from start to finish = opera ~ musical}, {what a farmer spreads on the fields = manure ~ fertilizer, compost, muck}, and {someone who always expects the best = optimist}.
 *h₃ep- | PIE | to work, to produce
   omnis | Latin | all, every
     omnibus | Latin | for all
@@ -2378,12 +2402,12 @@ cappa | Late Latin | hooded cloak
 / omni- | omnis | omniv*, omnip*, omnisc*, omnib*
 + opus | English | cooperation, operative, operand, magnum-opus, co-op, hors-d'oeuvre, inoperable
 + cōpia | English | copyright, photocopy, copier, copycat
-! business = busy, busybody, busyness | So close, and not it at all. That’s Old English bisig, and nobody knows where that came from.
-! rebus = syllabus, incubus, Columbus, nimbus, abacus | Well spotted. A rebus has the very same ending, “by things”. It’s a relative by its tail only.
+!! business = busy, busybody, busyness | So close, and not it at all. That’s Old English bisig, and nobody knows where that came from.
+!! rebus = syllabus, incubus, Columbus, nimbus, abacus | Well spotted. A rebus has the very same ending, “by things”. It’s a relative by its tail only.
 ! train = car, coach, tram, truck, taxi, vehicle, driver, ticket | It’s on the road all right. But the word isn’t about wheels, it’s about passengers.
 
 # vegan
-? The root is lively and alert. Look for a night of prayer with no sleep, the bugle call that gets soldiers out of bed, and a citizen who takes the law into his own hands.
+? The root is lively and alert. Look for {a night of prayer with no sleep = vigil}, {the bugle call that gets soldiers out of bed = reveille}, and {a citizen who takes the law into his own hands = vigilante}.
 *weǵ- | PIE | to be lively, awake
   vegetus | Latin | lively
     vegetābilis | Late Latin | able to live and grow
@@ -2412,12 +2436,13 @@ cappa | Late Latin | hooded cloak
       ~bivouac | English | extra night-watch | Swiss German Biwacht, the citizens who turned out to help the night guard. They slept, when they slept, under the stars.
 + vigil | English | vigilance, surveil, surveille
 + vegetus | English | vegetation
-! week = weak, weekend | Sounds just like one of them. It isn’t.
+!! week = weak, weekend | Sounds just like one of them. It isn’t.
 ! plant = salad, tofu, cabbage, carrot | On the plate, yes. Think about sleep instead, and not getting any.
 ! meat = dairy, milk, egg, cheese | Not on this menu.
+!! vague = vagrant, vagabond | Latin vagus, wandering about. Three letters in common, and that’s all.
 
 # nemesis
-? The root shares things out, and takes. Look for the study of the laws of the stars, a wanderer who moves with the pasture, and a collector of coins.
+? The root shares things out, and takes. Look for {the study of the laws of the stars = astronomy}, {a wanderer who moves with the pasture = nomad}, and {a collector of coins = numismatist}.
 *nem- | PIE | to share out, to take
   νόμος = nomos | Ancient Greek | law, custom
     οἰκονομία = oikonomia | Ancient Greek | household management
@@ -2441,15 +2466,15 @@ cappa | Late Latin | hooded cloak
       nimble | English | quick to take | “Quick to take”: light-fingered at first, then light on your feet. Shakespeare’s thieves are nimble. So is Jack.
 + numerus | English | enumerate, innumerable, supernumerary
 + νόμος | English | autonomous, taxonomy, agronomy, Deuteronomy
-! name = nominal, anonymous, nominate, noun | Right letters, wrong family. This half is about sharing things out.
+!! name = nominal, anonymous, nominate, noun | Right letters, wrong family. This half is about sharing things out.
 ! money = cash, finance, bank, budget, market | That’s what it’s about now. It began at home, with the laundry.
 ! enemy = rival, foe, opponent, Batman, archenemy | That’s what she has turned into. She used to be in charge of fair shares.
 ! revenge = vengeance, justice, punishment, fate, karma, goddess | That’s the job description. Look for other things that get counted or handed out.
-! Nemo = nobody | Latin for “no one”. He’s hiding from a different goddess.
-! amnesia = amnesty | You’ve forgotten: that’s the mind. It only sounds as if she’s in there.
+!! Nemo = nobody | Latin for “no one”. He’s hiding from a different goddess.
+!! amnesia = amnesty | You’ve forgotten: that’s the mind. It only sounds as if she’s in there.
 
 # pioneer
-? The root is what you stand on. Look for the chess piece that moves one square at a time, a family tree drawn like a crane’s toes, and a creature with eight arms.
+? The root is what you stand on. Look for {the chess piece that moves one square at a time = pawn}, {a family tree drawn like a crane’s toes = pedigree}, and {a creature with eight arms = octopus ~ squid}.
 *pṓds | PIE | foot
   pā = pa, پا | Persian | leg, foot
     pāy-jāma = payjama, پیژامه | Persian | leg garment
@@ -2502,13 +2527,13 @@ cappa | Late Latin | hooded cloak
     ~tripod | English | three feet
   πηδόν = pedon | Ancient Greek | oar blade
     ~pilot | English | steersman | From a word for an oar: the foot of a boat. A pilot was the man at the steering oar for centuries before anybody flew.
-! pediatrician = pedagogue, pediatrics, encyclopedia, pedantic, pedant | Wrong ped-, easily done. Those have Greek pais, “child”. This one is something lower down.
+!! pediatrician = pedagogue, pediatrics, encyclopedia, pedantic, pedant | Wrong ped-, easily done. Those have Greek pais, “child”. This one is something lower down.
 ! first = explorer, wagon, frontier, settler, leader, early, new | That’s where he ended up: out in front. The word only says how he traveled.
-! pie = pine, peony, pi | It starts the same way, but there’s no soldier in it.
+!! pie = pine, peony, pi | It starts the same way, but there’s no soldier in it.
 ! soldier = army, infantry, troops, march, shovel | Yes, the kind without a horse. What was he standing on?
 
 # courage
-? The root beats in your chest. Look for the instrument you squeeze to play, what a bank gives you when it trusts you, and a drink that warms you up.
+? The root beats in your chest. Look for {the instrument you squeeze to play = accordion ~ concertina, bagpipes}, {what a bank gives you when it trusts you = credit ~ loan, mortgage}, and {a drink that warms you up = cordial}.
 *ḱérd- | PIE | heart
   *hertô | Proto-Germanic | heart
     heorte | Old English | heart
@@ -2550,14 +2575,14 @@ cappa | Late Latin | hooded cloak
 + crēdere | English | credential, incredulous, credulous, accredit, recreant, credenza, discredit
 / cardio- | καρδία | cardio, cardiolog*
 ! core = corps, corpse | It’s the middle of an apple, and it feels right, but nobody has been able to prove it.
-! cardinal = cardigan, card | Cardinal is from a hinge, and cardigan from an earl.
-! cord = chord, cordon | That’s Greek khorde, a gut string. The h in chord is a spelling accident.
-! quarry = carnal | The hunter’s quarry was the dogs’ share, served up on the hide. The word is mostly “skin”, whatever else got mixed in.
-! believe = belief, love | Believe belongs with love. What the Romans said instead, though, is on this tree.
-! mercy = merci, merchant | That’s Latin merces, “wages”: what you’re owed, then what you’re spared.
+!! cardinal = cardigan, card | Cardinal is from a hinge, and cardigan from an earl.
+!! cord = chord, cordon | That’s Greek khorde, a gut string. The h in chord is a spelling accident.
+!! quarry = carnal | The hunter’s quarry was the dogs’ share, served up on the hide. The word is mostly “skin”, whatever else got mixed in.
+!! believe = belief, love | Believe belongs with love. What the Romans said instead, though, is on this tree.
+!! mercy = merci, merchant | That’s Latin merces, “wages”: what you’re owed, then what you’re spared.
 
 # garden
-? The root grasps, and fences a place in. Look for the trees planted in rows behind a farmhouse, the dancers who sing between the scenes of a Greek play, and a German city named for a horse farm.
+? The root grasps, and fences a place in. Look for {the trees planted in rows behind a farmhouse = orchard}, {the dancers who sing between the scenes of a Greek play = chorus}, and {a German city named for a horse farm = Stuttgart}.
 *gʰer- | PIE | to grasp, to enclose
   *gardaz | Proto-Germanic | enclosure
     geard | Old English | enclosure
@@ -2596,15 +2621,15 @@ cappa | Late Latin | hooded cloak
 + hortus | English | horticultural, horticulturist
 + cort | English | courtier, courtiers, courtesan, courtly, courtship, courthouse, discourteous
 + χορός | English | choir, choirs, chorister, choral, chorale, choreography, choreographer, choreograph, quire
-! guard = guardian, regard, warden | The g is a disguise, French for a Frankish w, as in ward: keeping watch, not fencing in.
-! exhort = hortatory | Another Latin hort-, but this one is about urging people on. Same letters, different root.
-! courgette = zucchini | Nothing royal about it: French courge is a gourd, and this is a little one.
+!! guard = guardian, regard, warden | The g is a disguise, French for a Frankish w, as in ward: keeping watch, not fencing in.
+!! exhort = hortatory | Another Latin hort-, but this one is about urging people on. Same letters, different root.
+!! courgette = zucchini | Nothing royal about it: French courge is a gourd, and this is a little one.
 ! flower = plant, rose, lawn, park, hedge, fence, weed, soil, vegetable | Inside, yes. Look at what kept them in.
-! Eden = paradise | Paradise was walled in too, in Persian. Same idea, different root.
+!! Eden = paradise | Paradise was walled in too, in Persian. Same idea, different root.
 ! yard = yards | three feet | Plain English yard, a length of three feet, from Old English gerd, a rod: another word, spelled the same.
 
 # foreign
-? The root is the way in and out of a house. Look for the woods beyond the gate, the open square of a Roman town, and the gland that guards your throat like a shield.
+? The root is the way in and out of a house. Look for {the woods beyond the gate = forest ~ wood, woodland}, {the open square of a Roman town = forum ~ agora}, and {the gland that guards your throat like a shield = thyroid}.
 *dʰwer- | PIE | door, doorway
   *durz | Proto-Germanic | door
     duru = dor | Old English | door
@@ -2631,13 +2656,13 @@ cappa | Late Latin | hooded cloak
       ~durbar | English | royal court | Persian darbar, a ruler’s court: you were admitted at the door, dar, and waited there. The British in India borrowed the word for their own enormous receptions, elephants and all.
 + duru | English | doorstep, doorbell, doorknob, doorman, doormat, indoors, outdoors, indoor, outdoor
 + forum (Latin) | English | forensically
-! fore = forehead, forecast, foresee, forward, before, foreword | Fore- is another word, meaning in front. This one means outside.
-! forage = fodder | It starts like this one, and you went outside for it, but it’s fodder for the horses, from the Franks.
+!! fore = forehead, forecast, foresee, forward, before, foreword | Fore- is another word, meaning in front. This one means outside.
+!! forage = fodder | It starts like this one, and you went outside for it, but it’s fodder for the horses, from the Franks.
 ! alien = stranger, strange, abroad, exotic, immigrant, outsider | That’s what it came to mean. It started much closer to home.
 ! gate = portal, port, porch, hatch, entrance | Another way in, from another root. Try the plain one.
 
 # quaint
-? The root is about being aware of things. Look for a disguise that hides a famous face, an expert in fine wine, and someone who isn’t sure there is a God.
+? The root is about being aware of things. Look for {a disguise that hides a famous face = incognito ~ mask}, {an expert in fine wine = connoisseur ~ sommelier, oenophile}, {someone who isn’t sure there is a God = agnostic ~ atheist, skeptic}, {a duke or an earl = noble ~ aristocrat, peer, lord}, and {what a doctor gives before the treatment = diagnosis}.
 *ǵneh₃- | PIE | to know
   *kunnaną | Proto-Germanic | to know how
     cunnan | Old English | to know how
@@ -2671,14 +2696,14 @@ cappa | Late Latin | hooded cloak
 + nōscere | English | notorious, notoriety, notion, notions, notify, notification, notice, noticeable
 + nōbilis | English | ignoble, nobly
 + γιγνώσκω | English | gnostic, gnosis, prognosis, prognostic, prognosticate, gnomon, physiognomy
-! knot = knit, knob, knuckle, knee | Another silent k, in other families. Those are about tying, lumps and bending.
-! gnaw = gnat, gnarled, gnarl | A silent g too, but it’s just chewing.
+!! knot = knit, knob, knuckle, knee | Another silent k, in other families. Those are about tying, lumps and bending.
+!! gnaw = gnat, gnarled, gnarl | A silent g too, but it’s just chewing.
 ! wise = wisdom, wit, witty, smart, clever, sage, savvy | That’s the idea, but those words come from seeing and tasting. Look for the ones about having heard.
 ! antique = ancient, old, vintage, retro, charming, cute | That’s what it means now. It started out clever.
 ! can = cans | a tin | Plain English can, a metal container, from Old English canne: another word, spelled the same.
 
 # bitter
-? The root splits things. Look for a little insect with a hard shell, a hollowed-out log you can row, and what an atom does in a reactor.
+? The root splits things. Look for {a little insect with a hard shell = beetle ~ ladybug}, {a hollowed-out log you can row = boat ~ canoe, dugout, kayak, pirogue}, and {what an atom does in a reactor = fission ~ split}.
 *bʰeyd- | PIE | to split
   *bītaną | Proto-Germanic | to bite
     bītan | Old English | to bite
@@ -2703,13 +2728,13 @@ cappa | Late Latin | hooded cloak
 + bāt | English | boatswain, bosun, boater, boatman, bateau
 + findere | English | fissile, fissility, fissiparous
 ! sour = acid, tart, sharp, salty, sweet | Another taste, from another root.
-! better = best, butter | One letter off, and a whole family away.
-! beat = beaten, beater, batter | Fists, not teeth, and another root.
+!! better = best, butter | One letter off, and a whole family away.
+!! beat = beaten, beater, batter | Fists, not teeth, and another root.
 ! tooth = teeth, jaw, chew, gnaw, fang | That’s what does it. The word is about splitting.
-! Beatles | They spelled it with a pun on beat. The insect is the one on this tree.
+!! Beatles | They spelled it with a pun on beat. The insect is the one on this tree.
 
 # insect
-? The root cuts. Look for a curved blade for harvesting grain, a grass with leaves sharp enough to slice, and the people named for the short knives they carried.
+? The root cuts. Look for {a curved blade for harvesting grain = sickle}, {a grass with leaves sharp enough to slice = sedge}, and {the people named for the short knives they carried = Saxon}.
 *sek- | PIE | to cut
   secāre = seco, sectus | Latin | to cut
     īnsectum | Latin | cut into
@@ -2736,15 +2761,15 @@ cappa | Late Latin | hooded cloak
     sīþe | Old English | scythe
       scythe = scythes | English | mower’s blade | Old English siþe, without a c. Scholars added one in the 1600s, thinking of Latin scindere, “to split”. Wrong Latin: if they wanted a relative, the sickle was right beside them.
 + secāre | English | sector, sectors, secant, bisect, bisector, intersect, intersection, transect, vivisection, sectional
-! sect = sequel, sequence, second, consecutive | Sect looks like a group cut off, and the idea has rubbed off on it, but it comes from sequi, to follow.
+!! sect = sequel, sequence, second, consecutive | Sect looks like a group cut off, and the idea has rubbed off on it, but it comes from sequi, to follow.
 ! entomology = entomologist | The same idea, an animal notched in the middle, but in Greek, with a Greek knife. It’s on another tree.
 ! bug = fly, ant, bee, spider, worm, beetle, wasp | Those are the animals. The word is about the knife.
-! scissors = scissor | From caedere, another Latin word for cutting. The sc was stuck in by people who thought it came from a third.
-! saxophone = sax | Named after Adolphe Sax, a Belgian who made instruments, not after any knife.
-! saw = | past of see | Plain English saw, as in “I saw it”, from the verb to see: another word, spelled the same.
+!! scissors = scissor | From caedere, another Latin word for cutting. The sc was stuck in by people who thought it came from a third.
+!! saxophone = sax | Named after Adolphe Sax, a Belgian who made instruments, not after any knife.
+! saw | past of see | Plain English saw, as in “I saw it”, from the verb to see: another word, spelled the same.
 
 # science
-? The root splits things, as an axe does. Look for the voice inside that tells right from wrong, a long board for gliding over snow, and a church that broke in two.
+? The root splits things, as an axe does. Look for {the voice inside that tells right from wrong = conscience}, {a long board for gliding over snow = ski ~ snowboard, sled}, and {a church that broke in two = schism}.
 *skey- | PIE | to cut, to split
   scīre = scio | Latin | to know
     scientia | Latin | knowledge
@@ -2778,15 +2803,15 @@ cappa | Late Latin | hooded cloak
 + scindere | English | rescind, abscissa, exscind
 + σχίζω | English | schist, schizoid, schizo
 + scēadan | English | watershed
-! skill = skilled, skillful | Old Norse skil, telling things apart: the same idea from a different blade.
-! scythe | It got its c from scholars who thought it came from scindere, the Latin on this tree. It didn’t.
-! sky = skin, skirt | Close, but those are other Norse words: sky was a cloud.
+!! skill = skilled, skillful | Old Norse skil, telling things apart: the same idea from a different blade.
+!! scythe | It got its c from scholars who thought it came from scindere, the Latin on this tree. It didn’t.
+!! sky = skin, skirt | Close, but those are other Norse words: sky was a cloud.
 ! knowledge = know, wisdom, smart, study, research | The meaning is right; the words are from other families.
 ! chemistry = biology, laboratory, experiment, lab | Those are what it does. The word is about what it knows.
 ! shed = sheds | a hut | Plain English shed, a small hut for tools, probably from shade: another word, spelled the same.
 
 # agony
-? The root drives cattle along. Look for the hero who goes first in a Greek play, a house of prayer where people gather, and a diplomat sent out by his country.
+? The root drives cattle along. Look for {the hero who goes first in a Greek play = protagonist}, {a house of prayer where people gather = synagogue}, and {a diplomat sent out by his country = ambassador ~ envoy, emissary, consul}.
 *h₂eǵ- | PIE | to drive
   ἄγω = ago, agō | Ancient Greek | to lead, to drive
     ἀγών = agon, agōn | Ancient Greek | gathering, contest
@@ -2818,13 +2843,13 @@ cappa | Late Latin | hooded cloak
 + cōgere | English | cogitate, coagulate
 + exigere | English | exact, exactly, exigent, exiguous, examine, examination, exam
 ! pain = ache, hurt, suffering, torment, anguish, misery | That’s where it ended up. It started at the games.
-! agog | It looks as if it belongs, mouth open, but it’s French en gogues, “in a merry mood”.
-! wagon = wag, way, vehicle | Driving, yes, but from another root, one about carrying in a cart.
+!! agog | It looks as if it belongs, mouth open, but it’s French en gogues, “in a merry mood”.
+!! wagon = wag, way, vehicle | Driving, yes, but from another root, one about carrying in a cart.
 ! agriculture = acre, agrarian, peregrine, pilgrim | Fields where cattle were driven? Very possibly. But nobody can prove it, so no points.
-! ego = egotist, egoist | That’s just Greek for I.
+!! ego = egotist, egoist | That’s just Greek for I.
 
 # weird
-? The root turns. Look for a line of poetry that turns at its end, the bones that let your back bend, and the bright red paint made from crushed insects.
+? The root turns. Look for {a line of poetry that turns at its end = verse}, {the bones that let your back bend = vertebra ~ spine, backbone}, and {the bright red paint made from crushed insects = vermilion ~ carmine, cochineal, crimson, scarlet}.
 *wer- | PIE | to turn, to bend
   *werþaną | Proto-Germanic | to become
     wyrd | Old English | fate
@@ -2857,14 +2882,14 @@ cappa | Late Latin | hooded cloak
 + vertere | English | version, convert, conversion, converse, conversation, divert, diversion, diverse, invert, inverse, revert, reverse, subvert, subversive, pervert, perverse, adverse, adversary, advertise, avert, averse, controversy, extrovert, introvert, vertical, vertex, vortex, vertigo, universe, universal, university, versatile, transverse, inadvertent, versus
 + vermis | English | vermin, vermiform, vermicular
 / -ward | -weard | awkward*
-! word = words, verb, verbal | Very nearly, but those come from another root, the one for speaking.
-! wizard = witch, ghost, spooky, eerie, bizarre, strange, odd | Strange things, but not this one’s relatives. This one is fate.
-! very = verify, verity, verdict, veracity | Latin verus, true, is another family.
-! vermouth = wormwood | It sounds as if it ought to be, and English bent it into wormwood for that reason, but German Wermut has nothing to do with crawling.
-! ward = warden, guard, award, reward | That ward keeps watch. The one on this tree only turns.
+!! word = words, verb, verbal | Very nearly, but those come from another root, the one for speaking.
+!! wizard = witch, ghost, spooky, eerie, bizarre, strange, odd | Strange things, but not this one’s relatives. This one is fate.
+!! very = verify, verity, verdict, veracity | Latin verus, true, is another family.
+!! vermouth = wormwood | It sounds as if it ought to be, and English bent it into wormwood for that reason, but German Wermut has nothing to do with crawling.
+!! ward = warden, guard, award, reward | That ward keeps watch. The one on this tree only turns.
 
 # legend
-? The root picks things up, and reads them. Look for a book of poems gathered like flowers, an army of six thousand Romans, and a speech you give to say you’re sorry.
+? The root picks things up, and reads them. Look for {a book of poems gathered like flowers = anthology}, {an army of six thousand Romans = legion}, and {a speech you give to say you’re sorry = apology}.
 *leǵ- | PIE | to gather, to pick
   legere = lego, lectus | Latin | to gather, to read
     legenda | Medieval Latin | things to be read
@@ -2898,14 +2923,15 @@ cappa | Late Latin | hooded cloak
 + λόγος | English | logic, logical, logo, logos, analogy, analog, analogue, catalog, catalogue, dialogue, dialog, prologue, epilogue, eulogy, monologue, syllogism
 + λέγω | English | dialect, dialectic, eclectic, lexical, lexicography, dyslexia
 / -logy, -logist, -logical | λόγος | apolog*, analog*, eulog*, trilog*, tautolog*, doxolog*
-! leg = legs | Norse, and not on this tree, however fast the runner.
+!! leg = legs | Norse, and not on this tree, however fast the runner.
 ! religion = religious | Cicero thought it came from legere, to read over again. Others say from ligare, to bind. Nobody knows, so no points.
 ! legal = law, legislate, legislation, legitimate, loyal, privilege | Latin lex, law, looks like a relative and may well be one, but nobody can prove it.
 ! legume = legumes | Latin legumen, a bean, may be what you pick. Or not: nobody is sure, so no points.
 ! myth = myths, fable, saga, epic, tale, folklore | That’s what it is now. The word only means homework.
+!! ledger = ledge | A book that always lay in the same place: it belongs with lie and lay, not with reading.
 
 # pattern
-? The root is the head of the family. Look for Ireland’s saint, a priest in Spanish, and someone who loves his country.
+? The root is the head of the family. Look for {Ireland’s saint = Patrick}, {a priest in Spanish = padre}, and {someone who loves his country = patriot ~ nationalist}.
 *ph₂tḗr | PIE | father
   *fadēr | Proto-Germanic | father
     fæder | Old English | father
@@ -2932,14 +2958,14 @@ cappa | Late Latin | hooded cloak
 + fæder | English | grandfather, godfather, forefather, stepfather, fatherland
 + pater | English | paternal, paternity, paternalism, patrimony, patrician, expatriate, expat, repatriate, compatriot
 + πατήρ | English | patronymic, patristic
-! abbot = abba, abbey, abbess | Aramaic abba, the same idea in another language altogether.
-! Peter = petrify, petroleum, petrol, petrel | Greek petros, a rock. No relation at all.
+!! abbot = abba, abbey, abbess | Aramaic abba, the same idea in another language altogether.
+!! Peter = petrify, petroleum, petrol, petrel | Greek petros, a rock. No relation at all.
 ! papa = pa, pop, dad, daddy, pope, papal | Baby talk, invented afresh everywhere. This root may have started that way, but long ago.
 ! mother = mom, mum, maternal | The other half of the family, from another root.
 ! plan = model, template, design, motif, print | That’s what it means. Look for the family behind it.
 
 # futile
-? The root pours. Look for a pot of melted cheese you dip bread into, a spring that shoots boiling water at the sky, and a bar of gold straight from the mold.
+? The root pours. Look for {a pot of melted cheese you dip bread into = fondue}, {a spring that shoots boiling water at the sky = geyser}, and {a bar of gold straight from the mold = ingot ~ bullion}.
 *ǵʰew- | PIE | to pour
   fundere = fundo, fusus | Latin | to pour, to melt
     fūtilis | Latin | leaky
@@ -2968,14 +2994,14 @@ cappa | Late Latin | hooded cloak
       ~geyser = geysers | English | gusher | Geysir is one hot spring in Iceland, “the gusher”, from geysa, “to gush”. It lent its name to all the others, and in Britain to a gas water heater.
 + fundere | English | transfusion, transfuse, infuse, infusion, profuse, profusion, diffuse, diffusion, suffuse, effusive, effusion, fusible
 + fondre | English | fondant
-! fund = funds, foundation, fundamental, founder | Latin fundus, the bottom of something. It sounds just like this one, but it’s on its own.
+!! fund = funds, foundation, fundamental, founder | Latin fundus, the bottom of something. It sounds just like this one, but it’s on its own.
 ! chemistry = alchemy, chemical, chemist | Maybe from Greek khymos, juice, from this root. Maybe from Kemet, black land, an old name for Egypt. Nobody knows, so no points.
-! fountain = fount | Latin fons, a spring, flows too, but from another source.
+!! fountain = fount | Latin fons, a spring, flows too, but from another source.
 ! useless = vain, pointless, hopeless, vanity, waste | That’s the meaning. The word is about a leak.
-! fusty | Musty, not melted: it’s from an old French word for a wine barrel.
+!! fusty | Musty, not melted: it’s from an old French word for a wine barrel.
 
 # flour
-? The root opens its petals. Its kin include a sunny American state, an old gold coin, and the thin metal sheet you wrap leftovers in.
+? The root opens its petals. Its kin include {a sunny American state = Florida ~ California, Hawaii}, {an old gold coin = florin ~ ducat, doubloon, guinea}, and {the thin metal sheet you wrap leftovers in = foil ~ aluminum}.
 *bʰleh₃- | PIE | to bloom
   flōs = floris | Latin | flower
     flor = flour, flur | Old French | flower
@@ -3006,13 +3032,13 @@ cappa | Late Latin | hooded cloak
 + flōs | English | floral, florist, florid, flora, floret, floriculture, efflorescence, deflower, cauliflower
 + folium | English | foliage, folio, trefoil, cinquefoil, exfoliate, millefeuille
 + φύλλον | English | phyllo, filo
-! floor = flooring | Only one letter away, but floor is Germanic for flat ground, from another root.
+!! floor = flooring | Only one letter away, but floor is Germanic for flat ground, from another root.
 ! blood = bleed, bloody | Some say blood was named for bursting out, like a bud. No one has proved it, so no points.
 ! bread = dough, wheat, grain, bake, mill, meal, cake | Close to the kitchen, not to this family.
-! flow = fluid, fluent, flood, flux | Those pour rather than open out. Other roots.
+!! flow = fluid, fluent, flood, flux | Those pour rather than open out. Other roots.
 
 # color
-? The root covers things up. Its kin hide things as well: a monk in a little room, a nymph who kept a sailor for seven years, and the place nobody wants to go.
+? The root covers things up. Its kin hide things as well: {a monk in a little room = cell}, {a nymph who kept a sailor for seven years = Calypso}, and {the place nobody wants to go = hell}.
 *ḱel- | PIE | to cover, to hide
   color = colos | Latin | color, covering
     ~color = colors, colour, colours, colorful | English | covering | Latin color is thought to have meant “a covering” first: the skin of things, whatever hides what’s underneath. Which is more or less what a coat of paint is for.
@@ -3044,13 +3070,13 @@ cappa | Late Latin | hooded cloak
 + cella | English | cellular, cellarage
 + occulere | English | occultation, occultism
 + heall | English | hallmark
-! cello = cellist | Short for violoncello, a big little viola. It has never been underground.
+!! cello = cellist | Short for violoncello, a big little viola. It has never been underground.
 ! dye = paint, hue, tint, shade, red, blue, green | That’s what it is. The word is about hiding.
-! collar = colony, column | Latin collum, the neck, is next door, but not family.
-! heal = health, whole, holy, hale | Very close in sound, but those are wholeness, not hiding.
+!! collar = colony, column | Latin collum, the neck, is next door, but not family.
+!! heal = health, whole, holy, hale | Very close in sound, but those are wholeness, not hiding.
 
 # compliment
-? Its twin, one letter off, rounds a set out. A swear word can stuff a gap in a sentence, and a Greek doctor’s word for too much blood now means too much of anything.
+? {Its twin, one letter off, rounds a set out = complement}. {A swear word can stuff a gap in a sentence = expletive}, and {a Greek doctor’s word for too much blood now means too much of anything = plethora}. {The horn on a Thanksgiving table overflows with it = plenty}, and {it’s what you do when you follow the rules, grumbling or not = comply}.
 *pleh₁- | PIE | to fill
   *fullaz | Proto-Germanic | full
     full | Old English | full
@@ -3083,12 +3109,12 @@ cappa | Late Latin | hooded cloak
 + plūs | English | plural, plurality, surplus, pluralism, nonplus, nonplussed
 + πλῆθος | English | plethoric
 ! praise = flattery, flatter, kudos, admire, admiration | That’s what it is. The word is about making something whole.
-! plump = plum | Round, yes, but Dutch plomp, blunt, from another family.
-! complicate = complex, complicated, complicity | Folded together: another root, the one in ply and duplex.
-! please = pleasure, pleasant, pleasing | Latin placere, to please, is another family, though it fits the meaning.
+!! plump = plum | Round, yes, but Dutch plomp, blunt, from another family.
+!! complicate = complex, complicated, complicity | Folded together: another root, the one in ply and duplex.
+!! please = pleasure, pleasant, pleasing | Latin placere, to please, is another family, though it fits the meaning.
 
 # vowel
-? The root speaks. Its kin answer a calling, pick a fight, and sing a war for twenty-four books, led by a Muse who also names a steam organ.
+? The root speaks. Its kin {answer a calling = vocation}, {pick a fight = provoke}, and {sing a war for twenty-four books, led by a Muse who also names a steam organ = calliope}.
 *wekʷ- | PIE | to speak
   vōx = vocis, vox | Latin | voice
     vōcālis | Latin | sounding
@@ -3114,13 +3140,13 @@ cappa | Late Latin | hooded cloak
     Καλλιόπη = Kalliope | Ancient Greek | beautiful-voiced
       ~Calliope | English | beautiful voice | The muse of epic poetry, “beautiful-voiced”: kallos, beauty, and ops, voice. The steam organ on a riverboat was named after her, and is beautiful mainly from a distance.
 + vocāre | English | invoke, invocation, evoke, evocative, revoke, revocation, convoke, convocation, equivocal, equivocate, vociferous, irrevocable, avocation
-! avocado = guacamole | Not by birth. Spanish heard Nahuatl ahuacatl and reshaped it into its old word for a lawyer, avocado. Only the spelling is family.
-! vow = vowed, devote, devotion, vote | Latin votum, a promise, is another root, though it sounds like this one.
-! consonant = sound, sonic, sonnet, sonar | That’s the other kind of letter, and another root: Latin sonus.
+!! avocado = guacamole | Not by birth. Spanish heard Nahuatl ahuacatl and reshaped it into its old word for a lawyer, avocado. Only the spelling is family.
+!! vow = vowed, devote, devotion, vote | Latin votum, a promise, is another root, though it sounds like this one.
+!! consonant = sound, sonic, sonnet, sonar | That’s the other kind of letter, and another root: Latin sonus.
 ! speak = speech, say, talk, tell, word | That’s what the root does. The English words for it come from elsewhere.
 
 # dragon
-? The root sees, with a stare that never blinks. Look for a mounted soldier, a Transylvanian count, a herb with a bite, and a law so harsh it was said to be written in blood.
+? The root sees, with a stare that never blinks. Look for {a mounted soldier = dragoon ~ cavalryman, knight, hussar, lancer}, {a Transylvanian count = Dracula}, {a herb with a bite = tarragon}, and {a law so harsh it was said to be written in blood = draconian}.
 *derḱ- | PIE | to see
   δέρκομαι = derkomai | Ancient Greek | to see clearly
     δράκων = drakon, drakōn | Ancient Greek | serpent, dragon
@@ -3140,13 +3166,13 @@ cappa | Late Latin | hooded cloak
         ~draconian | English | as harsh as Draco | Draco, an Athenian whose name meant “dragon”, wrote laws that punished nearly everything with death. Small crimes deserved it, he is said to have explained, and he had nothing worse for big ones.
   दर्शन = darshana, darśana | Sanskrit | seeing
     ~darshan | English | holy sight | Sanskrit darshana, “seeing”: in Hindu worship, the blessing of beholding a god, or a holy person, and of being beheld. The dragon was named for the same act, done with less goodwill.
-! drachma = dram | Greek drachme was a handful, not a stare.
+!! drachma = dram | Greek drachme was a handful, not a stare.
 ! snake = serpent, lizard, reptile, wyvern | Relatives in the zoo, not in the dictionary.
-! drag = dragnet, dredge, draw | Dragged, not glared: another root.
+!! drag = dragnet, dredge, draw | Dragged, not glared: another root.
 ! see = sight, eye, look, watch | That’s what the root does. These words come from other families.
 
 # female
-? The root suckles a baby at the breast. Its family takes in a lucky cartoon cat, a Spanish gentleman, and a plant that tastes of aniseed.
+? The root suckles a baby at the breast. Its family takes in {a lucky cartoon cat = Felix ~ Garfield, Sylvester}, {a Spanish gentleman = hidalgo ~ caballero, don}, and {a plant that tastes of aniseed = fennel ~ anise, licorice}.
 *dʰeh₁(y)- | PIE | to suckle
   fēmina | Latin | woman
     fēmella | Medieval Latin | young woman
@@ -3174,14 +3200,14 @@ cappa | Late Latin | hooded cloak
 + fēmina | English | effeminate, femme, feminize
 + fēlīx | English | infelicity, infelicitous, felicitation, Felicia
 + fīlius | English | filiation, Fitzgerald, Fitzpatrick, Fitzroy, Fitzwilliam
-! male = masculine, man, men, manly | Its partner, but no relation: male is Latin masculus. The rhyme was added by English.
+!! male = masculine, man, men, manly | Its partner, but no relation: male is Latin masculus. The rhyme was added by English.
 ! woman = women, wife, lady, girl, mother | The meaning is right; the words come from other families.
-! feline = cat | Latin feles, a cat, sounds close but isn’t.
-! fertile = fertility | Latin ferre, to bear, gives a similar idea from a different root.
-! fetish | Portuguese feitiço, a charm, from Latin facticius, artificial. It only looks related.
+!! feline = cat | Latin feles, a cat, sounds close but isn’t.
+!! fertile = fertility | Latin ferre, to bear, gives a similar idea from a different root.
+!! fetish | Portuguese feitiço, a charm, from Latin facticius, artificial. It only looks related.
 
 # author
-? The root makes things grow. Its relatives run a sale where the price only climbs, give an emperor his month, and watch the moon fatten.
+? The root makes things grow. Its relatives {run a sale where the price only climbs = auction}, {give an emperor his month = August}, and {watch the moon fatten = wax}.
 *h₂ewg- | PIE | to increase
   augēre = augeo, auctus | Latin | to increase
     auctor | Latin | originator
@@ -3206,13 +3232,13 @@ cappa | Late Latin | hooded cloak
       wax = waxing | English | to grow | To grow, as the moon does: it waxes and wanes. Beeswax is a different word that happens to be spelled the same.
       waist = waists, waistline | English | growth, size | Middle English wast, your growth, your size round the middle, from the same root as the waxing moon. Make of that what you will.
 + auctor | English | coauthor, authoritative
-! auto = automatic, autograph, autonomy, authentic | Greek autos, self, looks like a twin and lent it the h. Different family.
+!! auto = automatic, autograph, autonomy, authentic | Greek autos, self, looks like a twin and lent it the h. Different family.
 ! writer = write, writing, novelist, poet, pen | That’s the job. The word is about making things grow.
-! audio = audience, auditor, audition | Latin audire, to hear. Another root.
+!! audio = audience, auditor, audition | Latin audire, to hear. Another root.
 ! augur = inaugurate | A seer who read birds. Some think the word belongs here; others don’t. No points either way.
 
 # mister
-? The root is great. Its family runs from the big O at the end of the Greek alphabet to the great kings of India, by way of the man who runs a city.
+? The root is great. Its family takes in {the big O at the end of the Greek alphabet = omega}, {the great kings of India = maharajah ~ raja}, and {the man who runs a city = mayor}.
 *meǵh₂- | PIE | great
   magnus | Latin | great
     magister | Latin | the greater one, teacher
@@ -3244,14 +3270,14 @@ cappa | Late Latin | hooded cloak
 + महा | English | mahatma, Mahayana
 + micel | English | mickle, muckle
 / mega-, megalo- | μέγας | megalith*, megalomania*, megaphone*
-! sir = sire, senior, señor, monsieur | Another title, from Latin senior, older. Different root.
-! mist = misty, mystery, mystic | Mystery is Greek, about closed lips. Mist is just mist.
-! minister = minor, minus, minimum | The lesser one, from another root: the opposite of this tree.
+!! sir = sire, senior, señor, monsieur | Another title, from Latin senior, older. Different root.
+!! mist = misty, mystery, mystic | Mystery is Greek, about closed lips. Mist is just mist.
+!! minister = minor, minus, minimum | The lesser one, from another root: the opposite of this tree.
 ! man = men, gentleman, guy | The meaning is right; the words come from other families.
 ! magic = magician, mage, magus | Persian magus, a priest, may or may not be related. Nobody knows, so no points.
 
 # menu
-? The root makes things small. Its relatives dance in tiny steps and chop meat fine, and a soup and a singer both go back to a servant.
+? The root makes things small. Its relatives {dance in tiny steps = minuet}, {chop meat fine = mince ~ grind}, {fill a bowl with beans and pasta = minestrone}, and {sang for their supper in a castle = minstrel ~ troubadour, bard}.
 *mey- | PIE | small, to lessen
   minuere = minuo, minutus | Latin | to make smaller
     minūtus | Latin | made small
@@ -3277,13 +3303,13 @@ cappa | Late Latin | hooded cloak
     ~meiosis | English | a lessening | Greek meiosis, “a lessening”: the cell division that halves the chromosomes, named in 1905. Rhetoric had the word first, for understatement, as in “not bad at all”.
 + minuere | English | diminution, minuscule, minutiae, minutia
 + minor (Latin) | English | minus, minimum, minimal, mini, minimize, minimalist, administer, administration
-! menial | From Old French mesnie, a household. It sounds smaller than it is.
+!! menial | From Old French mesnie, a household. It sounds smaller than it is.
 ! dish = dishes, food, meal, order, course, entree | What’s on it, not where it comes from.
 ! tiny = little, small, wee, petite | Those mean small too, from other roots.
-! main = maintain, mainly | Another root entirely, and nearly the opposite of this one.
+!! main = maintain, mainly | Another root entirely, and nearly the opposite of this one.
 
 # disaster
-? The root shines in the night sky. Its family includes a footnote mark, a purple daisy, and someone who sails a very long way from home.
+? The root shines in the night sky. Its family includes {a footnote mark = asterisk}, {a purple daisy = aster}, {someone who sails a very long way from home = astronaut ~ cosmonaut}, {a rock that may have finished off the dinosaurs = asteroid ~ meteor, meteorite, comet}, and {a picture drawn between dots at night, such as Orion = constellation}.
 *h₂stḗr | PIE | star
   *sternǭ | Proto-Germanic | star
     steorra | Old English | star
@@ -3307,14 +3333,14 @@ cappa | Late Latin | hooded cloak
 + stella | English | Stella, stellate, interstellar
 + ἄστρον | English | astral, astrophysics, astronomical, astronomically
 / astro- | ἄστρον | astronom*, astrolog*, astronaut*
-! starboard | The steering side of a ship, from steer. Nothing in the sky about it.
+!! starboard | The steering side of a ship, from steer. Nothing in the sky about it.
 ! Esther | Perhaps Persian, from this root; perhaps the Babylonian goddess Ishtar. Nobody knows, so no points.
-! catastrophe = calamity, tragedy, accident, crash | A Greek overturning, not a bad night sky.
-! stare = stark, start | The st is a coincidence: other roots.
+!! catastrophe = calamity, tragedy, accident, crash | A Greek overturning, not a bad night sky.
+!! stare = stark, start | The st is a coincidence: other roots.
 ! planet = comet, moon, sun, galaxy | Those are up there too, but they have their own families.
 
 # company
-? The root nourishes, and guards the flock. Its relatives keep the loaves in a small room off the kitchen, lead sheep to grass, and once hobbled horses, which is how they came to annoy you.
+? The root nourishes, and guards the flock. Its relatives {keep the loaves in a small room off the kitchen = pantry ~ larder}, {lead sheep to grass = pastor ~ shepherd}, and {once hobbled horses, which is how they came to annoy you = pester}.
 *peh₂- | PIE | to guard, to feed
   pānis = panis | Latin | bread
     compāniō = companio | Late Latin | bread-sharer
@@ -3346,14 +3372,14 @@ cappa | Late Latin | hooded cloak
 + compāniō | English | accompany, accompaniment
 + pāscere | English | repast, antipasto, pabulum
 + fōda | English | feed, feeding, fed
-! pastry = paste, pasta | From Greek pasta, a barley porridge. Filling, but no relation.
+!! pastry = paste, pasta | From Greek pasta, a barley porridge. Filling, but no relation.
 ! bread = loaf, crumb, roll | The right meaning, but a Germanic word. The bread in this tree is Latin.
-! pan = pane, panel, panorama, pandemic | The kitchen pan is Latin patina, a pane is pannus, cloth, and pan- is Greek for all. None of them is bread.
-! pest = pestilence | Latin pestis, a plague. It nudged the meaning of one word here, but it isn’t family.
+!! pan = pane, panel, panorama, pandemic | The kitchen pan is Latin patina, a pane is pannus, cloth, and pan- is Greek for all. None of them is bread.
+!! pest = pestilence | Latin pestis, a plague. It nudged the meaning of one word here, but it isn’t family.
 ! firm = business, partner, friend, crew, team | That’s what it means now. The word is about a loaf.
 
 # parliament
-? The root throws. Its relatives include the front room for visitors, a prisoner’s promise to behave, and the curve a ball draws through the air.
+? The root throws. Its relatives include {the front room for visitors = parlor ~ lobby, foyer}, {a prisoner’s promise to behave = parole}, and {the curve a ball draws through the air = parabola ~ arc, trajectory}.
 *gʷelh₁- | PIE | to throw, to reach
   βάλλω = ballo, ballein | Ancient Greek | to throw
     παραβολή = parabole | Ancient Greek | a putting beside
@@ -3381,14 +3407,14 @@ cappa | Late Latin | hooded cloak
       ~ballistic = ballistics | English | of throwing | Latin ballista, a giant crossbow for hurling stones. A missile goes ballistic when its engine stops and it’s just a thrown thing, and so does a person who loses their temper.
 + parler | English | parlance
 + βάλλω | English | emblem, hyperbole, hyperbola, metabolism, metabolic, embolism, anabolic, catabolism
-! ball = balloon, bowl | Round things from other roots. Throwing them doesn’t count.
+!! ball = balloon, bowl | Round things from other roots. Throwing them doesn’t count.
 ! ballet = ballad, ballroom | Perhaps from Greek for dancing, which may or may not be from this root. Nobody knows, so no points.
 ! government = senate, congress, council, assembly | Other ways of sitting down to talk, from other roots.
-! parachute = parasol, paramedic, paragraph | Those have a para- too, but nothing thrown after it.
+!! parachute = parasol, paramedic, paragraph | Those have a para- too, but nothing thrown after it.
 ! speak = speech, talk, say, tell, word | That’s what it came to mean. The words come from other families.
 
 # physics
-? The root grows, and so exists. It gave English half of its busiest verb, a little devil that began as a graft, and the man next door.
+? The root grows, and so exists. It gave English {half of its busiest verb = be}, {a little devil that began as a graft = imp}, and {the man next door = neighbor}.
 *bʰuH- | PIE | to grow, to become, to be
   φύω = phyo, phyein | Ancient Greek | to grow, to bring forth
     φύσις = physis | Ancient Greek | nature, growth
@@ -3419,12 +3445,12 @@ cappa | Late Latin | hooded cloak
 + *būaną | English | bower, bowerbird
 ! nature = natural, native | Latin natura, birth. Another root.
 ! is = am, are, was, were | The rest of the verb, from two other roots. English stitched them together.
-! psychology = psyche, psychic | Greek psyche, breath. Another root, and another faculty.
-! fiscal = fisc | Latin fiscus, a money basket. It sounds the part, but it only counts money.
+!! psychology = psyche, psychic | Greek psyche, breath. Another root, and another faculty.
+!! fiscal = fisc | Latin fiscus, a money basket. It sounds the part, but it only counts money.
 ! wife = spouse, bride | The other half, from other families entirely.
 
 # paradise
-? The root kneads clay into shape. Kneading also gave English unbaked bread, a made-up tale, and the woman who once made the loaves.
+? The root kneads clay into shape. Kneading also gave English {unbaked bread = dough}, {a made-up tale = fiction ~ lie, myth, fable}, and {the woman who once made the loaves = lady}.
 *dʰeyǵʰ- | PIE | to knead, to shape clay
   pairidaēza = pairidaeza | Avestan | walled enclosure
     παράδεισος = paradeisos | Ancient Greek | a royal park
@@ -3452,13 +3478,13 @@ cappa | Late Latin | hooded cloak
 + fingere | English | figment, fictile, feint
 + figūra | English | configure, disfigure, transfigure, figurative
 ! heaven = heavenly, eden, sky | Where it ended up, not where it came from. Other roots.
-! parade = parody, parasol | A different para-, and no wall in it.
+!! parade = parody, parasol | A different para-, and no wall in it.
 ! garden = park, orchard, yard | The meaning is right. The word is about a wall.
-! fig = figs | Latin ficus, the fruit of Eden’s first clothing. No relation to the shaping verb.
+!! fig = figs | Latin ficus, the fruit of Eden’s first clothing. No relation to the shaping verb.
 ! clay = mud, pottery, potter | The right material, but other roots.
 
 # toilet
-? The root weaves, and builds. Its relatives weave the words on your phone, the paper you blow your nose on, and a long dog bred to go down holes after badgers.
+? The root weaves, and builds. Its relatives include {the words on your phone = text}, {the paper you blow your nose on = tissue ~ handkerchief, Kleenex}, and {a long dog bred to go down holes after badgers = dachshund}.
 *teḱs- | PIE | to weave, to build
   texere = texo, textus | Latin | to weave
     tēla = tela | Latin | a web, cloth
@@ -3486,13 +3512,13 @@ cappa | Late Latin | hooded cloak
 + τέχνη | English | technique, technical, technician, polytechnic, pyrotechnics
 + toilette | English | toiletries, toiletry
 ! loo = lavatory, bathroom, restroom, WC | Polite ways round the same room, from other roots.
-! toil = toils | Hard toil comes from Old French for stirring up a fuss, from another root. Only a hunter’s toils, the nets, were made of this cloth.
-! tile = tiles | Latin tegula, a roof covering. Roof, not loom.
-! tax = taxi, taxation | Latin taxare, to rate and charge. It sounds the part, but it’s another root.
+!! toil = toils | Hard toil comes from Old French for stirring up a fuss, from another root. Only a hunter’s toils, the nets, were made of this cloth.
+!! tile = tiles | Latin tegula, a roof covering. Roof, not loom.
+!! tax = taxi, taxation | Latin taxare, to rate and charge. It sounds the part, but it’s another root.
 ! weave = web, weft, weaver | The meaning of the root, but Germanic words from another one.
 
 # dainty
-? The root takes what fits, and accepts it. Its relatives put up streamers for a party, believe two things that can’t both be right, and call a teacher by a title now heard in hospitals.
+? The root takes what fits, and accepts it. Its relatives {put up streamers for a party = decorate}, {believe two things that can’t both be right = paradox}, and {call a teacher by a title now heard in hospitals = doctor}.
 *deḱ- | PIE | to take, to fit, to accept
   dignus | Latin | worthy, fitting
     dignitās = dignitas | Latin | worthiness
@@ -3523,13 +3549,13 @@ cappa | Late Latin | hooded cloak
 + discere | English | discipline, disciplinary
 + δόξα | English | doxology, heterodox, unorthodox
 ! dog = dogs | Just a dog, from nobody knows where. No opinions involved.
-! teach = teacher, token | A root that points and shows, close in sound to this one but another family.
-! delicate = delicacy, delicious, delight | Latin delicatus, pleasing, from another root. The gh in delight is a spelling mistake that stuck.
-! decade = decimal, decimate | Greek deka and Latin decem, ten. Counting, not fitting.
-! didactic | Greek didaskein, to teach. Another root, though it does the same job.
+!! teach = teacher, token | A root that points and shows, close in sound to this one but another family.
+!! delicate = delicacy, delicious, delight | Latin delicatus, pleasing, from another root. The gh in delight is a spelling mistake that stuck.
+!! decade = decimal, decimate | Greek deka and Latin decem, ten. Counting, not fitting.
+!! didactic | Greek didaskein, to teach. Another root, though it does the same job.
 
 # cholera
-? The root shines, in the shades between a lemon and a leaf. Its kin include a mood of black bile, the gas that smells of swimming pools, and a Polish coin.
+? The root shines, in the shades between a lemon and a leaf. Its kin include {a mood of black bile = melancholy ~ depression}, {the gas that smells of swimming pools = chlorine}, and {a Polish coin = zloty}.
 *ǵʰelh₃- | PIE | yellow, green, to shine
   χολή = khole | Ancient Greek | bile
     χολέρα = kholera | Ancient Greek | a bilious illness
@@ -3557,13 +3583,13 @@ cappa | Late Latin | hooded cloak
 + χλωρός | English | chlorophyll, chloroform, chloride, chlorinated
 / chloro-, chlor- | χλωρός | chlorine*, chlorophyll*, chloroform*, chlorinat*, chlorid*
 ! jaundice = jaundiced | French jaune, the color itself, from Latin galbinus, whose roots nobody is sure of. No points.
-! choir = chorus, choral | Greek khoros, a dance. It sounds like the start of this word, and nothing more.
-! green = grass, grow | Green is from the root that grows. This one shines.
+!! choir = chorus, choral | Greek khoros, a dance. It sounds like the start of this word, and nothing more.
+!! green = grass, grow | Green is from the root that grows. This one shines.
 ! glass = glow, gleam, glitter, glimmer, glint, glisten, gloss, glare | Shiny words that may be cousins of this root, or may not. Nobody knows, so no points.
-! humor = humour, humors | Latin umor, a fluid. The four humors were the body’s fluids, and this word names one of them.
+!! humor = humour, humors | Latin umor, a fluid. The four humors were the body’s fluids, and this word names one of them.
 
 # cabbage
-? The root is the top of your body. Its relatives count farm animals as property, tie a square of cloth over the hair, and pack younger sons off to the army.
+? The root is the top of your body. Its relatives {count farm animals as property = cattle ~ livestock}, {tie a square of cloth over the hair = kerchief ~ headscarf, bandanna, scarf}, and {pack younger sons off to the army = cadet}.
 *kaput- | PIE | head
   caput = capitis | Latin | head
     caboche | Old French | head
@@ -3594,13 +3620,13 @@ cappa | Late Latin | hooded cloak
 + capitāneus | English | chieftain
 + praeceps | English | precipitate, precipitous, precipitation
 ! cap = cape, escape, cappuccino | Latin cappa, a hood. It may come from this root or may not. Nobody knows, so no points.
-! kale = cole, coleslaw, cauliflower | Latin caulis, a stalk: the other end of the plant, and another root.
+!! kale = cole, coleslaw, cauliflower | Latin caulis, a stalk: the other end of the plant, and another root.
 ! kaput | German, from French capot, a card player’s word for losing every trick. Possibly from this root, possibly not. No points.
-! capture = captive, capable | Latin capere, to take. Another root that sounds very like this one.
+!! capture = captive, capable | Latin capere, to take. Another root that sounds very like this one.
 ! lettuce = sprout, broccoli, turnip | Other vegetables, other roots.
 
 # murder
-? The root dies. Its kin include a pledge that dies when you pay it off, a room where the dead wait for burial, and the food that kept the Greek gods from dying at all.
+? The root dies. Its kin include {a pledge that dies when you pay it off = mortgage}, {a room where the dead wait for burial = mortuary ~ morgue}, and {the food that kept the Greek gods from dying at all = ambrosia ~ nectar}.
 *mer- | PIE | to die
   *murþrą | Proto-Germanic | killing
     morþor | Old English | secret killing
@@ -3621,14 +3647,14 @@ cappa | Late Latin | hooded cloak
   अमृत = amrita, amṛta | Sanskrit | undying
     ~amrita | English | nectar of the gods | Sanskrit amrita, “undying”, the nectar the gods churned from an ocean of milk. It is built exactly like Greek ambrosia, thousands of miles away.
 + mors | English | mortician, postmortem
-! mortar = mortarboard | Latin mortarium, a mixing bowl. The gun got its name from its shape, not from what it does.
-! mortadella | Latin murtatum, sausage spiced with myrtle. No death involved.
-! nightmare = mare | The mare in a nightmare is a goblin that sits on your chest, from another root.
+!! mortar = mortarboard | Latin mortarium, a mixing bowl. The gun got its name from its shape, not from what it does.
+!! mortadella | Latin murtatum, sausage spiced with myrtle. No death involved.
+!! nightmare = mare | The mare in a nightmare is a goblin that sits on your chest, from another root.
 ! kill = killer, slay, slaughter, death, dead, die | That’s what it means. The words come from other families.
 ! morbid = morbidity | Latin morbus, disease. It may be from this root or may not. Nobody knows, so no points.
 
 # grenade
-? The root ripens, and grows old. Its relatives redden a cocktail, sparkle as a dark red stone, and care for the very old.
+? The root ripens, and grows old. Its relatives {redden a cocktail = grenadine}, {sparkle as a dark red stone = garnet ~ ruby}, and {care for the very old = geriatrics}.
 *ǵerh₂- | PIE | to ripen, to grow old
   grānum = granum | Latin | grain, seed
     ~grain = grains, grainy | English | seed | Latin granum, a seed. The grain of wood runs in rows like seeds, so going against the grain is rubbing it the wrong way. A grain was also the smallest weight: one seed of wheat.
@@ -3648,15 +3674,15 @@ cappa | Late Latin | hooded cloak
     ~geriatric = geriatrics | English | care of the old | Coined in 1909 from Greek geron, old man, and iatros, doctor. The same root ripens grain and ages people, which is one process seen from two sides.
 + grānum | English | granular, granule, granola, granary, ingrain, engrained
 + grenade (French) | English | grenadier
-! granny = grandma, grand | Latin grandis, big. Another root, though grannies are often grand.
+!! granny = grandma, grand | Latin grandis, big. Another root, though grannies are often grand.
 ! gravy | Perhaps a misreading of Old French grané, a spiced dish, which may be from this root. Nobody knows, so no points.
 ! seed = seeds, sow | The right meaning, but Germanic, from another root.
 ! bomb = bombshell, shell | Other things that go off, from other roots.
-! gram = grammar | Greek gramma, a letter, and a small weight. Another root.
-! acorn = acorns | Old English aecern, a fruit of the field. It only looks like a compound.
+!! gram = grammar | Greek gramma, a letter, and a small weight. Another root.
+!! acorn = acorns | Old English aecern, a fruit of the field. It only looks like a compound.
 
 # meal
-? The root marks things off in equal parts. Its relatives keep time in the night sky, start the working week, and come in matching halves on either side of a butterfly.
+? The root marks things off in equal parts. Its relatives {keep time in the night sky = moon}, {start the working week = Monday}, {come in matching halves on either side of a butterfly = symmetry}, {split the college year in two = semester}, and {come twelve to a year = month}.
 *meh₁- | PIE | to measure
   *mēlą | Proto-Germanic | measure, time
     mǣl | Old English | a set time, a meal
@@ -3684,14 +3710,14 @@ cappa | Late Latin | hooded cloak
 + mētīrī | English | commensurate, dimensional
 + μέτρον | English | metric, metrical, diameter, geometry, perimeter, parameter, asymmetry
 / -meter, -metry, -metric | μέτρον | symmetr*, diamet*, geometr*, paramet*, perimet*, asymmetr*
-! oatmeal = cornmeal, wholemeal | Ground grain, from a root that grinds. Same spelling, different family.
-! lunar = lunatic, luna | Latin luna, from a root that shines: another way of naming the same light.
+!! oatmeal = cornmeal, wholemeal | Ground grain, from a root that grinds. Same spelling, different family.
+!! lunar = lunatic, luna | Latin luna, from a root that shines: another way of naming the same light.
 ! dinner = lunch, breakfast, supper, feast | Other times to eat, other roots.
-! metal = medal | Greek metallon, a mine. It sounds the part, but no.
-! mile = miles | Latin mille passus, a thousand paces. Another root.
+!! metal = medal | Greek metallon, a mine. It sounds the part, but no.
+!! mile = miles | Latin mille passus, a thousand paces. Another root.
 
 # salary
-? The root is what the sea leaves behind when it dries. Its relatives dress a bowl of lettuce, hold up a teacup, and stuff a pig’s worth of meat into a skin.
+? The root is what the sea leaves behind when it dries. Its relatives {dress a bowl of lettuce = salad}, {hold up a teacup = saucer}, {stuff a pig’s worth of meat into a skin = sausage}, {go with chips at a party = salsa ~ guacamole}, and {lie in thin slices on a pizza = salami ~ pepperoni, ham}.
 *seh₂l- | PIE | salt
   sāl = sal, salis | Latin | salt
     salārium = salarium | Latin | salt money
@@ -3718,12 +3744,12 @@ cappa | Late Latin | hooded cloak
 + ἅλς | English | halite
 ! pepper = spice | The other half of the cruet, from another root.
 ! salmon | Latin salmo, perhaps a leaper, from another root. Nobody knows, so no points.
-! sail = sailor | Germanic, and nothing to do with the brine underneath.
+!! sail = sailor | Germanic, and nothing to do with the brine underneath.
 ! wage = wages, pay, income, fee | That’s what it means. The words come from other families.
-! sale = sell | Old Norse sala, a selling. Money changes hands, but it’s another root.
+!! sale = sell | Old Norse sala, a selling. Money changes hands, but it’s another root.
 
 # recipe
-? The root grabs and takes. Its relatives hunt, keep coins in a box, and hover over a field, waiting to snatch.
+? The root grabs and takes. Its relatives {hunt = chase}, {keep coins in a box = cash}, and {hover over a field, waiting to snatch = hawk}.
 *keh₂p- | PIE | to grasp, to take
   capere = capio, captus | Latin | to take
     recipere = recipio, receptus | Latin | to take back
@@ -3753,14 +3779,14 @@ cappa | Late Latin | hooded cloak
 + captīvus | English | captivate
 + capsa | English | case, capsule, chassis
 + hebban | English | heavy
-! habit = habitat, inhabit, habitual | Latin habere, to hold. It looks like a twin of an English verb in this tree, but it comes from another root.
-! cap = cape, captain, capital | Latin caput, head. It sounds just like this root, but it’s another one.
-! keep = kept | Old English cepan, whose origin nobody knows. Nothing to do with grabbing, as far as anyone can tell.
+!! habit = habitat, inhabit, habitual | Latin habere, to hold. It looks like a twin of an English verb in this tree, but it comes from another root.
+!! cap = cape, captain, capital | Latin caput, head. It sounds just like this root, but it’s another one.
+!! keep = kept | Old English cepan, whose origin nobody knows. Nothing to do with grabbing, as far as anyone can tell.
 ! take = took, grab, grip, seize, hold | That’s what the root means, but those words come from other families.
 ! cook = cookbook, cooking | That’s where recipes go. The word is from another root.
 
 # apricot
-? The root heats food until it’s ready, in a pot or in the sun. Its relatives include a child who grows up too fast, a little cake baked twice, and the orange giant of Halloween.
+? The root heats food until it’s ready, in a pot or in the sun. Its relatives include {a child who grows up too fast = precocious}, {a little cake baked twice = biscuit}, {the orange giant of Halloween = pumpkin}, {the clay of flowerpots = terracotta}, and {the white cheese in a lasagna = ricotta ~ mozzarella}.
 *pekʷ- | PIE | to cook, to ripen
   coquere = coquo, coctus | Latin | to cook
     praecoquus = praecox | Latin | early-ripe
@@ -3788,13 +3814,13 @@ cappa | Late Latin | hooded cloak
 + biscoctus | English | biscotti
 + πέσσω | English | pepsin, peptic, peptide
 ! melon = watermelon | Greek melopepon, “apple-ripe”. Half of it is from this root, the half that fell off. No points.
-! peach = peaches | Latin persicum, the Persian fruit. The neighbor on the shelf, but no relation.
+!! peach = peaches | Latin persicum, the Persian fruit. The neighbor on the shelf, but no relation.
 ! apple = apples | Germanic, from another root.
 ! bake = baker, roast, boil, fry | Other ways to heat food, from other roots.
-! April | Latin Aprilis, maybe the opening month. It sounds like the start of this word, but no.
+!! April | Latin Aprilis, maybe the opening month. It sounds like the start of this word, but no.
 
 # canary
-? The root barks. Look for a pointed tooth, a philosopher who lived in a barrel, and a short-legged dog the queen loved.
+? The root barks. Look for {a pointed tooth = canine ~ tusk, fang}, {a philosopher who lived in a barrel = cynic ~ Diogenes}, and {a short-legged dog the queen loved = corgi}.
 *ḱwṓ | PIE | dog
   canis | Latin | dog
     Canāria = Canaria | Latin | dog island
@@ -3816,14 +3842,14 @@ cappa | Late Latin | hooded cloak
     ~corgi = corgis | English | dwarf dog | Welsh cor, dwarf, and ci, dog. Corgis herded cattle by nipping at their heels, low enough to miss the kicks. Queen Elizabeth II kept more than thirty of them.
 + canis | English | canaille
 + hund | English | greyhound, bloodhound, foxhound, wolfhound, deerhound
-! dog = dogs, puppy, pup | Old English docga, from nowhere anyone can trace. Not this family.
-! cane = canal, candy, canon | Reeds, sugar and rules, from other roots. They only sound like this dog.
+!! dog = dogs, puppy, pup | Old English docga, from nowhere anyone can trace. Not this family.
+!! cane = canal, candy, canon | Reeds, sugar and rules, from other roots. They only sound like this dog.
 ! bird = finch, sparrow, budgie | Other birds, other roots.
 ! cat = kitten, feline | The other pet, from other roots.
-! Sirius | The Dog Star, but its name is Greek seirios, scorching. Another root.
+!! Sirius | The Dog Star, but its name is Greek seirios, scorching. Another root.
 
 # radish
-? This family grows from the part of a plant that hides underground. Its relatives pull weeds out whole, sweeten black candy, and end the names of old herbs for the liver and the lungs.
+? This family grows from the part of a plant that hides underground. Its relatives {pull weeds out whole = eradicate}, {sweeten black candy = licorice}, {end the names of old herbs for the liver and the lungs = wort}, {demand change from the ground up = radical}, and {fill Swedish stews with big yellow lumps = rutabaga ~ turnip, swede}.
 *wréh₂ds | PIE | root
   rādīx = radix, radicis | Latin | root
     ~radish = radishes | English | root | Old English raedic, from Latin radix: the root you eat. In Oaxaca they carve radishes into figures for a festival every year on the 23rd of December.
@@ -3846,13 +3872,13 @@ cappa | Late Latin | hooded cloak
 + rādīx | English | radicchio, radix, radicle, radically, radicalism
 + wyrt | English | liverwort, bladderwort, ragwort, mugwort, lungwort, motherwort
 ! carrot = turnip, beet, parsnip | Other vegetables from underground, from other families.
-! radio = radius, radiation, ray | Latin radius, a spoke or a ray. Another family.
-! red = reddish, ruddy | The color of the skin, not the source of the name.
-! rhubarb | Greek rha barbaron, the foreign rha, from beyond the Volga. No relation.
+!! radio = radius, radiation, ray | Latin radius, a spoke or a ray. Another family.
+!! red = reddish, ruddy | The color of the skin, not the source of the name.
+!! rhubarb | Greek rha barbaron, the foreign rha, from beyond the Volga. No relation.
 ! garlic = onion, leek | Other bulbs, from other families.
 
 # truffle
-? The root swells. The same swelling gave English its fattest finger, a little hat to protect it, and a number that is a hundred grown big.
+? The root swells. The same swelling gave English {its fattest finger = thumb}, {a little hat for a sewing finger = thimble}, and {a number that is a hundred grown big = thousand}.
 *tewh₂- | PIE | to swell
   tūber = tuber | Latin | a lump, a swelling
     truffe | French | truffle
@@ -3879,9 +3905,11 @@ cappa | Late Latin | hooded cloak
 ! finger = fingers, toe | The neighbors, from other roots.
 ! tomb = tombstone | Greek tymbos, a burial mound. It may be from this root or may not. Nobody knows, so no points.
 ! mushroom = fungus | Other fungi, from other roots.
+!! trowel | Latin trulla, a small ladle. You could dig one up with it, but the roots don’t meet.
+!! trouble = turbulent | Latin turba, a crowd in disorder. Nothing in it is swollen.
 
 # traitor
-? The root gives. Its relatives write the day at the top of a letter, collect a landlord’s monthly due, and share gossip that was never handed out before.
+? The root gives. Its relatives {write the day at the top of a letter = date}, {collect a landlord’s monthly due = rent}, and {share gossip that was never handed out before = anecdote}.
 *deh₃- | PIE | to give
   dare = do, datus | Latin | to give
     trādere = trado, traditus | Latin | to hand over
@@ -3909,15 +3937,15 @@ cappa | Late Latin | hooded cloak
 + reddere | English | surrender, rendition, rendezvous
 + ēdere | English | editor, edit, editorial
 + δίδωμι | English | antidote, overdose
-! trader = trade | Middle Low German trade, a track. Another root.
+!! trader = trade | Middle Low German trade, a track. Another root.
 ! spy = turncoat, rat, snitch, informer | That’s the job. The words come from other families.
-! day = days, daily | Germanic, from another root. It only looks like one of the words here.
+!! day = days, daily | Germanic, from another root. It only looks like one of the words here.
 ! give = gift, gave, giving | Germanic, from another root that means the same.
-! deal = dealer | Old English dael, a part. It changes hands, but it’s another root.
+!! deal = dealer | Old English dael, a part. It changes hands, but it’s another root.
 ! date = dates | the fruit | Plain English date, the sweet fruit, from Greek daktylos, a finger: another word, spelled the same.
 
 # vehicle
-? The root carries you along. Its relatives include a country named for its road north, an insect wrongly accused of crawling into ears, and the gossip people swapped where three roads met.
+? The root carries you along. Its relatives include {a country named for its road north = Norway}, {an insect wrongly accused of crawling into ears = earwig}, and {the gossip people swapped where three roads met = trivial}.
 *weǵʰ- | PIE | to carry, to ride
   vehere = veho, vectus | Latin | to carry
     ~vehicle = vehicles | English | a carrier | Latin vehiculum, “a carrier”: a cart, a carriage, a ship. A vehicle for an idea carries it, and a star vehicle carries an actor.
@@ -3943,14 +3971,14 @@ cappa | Late Latin | hooded cloak
 + via | English | viaduct, convoy, deviate, obvious, previous, envoy, impervious
 + weg | English | away, always, anyway, railway, highway, doorway, wayfarer
 + weigh | English | weight, weighty, overweight
-! wheel = wheels | Another root, though it does a lot of the carrying.
-! car = cart, carriage, cargo | Latin carrus, from a Gaulish word, and Norse kartr. Other roots, also on wheels.
+!! wheel = wheels | Another root, though it does a lot of the carrying.
+!! car = cart, carriage, cargo | Latin carrus, from a Gaulish word, and Norse kartr. Other roots, also on wheels.
 ! vex = vexed | Latin vexare, perhaps “to shake”, perhaps from this root. Nobody knows, so no points.
-! vegetable = vegetarian | Latin vegetus, lively. Another root.
-! bus = omnibus | Latin omnibus, “for everyone”. The bus came from another root.
+!! vegetable = vegetarian | Latin vegetus, lively. Another root.
+!! bus = omnibus | Latin omnibus, “for everyone”. The bus came from another root.
 
 # charm
-? The root sings. Its relatives include a sailor’s work song, the lilt you can hear in someone’s speech, and the rooster’s mate.
+? The root sings. Its relatives include {a sailor’s work song = shanty}, {the lilt you can hear in someone’s speech = accent}, and {the rooster’s mate = hen ~ chicken}.
 *keh₂n- | PIE | to sing
   canere = cano, cantus | Latin | to sing
     carmen | Latin | song, spell
@@ -3971,12 +3999,12 @@ cappa | Late Latin | hooded cloak
 + chanter | English | chanteuse, chanticleer
 ! song = sing, singer, singing | Germanic, from another root.
 ! cock = rooster, chicken | Other names for the bird, from other roots.
-! canal = channel, cane | Latin canalis, a pipe, and canna, a reed. Other roots.
-! candle = candid, chandelier | Latin candere, to shine. Another root.
+!! canal = channel, cane | Latin canalis, a pipe, and canna, a reed. Other roots.
+!! candle = candid, chandelier | Latin candere, to shine. Another root.
 ! amulet = talisman, spell, magic | Other ways to work magic, from other roots.
 
 # soldier
-? The root is whole. Its relatives keep you out of harm, raise a hand to the brow, and make a picture that holds the entire scene.
+? The root is whole. Its relatives {keep you out of harm = safe}, {raise a hand to the brow = salute}, and {make a picture that holds the entire scene = hologram}.
 *solh₂- | PIE | whole
   sollus | Latin | whole
     solidus | Latin | whole, firm; a gold coin
@@ -4001,13 +4029,13 @@ cappa | Late Latin | hooded cloak
 + salūs | English | salutary, salubrious
 + ὅλος | English | holism, catholicism
 ! army = troops, warrior, fighter, militia | Other ways to fight, from other roots.
-! sole = solo, solitary, solar | Latin solus, alone, and sol, sun. Other roots.
-! hole = holy, whole | Germanic words from other roots, however much they look like the Greek here.
-! salary = salt | Latin sal, salt. It sounds like a cousin, but it’s another root.
-! saint = sanctuary | Latin sanctus, holy. Another root.
+!! sole = solo, solitary, solar | Latin solus, alone, and sol, sun. Other roots.
+!! hole = holy, whole | Germanic words from other roots, however much they look like the Greek here.
+!! salary = salt | Latin sal, salt. It sounds like a cousin, but it’s another root.
+!! saint = sanctuary | Latin sanctus, holy. Another root.
 
 # bourgeois
-? The root rises high, like a hill with a fort on top. Its relatives include a sandwich named for a German port, a mountain of ice, and a saint whose name means the exalted one.
+? The root rises high, like a hill with a fort on top. Its relatives include {a sandwich named for a German port = hamburger}, {a mountain of ice = iceberg}, and {a saint whose name means the exalted one = Bridget}.
 *bʰerǵʰ- | PIE | high
   *burgs | Proto-Germanic | hill fort, walled town
     burh | Old English | fort, town
@@ -4029,14 +4057,14 @@ cappa | Late Latin | hooded cloak
     Brigit | Old Irish | the exalted one
       ~Bridget | English | the exalted one | Old Irish Brigit, “the exalted one”: a Celtic goddess of fire and poetry, and then Ireland’s best-loved saint after Patrick. Her day, the first of February, begins the spring.
 + burh | English | burgh
-! bury = burial | Old English byrgan, from a root that hides and protects. Close, but not this one.
-! borrow = borrowed | Old English borgian, from the protecting root, not the high one.
+!! bury = burial | Old English byrgan, from a root that hides and protects. Close, but not this one.
+!! borrow = borrowed | Old English borgian, from the protecting root, not the high one.
 ! burglar = burgle | Perhaps from Latin burgus, a fort, perhaps not. Nobody knows, so no points.
 ! belfry | Perhaps a high shelter, perhaps a protecting one. Nobody knows, so no points.
 ! mountain = mount, hill, alp | The meaning is right. The words come from other families.
 
 # ostrich
-? The root has feathers and a beak. Its relatives read luck in the flight of birds, fly planes, and talk like a Londoner born within sound of Bow Bells.
+? The root has feathers and a beak. Its relatives {read luck in the flight of birds = auspicious}, {fly planes = aviator ~ pilot}, {talk like a Londoner born within sound of Bow Bells = cockney}, {have the shape of a running track = oval ~ ellipse}, and {come in cartons of a dozen = egg}.
 *h₂éwis | PIE | bird
   avis | Latin | bird
     *avistrūthius = avistruthius | Vulgar Latin | bird-ostrich
@@ -4059,12 +4087,12 @@ cappa | Late Latin | hooded cloak
 + ōvum | English | ovulate, ovulation, oviparous
 ! bird = birds | Old English bridd, a chick, from nowhere anyone can trace.
 ! emu = rhea, kiwi, cassowary | Other big birds that can’t fly, from other roots.
-! sparrow = sparrows | The meaning of the other half, but a Germanic word from another root.
-! omelet = omelette | French, from lamelle, a thin plate, by a long and messy route. Nothing from a hen in the word.
-! avocado | Nahuatl ahuacatl, by way of Spanish. No bird in it.
+!! sparrow = sparrows | The meaning of the other half, but a Germanic word from another root.
+!! omelet = omelette | French, from lamelle, a thin plate, by a long and messy route. Nothing from a hen in the word.
+!! avocado | Nahuatl ahuacatl, by way of Spanish. No bird in it.
 
 # cruel
-? The root is bloody meat, uncooked. Its relatives include oil fresh out of the ground, sticks of carrot with a dip, and a gland the Greeks thought was nothing but meat.
+? The root is bloody meat, uncooked. Its relatives include {oil fresh out of the ground = crude}, {sticks of carrot with a dip = crudités}, and {a gland the Greeks thought was nothing but meat = pancreas}.
 *krewh₂- | PIE | raw flesh, blood
   crūdus = crudus | Latin | raw, bloody
     crūdēlis = crudelis | Latin | unfeeling
@@ -4083,13 +4111,13 @@ cappa | Late Latin | hooded cloak
 + crūdus | English | crudity, crudo
 + κρέας | English | creatinine, pancreatic
 ! crust = crusty | Latin crusta, a hard shell, maybe from a root that freezes. Some link it to this one. Nobody knows, so no points.
-! crystal = cryogenic | Greek kryos, frost. A cold root, but another one.
-! cruise = crusade, cross | Dutch kruisen, to cross, from Latin crux. Another root.
+!! crystal = cryogenic | Greek kryos, frost. A cold root, but another one.
+!! cruise = crusade, cross | Dutch kruisen, to cross, from Latin crux. Another root.
 ! mean = nasty, vicious, brutal, savage | That’s what it means. The words come from other families.
 ! blood = bloody, gore | Germanic, from other roots.
 
 # marine
-? The root is the sea, or a lake. Its relatives include a herb named for sea dew, a woman with a fish’s tail, and a fluffy dog from a land by the Baltic.
+? The root is the sea, or a lake. Its relatives include {a herb named for sea dew = rosemary}, {a woman with a fish’s tail = mermaid ~ siren}, and {a fluffy dog from a land by the Baltic = Pomeranian}.
 *móri | PIE | sea, lake
   mare | Latin | sea
     marīnus = marinus | Latin | of the sea
@@ -4114,13 +4142,13 @@ cappa | Late Latin | hooded cloak
       ~Pomeranian = Pomeranians | English | from the land by the sea | Polish Pomorze, “by the sea”: the Baltic coast. The fluffy little dog was bred down there from larger sled dogs, and Queen Victoria made it fashionable.
 + marīnus | English | mariner, submarine, aquamarine, marina
 ! sea = ocean, seaside | Other words for it, from other roots.
-! mare = mares | A female horse, Old English mearh, from another root.
-! Mary = Maria, Marion | Hebrew Miryam, from another language altogether. A herb here only borrowed the sound.
-! marmalade | Portuguese marmelo, a quince. No sea in it.
-! navy = naval, nautical | Latin navis, a ship. Another root on the same water.
+!! mare = mares | A female horse, Old English mearh, from another root.
+!! Mary = Maria, Marion | Hebrew Miryam, from another language altogether. A herb here only borrowed the sound.
+!! marmalade | Portuguese marmelo, a quince. No sea in it.
+!! navy = naval, nautical | Latin navis, a ship. Another root on the same water.
 
 # alibi
-? The root is somewhere, or someone, other. Its relatives include a false name, a visitor from another planet, and a sneeze set off by something harmless.
+? The root is somewhere, or someone, other. Its relatives include {a false name = alias ~ pseudonym}, {a visitor from another planet = alien ~ extraterrestrial, Martian}, and {a sneeze set off by something harmless = allergy}.
 *h₂el- | PIE | other, beyond
   alius | Latin | other
     alibī = alibi | Latin | in another place
@@ -4147,12 +4175,12 @@ cappa | Late Latin | hooded cloak
 + ultrā | English | ultra, outrage, outrageous
 ! excuse = pretext, defense | That’s what it came to mean. The words come from other families.
 ! other = another, others | Germanic, from a different root, though it means the same.
-! altar | Latin altare, a high place for offerings. Another root.
-! ally = alliance, allied | Latin alligare, to bind to. Another root.
-! alley = allay | Old French alee, a going, and Old English alecgan. Other roots.
+!! altar | Latin altare, a high place for offerings. Another root.
+!! ally = alliance, allied | Latin alligare, to bind to. Another root.
+!! alley = allay | Old French alee, a going, and Old English alecgan. Other roots.
 
 # etiquette
-? The root pricks with a point. Its relatives get you on the train, cook a slab of beef on a spit, and mark a disgrace like a brand on the skin.
+? The root pricks with a point. Its relatives {get you on the train = ticket}, {cook a slab of beef on a spit = steak ~ barbecue}, and {mark a disgrace like a brand on the skin = stigma}.
 *steyg- | PIE | to stick, to prick
   *stikaną | Proto-Germanic | to pierce
     *stikkan | Frankish | to stick
@@ -4178,12 +4206,12 @@ cappa | Late Latin | hooded cloak
 + στίζω | English | stigmatize, astigmatism
 ! manners = politeness, protocol, courtesy | That’s what it means now. The words come from other families.
 ! stake = stack | Old English staca, a pointed post, from a related root, but not this one.
-! sting = stinger | Old English stingan, from another root.
+!! sting = stinger | Old English stingan, from another root.
 ! style = stylus | Latin stilus, a pointed writing tool, from a root nobody is sure of. No points.
-! steer = stern | Old English steoran, from another root.
+!! steer = stern | Old English steoran, from another root.
 
 # ambition
-? The root goes. Look for the sign over the way out, the notice when someone has passed on, and a nobleman who began as a travel companion.
+? The root goes. Look for {the sign over the way out = exit}, {the notice when someone has passed on = obituary}, and {a nobleman who began as a travel companion = count ~ earl, duke}.
 *h₁ey- | PIE | to go
   īre = eo, itum | Latin | to go
     ambīre = ambio | Latin | to go around
@@ -4210,13 +4238,13 @@ cappa | Late Latin | hooded cloak
 + εἶμι | English | anion, cation
 ! goal = aim, drive, desire | Other things that keep you going, from other roots.
 ! go = went, gone, going | Germanic, from another root.
-! amble = ambulance | Latin ambulare, to walk about. The same ambi-, another root.
-! itch = itchy | Old English giccan. Nothing to do with going, however restless it makes you.
-! visit = visitor | Latin visitare, to go and see. Another root.
+!! amble = ambulance | Latin ambulare, to walk about. The same ambi-, another root.
+!! itch = itchy | Old English giccan. Nothing to do with going, however restless it makes you.
+!! visit = visitor | Latin visitare, to go and see. Another root.
 ! count = counts, counted, counting | to number | Plain English count, to reckon, from Latin computare: another word, spelled the same.
 
 # atom
-? The root cuts. Cutting also gave English a body taken apart for study, the study of insects nipped in at the waist, and a heavy volume sliced from a longer work.
+? The root cuts. Cutting also gave English {a body taken apart for study = anatomy}, {the study of insects nipped in at the waist = entomology}, and {a heavy volume sliced from a longer work = tome ~ volume}.
 *temh₁- | PIE | to cut
   τέμνω = temno | Ancient Greek | to cut
     ἄτομος = atomos | Ancient Greek | uncuttable
@@ -4234,15 +4262,15 @@ cappa | Late Latin | hooded cloak
     ~template = templates | English | a guide | Earlier templet, a small timber in a wall, from French temple, a weaver’s stretcher, from Latin templum. The spelling changed in the 1800s to look like plate.
 + τέμνω | English | lobotomy, tonsillectomy, appendectomy, microtome
 + ἄτομος | English | atomize, subatomic
-/ -tomy, -ectomy, -tome | τέμνω | anatom*, dichotom*, epitom*, entomolog*
+/ -tomy, -ectomy, -tome | τέμνω | tome, anatom*, dichotom*, epitom*, entomolog*
 ! cut = chop, slice, carve | That’s what the root does. The words come from other families.
-! tomato | Nahuatl tomatl, by way of Spanish. No cutting involved.
-! tomb = tombstone | Greek tymbos, a burial mound. Another root.
+!! tomato | Nahuatl tomatl, by way of Spanish. No cutting involved.
+!! tomb = tombstone | Greek tymbos, a burial mound. Another root.
 ! tempo = temporary, time | Latin tempus, time. Perhaps a stretch, perhaps a section: nobody is sure, so no points.
 ! molecule = particle, quark | Other small things, from other roots.
 
 # eager
-? The root is sharp. Its relatives turn wine sour, walk a tightrope on tiptoe, and make a phrase out of two opposites, like a deafening silence.
+? The root is sharp. Its relatives {turn wine sour = vinegar}, {walk a tightrope on tiptoe = acrobat}, and {make a phrase out of two opposites, like a deafening silence = oxymoron}.
 *h₂eḱ- | PIE | sharp
   ācer = acer, acris | Latin | sharp
     aigre | Old French | sharp, sour
@@ -4272,12 +4300,12 @@ cappa | Late Latin | hooded cloak
 + ὀξύς | English | oxide, paroxysm
 ! keen = keenness | Old English cene, bold, from another root.
 ! sharp = sharpness | Germanic, from another root that means the same.
-! eagle = eagles | Latin aquila, probably the dark bird. Another root, however sharp its eyes.
+!! eagle = eagles | Latin aquila, probably the dark bird. Another root, however sharp its eyes.
 ! sour = bitter, tart | Other sharp tastes, from other roots.
-! acre = acres | Old English aecer, a field. Another root.
+!! acre = acres | Old English aecer, a field. Another root.
 
 # prison
-? The root seizes. Its relatives stalk their dinner, jump out from behind the sofa, and let a name slip your mind.
+? The root seizes. Its relatives {stalk their dinner = predator}, {jump out from behind the sofa = surprise}, and {let a name slip your mind = forget}.
 *gʰed- | PIE | to seize, to take
   prehendere = prehendo, prehensus | Latin | to grab
     prison | Old French | a seizing, a jail
@@ -4301,13 +4329,13 @@ cappa | Late Latin | hooded cloak
 + prise | English | enterprise, reprisal, comprise
 + praeda | English | depredation
 ! jail = gaol, dungeon, cell | Other places to keep people, from other roots.
-! pregnant = pregnancy | Latin praegnans, before birth. Another root.
-! press = pressure, prism | Latin premere, to press, and Greek prisma, a thing sawn. Other roots.
-! price = praise, precious | Latin pretium, a price. Another root, though it sounds like one word here.
+!! pregnant = pregnancy | Latin praegnans, before birth. Another root.
+!! press = pressure, prism | Latin premere, to press, and Greek prisma, a thing sawn. Other roots.
+!! price = praise, precious | Latin pretium, a price. Another root, though it sounds like one word here.
 ! grab = grip, grasp, seize, take | That’s what the root does. The words come from other families.
 
 # poison
-? The root drinks. Its relatives catch a baby’s dribble, bubble in a witch’s cauldron, and began as a Greek drinking party.
+? The root drinks. Its relatives {catch a baby’s dribble = bib}, {bubble in a witch’s cauldron = potion ~ brew}, and {began as a Greek drinking party = symposium}.
 *peh₃- | PIE | to drink
   pōtāre = poto, potus | Latin | to drink
     pōtiō = potio | Latin | a drink
@@ -4327,13 +4355,13 @@ cappa | Late Latin | hooded cloak
 + bibere | English | bibber, winebibber
 + pōtāre | English | potation
 ! drink = drank, drunk, drinking | Germanic, from another root that means the same.
-! pot = pottery, potter | Late Latin pottus, from who knows where. Not this root.
-! bible = bibliography, library | Greek biblos, papyrus, from the port of Byblos. Nothing to drink.
-! venom = toxic, toxin | Latin venenum, a love charm, and Greek toxikon, arrow venom. Other roots.
-! potato | Taino batata, through Spanish. No drinking involved.
+!! pot = pottery, potter | Late Latin pottus, from who knows where. Not this root.
+!! bible = bibliography, library | Greek biblos, papyrus, from the port of Byblos. Nothing to drink.
+!! venom = toxic, toxin | Latin venenum, a love charm, and Greek toxikon, arrow venom. Other roots.
+!! potato | Taino batata, through Spanish. No drinking involved.
 
 # noon
-? The root is a number, one short of ten. Its relatives include the month before December, someone who has almost reached a hundred, and a Hindu autumn festival of dancing.
+? The root is a number, one short of ten. Its relatives include {the month before December = November}, {someone who has almost reached a hundred = nonagenarian}, {a Hindu autumn festival of dancing = Navratri ~ Diwali}, {a week and two days of prayer = novena}, and {the number of lives a cat has = nine}.
 *h₁néwn̥ | PIE | nine
   novem | Latin | nine
     nōna = nona | Latin | the ninth hour
@@ -4354,13 +4382,13 @@ cappa | Late Latin | hooded cloak
 + nōna | English | nones, nonagon, nonet
 + nigon | English | ninefold, ninepins
 ! midday = lunch, afternoon, morning | Other times of day, from other roots.
-! new = news, novel, novice | Latin novus, new, sounds just like the Latin here. Another root.
-! none = nothing, no | Old English nan, “not one”. Another root.
-! nun = nuns | Latin nonna, a nurse. Another root.
+!! new = news, novel, novice | Latin novus, new, sounds just like the Latin here. Another root.
+!! none = nothing, no | Old English nan, “not one”. Another root.
+!! nun = nuns | Latin nonna, a nurse. Another root.
 ! ten = tenth, decade | The next number up, from another root.
 
 # humble
-? The root is the ground under your feet. Its relatives dig up a coffin, wait at the altar for the bride, and change color on a branch, though the Greeks called them ground lions.
+? The root is the ground under your feet. Its relatives {dig up a coffin = exhume}, {wait at the altar for the bride = bridegroom}, and {change color on a branch, though the Greeks called them ground lions = chameleon}.
 *dʰéǵʰōm | PIE | earth
   humus | Latin | earth, ground
     humilis | Latin | low, on the ground
@@ -4382,13 +4410,13 @@ cappa | Late Latin | hooded cloak
 + humilis | English | humility
 + homō | English | hominid, homunculus
 ! modest = meek, shy, lowly | That’s what it means. The words come from other families.
-! hummus | Arabic for chickpeas, and no relation to the soil.
-! humor = humour, humid | Latin umor, moisture. The h was added by mistake. Another root.
-! groom = grooming | The servant boy, from nowhere anyone can trace. He only took over the spelling of the bride’s man.
+!! hummus | Arabic for chickpeas, and no relation to the soil.
+!! humor = humour, humid | Latin umor, moisture. The h was added by mistake. Another root.
+!! groom = grooming | The servant boy, from nowhere anyone can trace. He only took over the spelling of the bride’s man.
 ! earth = earthy, ground, soil | That’s what the root means. The words come from other families.
 
 # clinic
-? The root tilts. The same tilt gave English the weather of a whole region, the best moment of a film, and the cover of a pot.
+? The root tilts. The same tilt gave English {the weather of a whole region = climate}, {the best moment of a film = climax}, {the cover of a pot = lid}, {the person a lawyer speaks for = client}, and {the thing it’s bad luck to walk under = ladder}.
 *ḱley- | PIE | to lean
   κλίνω = klino | Ancient Greek | to lean, to slope
     κλίνη = kline | Ancient Greek | bed, couch
@@ -4413,15 +4441,15 @@ cappa | Late Latin | hooded cloak
 + κλίνω | English | cline, enclitic, triclinium, syncline, anticline
 + clīnāre | English | declension, declination, recliner, disinclined
 + κλίμα | English | acclimatize, acclimate, climatic
-! climb = climber | Old English climban, to cling and clamber. Another root, despite the look of it.
+!! climb = climber | Old English climban, to cling and clamber. Another root, despite the look of it.
 ! hospital = doctor, surgery, ward | Other places for the sick, from other roots.
-! lend = loan | Old English laenan, from another root.
+!! lend = loan | Old English laenan, from another root.
 ! slant = slope, tilt | Other angles, from other roots.
-! clean = cleanse | Old English claene, from another root.
+!! clean = cleanse | Old English claene, from another root.
 ! lean = leans, leaner | thin | Plain English lean, thin, from Old English hlæne: another word, spelled the same.
 
 # nausea
-? The root floats on water and carries sailors. Its relatives dug Britain’s canals, sailed with Jason for the fleece, and fill the long middle of a church.
+? The root floats on water and carries sailors. Its relatives {dug Britain’s canals = navvy}, {sailed with Jason for the fleece = Argonaut}, and {fill the long middle of a church = nave}.
 *neh₂u- | PIE | boat
   ναῦς = naus | Ancient Greek | ship
     ναυσία = nausia | Ancient Greek | seasickness
@@ -4446,14 +4474,14 @@ cappa | Late Latin | hooded cloak
       ~navy = navies | English | fleet | Old French navie, a fleet, from Latin navis. Navy blue is the dark blue of British naval uniforms, named in 1840.
 + ναῦς | English | astronaut, cosmonaut, aeronaut
 + nāvigāre | English | circumnavigate, navigable
-! navel = belly button | It sounds like it belongs on board, but the navel is Germanic and comes from another root.
-! naughty = naught | It sounds seaworthy too, but it comes from naught, nothing, from another root.
+!! navel = belly button | It sounds like it belongs on board, but the navel is Germanic and comes from another root.
+!! naughty = naught | It sounds seaworthy too, but it comes from naught, nothing, from another root.
 ! ship = ships, boat, boats, sail, sailor, sailors, vessel, yacht | Germanic ships and boats, from other roots. Look for the Greek one.
 ! sick = sickness, vomit, queasy, seasick | The feeling, in other words. Which one began at sea?
 ! marine = mariner, maritime | Of the sea, from another root. Look for the ship.
 
 # galaxy
-? The root is white and comes from a cow. Its relatives grow in a salad bowl, foam on top of a coffee, and came to life out of marble for the sculptor who loved her.
+? The root is white and comes from a cow. Its relatives {grow in a salad bowl = lettuce}, {foam on top of a coffee = latte}, and {came to life out of marble for a lovesick sculptor = Galatea}.
 *ǵlak- | PIE | milk
   γάλα = gala, galaktos | Ancient Greek | milk
     γαλαξίας = galaxias | Ancient Greek | milky
@@ -4474,13 +4502,14 @@ cappa | Late Latin | hooded cloak
 + lac | English | lactate, lactobacillus, lactoferrin
 + γάλα | English | galactose
 ! milk = milky, Milky Way, dairy | The meaning of the root, but English milk is from another one.
-! cream = creamy, butter, cheese, yogurt | From the same dairy, from other roots.
-! gallon = gallons | It sounds milky enough, but it comes from Medieval Latin galleta, a bucket, from another root.
+!! cream = creamy, butter, cheese, yogurt | From the same dairy, from other roots.
+!! gallon = gallons | It sounds milky enough, but it comes from Medieval Latin galleta, a bucket, from another root.
 ! star = stars, planet, comet, nebula, universe | All up there. Now look for the milk.
 ! salad = salads, kale, spinach, arugula | The right bowl. Now look for what grows in it.
+!! gala | Old French gale, merrymaking, by way of Italian. No milk is served.
 
 # cereal
-? The root makes things grow. It grows into a roll shaped like the young moon, the stuff of sidewalks, and the people who work a ship.
+? The root makes things grow. It grows into {a roll shaped like the young moon = croissant}, {the stuff of sidewalks = concrete ~ cement, pavement}, and {the people who work a ship = crew}.
 *ḱerh₃- | PIE | to grow, to feed
   Cerēs = Ceres | Latin | goddess of grain
     cereālis = cerealis | Latin | of Ceres
@@ -4507,14 +4536,14 @@ cappa | Late Latin | hooded cloak
       ~crew = crews | English | a reinforcement | Old French creue, “an increase”: extra soldiers sent to make a garrison bigger. By the 1600s it was any band of workers, and then the people who sail a ship.
 + creāre | English | procreate, recreate, recreation
 + crēscere | English | decrease, accrue, crescendo
-! serial = series, serialize | It sounds exactly the same, but serial is from Latin series, a row, from another root.
-! sincere = sincerely, sincerity | Without wax, says an old explanation, about sculptors who filled cracks. It isn’t true, and the word is from another root.
+!! serial = series, serialize | It sounds exactly the same, but serial is from Latin series, a row, from another root.
+!! sincere = sincerely, sincerity | Without wax, says an old explanation, about sculptors who filled cracks. It isn’t true, and the word is from another root.
 ! grain = grains, wheat, oats, corn, barley, rice | Exactly what she looked after. Now look for her name.
 ! grow = growth, grew, grown | The meaning of the root, from another one.
 ! moon = crescent moon | The young moon has a Latin name here. What does it mean?
 
 # candidate
-? The root glows white. Its relatives hang lit from the ceiling, sell rope and tar to ships, and drift up as smoke in church.
+? The root glows white. Its relatives {hang lit from the ceiling = chandelier}, {sell rope and tar to ships = chandler}, and {drift up as smoke in church = incense}.
 *(s)kend- | PIE | to shine, to glow
   candēre = candeo | Latin | to shine, to be white
     candidus | Latin | shining white
@@ -4534,14 +4563,15 @@ cappa | Late Latin | hooded cloak
     ~incendiary | English | setting on fire
 + candidus | English | candidacy, candidature
 + candēla | English | candelabra, candelabrum, candlestick
-! candy = candies, sugar candy | It sounds like a cousin, but candy is from Arabic qand, sugar, from another root.
+!! candy = candies, sugar candy | It sounds like a cousin, but candy is from Arabic qand, sugar, from another root.
 ! kindle = kindling | It sets things alight, and it might belong here, but it is Old Norse and nobody knows its root. No points for a maybe.
 ! white = chalk, toga, whiten | Exactly what the Romans meant. Now find the English word they left behind.
 ! elect = election, vote, voter, ballot, campaign | The right race, run on other roots.
 ! lamp = lamps, lantern, torch, wick | Other lights, other roots.
+!! Canada = Canadian | Iroquoian kanata, a village. There’s plenty of snow, but the word isn’t about its color.
 
 # porcelain
-? The root is a young pig. Look for the meat on a roasting spit, a snouted swimmer, and an African digger named by the Dutch.
+? The root is a young pig. Look for {the meat on a roasting spit = pork}, {a snouted swimmer = porpoise}, and {an African digger named by the Dutch = aardvark}.
 *pórḱos | PIE | young pig
   porcus | Latin | pig
     porcellus | Latin | piglet
@@ -4566,13 +4596,13 @@ cappa | Late Latin | hooded cloak
     ~Orkney | English | islands of the young pigs | Latin Orcades, from a Celtic tribe named the young pigs, or the boars. Norse settlers heard orkn, a seal, in the name, and the islands have been seal islands ever since.
 + porcus | English | porcine
 ! pig = pigs, piglet, hog, swine, sow, boar | Plain English pigs, from other roots. Look for the Latin one.
-! china = chinaware, ceramic, pottery | The other name for the same dishes, after the country they came from.
-! porch = portico, port | It starts the same way, but a porch is a doorway, from another root.
-! porridge = pottage | Porridge is pottage, from pot, from another root.
+!! china = chinaware, ceramic, pottery | The other name for the same dishes, after the country they came from.
+!! porch = portico, port | It starts the same way, but a porch is a doorway, from another root.
+!! porridge = pottage | Porridge is pottage, from pot, from another root.
 ! porpentine | Shakespeare’s spelling, for another animal on this tree. Which one?
 
 # budget
-? The root swells. Its relatives swell a sail, blow up a fire, and slosh at the bottom of a ship.
+? The root swells. Its relatives {swell a sail = billow}, {blow up a fire = bellows}, and {slosh at the bottom of a ship = bilge}.
 *bʰelǵʰ- | PIE | to swell
   *bolgos | Proto-Celtic | bag
     bulga | Latin | leather bag
@@ -4594,13 +4624,13 @@ cappa | Late Latin | hooded cloak
       bolster = bolsters, bolstered | English | a stuffed pillow | Old English bolster, a long stuffed pillow. To bolster something is to prop it up, the way the pillow props your head.
 + belly | English | potbelly, bellyache, bellyful
 ! bag = bags, purse, sack, wallet, pouch | The meaning of the root, from other ones.
-! bulk = bulky | It swells like the rest, but it is Old Norse for a ship’s cargo, from another root.
-! bell = bells | A bell swells, but its name comes from another root.
+!! bulk = bulky | It swells like the rest, but it is Old Norse for a ship’s cargo, from another root.
+!! bell = bells | A bell swells, but its name comes from another root.
 ! money = cash, accounts, spending, finance, tax, taxes | What a budget is about now. What used to carry it?
 ! balloon = ball, balls | Swelling things from a neighboring root, not this one.
 
 # glamour
-? The root scratches marks into clay and stone. Its relatives cover the walls of Pompeii, weigh almost nothing, and walk sideways on the beach.
+? The root scratches marks into clay and stone. Its relatives {cover the walls of Pompeii = graffiti}, {weigh almost nothing = gram}, and {walk sideways on the beach = crab}.
 *gerbʰ- | PIE | to scratch, to carve
   γράφω = grapho | Ancient Greek | to scratch, to write
     γραμματική = grammatike | Ancient Greek | the art of letters
@@ -4627,13 +4657,13 @@ cappa | Late Latin | hooded cloak
 + γράφω | English | graphic, paragraph, autograph, telegraph, photograph, biography, geography
 + γράμμα | English | epigram, telegram, diagram, anagram
 ! magic = spell, charm, enchant, enchantment, witchcraft | The meaning, from other roots. Look for the one that started out in a schoolroom.
-! glitter = glow, gleam, glimmer, glare, glisten | Bright gl- words, all from another root.
+!! glitter = glow, gleam, glimmer, glare, glisten | Bright gl- words, all from another root.
 ! scratch = scrape, scrawl, scribble | The meaning of the root, from other ones.
 ! crawl = crawled | It might belong with the scratcher on the beach, and it might not. Nobody is sure, so no points.
-! school = scholar | Where the art of letters was learned. It comes from Greek scholē, leisure, which is another root.
+!! school = scholar | Where the art of letters was learned. It comes from Greek scholē, leisure, which is another root.
 
 # flamingo
-? The root shines and burns. Its relatives burn down a whole city, dress loudly enough to be seen across the room, and clog your throat when you have a cold.
+? The root shines and burns. Its relatives {burn down a whole city = conflagration}, {dress loudly enough to be seen across the room = flamboyant}, and {clog your throat when you have a cold = phlegm ~ mucus}.
 *bʰleg- | PIE | to shine, to burn
   flamma | Latin | a flame
     flamme | Old French | a flame
@@ -4660,15 +4690,15 @@ cappa | Late Latin | hooded cloak
       black = blacken, blackness | English | burnt | Old English blæc, probably “burnt”: the color of what a fire leaves behind, soot and charcoal.
 + flamma | English | flammable, nonflammable, aflame, flambé
 + flagrāre | English | flagrancy
-! flamenco | Spanish for Flemish, for reasons nobody agrees on. Despite the swirling red skirts, it comes from another root.
+!! flamenco | Spanish for Flemish, for reasons nobody agrees on. Despite the swirling red skirts, it comes from another root.
 ! fire = fires, blaze, burn, burning | Plain English fire, from other roots.
 ! pink = rose | The bird’s color, from another root.
-! phoenix | Greek for a purple red, the dye of Phoenicia, and for the bird that rises from its ashes. Another root.
-! flash = flashes | It sounds like a cousin, but flash is an English sound word, from another root.
+!! phoenix | Greek for a purple red, the dye of Phoenicia, and for the bird that rises from its ashes. Another root.
+!! flash = flashes | It sounds like a cousin, but flash is an English sound word, from another root.
 
 
 # insult
-? The root jumps. Its relatives leap about in a hot pan with butter, go heels over head on the lawn, and spring back into shape after a hard knock.
+? The root jumps. Its relatives {leap about in a hot pan with butter = sauté}, {go heels over head on the lawn = somersault ~ cartwheel}, and {spring back into shape after a hard knock = resilient}.
 *sel- | PIE | to jump
   salīre = salio | Latin | to jump
     insultāre = insulto | Latin | to jump on
@@ -4692,14 +4722,14 @@ cappa | Late Latin | hooded cloak
       ~Halma | English | a jump | Greek halma, “a jump”. George Howard Monks, a Boston surgeon, invented the board game in 1883, and Chinese checkers is its star-shaped grandchild.
 + salīre | English | assail, assailant, salience, resilience
 ! salmon | Latin salmo, perhaps a leaper, perhaps not. Nobody knows, so no points.
-! salt = salty, saline | It sounds right, but salt is from another root.
+!! salt = salty, saline | It sounds right, but salt is from another root.
 ! jump = leap, spring, hop | The meaning of the root, in English from other roots.
 ! offend = offense, offensive | Another way to hurt, from another root.
-! salad = salads | Salted greens, from the root of salt, not this one.
+!! salad = salads | Salted greens, from the root of salt, not this one.
 
 
 # fool
-? The root puffs things up with air. Its relatives hold each hair at the root, drop into a box on election day, and charge around a china shop.
+? The root puffs things up with air. Its relatives {hold each hair at the root = follicle}, {drop into a box on election day = ballot}, and {charge around a china shop = bull}.
 *bʰel- | PIE | to blow, to swell
   follis | Latin | bellows, a windbag
     fol | Old French | a madman
@@ -4716,20 +4746,20 @@ cappa | Late Latin | hooded cloak
         ~balloon = balloons | English | a big ball | French ballon, from Italian pallone, a big ball. The first passengers of a Montgolfier balloon, in 1783, were a sheep, a duck and a rooster.
   *bullô | Proto-Germanic | a bull
     ~bull = bulls | English | the swollen one | Old Norse boli, probably “the swollen one”, a beast built like a barrel. Bull-headed and bull market both borrow its brute strength.
-      bullock = bullocks | English | a young bull | Old English bulluc, a young bull, usually one gelded to pull the plow. In Australia the bullocky drove the ox teams, and was famous for what he shouted at them.
+    bullock = bullocks | English | a young bull | Old English bulluc, a young bull, usually one gelded to pull the plow. In Australia the bullocky drove the ox teams, and was famous for what he shouted at them.
   *bullǭ | Proto-Germanic | a round vessel
     bowl = bowls | English | a round thing | Old English bolla, a round vessel. A stadium shaped like one gave American football the Rose Bowl, and then the Super Bowl.
 + follis | English | foolery, foolishness, foolproof, foolhardy, foolscap
 + *ballô | English | ballpark, ballroom
 ! jester = clown, buffoon, idiot | Other fools, from other roots.
-! foliage = folio, foil, leaf | It looks like a cousin, but folium is Latin for a leaf, from another root.
+!! foliage = folio, foil, leaf | It looks like a cousin, but folium is Latin for a leaf, from another root.
 ! wind = windbag, air | The joke behind the word. Now find the Latin bag.
-! bellows | A bag that blows, from a neighboring swelling root, not this one.
-! fall = fallen | Another root, though fools do it a lot.
+!! bellows | A bag that blows, from a neighboring swelling root, not this one.
+!! fall = fallen | Another root, though fools do it a lot.
 
 
 # season
-? The root scatters grain over plowed earth. Its relatives train young priests, spread a rumor far and wide, and plant the ideas a whole school of thought grows from.
+? The root scatters grain over plowed earth. Its relatives {train young priests = seminary}, {spread a rumor far and wide = disseminate}, {plant the ideas a whole school of thought grows from = seminal}, {put a professor and a dozen students around one table = seminar}, and {hide in the core of every apple = seed ~ pip}.
 *seh₁- | PIE | to sow
   serere = sero | Latin | to sow
     satiō = satio | Latin | a sowing
@@ -4751,15 +4781,15 @@ cappa | Late Latin | hooded cloak
     sāwan | Old English | to sow
       sow = sowed, sown, sowing | English | to sow | Old English sawan, to sow. You reap what you sow, writes Paul. The sow in the pigpen is another word entirely.
 + sēmen | English | seminarian, insemination
-! semester = semesters | Sex mensis, six months, from another root.
-! semolina | Latin simila, fine flour, from another root.
-! Saturn = Saturday | The Romans linked him with planting, but the name is probably Etruscan, from another root.
+!! semester = semesters | Sex mensis, six months, from another root.
+!! semolina | Latin simila, fine flour, from another root.
+!! Saturn = Saturday | The Romans linked him with planting, but the name is probably Etruscan, from another root.
 ! salt = pepper, spice | What seasoning means now. What did season mean first?
 ! plant = plants, plow, harvest | Other farm work, from other roots.
 
 
 # plague
-? The root strikes a blow. Its relatives pluck a guitar string, beat the breast in mourning, and strike a man down without warning.
+? The root strikes a blow. Its relatives {pluck a guitar string = plectrum ~ pick}, {beat the breast in mourning = plangent}, and {strike a man down without warning = apoplexy}.
 *pleh₂k- | PIE | to strike
   πλήσσω = plesso | Ancient Greek | to strike
     πλαγά = plaga | Ancient Greek | a blow
@@ -4778,15 +4808,15 @@ cappa | Late Latin | hooded cloak
     ~complain = complaint, complaints | English | to lament together | Vulgar Latin complangere, to beat the breast together, to lament. Complaining has come down in the world since.
     ~plaintiff = plaintiffs | English | the lamenting one | Old French plaintif, the one who laments: the person who brings a complaint to court. Plaintiff and plaintive were once the same word.
 + plangere | English | plangent, complainant
-! plaque = plaques | A flat plate, from Middle Dutch placke, from another root, though your dentist may call it a plague.
-! pest = pestilence, pestilent | Another epidemic, from another root.
+!! plaque = plaques | A flat plate, from Middle Dutch placke, from another root, though your dentist may call it a plague.
+!! pest = pestilence, pestilent | Another epidemic, from another root.
 ! epidemic = pandemic | Upon the people, from another root. What used to strike them?
-! plank = planks | It sounds like a drifting cousin, but a plank is Latin planca, a board, from another root.
+!! plank = planks | It sounds like a drifting cousin, but a plank is Latin planca, a board, from another root.
 ! flog = flogging | It strikes, but it comes from another root.
 
 
 # taxi
-? The root touches. Its relatives pass a cold from hand to hand, stay whole with nothing broken off, and wait on your to-do list.
+? The root touches. Its relatives {pass a cold from hand to hand = contagious}, {stay whole with nothing broken off = entire}, and {wait on your to-do list = task}.
 *teh₂g- | PIE | to touch
   tangere | Latin | to touch
     taxāre = taxo | Latin | to touch, to assess
@@ -4808,16 +4838,16 @@ cappa | Late Latin | hooded cloak
     ~tact = tactful, tactile | English | a sense of touch | Latin tactus, touch. Tact is a fine sense of touch for other people’s feelings, and tactile is the plain kind, in your fingertips.
 + tangere | English | tangible, intangible, contingent, contiguous
 + integer | English | integral, integrate, integrity
-! tangerine = tangerines | Named for Tangier in Morocco, not for touching.
-! cab = cabs | The other half of the name: short for cabriolet, a carriage that bounced like a goat, from another root.
+!! tangerine = tangerines | Named for Tangier in Morocco, not for touching.
+!! cab = cabs | The other half of the name: short for cabriolet, a carriage that bounced like a goat, from another root.
 ! tango | Perhaps from Spanish tañer, to strum, from this root, perhaps from an African word. Nobody knows, so no points.
-! touch = touched | Old French tochier, probably a knocking sound, from another root.
-! tactics = tactic | Greek taktika, the art of drawing up troops, from another root.
+!! touch = touched | Old French tochier, probably a knocking sound, from another root.
+!! tactics = tactic | Greek taktika, the art of drawing up troops, from another root.
 ! meter = metre | The other half of the name, Greek for measure, from another root.
 
 
 # senate
-? The root has lived a long time. Its relatives grumble behind the counter, ran a medieval lord’s household, and pocket the profit when money is printed.
+? The root has lived a long time. Its relatives {grumble behind the counter = surly}, {ran a medieval lord’s household = seneschal}, and {pocket the profit when money is printed = seigniorage}.
 *sen- | PIE | old
   senex | Latin | an old man
     senātus | Latin | council of elders
@@ -4838,14 +4868,14 @@ cappa | Late Latin | hooded cloak
       ~seneschal = seneschals | English | the oldest servant | Frankish siniskalk, “oldest servant”: the steward who ran a medieval lord’s household. His colleague the marshal was the horse servant.
 + senex | English | senatorship
 ! old = elder, elderly, aged | The meaning of the root, from other roots.
-! sirloin | Not a knighted cut of beef, whatever the legend says: French surlonge, “above the loin”.
-! sinister | It sounds like a cousin, but Latin sinister means left, from another root.
+!! sirloin | Not a knighted cut of beef, whatever the legend says: French surlonge, “above the loin”.
+!! sinister | It sounds like a cousin, but Latin sinister means left, from another root.
 ! council = parliament, congress | Other assemblies, other roots.
-! signal = sign, signature | Signore sounds close, but sign is Latin signum, from another root.
+!! signal = sign, signature | Signore sounds close, but sign is Latin signum, from another root.
 
 
 # focus
-? The root is the fire in the middle of a house. Its relatives come out of the oven full of dimples, ring the bell that sends teenagers home, and hold the crowd at intermission.
+? The root is the fire in the middle of a house. Its relatives {come out of the oven full of dimples = focaccia}, {ring the bell that sends teenagers home = curfew}, and {hold the crowd at intermission = foyer ~ lobby}.
 focus | Latin | hearth
   ~focus = focuses, foci, focused, focal | English | hearth | Latin focus, the family hearth. Kepler borrowed it in 1604 for the point where a lens gathers sunlight hot enough to light paper, and the word has been sharpening ever since.
   focārium | Medieval Latin | fireplace
@@ -4867,15 +4897,15 @@ focus | Latin | hearth
       ~fuel = fuels, fueled, fueling, refuel | English | firewood | Old French fouaille, firewood for the hearth. For most of history fuel meant wood, and the right to gather it from the lord’s forest was written into leases.
   hogar | Spanish | home | Spanish hogar, first the hearth and now the home it warms. Spanish kept the fire too: fuego, as in Tierra del Fuego, named for the campfires Magellan saw along its shore.
 ! fire = fires, flame, blaze | Plain English fire, from another root.
-! fuse = fuses | Latin fusus, melted, from another root, despite the sparks.
-! furnace = oven | Latin fornax, an oven, from another root.
+!! fuse = fuses | Latin fusus, melted, from another root, despite the sparks.
+!! furnace = oven | Latin fornax, an oven, from another root.
 ! hearth | Plain English hearth, from another root.
 ! pizza | Italian, from another root, though it shares the oven.
-! lobby | Medieval Latin lobia, a covered walk, from another root.
+!! lobby | Medieval Latin lobia, a covered walk, from another root.
 
 
 # mosquito
-? The root is a small buzzing fly. Its relatives fire a lead ball with a bang, swing swords for the king in a French novel, and swarm hikers on still Scottish evenings.
+? The root is a small buzzing fly. Its relatives {fire a lead ball with a bang = musket}, {swing swords for the king in a French novel = musketeer}, and {swarm hikers on still Scottish evenings = midge}.
 *mu- | PIE | fly, gnat
   musca | Latin | fly
     mosca | Spanish | fly
@@ -4895,15 +4925,15 @@ focus | Latin | hearth
     Mücke | German | gnat | German Mücke, a gnat. To make an elephant out of a Mücke is the German way of making a mountain out of a molehill.
   муха = mukha | Russian | fly | Russian mukha, a fly. Mukha-Tsokotukha, the Buzzing Fly, is a 1924 children’s poem by Korney Chukovsky about a fly’s birthday party and a heroic mosquito.
 ! fly = flies | Plain English fly, from another root.
-! mosque | Arabic masjid, a place of kneeling, from another root.
-! musk | Persian mushk, from another root.
-! muscle | Latin musculus, a little mouse, from another root.
+!! mosque | Arabic masjid, a place of kneeling, from another root.
+!! musk | Persian mushk, from another root.
+!! muscle | Latin musculus, a little mouse, from another root.
 ! gnat = gnats | Plain English gnat, from another root.
-! malaria | Italian mala aria, bad air, from another root. Nobody knew yet who was carrying it.
+!! malaria | Italian mala aria, bad air, from another root. Nobody knew yet who was carrying it.
 
 
 # crucial
-? The root is two beams, one laid over the other. Its relatives sail the Caribbean with a buffet on every deck, march east under emblems sewn on their tunics, and hurt so much you can barely say so.
+? The root is two beams, one laid over the other. Its relatives {sail the Caribbean with a buffet on every deck = cruise}, {march east under emblems sewn on their tunics = crusade}, and {hurt so much you can barely say so = excruciating}.
 crux | Latin | cross
   ~crucial = crucially | English | of the cross | Latin crux. Francis Bacon wrote of the instantia crucis, the signpost at a crossroads: the one test that shows which road a theory must take.
   ~crux = cruxes | English | cross | Latin crux, a cross, then the knot of a problem. Old editors marked a hopelessly garbled line in a manuscript with a dagger, the crux, and it still marks the spot.
@@ -4925,16 +4955,16 @@ crux | Latin | cross
   cruz | Portuguese | cross
     cruzeiro | Portuguese | the Southern Cross | Portuguese cruzeiro, named for the Southern Cross, which is on Brazil’s flag. Brazil’s money went by the name, on and off, until 1994, when it became the real.
 + crux | English | crucifix, crucifixion, cruciform
-! crude | Latin crudus, raw, from another root.
-! crutch = crutches | Plain English, from another root, though it makes an X under the arm.
-! croissant | French for crescent, from another root.
-! cruel | Latin crudelis, from another root.
-! crisis | Greek krisis, a decision, from another root, though just as decisive.
+!! crude | Latin crudus, raw, from another root.
+!! crutch = crutches | Plain English, from another root, though it makes an X under the arm.
+!! croissant | French for crescent, from another root.
+!! cruel | Latin crudelis, from another root.
+!! crisis | Greek krisis, a decision, from another root, though just as decisive.
 ! vital | Latin vita, life, from another root.
 
 
 # bandana
-? The root ties things together. Its relatives open their petals in Amsterdam in April, wind around a Sikh’s head every morning, and lend a spy his name from a bird book.
+? The root ties things together. Its relatives {open their petals in Amsterdam in April = tulip}, {wind around a Sikh’s head every morning = turban}, and {lend a spy his name from a bird book = bond}.
 *bʰendʰ- | PIE | to bind
   बन्ध = bandha | Sanskrit | binding
     बाँधना = bandhna | Hindi | to tie
@@ -4943,7 +4973,7 @@ crux | Latin | cross
     دلبند = dulband | Persian | turban
       turbante | Italian | turban
         ~turban = turbans | English | wound band | Persian dulband, a band wound around the head, by way of Turkish and Italian. A Sikh turban can be five meters of cloth, tied fresh every morning.
-      tulipa | Latin | tulip
+      tulipe | French | tulip
         ~tulip = tulips | English | turban | Turkish tülbent, a turban: Europeans thought the flower looked like one. The Ottomans grew it in palace gardens long before the Dutch went mad for the bulbs.
   *bindaną | Proto-Germanic | to bind
     bindan | Old English | to bind
@@ -4960,15 +4990,15 @@ crux | Latin | cross
     Bund | German | league | German Bund, a binding, a league. The Bundestag is the parliament of the federation, and the Bundesliga is the league that binds the football clubs together.
       ~Bundt = bundt, bundts | English | ring cake | German Bundkuchen, probably a cake for a gathering. The ring pan became an American hit after a Houston baker won a 1966 contest with her Tunnel of Fudge.
 ! scarf = scarves | from another root.
-! bandit = bandits | Italian bandito, banished, from another root.
-! husband | Old Norse husbondi, master of the house, from another root.
-! bangle = bangles | Hindi bangri, a glass bracelet, from another root.
+!! bandit = bandits | Italian bandito, banished, from another root.
+!! husband | Old Norse husbondi, master of the house, from another root.
+!! bangle = bangles | Hindi bangri, a glass bracelet, from another root.
 ! ribbon = ribbons | Old French riban, from another root.
 ! tie = ties | Plain English tie, from another root.
 
 
 # pirate
-? The root tries, and takes risks. Its relatives run tests in a lab coat, know everything about one very narrow subject, and set your heart pounding in the dark.
+? The root tries, and takes risks. Its relatives {run tests in a lab coat = experiment}, {know everything about one very narrow subject = expert}, and {set your heart pounding in the dark = fear}.
 *per- | PIE | to try, to risk
   πεῖρα = peira | Ancient Greek | attempt
     πειρατής = peirates | Ancient Greek | attacker
@@ -4987,16 +5017,16 @@ crux | Latin | cross
       fear = fears, fearful, fearless | English | danger | Old English fær meant a sudden attack, a danger, not the feeling. The word slid over from the ambush to the shiver it causes.
     Gefahr | German | danger | German Gefahr, danger. German power boxes carry the warning Lebensgefahr, danger to life, beside a lightning bolt.
 ! fare = fares, farewell, welfare, warfare, thoroughfare, airfare, wayfarer, seafarer | From a close cousin of the root, to cross over: a journey, not a risk. A near miss, but no points.
-! buccaneer = buccaneers | French boucanier, a man who smoked meat on a Caribbean grill, from another root.
-! corsair = corsairs | Latin cursus, a raid, from another root.
-! danger = dangerous | Latin dominium, the power of a lord, from another root.
+!! buccaneer = buccaneers | French boucanier, a man who smoked meat on a Caribbean grill, from another root.
+!! corsair = corsairs | Latin cursus, a raid, from another root.
+!! danger = dangerous | Latin dominium, the power of a lord, from another root.
 ! terror = terrify | Latin terrere, to frighten, from another root.
 ! fright = frighten | Plain English, from another root.
-! parrot = parrots | from another root, though it rides on the shoulder.
+!! parrot = parrots | From another root, though it rides on the shoulder.
 
 
 # trouble
-? The root stirs and whirls. Its relatives hang on hotel doorknobs, rattle the drinks cart at thirty thousand feet, and spin in the wind on a hilltop.
+? The root stirs and whirls. Its relatives {hang on hotel doorknobs = disturb}, {rattle the drinks cart at thirty thousand feet = turbulence}, and {spin in the wind on a hilltop = turbine}.
 *twerH- | PIE | to stir, to whirl
   turba | Latin | commotion, crowd
     turbāre = turbo | Latin | to stir up
@@ -5016,16 +5046,16 @@ crux | Latin | cross
   τύρβη = turbe | Ancient Greek | uproar | Greek turbe, the uproar of a crowd. Whether the Romans borrowed it from Greek, or both grew from one root, is still argued.
   *sturmaz | Proto-Germanic | storm
     storm = storms, stormy | English | whirl | Old English storm, perhaps from the same root of stirring and whirling. A storm in a teacup is turbulence of the very smallest kind.
-! turban = turbans | Persian dulband, from another root, though it goes around and around.
-! turmoil | Of unknown origin, despite the look.
-! tumult = tumultuous | Latin tumultus, from another root.
-! bother = bothered | Probably Irish, from another root.
+!! turban = turbans | Persian dulband, from another root, though it goes around and around.
+!! turmoil | Of unknown origin, despite the look.
+!! tumult = tumultuous | Latin tumultus, from another root.
+!! bother = bothered | Probably Irish, from another root.
 ! stir = stirred | Plain English stir, from another root.
 ! whirlwind | Old Norse hvirfilvindr, from another root.
 
 
 # ditto
-? The root points things out. Its relatives rule Rome for six months in an emergency, stand at the front of a classroom, and drop into a turnstile slot.
+? The root points things out. Its relatives {rule Rome for six months in an emergency = dictator}, {stand at the front of a classroom = teacher}, and {drop into a turnstile slot = token}.
 *deyḱ- | PIE | to show, to point out
   dīcere = dico | Latin | to say
     dictus | Latin | said
@@ -5050,16 +5080,16 @@ crux | Latin | cross
     ~digit = digits, digital | English | finger | Latin digitus, a finger, perhaps the pointing one, though not everyone agrees on the root. People counted on their fingers, so the ten digits became numbers.
 + dīcere | English | dictate, dictation, diction, dictionary, predict, prediction, contradict, edict
 + index | English | indicate, indication, indicator
-! dot = dots | Plain English, from another root.
-! duplicate = duplicates | Latin duplex, double, from another root.
+!! dot = dots | Plain English, from another root.
+!! duplicate = duplicates | Latin duplex, double, from another root.
 ! same | Plain English same, from another root.
 ! repeat = repeats | Latin repetere, to seek again, from another root.
 ! quote = quotes | Medieval Latin quotare, to number, from another root.
-! copy = copies | Latin copia, plenty, from another root.
+!! copy = copies | Latin copia, plenty, from another root.
 
 
 # anemone
-? The root breathes. Its relatives side with every other juror, nurse a long grudge, and come out of Tokyo studios with enormous eyes.
+? The root breathes. Its relatives {side with every other juror = unanimous}, {nurse a long grudge = animosity}, and {come out of Tokyo studios with enormous eyes = anime}.
 *h₂enh₁- | PIE | to breathe
   ἄνεμος = anemos | Ancient Greek | wind
     ἀνεμώνη = anemone | Ancient Greek | windflower
@@ -5077,21 +5107,21 @@ crux | Latin | cross
     ~pusillanimous = pusillanimity | English | tiny-spirited | Latin pusillus, very small, and animus: a spirit the size of a pea. A grand word for a coward.
   अनिल = anila | Sanskrit | wind | Sanskrit anila, the wind, and one of the names of Vayu, the god of the wind and of breath.
 ! wind = winds | Plain English wind, from another root.
-! anemia = anemic | Greek an-, without, and haima, blood, from another root, though it looks like a twin.
-! alma mater | Latin almus, nourishing, from another root.
+!! anemia = anemic | Greek an-, without, and haima, blood, from another root, though it looks like a twin.
+!! alma mater | Latin almus, nourishing, from another root.
 ! spirit = spiritual | Latin spirare, to breathe, from another root: yet another breath.
 ! cartoon = cartoons | Italian cartone, heavy paper, from another root.
-! enemy = enemies | Latin inimicus, not a friend, from another root.
+!! enemy = enemies | Latin inimicus, not a friend, from another root.
 
 
 # fence
-? The root strikes, to kill. Its relatives guard a car’s wheel, carried a medieval woman’s name into battle, and slowly ruin your existence.
+? The root strikes, to kill. Its relatives {guard a car’s wheel = fender}, {carried a medieval woman’s name into battle = gun}, and {slowly ruin your existence = bane}.
 *gʷʰen- | PIE | to strike, to kill
   dēfendere = defendo | Latin | to strike away
     ~defend = defends, defended, defender, defenders | English | to strike away | Latin defendere, to ward off a blow. A soccer defender still does exactly that, as often with the head as with the feet.
     ~defense = defenses, defensive | English | a warding off | Latin defensa, a warding off. When a crowd chants de-fense, it is shouting a word that has been fending off attacks since Rome.
       ~fence = fences, fenced, fencing | English | defense | Middle English fens, short for defense. A fence wards off cattle and neighbors, and fencing is the art of warding off a blade.
-      ~fender = fenders | English | defender | Short for defender: the iron guard in front of a fireplace, then the guard over a car’s wheel. A fender bender is a small collision between two of them.
+    ~fender = fenders | English | defender | Short for defender: the iron guard in front of a fireplace, then the guard over a car’s wheel. A fender bender is a small collision between two of them.
   offendere = offendo | Latin | to strike against
     ~offend = offends, offended, offense, offensive | English | to strike against | Latin offendere, to strike against, to stumble on. To offend is to bump into someone’s feelings, and the offense is the side that does the striking.
   infestus | Latin | hostile
@@ -5108,13 +5138,13 @@ crux | Latin | cross
 ! wall = walls | Latin vallum, from another root.
 ! hedge = hedges | Plain English hedge, from another root.
 ! gate = gates | Plain English gate, from another root.
-! foil = foils | Old French, from another root, though it fences too.
+!! foil = foils | Old French, from another root, though it fences too.
 ! sword = swords | Plain English sword, from another root.
-! pistol = pistols | Czech pistala, a pipe, from another root.
+!! pistol = pistols | Czech pistala, a pipe, from another root.
 
 
 # gusto
-? The root tastes, and picks what it likes best. Its relatives wrinkle your nose at spoiled milk, simmer all Sunday as a meat sauce, and ride over Norse battlefields picking out the dead.
+? The root tastes, and picks what it likes best. Its relatives {wrinkle your nose at spoiled milk = disgust}, {simmer all Sunday as a meat sauce = ragout}, and {ride over Norse battlefields picking out the dead = valkyrie}.
 *ǵews- | PIE | to taste, to choose
   gustus | Latin | taste
     gusto | Italian | taste
@@ -5139,22 +5169,22 @@ crux | Latin | cross
         ~Valkyrie = Valkyries, valkyrie, valkyries | English | chooser of the slain | Old Norse valkyrja, from valr, the slain, and kjosa, to choose. The Valkyries picked which dead warriors would feast in Valhalla, and Wagner gave them their ride.
   gus | Old Irish | choice
     ~Angus = Fergus | English | one choice | Old Irish Oengus, “one choice”, and Fergus, “man of choice”. Aberdeen Angus cattle are named for the old Scottish county, which was named for a king.
-! taste = tasty | Old French taster, to touch, from another root.
+!! taste = tasty | Old French taster, to touch, from another root.
 ! flavor = flavors | Old French flaor, a smell, from another root.
-! gust = gusts | A gust of wind is Old Norse, from another root.
-! savor = savory | Latin sapere, to taste and to be wise, from another root.
+!! gust = gusts | A gust of wind is Old Norse, from another root.
+!! savor = savory | Latin sapere, to taste and to be wise, from another root.
 ! appetite | Latin appetere, to reach for, from another root.
 ! select = selection | Latin seligere, to pick out, from another root.
 
 
 # fragile
-? The root snaps things into pieces. Its relatives come back between the verses of a song, grow in cracks in the rock, and make a straw look bent in a glass of water.
+? The root snaps things into pieces. Its relatives {come back between the verses of a song = refrain ~ chorus}, {grow in cracks in the rock = saxifrage}, {make a straw look bent in a glass of water = refract}, {show up on an X-ray after a fall = fracture}, and {turn a pizza into eighths = fraction}.
 *bʰreg- | PIE | to break
   frangere = frango | Latin | to break
     fragilis | Latin | breakable
       ~fragile = fragility | English | breakable | Latin fragilis, breakable. Stamped on boxes in red, it asks the delivery driver to do what the Latin says: don’t break it.
       ~frail = frailty | English | breakable | Old French fraile, the same Latin word worn down in French mouths. Frail and fragile are twins, one raised by the people and one by the scholars.
-    ~fraction = fractions | English | a breaking | Latin fractio, a breaking. A fraction is a number broken into parts, and a fractious child breaks every rule in the house.
+    ~fraction = fractions | English | a breaking | Latin fractio, a breaking. A fraction is a number in pieces, and a fractious child breaks every rule in the house.
     ~fracture = fractures | English | a break | Latin fractura, a break. Doctors prefer it to broken, perhaps because it sounds less like you fell off a bike.
     ~fragment = fragments | English | a broken piece | Latin fragmentum. Most of Sappho’s poems survive only as fragments, sometimes a single word on a scrap of papyrus.
     ~infringe = infringement | English | to break into | Latin infringere, to break in. To infringe a copyright is to break into somebody else’s work.
@@ -5172,13 +5202,13 @@ crux | Latin | cross
 ! brittle | Plain English, from another root.
 ! glass = glasses | Plain English glass, from another root.
 ! delicate | Latin delicatus, from another root.
-! fragrant = fragrance | Latin fragrare, to smell, from another root.
-! fraught | Middle Dutch vracht, a load, from another root.
-! crack = cracks | Plain English, an echo of the sound, from another root.
+!! fragrant = fragrance | Latin fragrare, to smell, from another root.
+!! fraught | Middle Dutch vracht, a load, from another root.
+!! crack = cracks | Plain English, an echo of the sound, from another root.
 
 
 # obese
-? The root chews and swallows. Its relatives turn up as flowers on a wedding cake, gnaw at you with worry in the night, and let acid bite lines into a copper plate.
+? The root chews and swallows. Its relatives {turn up as flowers on a wedding cake = edible}, {gnaw at you with worry in the night = fret}, and {let acid bite lines into a copper plate = etch}.
 *h₁ed- | PIE | to eat
   edere = edo | Latin | to eat
     obēsus | Latin | eaten up, fat
@@ -5201,15 +5231,15 @@ crux | Latin | cross
       ätzen | German | to etch
         ~etch = etched, etching, etchings | English | to make eat | Dutch etsen, from German ätzen, “to make eat”: acid eats lines into a metal plate. Rembrandt etched hundreds of them.
 ! fat = fatty | Plain English fat, from another root.
-! glutton = gluttony | Latin gluttire, to swallow, from another root.
+!! glutton = gluttony | Latin gluttire, to swallow, from another root.
 ! food | Plain English food, from another root.
-! devour = devours | Latin vorare, to swallow, from another root.
+!! devour = devours | Latin vorare, to swallow, from another root.
 ! weight | Plain English weight, from another root.
-! obscene | Latin obscenus, ill-omened, from another root, despite the look.
+!! obscene | Latin obscenus, ill-omened, from another root, despite the look.
 
 
 # loose
-? The root undoes knots and lets things go. Its relatives break a problem into its parts, speed up a reaction without being used up, and vanish like sugar stirred into tea.
+? The root undoes knots and lets things go. Its relatives {break a problem into its parts = analyze}, {speed up a reaction without being used up = catalyst}, and {vanish like sugar stirred into tea = dissolve}.
 *lewH- | PIE | to loosen
   *lausaz | Proto-Germanic | loose
     lauss | Old Norse | free
@@ -5222,8 +5252,8 @@ crux | Latin | cross
   λύω = luo | Ancient Greek | to loosen
     ~analysis = analyze, analyzed, analyses, analytic, analytical | English | a loosening up | Greek analusis, a loosening, breaking something into its parts. Psychoanalysis loosens a knotted mind, an hour at a time.
     ~paralysis = paralyze, paralyzed | English | a loosening beside | Greek paralusis, a loosening at the side: the limbs go slack. The Greeks used it for a stroke that left one side limp.
-      palesie | Old French | palsy
-        ~palsy = palsies | English | paralysis | Old French palesie: paralysis worn smooth by centuries of speech. Cerebral palsy keeps the older form alive.
+    palesie | Old French | palsy
+      ~palsy = palsies | English | paralysis | Old French palesie: paralysis worn smooth by centuries of speech. Cerebral palsy keeps the older form alive.
     ~catalyst = catalysts, catalysis | English | a loosener | Greek katalusis, a dissolving. A catalyst loosens a chemical reaction and comes out unchanged, like a matchmaker at a wedding.
   solvere = solvo | Latin | to untie
     ~solve = solves, solved, solution, solutions | English | to untie | Latin solvere, to loosen, to untie: a solved problem is a knot undone. Alexander solved the Gordian knot with his sword, which is cheating.
@@ -5232,14 +5262,14 @@ crux | Latin | cross
     ~solvent = solvents, insolvent | English | loosening | Latin solvens, loosening. A solvent dissolves things, and a solvent company can loosen its purse and pay its bills.
 ! slack | Plain English, from another root.
 ! free = freedom | Plain English free, from another root.
-! release | Latin relaxare, from another root.
-! lax = relax | Latin laxus, from another root, though just as loose.
-! louse = lice | Plain English louse, from another root, though only one letter away.
-! lust | Plain English lust, from another root.
+!! release | Latin relaxare, from another root.
+!! lax = relax | Latin laxus, from another root, though just as loose.
+!! louse = lice | Plain English louse, from another root, though only one letter away.
+!! lust | Plain English lust, from another root.
 
 
 # molasses
-? The root is what bees make. Its relatives spread on British toast at breakfast, grow as gray fuzz on a shower curtain, and pour from a voice like honey.
+? The root is what bees make. Its relatives {spread on British toast at breakfast = marmalade ~ jam, Marmite}, {grow as gray fuzz on a shower curtain = mildew ~ mold}, and {pour from a voice like honey = mellifluous}.
 *mélit | PIE | honey
   mel | Latin | honey
     mellāceum | Late Latin | honey-like
@@ -5259,15 +5289,15 @@ crux | Latin | cross
       mildew = mildews, mildewed | English | honeydew | Old English meledeaw, “honeydew”, the sticky film aphids leave on leaves, where mold grows. The sweet name ended up on the gray fuzz in your shower.
   milit | Hittite | honey | Hittite milit, honey, pressed into clay tablets in Anatolia more than 3,000 years ago, and almost the same word as the Greek.
 ! honey | Plain English honey, from another root.
-! syrup = syrups | Arabic sharab, a drink, from another root.
-! treacle | Greek theriake, an antidote for snakebite, from another root.
-! mellow | Old English melu, meal, from another root, though just as smooth.
-! melody = melodies | Greek melos, a song, from another root.
+!! syrup = syrups | Arabic sharab, a drink, from another root.
+!! treacle | Greek theriake, an antidote for snakebite, from another root.
+!! mellow | Old English melu, meal, from another root, though just as smooth.
+!! melody = melodies | Greek melos, a song, from another root.
 ! mead | Plain English mead, from another root, though it is made of honey.
 
 
 # glacier
-? The root freezes. Its relatives wobble on a plate at children’s parties, are scooped in Rome in a dozen flavors, and send a shiver down your back on a winter night.
+? The root freezes. Its relatives {wobble on a plate at children’s parties = jelly ~ Jell-O}, {are scooped in Rome in a dozen flavors = gelato}, {send a shiver down your back on a winter night = chill}, {make gummy bears chewy = gelatin}, and {thicken old gravy = congeal}.
 *gel- | PIE | cold, to freeze
   glaciēs | Latin | ice
     glace | French | ice
@@ -5291,14 +5321,14 @@ crux | Latin | cross
     chill = chills, chilly, chilled | English | coldness | Old English ciele, coldness. A chill down the spine is cold you feel without a thermometer, and chill out came from American slang of the 1970s.
 ! ice = icy | Plain English ice, from another root.
 ! frost = freeze, frozen | Plain English frost, from another root.
-! glaze = glazed | Plain English glaze, from glass: another root.
-! iceberg = icebergs | Dutch ijsberg, ice mountain, from another root.
+!! glaze = glazed | Plain English glaze, from glass: another root.
+!! iceberg = icebergs | Dutch ijsberg, ice mountain, from another root.
 ! jam = jams | Plain English jam, from another root.
 ! shiver = shivers | Plain English shiver, from another root.
 
 
 # scribble
-? The root scratches marks with a sharp point. Its relatives sit cross-legged in an Egyptian office with a reed pen, are written by a doctor whose handwriting no pharmacist can read, and give a prisoner a quick last confession.
+? The root scratches marks with a sharp point. Its relatives {sit cross-legged in an Egyptian office with a reed pen = scribe}, {are written by a doctor whose handwriting no pharmacist can read = prescription}, and {give a prisoner a quick last confession = shrift}.
 *skreybʰ- | PIE | to scratch, to cut
   scrībere = scribo | Latin | to write
     ~scribe = scribes | English | writer | Latin scriba, a writer. Egyptian schoolboys copied out a text that told them why: a scribe never has to carry the hoe.
@@ -5316,15 +5346,15 @@ crux | Latin | cross
       schreiben | German | to write | German schreiben, to write, an early borrowing of Latin scribere. A German desk is a Schreibtisch, a writing table.
 + scrībere | English | inscribe, inscription, subscribe, subscription, transcribe, transcript, ascribe, conscript, nondescript, circumscribe, proscribe, scripted
 ! write = writes, writing, writer | Plain English write, from another root, though it too meant to scratch.
-! doodle = doodles | Probably Low German dudeltopf, a simpleton: another root.
-! pen = pens | Latin penna, a feather, from another root.
-! pencil = pencils | Latin penicillus, a little brush, from another root.
+!! doodle = doodles | Probably Low German dudeltopf, a simpleton: another root.
+!! pen = pens | Latin penna, a feather, from another root.
+!! pencil = pencils | Latin penicillus, a little brush, from another root.
 ! letter = letters | Latin littera, from another root.
-! scroll = scrolls | Old French escroe, a strip, from another root.
+!! scroll = scrolls | Old French escroe, a strip, from another root.
 
 
 # cascade
-? The root falls. Its relatives drop their leaves every autumn, lie under a sheet in an anatomy lab, and stand where the sun goes down.
+? The root falls. Its relatives {drop their leaves every autumn = deciduous}, {lie under a sheet in an anatomy lab = cadaver ~ corpse}, and {stand where the sun goes down = occident}.
 *ḱh₂d- | PIE | to fall
   cadere = cado | Latin | to fall
     casicāre | Vulgar Latin | to fall
@@ -5354,15 +5384,15 @@ crux | Latin | cross
 + cadere | English | decadent, decadence, incident, incidence, coincide, coincidence
 ! fall = falls, fell, fallen | Plain English fall, from another root.
 ! waterfall = waterfalls | Plain English, from other roots.
-! cataract | Greek katarraktes, a downrush, from another root.
-! suitcase = briefcase | Latin capsa, a box, from another root.
-! cadet = cadets | Gascon capdet, a little head, from another root.
+!! cataract | Greek katarraktes, a downrush, from another root.
+!! suitcase = briefcase | Latin capsa, a box, from another root.
+!! cadet = cadets | Gascon capdet, a little head, from another root.
 ! tumble = tumbles | Plain English tumble, from another root.
 ! case = cases | a box | Plain English case, a box or holder, from Latin capsa: another word, spelled the same.
 
 
 # rhythm
-? The root flows. Its relatives ache in the knees of the old, run downhill through a meadow, and swallow ships off the coast of Norway.
+? The root flows. Its relatives {ache in the knees of the old = rheumatism ~ arthritis}, {run downhill through a meadow = stream ~ brook, creek}, and {swallow ships off the coast of Norway = maelstrom ~ whirlpool}.
 *srew- | PIE | to flow
   ῥέω = rheo | Ancient Greek | to flow
     ῥυθμός = rhuthmos | Ancient Greek | measured flow
@@ -5384,16 +5414,16 @@ crux | Latin | cross
         ~maelstrom = maelstroms | English | grinding stream | Dutch maelstroom, from malen, to grind, and stroom, stream: a whirlpool off Norway. Poe and Jules Verne both sent ships into it.
   स्रवति = sravati | Sanskrit | it flows | Sanskrit sravati, it flows, from the same root. Sanskrit kept the S that Greek lost, which is why rhythm begins with an R.
 + ῥέω | English | rheostat, rheology
-! rhyme = rhymes | Probably Old French rime, a row, from another root; the h was added in the 1600s to look Greek.
+!! rhyme = rhymes | Probably Old French rime, a row, from another root; the h was added in the 1600s to look Greek.
 ! beat = beats | Plain English beat, from another root.
-! river = rivers | Latin ripa, a riverbank, from another root.
+!! river = rivers | Latin ripa, a riverbank, from another root.
 ! flow = flows | Plain English flow, from another root.
-! tempo | Italian, from Latin tempus, time: another root.
+!! tempo | Italian, from Latin tempus, time: another root.
 ! drum = drums | Dutch trom, an echo of the sound, from another root.
 
 
 # martyr
-? The root keeps things in mind. Its relatives wear black at a funeral, fill a book with an old general’s life, and go around the office to be deleted unread.
+? The root keeps things in mind. Its relatives {wear black at a funeral = mourn}, {fill a book with an old general’s life = memoir ~ autobiography}, and {go around the office to be deleted unread = memo ~ spam, email}.
 *(s)mer- | PIE | to remember
   μάρτυς = martus | Ancient Greek | witness
     ~martyr = martyrs, martyrdom | English | witness | Greek martus, a witness: one who remembers and testifies. Christians who died rather than deny their faith bore witness with their lives, and the word took their meaning.
@@ -5412,16 +5442,16 @@ crux | Latin | cross
     murnan | Old English | to mourn
       mourn = mourns, mourning, mourner, mournful | English | to remember with sorrow | Old English murnan, to grieve, probably from the root of remembering: mourning is memory that hurts. Victorian widows wore black for two years.
   स्मृति = smriti | Sanskrit | what is remembered | Sanskrit smriti, what is remembered: the Hindu texts handed down by people, as against sruti, what was heard: the revealed scriptures.
-! saint = saints | Latin sanctus, holy, from another root.
+!! saint = saints | Latin sanctus, holy, from another root.
 ! witness | Plain English witness, from another root.
-! martial | Latin Martius, of Mars, from another root.
-! mortal = mortality | Latin mors, death, from another root, though just as grim.
+!! martial | Latin Martius, of Mars, from another root.
+!! mortal = mortality | Latin mors, death, from another root, though just as grim.
 ! remind = reminder | Plain English, from another root, though it means much the same.
 ! hero = heroes | Greek heros, from another root.
 
 
 # insomnia
-? The root sleeps. Its relatives walk castle halls washing imaginary blood off their hands, put a volunteer into a trance on stage, and make Beatrix Potter’s bunnies drowsy after too much lettuce.
+? The root sleeps. Its relatives {walk castle halls washing imaginary blood off their hands = somnambulist ~ sleepwalker}, {put a volunteer into a trance on stage = hypnosis}, and {make Beatrix Potter’s bunnies drowsy after too much lettuce = soporific}.
 *swep- | PIE | to sleep
   somnus | Latin | sleep
     ~insomnia = insomniac, insomniacs | English | sleeplessness | Latin insomnia, from in-, not, and somnus, sleep. Counting sheep barely helps, one study found; picturing a calm waterfall works better.
@@ -5439,13 +5469,13 @@ crux | Latin | cross
 ! sleep = slept, asleep | Plain English sleep, from another root.
 ! nap = naps | Plain English nap, from another root.
 ! dream = dreams | Plain English dream, from another root.
-! morphine | Greek Morpheus, the god who shaped dreams, from another root.
-! coma | Greek koma, deep sleep, from another root.
-! siesta | Spanish, from Latin sexta, the sixth hour: another root.
+!! morphine | Greek Morpheus, the god who shaped dreams, from another root.
+!! coma | Greek koma, deep sleep, from another root.
+!! siesta | Spanish, from Latin sexta, the sixth hour: another root.
 
 
 # lava
-? The root washes. Its relatives were long stone benches where Romans sat side by side, carried Noah’s ark, and hang on the line to dry on Monday.
+? The root washes. Its relatives {were long stone benches where Romans sat side by side = latrine}, {carried Noah’s ark = deluge}, and {hang on the line to dry on Monday = laundry}.
 *lewh₃- | PIE | to wash
   lavāre = lavo | Latin | to wash
     lava | Italian | torrent
@@ -5473,15 +5503,15 @@ crux | Latin | cross
     lēaþor | Old English | washing soda
       lather = lathers, lathered | English | washing soap | Old English leathor, washing soda. To work yourself into a lather is to foam like a sweating horse.
 + lavāre | English | lavish, lavabo
-! magma | Greek magma, a kneaded paste, from another root.
+!! magma | Greek magma, a kneaded paste, from another root.
 ! wash = washing, washed | Plain English wash, from another root.
 ! water | Plain English water, from another root.
-! volcano = volcanoes | Latin Vulcanus, the god of fire, from another root.
-! toilet = toilets | French toilette, a little cloth, from another root.
+!! volcano = volcanoes | Latin Vulcanus, the god of fire, from another root.
+!! toilet = toilets | French toilette, a little cloth, from another root.
 ! soap = soaps | Plain English soap, from another root.
 
 # ponder
-? The root hangs things on a scale to weigh them. Its relatives are said to be for thoughts in Hamlet, keep you on the edge of your seat in a Hitchcock film, and hang off your gut doing, doctors once thought, nothing at all.
+? The root hangs things on a scale to weigh them. Its relatives {are said to be for thoughts in Hamlet = pansy}, {keep you on the edge of your seat in a Hitchcock film = suspense}, and {hang off your gut doing, doctors once thought, nothing at all = appendix}.
 *(s)pend- | PIE | to hang, to stretch
   pendere = pendo | Latin | to hang, to weigh
     pondus | Latin | weight
@@ -5512,18 +5542,18 @@ crux | Latin | cross
 ! think = thought, thinking | Plain English think, from another root.
 ! weigh = weight, weighing | Plain English weigh, from another root.
 ! wonder = wondering | Plain English wonder, from another root.
-! muse = mused, musing | French muser, to stand with your nose in the air, from another root.
-! pond = ponds | Plain English pond, from another root, despite the sound.
-! pander = panders | From Pandarus, a go-between in Troy: another root.
+!! muse = mused, musing | French muser, to stand with your nose in the air, from another root.
+!! pond = ponds | Plain English pond, from another root, despite the sound.
+!! pander = panders | From Pandarus, a go-between in Troy: another root.
 ! pound = pounds | to strike | Plain English pound, to beat hard, from Old English punian: another word, spelled the same.
 
 
 # calculate
-? The root is limestone, or a little pebble of it. Its relatives build the white cliffs of Dover, harden into a skeleton, and lay a giant’s road of stone columns off the coast of Ireland.
+? The root is limestone, or a little pebble of it. Its relatives {build the white cliffs of Dover = chalk}, {harden into a skeleton = calcium}, and {lay a giant’s road of stone columns off the coast of Ireland = causeway}.
 calx | Latin | limestone, a pebble
   calculus | Latin | a little pebble
     ~calculate = calculates, calculated, calculating, calculation | English | to count with pebbles | Latin calculare, to reckon with pebbles on a counting board. A calculated risk is one whose pebbles have all been counted first.
-      ~calculator = calculators | English | a reckoner | First a person who calculated, then a machine. The first pocket calculators of the early 1970s cost several hundred dollars, and did little more than add and multiply.
+    ~calculator = calculators | English | a reckoner | First a person who calculated, then a machine. The first pocket calculators of the early 1970s cost several hundred dollars, and did little more than add and multiply.
     ~calculus = calculi | English | a pebble | Latin calculus, a little stone. Newton and Leibniz fought for years over who invented the calculus, and dentists still scrape off the other kind, the stony tartar on your teeth.
   ~chalk = chalky, chalkboard | English | lime | Old English cealc, from Latin calx. The white cliffs of Dover are chalk: the shells of countless tiny sea creatures, pressed into rock.
   ~calcium | English | lime | Humphry Davy isolated it in 1808 and named it after calx, lime. An adult skeleton holds about a kilogram of it.
@@ -5535,15 +5565,15 @@ calx | Latin | limestone, a pebble
 + calx | English | calcite, calcareous, calcine
 ! count = counting | Latin computare, from another root.
 ! compute = computer | Latin computare, from another root.
-! abacus | Greek abax, a counting board, from another root.
-! recalcitrant | Latin calx, heel: kicking back. Same spelling, but another word.
-! inculcate | Latin calx, heel: stamping something in. Same spelling, but another word.
+!! abacus | Greek abax, a counting board, from another root.
+!! recalcitrant | Latin calx, heel: kicking back. Same spelling, but another word.
+!! inculcate | Latin calx, heel: stamping something in. Same spelling, but another word.
 ! pebble = pebbles | Plain English pebble, from another root.
 ! lime = limestone | Plain English lime, from another root.
 
 
 # amateur
-? The root loves. Its relatives are not your friends at all, climb in by the balcony after dark, and gave their name to the quiet island in Jaws.
+? The root loves. Its relatives {are not your friends at all = enemy}, {climb in by the balcony after dark = paramour}, and {gave their name to the quiet island in Jaws = amity}.
 amāre = amo | Latin | to love
   amātor | Latin | lover
     amateur | French | lover
@@ -5562,14 +5592,14 @@ amāre = amo | Latin | to love
     ~amigo = amigos | English | friend | Spanish amigo, friend, from Latin amicus. Westerns taught the whole world the word, usually right before somebody drew a gun.
 ! love = loving, lover | Plain English love, from another root.
 ! friend = friends | Plain English friend, from another root.
-! romance = romantic | Latin Romanicus, Roman, from another root.
-! amen | Hebrew, “truly”, from another root.
-! amethyst | Greek amethystos, not drunk, from another root.
-! fan = fans | Probably short for fanatic, from Latin fanum, a temple: another root.
+!! romance = romantic | Latin Romanicus, Roman, from another root.
+!! amen | Hebrew, “truly”, from another root.
+!! amethyst | Greek amethystos, not drunk, from another root.
+!! fan = fans | Probably short for fanatic, from Latin fanum, a temple: another root.
 
 
 # cosmetic
-? The root sets things in order and announces it. Its relatives circle the Earth for the Soviet Union, call no single city home, and send Joseph and Mary to Bethlehem to be counted.
+? The root sets things in order and announces it. Its relatives {circle the Earth for the Soviet Union = cosmonaut ~ Sputnik}, {call no single city home = cosmopolitan}, and {send Joseph and Mary to Bethlehem to be counted = census}.
 *ḱens- | PIE | to proclaim, to set in order
   κόσμος = kosmos | Ancient Greek | order, ornament
     κοσμητικός = kosmetikos | Ancient Greek | skilled at arranging
@@ -5581,18 +5611,18 @@ amāre = amo | Latin | to love
   cēnsēre = censeo | Latin | to assess, to judge
     ~census = censuses | English | an assessment | Latin census, a count of citizens and their property. In Luke, a Roman census is why Joseph and Mary travel to Bethlehem.
     ~censor = censors, censorship | English | assessor | In Rome the censor counted the citizens and judged their morals, and could strike a senator off the roll for bad behavior.
-      ~censure = censured, censures | English | the censor’s judgment | Latin censura, the censor’s office and his verdict. When a parliament censures a minister, it is a scolding with an official seal on it.
+    ~censure = censured, censures | English | the censor’s judgment | Latin censura, the censor’s office and his verdict. When a parliament censures a minister, it is a scolding with an official seal on it.
   शंसति = shamsati | Sanskrit | he praises | Sanskrit shamsati, he recites, he praises. The hymns recited in Vedic ritual are called shastra, from the same root.
 ! makeup | Plain English, from other roots.
-! comet = comets | Greek kometes, long-haired, from another root.
-! universe = universal | Latin universus, turned into one, from another root.
-! galaxy = galaxies | Greek galaxias, the milky one, from another root.
+!! comet = comets | Greek kometes, long-haired, from another root.
+!! universe = universal | Latin universus, turned into one, from another root.
+!! galaxy = galaxies | Greek galaxias, the milky one, from another root.
 ! beauty = beautiful | Latin bellus, from another root.
 ! lipstick = lipsticks | Plain English, from other roots.
 
 
 # delirious
-? The root follows a track, like a plow in its furrow. Its relatives are what school is for, fill the notebooks of anyone collecting old songs and sayings, and are the wooden foot a cobbler builds a shoe on.
+? The root follows a track, like a plow in its furrow. Its relatives {are what school is for = learn}, {fill the notebooks of anyone collecting old songs and sayings = lore}, {are the wooden foot a cobbler builds a shoe on = last}, and {keep Paul Bunyan and Bigfoot alive = folklore}.
 *leys- | PIE | a track, a furrow
   līra | Latin | furrow | Latin lira, a furrow. Roman farmers plowed in straight lines, and anyone who wandered out of his furrow had gone de lira, off the track.
     dēlīrāre = deliro | Latin | to go off the furrow
@@ -5607,15 +5637,15 @@ amāre = amo | Latin | to love
   lehren | German | to teach | German lehren, to teach: a Lehrer is a teacher, and a Lehrling an apprentice, still following the track.
   Gleis | German | track | German Gleis, a railway track, from the same root. At a German station your train leaves from Gleis 7, track seven, probably on time.
 ! mad = madness | Plain English mad, from another root.
-! crazy = craze | Plain English craze, to crack, from another root.
+!! crazy = craze | Plain English craze, to crack, from another root.
 ! rave = raving | Old French raver, from another root.
 ! fever = feverish | Latin febris, from another root.
 ! teach = teacher | Plain English teach, from another root.
-! lyre = lyres | Greek lyra, from another root, though it sounds the same in Latin.
+!! lyre = lyres | Greek lyra, from another root, though it sounds the same in Latin.
 
 
 # ostracize
-? The root is bone. Its relatives were eaten raw by a very bold first diner, thin the bones of astronauts in space, and dive feet-first into lakes after fish.
+? The root is bone. Its relatives {were eaten raw by a very bold first diner = oyster}, {thin the bones of astronauts in space = osteoporosis}, and {dive feet-first into lakes after fish = osprey}.
 *h₃est- | PIE | bone
   ὄστρακον = ostrakon | Ancient Greek | potsherd, shell
     ὀστρακίζω = ostrakizo | Ancient Greek | to banish by potsherd
@@ -5635,13 +5665,13 @@ amāre = amo | Latin | to love
 ! exile = exiled | Latin exilium, from another root.
 ! banish = banished | Plain English, from another root.
 ! bone = bones | Plain English bone, from another root.
-! ostrich | Latin avis struthio, from another root, though it sounds close.
-! pearl = pearls | Latin perna, from another root.
-! skeleton | Greek skeletos, dried up, from another root.
+!! ostrich | Latin avis struthio, from another root, though it sounds close.
+!! pearl = pearls | Latin perna, from another root.
+!! skeleton | Greek skeletos, dried up, from another root.
 
 
 # fierce
-? The root is a wild beast. Its relatives were once an antidote to snakebite and are now a sticky syrup, stomped across the Cretaceous on beast-feet, and are cats that went back to the wild.
+? The root is a wild beast. Its relatives {were once an antidote to snakebite and are now a sticky syrup = treacle}, {stomped across the Cretaceous on beast-feet = theropod}, and {are cats that went back to the wild = feral}.
 *ǵʰwer- | PIE | wild animal
   ferus | Latin | wild
     fiers | Old French | wild, proud
@@ -5659,15 +5689,2972 @@ amāre = amo | Latin | to love
   žvėris = zveris | Lithuanian | wild beast | Lithuanian zveris, a beast. Lithuanian kept the old sounds of the root almost unchanged, as it often does.
 ! wild = wilder | Plain English wild, from another root.
 ! beast = beasts | Latin bestia, from another root.
-! savage = savages | Latin silvaticus, of the woods, from another root.
+!! savage = savages | Latin silvaticus, of the woods, from another root.
 ! fear = feared | Plain English fear, from another root.
-! ferry = ferries | Plain English ferry, from another root, despite the sound.
-! ferret = ferrets | Latin furo, a thief, from another root.
+!! ferry = ferries | Plain English ferry, from another root, despite the sound.
+!! ferret = ferrets | Latin furo, a thief, from another root.
+
+# tennis
+? The root stretches. It’s {in a shelter held up by ropes = tent}, {in a cramp that locks the jaw = tetanus}, and {in the long side of a triangle = hypotenuse}.
+*ten- | PIE | to stretch
+  tenēre = teneo | Latin | to hold
+    tenir | Old French | to hold
+      tenez | Old French | take it!
+        ~tennis | English | take it! | Probably French tenez, “take it!”, which the server called out before hitting the ball. The French later borrowed it back from English, as if they had never seen it before.
+      ~tenant = tenants, tenancy | English | holding | French for “holding”. The landlord owns the place, and the tenant only holds it.
+      ~lieutenant = lieutenants | English | holding the place | French lieu tenant, “holding the place”: the officer who stands in when the captain is away. Why the British say “leftenant” is still an open question.
+      entretenir | Old French | to keep together
+        ~entertain = entertainer, entertaining, entertainment | English | to keep together | Old French entretenir, to keep up. A good host kept the guests going with food and a bed. The jokes and the music came later.
+    continēns = continere | Latin | holding together
+      ~continent = continents, continental | English | holding together | Latin terra continens, land that holds together with no sea in between. The continent that’s about bladders is the same word: holding it in.
+  tendere = tendo | Latin | to stretch
+    tente | Old French | stretched cloth
+      ~tent = tents | English | stretched cloth | Cloth and tension, nothing more, as you find out when one rope comes loose at three in the morning.
+    praetendere | Latin | to stretch in front
+      ~pretend = pretender, pretending | English | to hold out in front | Latin praetendere, to hold out in front of you, like a curtain. A pretender to the throne held out a claim, true or not.
+  *þunnuz | Proto-Germanic | stretched out
+    þynne | Old English | stretched out
+      thin = thinner, thinning | English | stretched out | What dough becomes when you pull it. English kept the root with a th, and Latin with a t, in tenuis, which gave us tenuous.
+  τόνος = tonos | Ancient Greek | a stretching, a pitch
+    ~tone = tones | English | a stretched string | Greek tonos, a stretching: tighten the string and the note goes up. The gym has the older meaning. Muscle tone is about tension, not music.
+  τέτανος = tetanos | Ancient Greek | stretched stiff
+    ~tetanus | English | stretched stiff | Greek tetanos, stretched rigid. The doctors around Hippocrates already described the locked jaw. The culprit is a bacterium in the soil, not the rust on the nail.
+  ὑποτείνουσα = hypoteinousa | Ancient Greek | stretching under
+    ~hypotenuse | English | stretching under | Greek for “stretching under” the right angle, like a string pulled tight between the two other sides.
+  तन्त्र = tantra | Sanskrit | a loom
+    ~tantra = tantric | English | a loom | Sanskrit tantra was a loom with its stretched threads, then a framework, then a teaching, then the books that hold it.
+  تار = tar | Persian | string
+    سه تار = setar | Persian | three strings
+      ~sitar = sitars | English | three strings | Persian setar, “three strings”. India took the name and went on adding strings: a sitar today has about twenty.
+!! ten | The number is from another root, and it isn’t the score either.
+! racket = racquet, net, serve, ball, court, match, umpire, volley | It’s all on the court, but not in the family.
+! dance = dancer, dancing | Perhaps from a word for stretching out in a line. Too unsure for points.
+!! tongue | It does stretch, but it’s from another root.
+! elastic = stretch, rubber | That’s the meaning of the root, from other words.
+
+# team
+? The root pulls. It {leads an army and a city full of gondolas = doge}, {brings water over a valley on arches = aqueduct}, and {knots something around your neck = tie}.
+*dewk- | PIE | to pull, to lead
+  *teuhaną | Proto-Germanic | to pull
+    *taumaz | Proto-Germanic | a pulling, a brood
+      tēam | Old English | a brood, a yoke of oxen
+        team = teams, teammate | English | animals pulling together | Old English team was a brood of young, and then the animals harnessed to one plow. There was an ox in it long before anyone noticed there’s no I.
+        teem = teeming | English | to bring forth young | To bring forth a brood. A pond teeming with tadpoles is the oldest meaning, still in use.
+    *tugōną | Proto-Germanic | to pull
+      tow = towing, towed | English | to pull
+      tug = tugs, tugboat | English | to pull hard | A small boat with one job. In a tug of war between two teams, the root pulls on both ends of the rope.
+    tēag | Old English | rope
+      tie = ties, tied, necktie | English | rope | Old English teag, a rope, something to pull tight. The one for the office began as a soldier’s scarf.
+    togen | Old English | brought up
+      wanton | English | badly brought up | Middle English wan-towen: wan, “lacking”, and towen, “brought up”. A wanton child had no manners. The rest of its reputation came later.
+  dux = ducem | Latin | leader
+    duc | Old French | leader
+      ~duke = dukes, dukedom, duchess, duchy | English | leader | Latin dux was a general, the one who walks in front. Mussolini dug up the same word for himself: il Duce.
+    doge | Italian | leader
+      ~doge | English | leader | The Venetian form of duke. Venice chose its doge in ten rounds of lots and votes, so that nobody could fix the result.
+  dūcere = duco | Latin | to lead
+    ēducāre = educo | Latin | to bring up
+      ~educate = education, educator | English | to bring up | Latin educare, to bring up a child or a plant, close kin of educere, to lead out. Teachers like the second meaning better.
+    aquaeductus | Latin | a leading of water
+      ~aqueduct = aqueducts | English | leading water | Latin for “leading water”. The arches get all the photographs, but most of a Roman aqueduct ran underground.
+    condūcere | Latin | to lead together
+      ~conductor = conduct, conductors | English | leading together | Latin conducere, to lead together. In front of an orchestra, on a train or in a copper wire, it brings everything along.
+    prōdūcere | Latin | to lead forward
+      ~produce = producer, product, production | English | to bring forward | Latin producere, to bring forward. The farmer brings forward carrots, and the producer brings forward money.
+    abdūcere | Latin | to lead away
+      ~abduct = abduction, abductor | English | to lead away | Latin abducere, to lead away. Your hips have abductors too: the muscles that take one leg away from the other.
+! lead = leader, pull | That’s the meaning of the root, from other words.
+!! train = trainer, training | Latin trahere, to drag. The same idea, from another root.
+! group = crew, squad, player, players, coach, captain, club | They’re on the bench, but not in the family.
+!! steam | One letter more, and nothing else in common.
+! duck | It only swims past.
+
+# torch
+? The root twists. It’s {in a flat corn bread = tortilla ~ taco, nacho}, {in a pasta folded around a finger = tortellini}, {in a flower that wrinkles your nose = nasturtium}, and {in the worst room of a castle = torture}.
+*terkʷ- | PIE | to twist
+  torquēre = torqueo | Latin | to twist
+    torche | Old French | a bundle of twisted straw
+      ~torch = torches | English | twisted straw | Old French torche, a bundle of twisted straw, probably from Latin torquere, to twist. Dip it in wax and light it. In Britain it now runs on batteries.
+    tortūra | Late Latin | a twisting
+      ~torture = tortured, torturer | English | a twisting | Late Latin tortura, a twisting. The rack did it to arms and legs, and the courts hoped it would straighten out the truth.
+    tormentum | Latin | a machine of twisted rope
+      ~torment = tormentor, tormented | English | a machine of twisted rope | Latin tormentum was a catapult, driven by twisted ropes. The same word served for the rack.
+    torta | Late Latin | a round loaf
+      ~tortilla = tortillas | Spanish | little cake
+        ~tortilla = tortillas | English | little cake | Spanish for “little cake”, from Late Latin torta, a round loaf, perhaps a twisted one. Mexico had the bread long before the name. In Spain, a tortilla is an omelet.
+      tortello | Italian | stuffed pasta
+        ~tortellini | English | little stuffed pastas | Italian torta made small, and then made small again. In Bologna they say the shape was copied from the navel of Venus, seen through a keyhole.
+      tarte | Old French | flat pie
+        ~tart = tarts, tartlet | English | flat pie | Old French tarte, perhaps a changed form of torta. Alice’s Knave of Hearts was tried for stealing some.
+    ~torque | English | twisting force | The force that turns a shaft, named from the Latin verb in the 1880s. An older torque is the twisted gold ring that Celts wore around the neck.
+    nasturtium | Latin | nose-twister
+      ~nasturtium = nasturtiums | English | nose-twister | The Romans explained it as nasus tortus, “twisted nose”. It was their name for sharp-tasting cress, and the orange garden flower took it over.
+    extorquēre | Latin | to twist out
+      ~extort = extortion | English | to twist out | Latin extorquere, to twist something out of a person’s hand.
+    retorquēre | Latin | to twist back
+      ~retort = retorts | English | to twist back | Latin retorquere, to twist back: you catch the insult and send it home. The chemist’s retort is a flask with its neck bent backwards.
+  *þwerhaz | Proto-Germanic | crosswise
+    þvert | Old Norse | across
+      ~thwart = thwarted, athwart | English | across | Old Norse þvert, across. To thwart a plan is to lie across its path. The bench across a rowboat is a thwart too.
+! tart | sour, sharp | Old English teart, sharp, probably from a root about tearing: another word.
+! tortoise = turtle | Perhaps named for its crooked feet, perhaps a beast of the underworld. Too unsure for points.
+!! turn | The same movement, but it’s from a lathe.
+!! twist = twisted | That’s the meaning of the root, in a word that comes from “two”.
+! fire = flame, light, lamp, candle, burn, flashlight, lantern | They all give light, but none on this tree.
+!! scorch = porch | It burns and it rhymes. No relation is known.
+
+# ransom
+? The root takes. Look for {the cubes of cheese a supermarket gives away = sample}, {a good year in Bordeaux = vintage}, and {someone who’s always exactly on time = prompt}.
+*h₁em- | PIE | to take
+  emere = emo | Latin | to take, to buy
+    redimere = redimo | Latin | to buy back
+      redēmptiō | Latin | a buying back
+        raençon | Old French | a buying back
+          ~ransom = ransoms, ransomed | English | a buying back | Latin redemptio, worn down in French mouths. In 1193 England paid a mountain of silver to get Richard the Lionheart back.
+        ~redemption | English | a buying back | The same Latin word as ransom, kept whole by the Church. One buys back a king, and the other a soul.
+      ~redeem = redeemer, redeemed, redeemable | English | to buy back | Latin redimere, to buy back. You can do it to a soul, a pawned watch, or a coupon for shampoo.
+    eximere | Latin | to take out
+      exemplum | Latin | something taken out
+        ~example = examples | English | something taken out | Latin exemplum, one piece taken out to stand for the rest.
+        essample | Old French | something taken out
+          ~sample = samples, sampler, sampling | English | something taken out | Example with its head cut off. The cheese, the blood test and the drum loop are each a bit taken out of something bigger.
+      ~exempt = exemption | English | taken out | Latin exemptus, taken out: your name has been lifted off the list.
+    praemium | Latin | what you take first
+      ~premium = premiums | English | what you take first | Latin praemium, from prae, before, and emere: the share of the booty you took before the others. An insurance premium goes the other way.
+    prōmptus | Latin | taken out, ready
+      ~prompt = promptly, prompter | English | taken out, ready | Latin promptus, taken out and ready at hand. The prompter in a theater has your next line ready.
+    vīndēmia | Latin | grape-picking
+      ~vintage = vintages | English | grape-picking | Latin vindemia: vinum, wine, and demere, to take off. First it was the picking, then the wine of that year, then any old lamp.
+    sūmere = sumo | Latin | to take up
+      sūmptus | Latin | expense
+        ~sumptuous = sumptuary | English | expensive | Latin sumptus, expense. Rome made laws against dinners that were too sumptuous, and had to keep making them.
+      cōnsūmere | Latin | to take up entirely
+        ~consume = consumer, consumption | English | to take up entirely | Latin consumere, to use up. Tuberculosis was called consumption because it seemed to eat people away.
+!! random | Old French randon, a rush. Only the ending sounds alike.
+!! handsome | First it meant “easy to handle”.
+! simple | One letter away from a relative, but it’s from a root that means “one”.
+! money = hostage, kidnap, kidnapper, captive, prisoner, pirate, reward | They’re in the same film, but not in the family.
+! buy = take, steal, grab | That’s the meaning of the root, from other words.
+
+# armadillo
+? The root fits things together. It’s {in a choir that sings in tune = harmony}, {in stiff knees = arthritis}, {in sums on a blackboard = arithmetic}, and {in the ring that wakes you up = alarm}.
+*h₂er- | PIE | to fit together
+  arma | Latin | gear, weapons
+    armado | Spanish | in armor
+      ~armadillo = armadillos | English | little one in armor | Spanish for “little one in armor”. The Aztecs called it a turtle-rabbit. One common kind nearly always has four babies, all identical.
+    armāta | Latin | armed
+      armada | Spanish | armed fleet
+        ~armada = armadas | English | armed fleet | Spanish for “armed”. The one of 1588 was beaten by the English and finished off by the weather.
+      armée | French | armed force
+        ~army = armies | English | armed force | French armée, “armed”. It’s the same Latin word as armada: one stayed on land, and the other went to sea.
+    all’arme = all arme | Italian | to arms!
+      ~alarm = alarms, alarming, alarmed | English | to arms! | Italian all’arme!, “to arms!”: the shout of a sentry who has seen the enemy. Now your phone does it every morning.
+  *armaz | Proto-Germanic | what’s joined on
+    earm | Old English | upper limb
+      arm = arms, armpit, armchair | English | what’s joined on | The part that’s fitted to your shoulder. The arms you fight with are Latin, and got their name from the same root.
+  ars = artem | Latin | skill
+    ~art = artist, artisan, arts, artful | English | skill | Latin ars, the skill of putting things together. For a long time a good shoemaker had as much of it as a painter.
+    iners | Latin | without skill
+      ~inert = inertia | English | without skill | Latin iners, without skill, and so idle. The inert gases do nothing at all.
+  articulus | Latin | little joint
+    ~article = articles, articulate | English | little joint | Latin articulus, a little joint. A contract, a newspaper and a sentence all have them.
+  ἁρμονία = harmonia | Ancient Greek | a joint
+    ~harmony = harmonious, harmonica, harmonic | English | a joint | Greek harmonia joined planks before it joined notes. Odysseus holds his raft together with it.
+  ἄρθρον = arthron | Ancient Greek | joint
+    ~arthritis = arthritic | English | joint trouble | Greek arthron, a joint, and -itis, which doctors use for inflammation.
+    ~arthropod = arthropods | English | jointed foot | Greek for “jointed foot”: insects, spiders, crabs. Most known kinds of animal are in this club.
+  ἀριθμός = arithmos | Ancient Greek | number
+    ~arithmetic = arithmetical | English | the art of number | Greek arithmos, number: things put together in order and counted.
+    ~logarithm = logarithms, logarithmic | English | ratio number | John Napier built it from Greek logos and arithmos in 1614. It turned multiplying into adding, and astronomers were grateful for centuries.
+! turtle = tortoise, shell, anteater, sloth, pangolin, animal, Texas | A neighbor or a lookalike, but not a relative.
+!! algorithm | Named after al-Khwarizmi, a scholar in Baghdad. Only the spelling was bent to match the Greek.
+!! aroma | Greek for a spice. Where the Greeks got it, nobody knows.
+!! arrow = arch, archer, archery, arc | These are from a root for a bow.
+!! dill | Only the letters.
+! fit = join, joint, fitting | That’s the meaning of the root, from other words.
+
+# peasant
+? The root drives a stake into the ground. It’s {in a fence = palisade}, {in a truce = peace}, {in a snake’s mouth = fang}, {in a book = page}, and {in what a ministry of information plants = propaganda}.
+*peh₂ǵ- = pag | PIE | to fasten, to drive in
+  pāgus | Latin | a staked-out district
+    païs | Old French | country
+      ~peasant = peasants, peasantry | English | from the country | Old French païsant, someone from the païs, the country. Behind it is Latin pagus, a district, first marked out with stakes in the ground.
+    pāgānus | Latin | villager
+      ~pagan = pagans, paganism | English | villager | Latin paganus, villager. Perhaps the old gods held out longest in the villages. Or it was army slang for a civilian, someone not in the army of Christ.
+  pāgina | Latin | a column of writing
+    ~page = pages, pagination | English | a column of writing | Latin pagina, a column of writing, laid out like vines tied to a trellis.
+  prōpāgāre | Latin | to plant shoots
+    ~propaganda = propagandist | English | to be spread | In 1622 the Pope set up an office de propaganda fide, for spreading the faith. The Latin verb is a gardener’s: to multiply plants by pegging down shoots.
+  pālus | Latin | stake
+    ~pole = poles, beanpole | English | stake
+    ~pale | English | stake | A stake, then a fence of stakes, then the land inside. The Pale was the part of Ireland under English rule. Outside it you were beyond the pale.
+    ~impale = impaled | English | to put on a stake | Medieval Latin impalare, to put on a stake. Vlad of Wallachia did it to thousands, and Bram Stoker took his other name, Dracula.
+    ~palisade = palisades | English | fence of stakes | A fence of stakes. The cliffs across the Hudson from New York are the Palisades, because they look like one.
+  pāx = pacem, pacis | Latin | a binding agreement
+    ~peace = peaceful, peacefully | English | a binding agreement | Latin pax was the agreement that fastened two enemies to their word. Quiet was only what came of it.
+    pācāre | Latin | to calm
+      ~pay = payment, paid, payer | English | to calm | Latin pacare, to calm. In French it came to mean calming the man you owed money to.
+  impingere | Latin | to drive into
+    ~impact = impacts, impacted | English | driven into | Latin impactus, driven in. Dentists had impacted teeth long before anything had an impact on society.
+  *fangōną | Proto-Germanic | to seize
+    fang = fangs, fanged | English | what seizes | It was once the thing caught, the booty. In the 1500s it moved to the teeth that do the catching.
++ pāx | English | appease, pacify, Pacific, pacifist
++ impingere | English | impinge
++ prōpāgāre | English | propagate, propagation
+! page | a boy servant | Perhaps from Greek pais, child: another word.
+! pole | the end of an axis | Greek polos, a pivot, as at the North Pole: another word.
+! pale | light in color | Latin pallidus, pale: another word.
+!! pheasant | Greek phasianos: the bird from the river Phasis, in today’s Georgia.
+!! pleasant = please, pleasure | Latin placere, to please, from another root.
+! farmer = farm, field, village, villager, serf, plow, rural, harvest | They work the same land, but their roots are elsewhere.
+!! peanut = peacock | Peas and peafowl, and no relation to each other either.
+
+# coy
+? The root rests. It {sings the dead to sleep = requiem}, {lets a prisoner walk out of court = acquit}, and {fills the time until something happens = while}.
+*kʷyeh₁- | PIE | to rest
+  quiēs = quietem | Latin | rest
+    requiēs | Latin | rest
+      ~requiem = requiems | English | rest | The first word of the Latin Mass for the dead: requiem aeternam, “eternal rest”. Mozart died before he could finish his.
+    quiētus | Latin | at rest
+      coi | Old French | calm, still
+        ~coy = coyly, coyness | English | calm, still | Old French coi, calm and still. First you were coy because you were shy. Later it was enough to look it.
+      ~quiet = quietly, quieten, quietude, disquiet | English | at rest | The same Latin word as coy. One came through the streets of France, and the other through books.
+      ~quietus | English | at rest | Quietus est, “he is at rest”, was written on an account that had been paid. Hamlet thinks of settling his with a dagger.
+      quite | Old French | free, clear
+        ~quit = quits, quitter, quitting | English | free, clear | At rest from your creditors, free of debt. Then free of anything, such as a job.
+        ~quite | English | free, clear | The same word as quit: free and clear, so completely. In Britain it has sunk to “fairly”, so take care with “quite good”.
+        ~acquit = acquittal, acquitted | English | to set free | Old French aquiter, to settle a debt. A court that acquits you says you owe nothing.
+        ~requite = unrequited | English | to pay back | To pay back, so that you’re even. Unrequited love is a debt that nobody is paying.
+    acquiēscere | Latin | to settle down to rest
+      ~acquiesce = acquiescence | English | to settle down to rest | Latin acquiescere, to settle down to rest: saying yes by not getting up.
+    tranquillus | Latin | calm
+      ~tranquil = tranquility, tranquilizer | English | calm | Perhaps trans- and quies: beyond quiet. The first people on the Moon landed in the Sea of Tranquility, which is dry.
+  *hwīlō | Proto-Germanic | a rest, a time
+    hwīl | Old English | a space of time
+      while = awhile, whilst, meanwhile | English | a rest, a time | It was a noun first: a pause, a stretch of time. You still have it in “once in a while”, and when you while away the afternoon.
+!! decoy | Probably Dutch de kooi, “the cage”, for catching ducks.
+!! koi | Japanese for carp.
+! shy = bashful, timid, flirt, flirty, demure, cute | That’s how it looks from outside, but it’s from other roots.
+! toy = boy, joy | They only rhyme.
+! silent = silence, calm, rest, sleep, pause | That’s close to the meaning of the root, from other words.
+
+# duty
+? The root takes and holds. {A monk wears it, and a smoker can’t break it = habit}. {It also comes in a box with a bow = gift}.
+*gʰeh₁bʰ- | PIE | to take, to hold
+  habēre = habeo | Latin | to have, to hold
+    dēbēre = debeo | Latin | to owe
+      deu | Old French | owed
+        ~due = dues, overdue | English | owed
+          duty = duties, dutiful | English | what is owed | What is due. Latin debere, to owe, is de- plus habere: to have something that belongs to someone else, such as your country, or the customs office.
+      dette | Old French | what is owed
+        ~debt = debts, debtor, indebted, debit | English | what is owed | Nobody ever pronounced the b. Scholars put it in to honor Latin debitum, and every schoolchild has been paying for it since.
+      devoir | French | to owe
+        ~endeavor = endeavour, endeavors | English | to make it your task | French mettre en devoir, to make something your task. The space shuttle was spelled with a British u, after Captain Cook’s ship.
+    habilis | Latin | easy to hold
+      ~able = ability, unable, enable, disable, rehabilitate | English | easy to hold | Latin habilis, easy to hold, handy. It went from the tool to the person using it.
+    male habitus | Latin | badly kept
+      ~malady = maladies | English | badly kept | Late Latin male habitus, “badly kept”, in poor condition. That’s how you say you’re not feeling well when you’re Roman.
+    habitus | Latin | condition, dress
+      ~habit = habits, habitual | English | how you hold yourself | Latin habitus, how you hold yourself. First it was the clothes, as a nun’s still are, and then whatever you can’t stop doing.
+    habitat | Latin | it lives
+      ~habitat = habitats, inhabit, habitable, cohabit | English | it lives | Latin for “it lives”. Old books of plants and animals began that way: habitat in Europa, “it lives in Europe”.
+    exhibēre | Latin | to hold out
+      ~exhibit = exhibits, exhibition | English | to hold out | Latin exhibere, to hold out for people to see.
+    prohibēre | Latin | to hold off
+      ~prohibit = prohibition, prohibited | English | to hold off | Latin prohibere, to hold off. America tried it with alcohol for thirteen years, and got Al Capone.
+  *gebaną | Proto-Germanic | to give
+    give = given, giving, forgive | English | to give | Not everyone agrees that it belongs here. If it does, one root did both the taking and the giving: the same hand, going the other way.
+    *giftiz | Proto-Germanic | something given
+      gift = gifts, gifted | English | something given | In German, Gift means poison. It started as a polite way of saying “a dose”: something you were given.
+!! have = has, had, having | The most famous trap in the field. It means the same as Latin habere, but it’s from another root.
+!! duet = duo, dual, duel | These are from two, or were thought to be.
+! task = job, chore, obligation, responsibility, honor, work, soldier | That’s what it means, but they’re from other roots.
+!! dude | Nobody is sure where it’s from. Perhaps it’s Yankee Doodle, cut short.
+! tax = customs, tariff | It’s the same counter at the airport, but another root.
+
+# mustang
+? The root stirs things together. It’s {in a brawl = melee}, {in a string of old hit songs = medley}, {in a potato = mash}, {in a nose stuck into other people’s business = meddle}, and {in a drawer of batteries, string, and old keys = miscellaneous}.
+*meyḱ- | PIE | to mix
+  miscēre = misceo | Latin | to mix
+    mixta | Latin | mixed
+      mesta | Spanish | herders’ guild
+        mestengo | Spanish | a stray
+          ~mustang = mustangs | English | a stray | Spanish mestengo, a stray, probably from the mesta, the guild of herders whose animals got mixed together. The wild ones descend from horses that got away.
+    ~mix = mixture, mixer, mixed, remix | English | to mix
+    mixtīcius | Late Latin | of mixed descent
+      mestizo | Spanish | of mixed descent
+        ~mestizo = mestizos, mestiza | English | of mixed descent | Spanish for a person of European and Native American descent.
+      métis | French | of mixed descent
+        ~Métis | English | of mixed descent | The French twin of mestizo. In Canada, the Métis are a people with their own language, Michif, which takes its nouns from French and its verbs from Cree.
+    *misculāre | Vulgar Latin | to mix up
+      mesler | Old French | to mix up
+        ~meddle = meddler, meddling, meddlesome | English | to mix in | Old French mesler, to mix. You mix yourself into what isn’t your business.
+        ~medley = medleys | English | a mixture | In the Middle Ages it was a fight. Swimmers now do it in four strokes, and wedding bands in twelve minutes.
+      mêlée | French | mixed up
+        ~melee = mêlée | English | mixed up | French mêlée, “mixed up”: a fight so tangled that nobody knows who’s hitting whom. In France it’s also a rugby scrum.
+      pêle-mêle | French | all mixed up
+        ~pell-mell = pellmell | English | all mixed up | French pêle-mêle, all mixed up. The first half is there mostly for the rhyme.
+    prōmiscuus | Latin | mixed, open to all
+      ~promiscuous = promiscuity | English | mixed, open to all | Latin promiscuus, mixed together. In the 1800s, a promiscuous audience was one where men and women sat in the same room.
+    miscellus | Latin | mixed
+      ~miscellaneous = miscellany, misc | English | mixed | The drawer in your kitchen, in Latin.
+  *maiskaz | Proto-Germanic | a mixture
+    māsc = masc | Old English | malt mixed with water
+      mash = mashed, mashup, masher | English | malt mixed with water | A brewer’s word: crushed malt stirred into hot water. Potatoes had to wait until they reached Europe.
+!! mingle = mingling, commingle | It means the same, but it’s from a root about kneading.
+! horse = pony, stallion, mare, colt, bronco, gallop, saddle, cowboy, wild | They run in the same herd, but the roots are elsewhere.
+! car = Ford, engine | It was named after the horse, or after a fighter plane. Either way, no points.
+!! mustard | From must, the young wine that the seeds were ground up in.
+!! mustache | Greek mystax, the upper lip.
+!! mess = messy | Latin missus, sent: a dish sent to the table.
+
+# district
+? The root rubs and draws tight. It’s {in a bolt of lightning = strike}, {in a narrow sea between two shores = strait ~ channel}, and {in your shoulders before an exam = stress}.
+*streyg- | PIE | to rub, to draw tight
+  stringere = stringo | Latin | to draw tight
+    distringere = distringo | Latin | to hold in a grip
+      districtus | Medieval Latin | under a lord’s grip
+        ~district = districts | English | under a lord’s grip | Medieval Latin districtus, the land where a lord could squeeze people by law. License plates in the District of Columbia still complain about taxes.
+      destrece | Old French | tightness
+        ~distress = distressed, distressing | English | a tight grip | Old French destrece, a tight place. A damsel could be in it, and now a pair of jeans can.
+          stress = stressed, stressful | English | a tight grip | Mostly distress with its head cut off. Engineers used it for the load on a beam, and in the 1930s doctors began using it for people.
+    strictus | Latin | drawn tight
+      ~strict = strictly, stricter | English | drawn tight | Latin strictus, drawn tight, like a belt with no more holes.
+      estreit | Old French | narrow
+        ~strait = straits, straitjacket, straitlaced | English | narrow | Old French estreit, narrow. A strait is a narrow sea, and a straitjacket a narrow jacket. That’s why there’s no gh in it.
+    estreindre | Old French | to squeeze
+      ~strain = strained, strainer | English | to squeeze | Old French estreindre, to squeeze. It’s what you do to a muscle, and to spaghetti.
+    restringere | Latin | to draw back tight
+      ~restrain = restraint, restrained | English | to draw back tight | Latin restringere, to draw back tight, as with a dog on a leash.
+    cōnstringere | Latin | to draw together
+      ~constrict = constrictor, constricted | English | to draw together | Latin constringere, to draw together. The boa took it as a last name.
+    astringere | Latin | to draw together
+      ~astringent | English | drawing together | Latin astringere, to draw together. It’s what strong tea does to your tongue and aftershave to your skin.
+  *strīkaną | Proto-Germanic | to stroke
+    strīcan | Old English | to stroke
+      strike = strikes, struck, striking, striker | English | to stroke | It began as a soft touch. Sailors struck their sails, that is, took them down. In 1768 they did it to stop work, and the word stuck.
+    *straikaz | Proto-Germanic | a rub
+      stroke = strokes | English | a rub | You do it to a cat and in a pool. The illness was “the stroke of God’s hand”.
+    strica | Old English | a line
+      streak = streaks, streaky | English | a line | Old English strica, a line drawn in one rub. Only in the 1970s did people start running one naked across football fields.
++ restringere | English | restrict, restriction
++ cōnstringere | English | constrain, constraint
+! prestige | First it was a conjurer’s trick. Perhaps the audience was blindfolded, perhaps dazzled. Too unsure for points.
+!! string = strings, strong, strength | Latin stringere has fooled many people. These are Germanic, from a root of their own.
+! straight = stretch | They look right, but they’re from another root.
+!! street | Latin strata, a paved road.
+! area = region, zone, neighborhood, county, city, state, quarter, borough | That’s where you are on the map, not on the tree.
+
+# toast
+? The root is dry. It’s {in a small dog that digs = terrier}, {in a sea with countries all around it = Mediterranean}, {in a soup bowl = tureen}, and {in what salty chips give you = thirst}.
+*ters- | PIE | dry
+  torrēre = torreo | Latin | to dry, to burn
+    tostāre | Late Latin | to roast
+      toster | Old French | to roast
+        ~toast = toasts, toaster, toasted | English | to roast | Late Latin tostare, to roast. People used to drop spiced toast into their wine. In the 1600s, they said that a lady’s name flavored it better: hence the speech.
+    torrēns | Latin | burning, rushing
+      ~torrent = torrents, torrential | English | burning, rushing | Latin torrens, burning, then boiling, then a rushing stream. A root that means “dry” ended up as a flood.
+    torridus | Latin | burned dry
+      ~torrid | English | burned dry | Latin torridus, burned dry. Good for a desert and for a love affair.
+  terra | Latin | dry land
+    terrier | French | of the earth
+      ~terrier = terriers | English | of the earth | French chien terrier, “earth dog”. It was bred to go down the hole after the fox.
+    terrine | French | earthen dish
+      ~tureen = tureens, terrine | English | earthen dish | French terrine, an earthen dish. English changed the spelling and forgot the earth. The pâté called terrine is named after what it’s baked in.
+    terrasse | Old French | heap of earth
+      ~terrace = terraces, terraced | English | heap of earth | Old French terrasse, a bank of earth. Rice grows on one, and tourists drink coffee on another.
+    mediterrāneus | Latin | in the middle of land
+      ~Mediterranean | English | in the middle of land | Latin for “in the middle of land”. The Romans simply called it mare nostrum, “our sea”.
+    terra cotta | Italian | baked earth
+      ~terracotta = terra-cotta | English | baked earth | Italian for “baked earth”. A Chinese emperor took about 8,000 soldiers made of it into his tomb.
+    enterrer | Old French | to put in the earth
+      ~inter = interred, interment, disinter | English | to put in the earth | Old French enterrer, to put in the earth. Mark Antony says the good that men do is “oft interred with their bones”.
+    ~extraterrestrial = extraterrestrials, terrestrial | English | from outside the earth | Latin extra, outside, and terra. Spielberg cut it to two letters.
+  *þurstuz | Proto-Germanic | dryness
+    þurst | Old English | dryness
+      thirst = thirsty | English | dryness | Dryness of the throat. The only one here that English has always had, and didn’t get from Latin.
+!! terror = terrify, terrible, terrific | Latin terrere, to make someone tremble, from another root.
+! bread = butter, jam, crumb, breakfast, brown, slice, crust | It’s on the same plate, but not on the tree.
+!! roast = coast, boast, most | They rhyme, that’s all.
+! drink = cheers, glass, wine, champagne, speech | A good occasion, but another root.
+! desert = dry, arid, drought | That’s the meaning of the root, from other words.
+
+# talent
+? The root carries a load. {A giant holds up the heavens with it = Atlas}, {a government brings in laws with it = legislate}, and {you do it with a noisy neighbor = tolerate}.
+*telh₂- | PIE | to carry, to bear
+  τάλαντον = talanton | Ancient Greek | scales, a weight
+    talentum | Latin | a weight of silver
+      ~talent = talents, talented | English | a weight of silver | A weight of silver, about 26 kilos. In a parable of Jesus, a servant buries his instead of putting it to use. That’s how money became ability.
+  Ἄτλας = Atlas | Ancient Greek | the bearer
+    ~atlas = atlases | English | the bearer | Greek for “the bearer”, probably: the giant who held up the sky. Mercator put a King Atlas on his book of maps in 1595.
+    Ἀτλαντικός = Atlantikos | Ancient Greek | of Atlas
+      ~Atlantic = transatlantic | English | of Atlas | Greek for “of Atlas”. He stood at the western edge of the world, and this was the sea behind him.
+    Ἀτλαντίς = Atlantis | Ancient Greek | island of Atlas
+      ~Atlantis | English | island of Atlas | “The island of Atlas”. Plato is our only source for it, and he may have made it up to prove a point.
+  Τάνταλος = Tantalos | Ancient Greek | a king in Hades
+    ~tantalize = tantalizing, Tantalus | English | to treat like Tantalus | King Tantalus stood in water that sank when he bent to drink, under fruit that swung away. His name perhaps means “the one who bears”.
+  tolerāre | Latin | to bear
+    ~tolerate = tolerant, tolerance, intolerant, tolerable | English | to bear | Latin tolerare, to bear. It’s not the same as liking.
+  tollere = tollo | Latin | to lift
+    extollere | Latin | to lift up
+      ~extol = extolled | English | to lift up | Latin extollere, to lift up high, in this case with words.
+  lātus = latum | Latin | carried
+    relātus | Latin | carried back
+      ~relate = relative, relation, related | English | carried back | Latin relatus, carried back. You relate what happened, and so do your relatives.
+    ēlātus | Latin | carried up
+      ~elated = elate, elation | English | carried up | Latin elatus, carried up high. On cloud nine, in other words.
+    trānslātus | Latin | carried across
+      ~translate = translation, translator | English | carried across | Latin translatus, carried across. The bones of a saint could be translated too, from one church to another.
+    lēgis lātor | Latin | bringer of a law
+      ~legislator = legislate, legislation, legislature | English | bringer of a law | Latin legis lator, one who brings in a law. A bill has to be carried before it can pass.
+    superlātus | Latin | carried beyond
+      ~superlative = superlatives | English | carried beyond | Latin superlatus, carried beyond. The most, the best, the greatest.
+! skill = ability, gift, gifted, genius, artist, star | That’s what it means now, but they’re from other roots.
+!! lateral = latitude | Latin has two more words that look like the one for “carried”: a side, and broad.
+! late = later, plate | English and Greek, and only the letters match.
+!! retaliate | Latin talis, such: like for like.
+!! tall = tale, talk | They begin well, but they’re from other roots.
+! sky = giant, map, ocean | You’re close to someone who’s on the tree.
+
+# sky
+? The root covers. It’s {on your legs = hose}, {around your fingernails = cuticle}, and {on top of your soup = scum}. It {guards prisoners = custody} and {carries a knight’s gear = squire}.
+*(s)kewH- | PIE | to cover, to hide
+  *skiwją | Proto-Germanic | cloud cover
+    ský | Old Norse | cloud
+      ~sky = skies | English | cloud | Old Norse for a cloud. The English looked up, saw mostly that, and gave the name to all the rest.
+  *skūmaz | Proto-Germanic | foam
+    ~scum = scummy | English | foam | What covers the pot when you boil a chicken. It has been used for people since the 1500s.
+    escumer | Old French | to take off the foam
+      ~skim = skimmed, skimming | English | to take off the foam | To take off what covers the top. You do it with milk, and with the terms and conditions.
+  *hūdiz | Proto-Germanic | skin
+    hȳd | Old English | skin
+      hide = hides, hidden, hiding | English | skin | An animal’s hide is its cover. To hide is to go under cover. They’re two old words from one root.
+  *hūsą | Proto-Germanic | shelter
+    hūs | Old English | shelter
+      house = houses, housing | English | shelter | Probably “the cover”: a roof before it’s anything else.
+    huusken | Middle Dutch | little house
+      ~husk = husks, husky | English | little house | Probably Dutch huusken, “little house”. That’s where the corn lives.
+  *hudjǭ | Proto-Germanic | cover
+    hutte | French | cottage
+      ~hut = huts | English | cottage | Probably soldiers brought it home. French had it from German, and English from French.
+  *husǭ | Proto-Germanic | leg cover
+    hosa | Old English | leg cover
+      hose = hosiery, pantyhose | English | leg cover | Men’s tights, under the doublet. The garden kind is the same thing without a leg in it.
+  scūtum | Latin | shield
+    escuier | Old French | shield-bearer
+      ~squire = squires, esquire | English | shield-bearer | Late Latin scutarius, shield-bearer. The young man carried the knight’s shield. Lawyers in America still put Esq. after their names.
+    escuchon | Old French | coat of arms
+      ~escutcheon | English | shield | A coat of arms is painted on a shield. If you disgrace the family, you leave a blot on it. The metal plate around a keyhole has the same name.
+  cutis | Latin | skin
+    cutīcula | Latin | little skin
+      ~cuticle = cuticles | English | little skin | Latin cuticula, “little skin”.
+    ~subcutaneous | English | under the skin | Latin for “under the skin”, where many injections go.
+  custōs = custodis | Latin | guard
+    ~custody = custodian, custodial | English | guarding | Latin custos, a guard, probably “the one who covers”. A museum, a school and a divorced parent can all have it.
+!! skin | From Old Norse, and from a root about peeling and cutting.
+!! obscure | Latin obscurus, dark. It used to be counted in this family, but newer dictionaries give it a root of its own.
+!! ski | From Old Norse too, but it’s a piece of split wood.
+! cloud = heaven, star, sun, moon, blue, air, bird, rain, horizon | You’re looking up. Try looking for things that cover.
+! cover = roof, lid, blanket | That’s the meaning of the root, from other words.
+!! skull = scalp | On top of you, but not in this family.
+
+# modern
+? The root measures. It’s {in a doctor’s bag = medicine}, {in a cross-legged seat on a cushion = meditate}, {on a runway in Milan = model}, and {on a head full of snakes = Medusa}.
+*med- | PIE | to measure, to take care
+  modus | Latin | measure, manner
+    modo | Latin | just now
+      modernus | Late Latin | of just now
+        ~modern = modernize, modernity, modernist, postmodern | English | of just now | Latin modo, “just now”, by the measure of time. People have been calling themselves modern for more than 1,500 years.
+    ~mode = modes, modal | English | measure, manner
+    modulus | Latin | small measure
+      modle | Old French | a form for casting
+        ~mold = mould, molds, molding | English | a form for casting | Latin modulus, a small measure. It’s the form you pour the jelly into, and not what grows on it afterwards.
+      ~module = modules, modular | English | small measure | Latin modulus, “small measure”. Architects used it first, for the width of a column, and then built everything out of it.
+      modello | Italian | small measure
+        ~model = models, modeling | English | small measure | Italian modello, the artist’s small version of the big work. Then it was the person who posed for it.
+    modestus | Latin | keeping measure
+      ~modest = modesty, immodest | English | keeping measure | Latin modestus, someone who keeps within measure.
+    commodus | Latin | convenient
+      ~commode = commodes | English | convenient | French for “convenient”: a handy chest of drawers. Then, more discreetly, a chair with a pot in it.
+      ~accommodate = accommodation | English | to make convenient | Latin accommodare, to make fit. Two c’s and two m’s: there’s room for everyone.
+  medērī = medeor | Latin | to heal
+    ~medicine = medical, medic, medicinal, medication | English | the healer’s art | Latin mederi, to heal: to take the right measures.
+    remedium | Latin | cure
+      ~remedy = remedies, remedial | English | cure | Latin remedium, what makes you well again.
+  meditārī | Latin | to think over
+    ~meditate = meditation, premeditated | English | to think over | Latin meditari, to measure something in your mind. A monk does it on a cushion, and a murderer before the crime.
+  *mōtaną | Proto-Germanic | to be allowed
+    mōste | Old English | was allowed
+      must | English | was allowed | In Old English it meant “was allowed to”. Somewhere on the way, permission became an order.
+  *metaną | Proto-Germanic | to measure
+    metan | Old English | to measure
+      mete = metes | English | to measure | To measure out. By now it’s used almost only for punishment.
+  Μέδουσα = Medousa | Ancient Greek | the ruling one
+    ~Medusa | English | the ruling one | Greek for “she who rules” or “she who guards”: ruling is taking measures too. In many languages, a medusa is a jellyfish.
+! mold | the furry stuff on old bread | A Norse word for something that has gone soft and moist: another word.
+! must | the juice of new wine | Latin mustum, new: another word.
+! meter = metric, measure | It means the same, but it’s from another root.
+! new = recent, current, contemporary, now, today, ancient, old | That’s what it means, or the opposite, but from other roots.
+!! medium = media, medieval, median | Latin medius, in between, from another root.
+!! mood = mad, mud | Only the letters come close.
+
+# mezzanine
+? The root is halfway. It’s {in a land between two rivers = Mesopotamia}, {in one half of an inheritance = moiety}, {on a mast = mizzen}, and {in a film you’ve already forgotten = mediocre}.
+*médʰyos | PIE | in between
+  medius | Latin | in between
+    mediānus | Latin | in between
+      mezzanino | Italian | little in-between floor
+        ~mezzanine = mezzanines | English | little in-between floor | Italian mezzanino, the low floor between two proper ones. In an American theater it’s the best of the balconies, or the ticket office says so.
+      mezzana | Italian | a sail
+        ~mizzen = mizzenmast | English | a mast | The name seems to say it stands in between, but the mast stands at the back. Sailors have been explaining that ever since.
+      meien | Old French | in between
+        ~mean = means | English | the average | Old French meien, in between. The average is in between, and your means are what stands between you and what you want.
+      ~median = medians | English | in between | Half the people earn more than this, and half less. American roads have one too: the strip of grass.
+    medietās | Latin | a half
+      ~moiety = moieties | English | a half | Old French moitié, a half, from Latin medietas. Lawyers divide estates into moieties, and anthropologists tribes.
+    mediocris | Latin | halfway up
+      ~mediocre = mediocrity | English | halfway up the mountain | Latin medius and ocris, a rugged mountain: someone who got halfway up and stayed there.
+    mezzo | Italian | half
+      ~mezzo-soprano = mezzo, mezzosoprano, intermezzo | English | half a soprano | Italian for “half a soprano”: the voice below the top one. She usually plays the witch, the rival or a boy.
+    medium | Latin | what’s in between
+      ~media = medium, mediums, multimedia | English | what’s in between | Latin medium, what’s in between. A newspaper stands between you and the news, and a medium between you and your late aunt.
+    immediātus | Late Latin | with nothing in between
+      ~immediate = immediately | English | with nothing in between | Late Latin immediatus, with nothing in between.
+    ~medieval = mediaeval | English | of the age in between | Modern Latin medium aevum, the age in between. Nobody who lived in it knew that.
+    milieu | French | the place in between
+      ~milieu = milieus | English | the place in between | French mi, half, and lieu, place: the surroundings you’re in the thick of.
+  Μεσοποταμία = Mesopotamia | Ancient Greek | between rivers
+    ~Mesopotamia = Mesopotamian | English | between rivers | Greek for “between rivers”, the Tigris and the Euphrates. A hippopotamus is a river horse.
+  *midjaz | Proto-Germanic | in between
+    middel | Old English | in between
+      middle = mid, midst, amid, middling | English | in between | The plain English one. Norse gods called our world Midgard, the yard in between, and Tolkien made it Middle-earth.
+! mean | unkind, or to have in mind | Unkind is Old English gemæne, common. To have in mind is Old English mænan. Neither is the one in between.
+!! meaning = meaningful, meaningless | About having something in mind: another word.
+! balcony = theater, theatre, floor, stage, stairs, loft, seat | They’re in the same building, but not in the family.
+!! maze = amaze | Old English for confusion.
+!! magazine | Arabic for a storehouse.
+!! medicine = medical, medal | They look right, but they’re from other roots.
+! center = half, between | That’s what the root says, but these are other words.
+
+# pretzel
+? The root means short. It’s {in a lawyer’s summary = brief}, {around your wrist = bracelet ~ watch, bangle}, {in the darkest week of the year = brumal}, and {in a laugh that makes an evening fly by = mirth}.
+*mréǵʰus | PIE | short
+  βραχύς = brachys, brachus | Ancient Greek | short
+    βραχίων = brachion | Ancient Greek | upper arm, the shorter part
+      bracchium | Latin | arm
+        *brachitella | Vulgar Latin | little arms
+          Brezel | German | folded arms
+            ~pretzel = pretzels | English | little arms | “Little arms”, from Latin bracchium: the dough is folded across like a monk’s arms at prayer. That a monk invented it as a prize for children is a pretty legend, and no more.
+        brace | Old French | both arms
+          ~brace = braces, bracing | English | both arms | Old French brace, the span of two arms. Whatever holds something tight can be one, even on teeth.
+          ~embrace = embraces, embraced | English | to take in one’s arms | Old French embracer, to take into your arms. It works for people, and also for ideas.
+        bracel | Old French | arm guard
+          ~bracelet = bracelets | English | little arm guard | Latin bracchiale, something for the arm. Archers wore one of leather so that the bowstring wouldn’t skin them.
+        brassière | French | little sleeved vest
+          ~bra = bras, brassiere, brassieres | English | little sleeved vest | Short for brassiere, from French bras, an arm: first a baby’s vest with sleeves. The French say soutien-gorge instead, “throat support”.
+        ~brachiosaurus | English | arm lizard | Greek for “arm lizard”, because its front legs are longer than its back ones. Nobody named it for the neck.
+  brevis | Latin | short
+    bref | Old French | short
+      ~brief = briefs, briefly, briefing, debrief, briefcase | English | short | A short letter first. A lawyer’s brief sums up the case. The cotton ones are just short.
+    ~brevity | English | shortness | “Brevity is the soul of wit”, says Polonius in Hamlet, and then he goes on and on.
+    ~breve = breves | English | short note | In medieval music this was the short note. The others have shrunk so much since then that now it’s the longest.
+    abbreviāre | Late Latin | to shorten
+      ~abbreviate = abbreviation, abbreviated | English | to shorten | Latin for “to make short”. The noun needs five syllables to say so.
+      abregier | Old French | to shorten
+        ~abridge = abridged | English | to shorten | Old French abregier, to shorten. There’s no bridge in it. An abridged Moby-Dick has the whale, but not the whaling.
+    breviārium | Latin | summary
+      ~breviary = breviaries | English | summary | The prayers of the whole year, shortened to fit into one book, so that a friar could take them along on the road.
+    brūma | Latin | shortest day
+      ~brumal = brume | English | of midwinter | Latin bruma, the shortest day of the year, squeezed together from brevima. Brumal is what the weather is then, and brume is the fog.
+  *murguz | Proto-Germanic | short
+    myrige | Old English | pleasant
+      merry = merrily, merriment | English | short | Probably “short”: whatever is pleasant makes the time seem short. So a merry Christmas is one that’s over too soon.
+    myrgþ | Old English | joy
+      mirth = mirthful | English | joy | From the same old word for short as merry. Boredom takes long, in every language.
+!! bracket = brackets | It looks like an arm holding up a shelf, but it goes back to a word for trousers: French braguette, the fly.
+!! bread = breadcrumb | Dough too, but an old Germanic word, perhaps from brewing.
+!! pretty = pretend, pretext | Old English praettig, cunning. Only the first letters are the same.
+!! bridge = abroad | Old English brycg. Latin had nothing to do with it.
+! short = shorten, shorts, shortly | That’s the meaning of the root, from another word, for cutting.
+! arm = arms, army, elbow, hand | That’s where it leads, but from another root.
+! snack = salt, knot, twist, dough, beer, baker, mustard, bakery, chips | On the same table, but not in the same family.
+
+# send
+? The root sets out on a path. It’s {in a bottle of perfume = scent}, {in a grudge = resent}, {in a judge’s last word = sentence}, and {in someone listening at the gate at night = sentinel}.
+*sent- | PIE | to go, to head for
+  *sandijaną | Proto-Germanic | to make go
+    sendan | Old English | to make go
+      send = sends, sent, sender, sending, godsend | English | to make go | Old English sendan, to make someone go. For most of history, a message had legs.
+  *sinnaz | Proto-Germanic | way, direction
+    ~widdershins = withershins | English | the opposite way | Low German for “the opposite way”: against the sun. In Scotland it was how you walked around a church if you wanted trouble with the Devil.
+  sentīre = sentio | Latin | to feel, to find one’s way
+    ~sentient = sentience | English | feeling | Latin for “feeling”. Animals are, stones aren’t, and about computers people argue.
+    ~sentiment = sentimental, sentiments | English | feeling | Latin sentire, to feel. In the 1700s a sentimental traveler was one with a fine heart. Then there were too many.
+    sentir | French | to feel, to smell
+      ~scent = scents, scented | English | to smell | French sentir, to feel and to smell. The c was added in the 1600s. It does nothing, and it smells of nothing.
+      ressentir | French | to feel strongly
+        ~resent = resentment, resentful | English | to feel again | French ressentir, to feel again. In the 1600s you could still resent a kindness.
+    sentinella | Italian | guard
+      ~sentinel = sentinels | English | one who listens | Italian sentinella, probably from sentire, to hear: the one who listens in the dark.
+        ~sentry = sentries | English | guard | Probably a sentinel cut short. They stand for hours, and there’s no need for a long word.
+    sententia | Latin | opinion
+      ~sentence = sentences, sententious | English | opinion | Latin sententia, an opinion: a judge’s, and then a writer’s, from the capital letter to the period.
+    sēnsus | Latin | feeling
+      ~sense = senses, sensible, sensitive, nonsense, senseless, sensor | English | feeling | Latin sensus, a feeling. A sensible person used to be one who felt a lot. Now it’s one who takes an umbrella.
+      ~sensation = sensational | English | feeling
+      ~sensual = sensuous | English | of the senses | Milton made up sensuous, because this one already had a bad name. It didn’t help for long.
+    cōnsentīre | Latin | to feel together
+      ~consent = consents, consensual | English | to feel together | Latin consentire, to feel the same. Both have to.
+      ~consensus | English | a feeling together | Latin for “feeling together”. It’s spelled with an s in the middle because nobody is counting, as they would in a census.
+    dissentīre | Latin | to feel otherwise
+      ~dissent = dissenter, dissension | English | to feel otherwise | Latin dissentire, to feel differently. In a high court, the losing judges get to write one.
+    ~assent | English | to feel toward
+    ~presentiment | English | feeling beforehand | A feeling that comes before the thing itself. In films, the dog has it first.
+!! sand = sandy | Only two letters away, and simply an old Germanic word for sand.
+!! ascend = descend, ascent, descent | Latin scandere, to climb.
+!! senate = senior, senator | Latin senex, an old man.
+!! census = censor, censure | Latin censere, to count and to judge.
+! present = absent, essence | Latin esse, to be: another family.
+! cent = century, percent, center | It sounds the same, but it’s about a hundred.
+! mail = post, letter, parcel, package, deliver, ship, email, message, stamp | That’s how it goes today, but from other roots.
+! go = way, path, travel, road, walk | That’s the meaning of the root, from other words.
+
+# dean
+? The root is a number. It’s {in a coin in your pocket = dime}, {in a winter month = December}, {in a box of eggs = dozen}, {in stockings = denier}, and {in what a farmer owed the church = tithe}.
+*déḱm̥ | PIE | ten
+  decem | Latin | ten
+    decānus | Late Latin | leader of ten
+      deien | Old French | leader of ten
+        ~dean = deans | English | leader of ten | Late Latin decanus, the man in charge of ten soldiers, and then of ten monks. The universities kept the title and stopped counting.
+      ~doyen = doyenne, doyens | English | leader of ten | The same word as dean, borrowed from French a second time: the senior member, among ambassadors or fashion designers.
+    ~December | English | tenth month | “The tenth”, in a Roman year that began in March. It has been two months off for more than 2,000 years, and nobody has complained.
+    decimus | Latin | tenth
+      disme | Old French | tenth
+        ~dime = dimes | English | a tenth | Old French disme, a tenth: of a dollar, in this case. The very first ones, in 1792, still had DISME on them.
+      ~decimate = decimated, decimation | English | to take every tenth | Latin decimare: one soldier in ten, drawn by lot, was killed by the other nine. It was a Roman punishment for cowards.
+      ~decimal = decimals | English | of tenths
+      ~decibel = decibels | English | a tenth of a bel | A tenth of a bel, named after Alexander Graham Bell. Hardly anyone has ever needed a whole one.
+    dēnārius | Latin | a coin worth ten
+      دينار = dinar | Arabic | gold coin
+        ~dinar = dinars | English | a coin worth ten | Latin denarius, a coin worth ten small ones. Rome is gone, and you can still pay with it in Baghdad and Belgrade.
+      ~denier | English | a small coin | A French penny, once a Roman denarius. It’s also a tiny weight, and stockings are still measured with it.
+    duodecim | Latin | twelve
+      ~dozen = dozens | English | two and ten | Latin duodecim, two and ten. A baker’s dozen has one more, so that nobody could say he cheated.
+    decuria | Latin | group of ten
+      ~dicker = dickering, dickered | English | ten hides | Latin decuria, a set of ten. Fur traders counted hides by the dicker, and to dicker was probably to haggle over them.
+  *tehun | Proto-Germanic | ten
+    tīen | Old English | ten
+      ten = tens, tenth, teen, teens, teenager, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen | English | ten
+    -tig | Old English | tens
+      twenty = thirty, forty, fifty, sixty, seventy, eighty, ninety | English | two tens
+    tēoþa | Old English | tenth
+      tithe = tithes, tithing | English | a tenth | Old English teotha, a tenth: of your grain, your eggs and your honey, every year, for the church.
+  *ḱm̥tóm | PIE | hundred, ten tens
+    centum | Latin | hundred
+      ~cent = cents, percent, percentage | English | a hundredth | Latin centum. The coin is only a hundredth part, so its name is worth more than its metal.
+      ~century = centuries, centurion, centennial | English | a hundred
+      centēnārium | Latin | hundredweight
+        قنطار = qintar | Arabic | a big weight
+          ~quintal = quintals | English | hundredweight | Latin centenarium, a hundred pounds, went east, turned into Arabic qintar, and came home with the traders. Half the world weighs its wheat in them.
+    *hundą | Proto-Germanic | hundred
+      hund | Old English | hundred
+        hundred = hundreds, hundredth | English | hundred count | Old English hund, and -red, a count. It’s thought to go back to the word for ten, with the front worn away.
+    ἑκατόν = hekaton | Ancient Greek | hundred
+      ~hecatomb = hecatombs | English | a hundred oxen | Greek for “a hundred oxen”: the great sacrifice. The gods got the smoke, and the people got the beef.
+  δέκα = deka | Ancient Greek | ten
+    ~decade = decades | English | a group of ten
+    ~decathlon = decathlete | English | ten contests
+/ deci- | decimus | decima*, decimat*, decibel*, decile*
+/ centi- | centum | centipede*, centigrade*, centime*, centimeter*
+/ deca- | δέκα | decade*, decathl*, decalog*, decapod*, Decameron
+!! deacon | Greek diakonos, a servant. He never had anyone to count.
+!! denim | French serge de Nîmes, cloth from the town of Nîmes.
+!! decent = decor, decorate, decorum | Latin decere, to be fitting.
+!! den | Old English denn, a wild animal’s home.
+! college = university, professor, student, school, faculty, dorm, principal | They work in the same building, but they’re from other roots.
+! nine = eight, seven, six, eleven, twelve, five, number, thousand | A number, but not from this root.
+
+# venom
+? The root wants something badly. It’s {in a planet = Venus}, {on a hunter’s table = venison}, {over the candles on a birthday cake = wish}, and {at the top of the podium = win}.
+*wenh₁- = wen | PIE | to desire
+  venus | Latin | desire, love
+    ~Venus = Venusian | English | goddess of love | Latin for desire, and then the goddess of it. The planet got her name because it shines so beautifully. Up close, its clouds are acid.
+    ~venereal | English | of Venus | “Of Venus”. No doctor has ever put bad news more politely.
+    venēnum | Latin | love potion, drug
+      venim | Old French | poison
+        ~venom = venomous, venoms, antivenom | English | love potion | Latin venenum, a potion that changes you. The first kind, it seems, was for making someone fall in love. Some recipes must have gone wrong.
+    venerārī | Latin | to worship
+      ~venerate = venerable, veneration, venerated | English | to worship | Latin venerari, to win a god’s favor with a gift and kind words.
+    venia | Latin | favor, pardon
+      ~venial | English | pardonable | Latin venia, pardon. A venial sin is the small kind. For a mortal one you’ll need more than an apology.
+  vēnārī | Latin | to hunt
+    veneison | Old French | the hunt
+      ~venison | English | what’s hunted | Latin venari, to hunt, probably from the same desire. It used to be the meat of anything you’d chased, hares included.
+    ~venery | English | the hunt | There are two: one is hunting, from venari, and the other is lust, from Venus. Both go back to wanting.
+  *winnaną | Proto-Germanic | to strive
+    winnan | Old English | to strive
+      win = wins, winner, winning, won | English | to strive | Old English winnan, to struggle. In those days you could win and still lose.
+  *wunskaz | Proto-Germanic | a wish
+    wȳscan | Old English | to wish
+      wish = wishes, wishful, wished | English | to desire | The plain desire, with nothing done about it.
+  *wunjō | Proto-Germanic | delight
+    wynn | Old English | joy
+      winsome | English | full of joy | Old English wynn, joy, and -some, full of. It was the joy you felt. Now it’s the one you give, usually by smiling.
+  *wanjaną | Proto-Germanic | to accustom
+    wenian | Old English | to accustom
+      wean = weaned, weaning | English | to accustom | Old English wenian, to get someone used to a thing: a baby to porridge, for instance. Only later was it about what you give up.
+  *wunāną | Proto-Germanic | to be content
+    gewunod | Old English | used to
+      wont = wonted, unwonted | English | used to | Old English gewunod, used to something. We’re wont to like what we already know.
+  *wēnijaną | Proto-Germanic | to hope
+    wēnan | Old English | to hope, to suppose
+      overweening = ween | English | supposing too much | Old English wenan, to suppose. The overweening suppose too much, and always about themselves.
+!! vein = veins | Latin vena, a blood vessel. The poison travels in it, but the word doesn’t.
+!! want = wants, wanted | It’s what the root means, but this one is Old Norse for lacking something.
+!! revenge = vengeance, avenge | Latin vindicare, to lay claim to something.
+!! venture = adventure, event, avenue, convene | Latin venire, to come.
+! Venice | Named after the Veneti, who lived nearby. What their name meant, nobody knows.
+! poison = snake, toxin, viper, bite, fang, sting, cobra, spider, serpent, antidote | It hurts just the same, but it’s from another root.
+! love = desire, lust, longing | That’s the meaning of the root, from other words.
+
+# street
+? The root spreads things out. It’s {under a horse = straw}, {over your heart = sternum}, {on top of a coffee cake = streusel}, {in a general’s plans = strategy}, and {in a flat gray cloud = stratus}.
+*sterh₃- | PIE | to spread out
+  sternere = sterno | Latin | to spread, to pave
+    via strāta | Late Latin | paved road
+      strǣt | Old English | paved road
+        ~street = streets | English | paved road | Latin via strata, a road spread with stones. The tribes in the north had nothing like it, so they borrowed the word along with the road.
+      estraier | Old French | to roam
+        ~stray = strays, astray, straying | English | to roam | Perhaps Old French estraier, to roam the streets. It suits a dog without a collar.
+    strātum | Latin | something spread
+      ~stratum = strata, stratify, substrate | English | a layer
+      ~stratosphere = stratospheric | English | sphere of layers | “The sphere of layers”. The air up there lies in calm sheets, which is why airliners like it.
+      ~stratus | English | spread out | Latin for “spread out”: the cloud like a gray blanket. A London pharmacist, Luke Howard, sorted the clouds in 1802 and gave them their Latin names.
+    prōsternere | Latin | to lay flat
+      ~prostrate = prostration | English | laid flat | Latin for “spread out in front”: flat on your face. The gland is another word, with one r less.
+    cōnsternāre | Latin | to throw into panic
+      ~consternation | English | panic | Latin consternare, to scatter in panic, like a herd or an army. In English it mostly happens at meetings.
+  στέρνον = sternon | Ancient Greek | chest
+    ~sternum | English | chest | Greek sternon, the chest: the part of you that’s spread out wide.
+  στρατός = stratos | Ancient Greek | army, camp
+    ~strategy = strategic, strategist, strategies | English | leading an army | Greek stratos, an army, spread out in its camp, and agein, to lead. Now you need one for selling yogurt.
+    ~stratagem = stratagems | English | a general’s trick | A general’s trick, in Greek. Leaving a wooden horse outside the gates is the famous one.
+  *strawą | Proto-Germanic | what’s scattered
+    strēaw | Old English | dry stalks
+      straw = straws | English | what’s scattered | What you scatter on the floor of a barn. People drank through one for ages before there was plastic.
+      strawberry = strawberries | English | straw berry | Nobody remembers why. Perhaps for the runners that it scatters all around, or for the seeds, like bits of chaff.
+    strewian | Old English | to scatter
+      strew = strewn, bestrew | English | to scatter
+    streuen | German | to scatter
+      ~streusel | English | something sprinkled | German for “something sprinkled”: the crumbs on top of the cake, which many people eat first.
+  srath | Old Irish | river valley
+    ~strath | English | broad valley | A broad river valley in Scotland. The Clyde runs through Strathclyde.
+  struere = struo | Latin | to pile up
+    ~structure = structures, structural, infrastructure | English | piled up | Latin struere, to pile up. It’s probably from the same root: you spread one layer over the last.
+    ~construct = construction, construe, constructive | English | to pile together
+    ~destroy = destruction, destructive, destroyer | English | to unpile | Latin destruere, to unbuild. It’s the faster of the two jobs.
+    ~instruct = instruction, instructor | English | to pile into
+    ~instrument = instruments, instrumental | English | equipment
+    ~obstruct = obstruction | English | to pile up against
+!! star = stellar, starlight, disaster | From a root of its own, though the stars are spread out nicely.
+!! strict = strait, stress, strain, district | Latin stringere, to draw tight: quite the opposite.
+!! stern | Old English styrne, harsh. The back of a ship is another word, from steering.
+!! stream = streaming | From a root for flowing water.
+! straight = stretch | Old English streccan. The road may be, but it’s another root.
+! road = avenue, lane, alley, way, path, highway, house, sidewalk, city, pave, pavement, boulevard | In the same town, but not in the same family.
+
+# cement
+? The root strikes with a blade. It’s {in a sculptor’s hand = chisel}, {in your front teeth = incisor}, {in the pause in the middle of a verse = caesura}, and {in the end of a sleepless night of doubts = decide}.
+*keh₂id- | PIE | to strike, to cut
+  caedere = caedo | Latin | to cut
+    caementum | Latin | chips of stone
+      ciment | Old French | mortar
+        ~cement = cemented | English | chips of stone | Latin caementum, chips of cut stone. The Romans stirred them into lime and volcanic ash, and some of their harbors are still there, under the waves.
+    dēcīdere | Latin | to cut off
+      ~decide = decision, decisive, decided, undecided, decisions | English | to cut off | Latin decidere, to cut off: all the other possibilities. No wonder it hurts.
+    praecīsus | Latin | cut off in front
+      ~precise = precision, precisely, imprecise | English | trimmed | Latin praecisus, cut off in front: trimmed until nothing hangs over.
+    concīsus | Latin | cut up
+      ~concise = concisely | English | cut short | Latin concisus, cut up small.
+    cīsōrium | Late Latin | cutting tool
+      ~chisel = chisels, chiseled, chiseling | English | cutting tool | Late Latin cisorium, a cutting tool. In slang, a chiseler takes a little off everything that passes through his hands.
+      ~scissors = scissor | English | cutting tools | Late Latin cisoria. The first s is a mistake from the 1500s: scholars were thinking of scindere, to split, which isn’t related.
+    incīdere | Latin | to cut into
+      ~incisor = incisors, incision, incisive, incise | English | cutter | Latin for “the one that cuts”: a front tooth. A remark can be incisive too, and goes in just as deep.
+    excīdere | Latin | to cut out
+      ~excise = excised, excision | English | to cut out
+    circumcīdere | Latin | to cut around
+      ~circumcise = circumcision, circumcised | English | to cut around | Latin for “to cut around”. That’s about as precise as a word can be.
+    caesūra | Latin | a cutting
+      ~caesura = caesuras | English | a cutting | Latin for “a cutting”: the little breath inside a line of verse. In “To be, or not to be” it comes after the comma.
+    ~Caesarean = cesarean, C-section | English | cutting | Perhaps simply “by cutting”. The Romans said that the first Caesar was born that way. Julius himself wasn’t: his mother lived to read about his wars.
+    -cīda | Latin | killer
+      ~pesticide = pesticides, insecticide, herbicide | English | pest killer | Latin -cida, a killer. There’s a word like this for the end of kings, of brothers, of weeds and of whole peoples.
+      ~homicide = suicide, regicide, genocide, fratricide, infanticide, patricide, matricide | English | killing
+!! cemetery | Greek koimeterion, a place to sleep: a bedroom.
+!! accident = incident, coincide, coincidence, occasion | Latin cadere, to fall. Nobody strikes on purpose.
+!! cider | Hebrew shekhar, strong drink, by way of the Bible.
+!! scent = sentiment | Latin sentire, to feel.
+! excise | a tax | Dutch excijs, a tax: another word.
+! concrete = stone, mortar, brick, glue, sand, lime, gravel, wall, sidewalk, build, plaster | In the same wheelbarrow, but from other roots.
+! cut = cutting, knife, blade, saw, axe, shears, strike | That’s the meaning of the root, from other words.
+
+# lung
+? The root weighs next to nothing. It’s {in a magician’s fingers = legerdemain}, {in bread dough = leaven}, {on the banks of the Mississippi = levee}, and {in the ride to the top floor = elevator}.
+*h₁lengʷʰ- | PIE | not heavy, nimble
+  *lungô | Proto-Germanic | the one that’s not heavy
+    lungen | Old English | breathing organ
+      lung = lungs | English | the light one | “The light one”. Put a sheep’s insides into a pot, and this is the part that floats. Butchers still sell it as lights.
+  *linhtaz | Proto-Germanic | not heavy
+    lēoht | Old English | not heavy
+      light = lights, lightly, lightweight, lightweights, lighten, lightest, lightness, lighthearted, lightheaded, ultralight, featherlight | English | not heavy | The one you say on lifting a suitcase. The one that comes out of a lamp is another word, though they’ve been spelled alike for a thousand years.
+    līhtan | Old English | to unload
+      lighter = lighters | English | unloader | A flat barge that takes the cargo off a big ship and leaves it light. The one for candles is another word.
+      alight | English | to get down | To take your weight off the horse. In London, the subway still asks you to alight here.
+  levis | Latin | not heavy
+    levāre = levo | Latin | to raise
+      lever | French | to raise
+        ~lever = levers, leverage | English | raiser | French lever, to raise. “Give me a place to stand”, said Archimedes, “and I’ll move the earth.”
+        ~levee = levees | English | raised | French levée, raised: the bank that keeps the Mississippi out of New Orleans, most years.
+        ~levy = levies | English | raised | French levée, raised. It’s what a king does with taxes and with armies, and he needs the first for the second.
+        ~Levant = Levantine | English | the rising | French for “the rising”: the lands where the sun comes up, if you’re looking from Marseille.
+      levain | Old French | what raises
+        ~leaven = leavened, unleavened | English | what raises | What makes the dough rise. The Israelites left Egypt in too much of a hurry for it.
+      ēlevāre | Latin | to lift up
+        ~elevate = elevator, elevation, elevated | English | to lift up | Latin elevare, to lift up. In 1854 Elisha Otis stood on his platform high above a crowd and had the rope cut. It held, and cities grew tall.
+      relevāre | Latin | to lift, to ease
+        ~relieve = relief, relieved, reliever | English | to lift off | Latin relevare, to lift the load off someone. In a sculptor’s relief, it’s the figures that are lifted, out of the stone.
+        ~relevant = relevance, irrelevant | English | lifting | Latin for “lifting”. Scottish lawyers used it first: a relevant point is one that helps get your case off the ground.
+      carne levare | Italian | to remove meat
+        ~carnival = carnivals | English | taking away meat | Probably Italian for “taking away the meat”: the last party before Lent. “Farewell, meat!” is a prettier explanation, and a later one.
+      ~alleviate | English | to ease
+    ~levitate = levitation, levitating | English | to float | Made from Latin levis on the model of gravitate. Gravity had just been explained, so somebody needed the opposite.
+    ~levity | English | lightness | Latin levis again: when the talk weighs nothing, and someone has just told you that this is no time for it.
+    léger de main | French | nimble of hand
+      ~legerdemain | English | nimble of hand | French for “light of hand”. The coin was in the other one.
+! light | what comes from a lamp | Also Old English leoht, but from a root for shining: another word.
+!! lunge = longing | French allonger, to make longer: you stretch out your arm, with a sword at the end.
+!! level | Latin libella, a small pair of scales. It weighs, and that’s all they have in common.
+!! lift = loft, aloft | Old Norse, from a word for the air.
+!! eleven | “One left over”, after counting to ten.
+! breath = breathe, air, chest, heart, liver, kidney, cough, smoke, oxygen | They live nearby, but they’re from other roots.
+! pulmonary = pneumonia | Those are the Latin and the Greek one, named for floating: another root.
+! feather = balloon, weight, heavy | Close in meaning, but not in this family.
+
+# concern
+? The root works with a sieve. It’s {in a police report = crime}, {in a doctor’s turning point = crisis}, {in the glands under your throat = endocrine}, {behind an actor’s mask = hypocrite}, and {in a locked diary = secret}.
+*krey- | PIE | to sift
+  cernere = cerno | Latin | to separate, to decide
+    concernere | Medieval Latin | to regard, to sift together
+      ~concern = concerns, concerned, concerning, unconcerned | English | to sift together | Latin concernere, to mix in a sieve. In the Middle Ages it came to mean “to regard”. And what regards you can keep you awake.
+    discernere | Latin | to tell apart
+      ~discern = discernment, discerning | English | to tell apart
+      ~discreet = discretion, indiscreet | English | able to tell apart | Latin discretus, set apart. A discreet person can tell what to say from what not to.
+      ~discrete | English | set apart | Latin discretus, set apart. It was the same word as discreet, until the spelling did its duty and separated them.
+    sēcrētus | Latin | set apart
+      ~secret = secrets, secretive, secrecy | English | set apart | Latin secretus, set apart from the rest, as if with a sieve.
+      sēcrētārius | Medieval Latin | confidant
+        ~secretary = secretaries, secretarial | English | keeper of secrets | Medieval Latin secretarius, the one a king could trust with his secrets. The typing came much later.
+    certus | Latin | decided
+      ~certain = certainly, certainty, uncertain, certify, certificate, ascertain | English | decided | Latin certus, sifted and settled.
+    ~decree = decrees | English | decision
+    ~excrement = excrete, excretion | English | what’s sifted out | Latin for “what’s been sifted out”. The body keeps the rest.
+    crīmen | Latin | charge, verdict
+      ~crime = crimes, criminal, incriminate | English | verdict | Latin crimen, what the judge had to sift: the charge. Later it was what the man had done.
+    discrīmen | Latin | dividing line
+      ~discriminate = discrimination, indiscriminate | English | to draw a line
+    crībrum | Latin | sieve
+      cribellāre | Late Latin | to sift
+        غربل = gharbala | Arabic | to sift
+          ~garble = garbled | English | to sift | Arabic gharbala, to sift, probably from a Latin word for a little sieve. Merchants garbled their pepper to get the dirt out. Some left out other things too, and that’s the sense that stayed.
+  κρίνειν = krinein, krino | Ancient Greek | to separate, to judge
+    κρίσις = krisis | Ancient Greek | decision
+      ~crisis = crises | English | decision | Greek for a decision. To Hippocrates it was the day when a fever turned, one way or the other.
+    κριτής = krites | Ancient Greek | judge
+      ~critic = critics, critical, criticize, criticism, critique | English | judge | Greek kritikos, able to judge. No one has ever put up a statue to one, a composer said. He’d had bad reviews.
+      ~criterion = criteria | English | means of judging
+    ὑποκριτής = hypokrites | Ancient Greek | actor
+      ~hypocrite = hypocrites, hypocrisy, hypocritical | English | actor | Greek hypokrites, an actor. He gave his answers from behind a mask, and in the theater that was honest work.
+    ~endocrine = endocrinology, endocrinologist | English | separating inside | Greek for “separating inside”: said of glands that pour straight into the blood.
+  *hrīdrą | Proto-Germanic | sieve
+    hriddel | Old English | sieve
+      riddle = riddled | English | sieve | A big coarse sieve, for gravel or potatoes. That’s why something riddled with bullets is full of holes.
+! riddle | a puzzle | Old English raedels, from the verb to read: another word.
+!! sacred = sacrament, sacrifice | Latin sacer, holy.
+!! conceal = cell, cellar | Latin celare, to hide.
+!! corn = kernel, grain | From a root for grain. It goes through the sieve, but it isn’t one.
+!! concede = conceit, concept | Only the first letters are shared.
+! concert = concerto | Nobody’s sure. It may be in this family, if the musicians were competing. If they were agreeing, it isn’t.
+! worry = care, anxiety, anxious, matter, business, company, fear | That’s what it means now, but they’re from other roots.
+! sieve = sift, strain, filter, separate, colander | That’s the meaning of the root, from other words.
+
+# platinum
+? The root is broad and level. It’s {in a Spanish square = plaza}, {in a dessert that wobbles = flan ~ jelly}, {in a love without a touch = Platonic}, and {in an animal that nobody in London believed in = platypus}.
+*pleth₂- | PIE | broad
+  πλατύς = platys, platus | Ancient Greek | broad
+    *plattus | Vulgar Latin | level
+      plata | Spanish | silver, sheet of metal
+        platina | Spanish | little silver
+          ~platinum | English | little silver | Spanish platina, “little silver”. Men panning for gold in Colombia picked out the heavy gray grains and threw them back into the river.
+      plat | French | level
+        ~plate = plates, plated, platelet | English | level | Old French plate, a sheet of metal. A knight wore plates before anyone ate from one.
+        ~platter = platters | English | broad dish
+        ~plateau = plateaus | English | level land | French for a tray, or for land that looks like one. Pop singers and people on a diet reach it too.
+        ~platitude = platitudes | English | flatness | French for “flatness”. It is what it is, as they say.
+        ~platform = platforms | English | level shape | French plate-forme, a flat shape. A political party has one too, and it’s made of planks.
+    πλατεῖα = plateia | Ancient Greek | broad street
+      platea | Latin | broad street
+        ~place = places, replace, displace, placement, misplace, fireplace | English | broad street | Greek plateia, a broad street. It narrowed to a square, and then to any spot at all.
+        plaza | Spanish | town square
+          ~plaza = plazas | English | town square | Greek plateia, by way of Spain. In Athens and in Madrid, the evening still happens there.
+        piazza | Italian | town square
+          ~piazza = piazzas | English | town square | Greek plateia again, this time with pigeons. In South Carolina, though, a piazza is a porch.
+    Πλάτων = Platon | Ancient Greek | the broad one
+      ~platonic = Plato, Platonism, platonically | English | of Plato | “The broad one” is said to be a nickname from his wrestling days, for his shoulders. In his Symposium, love begins with one body and ends without any.
+    ~platypus = platypuses | English | broad foot | Greek for “flatfoot”. When the first one reached London in 1798, the man at the museum looked for the stitches.
+    platessa | Late Latin | a flatfish
+      ~plaice | English | the broad fish | A flatfish with orange spots. At an English fish counter, it’s a pun that writes itself.
+  *flataz | Proto-Germanic | level
+    flatr | Old Norse | level
+      ~flat = flats, flatten, flatly | English | level | Old Norse flatr. The London kind, which you rent, is an old word for a floor, from the same root.
+      ~flatter = flattery, flattering | English | to stroke | Perhaps to stroke with the flat of your hand, as you do with a cat. It works on people too.
+  *flaþō | Proto-Germanic | thin cake
+    fladō | Late Latin | thin cake
+      flaon | Old French | custard tart
+        ~flan = flans | English | thin cake | The Franks had a word for a thin, flat cake. It went from them into Latin, French and Spanish, and picked up the caramel on the way.
+!! platoon | French peloton, a little ball: a bunch of soldiers, and also of cyclists.
+!! planet = planetary | Greek for a wanderer.
+!! plaster = plastic | Greek plassein, to mold.
+!! plenty | Latin plenus, full.
+! plain = plane, plan, plant, plank, field, floor, explain | Latin planus is level too, but the dictionaries give it a root of its own.
+! gold = silver, metal, ring, blonde, jewelry, record, copper, iron | On the same shelf, but from other roots.
+! broad = wide, level, breadth | That’s the meaning of the root, from other words.
+
+# haul
+? The root shouts. It’s {in a cow’s conversation = low}, {on a pastry shop’s best tray = éclair}, {on the first day of a Roman month = calends}, and {in a room with thirty desks = class}.
+*kelh₁- | PIE | to shout
+  *halōną | Proto-Germanic | to call, to fetch
+    haler | Old French | to pull
+      ~haul = hauls, hauling, hauler, hauled, overhaul | English | to fetch by calling | Old French haler, to pull on a rope. The Franks had meant calling someone over. Sailors still shout in time when they pull.
+      ~hale = haled | English | to drag | To drag someone off, now only to court. A hale old man is another word.
+  *hlōaną | Proto-Germanic | to shout
+    hlōwan | Old English | to moo
+      low = lowing, lowed | English | to moo | What cattle do at dusk in old poems. The opposite of high is another word.
+  calāre | Latin | to proclaim
+    kalendae | Latin | first of the month
+      ~calendar = calendars, calends | English | first of the month | Latin kalendae, the first of the month. A priest watched for the new moon and called it out. It was also the day when debts were due.
+    ~intercalate = intercalary | English | to proclaim in between | To slip an extra day in between, as on February 29. In Rome the priests called it out, and sometimes they made the year longer to keep a friend in office.
+    nōmenclātor | Latin | name caller
+      ~nomenclature | English | name calling | Roman politicians took a slave along to whisper the name of everyone they met. He was the nomenclator, the name caller.
+    concilium | Latin | assembly
+      ~council = councils, councilor | English | called together | Latin concilium, a calling together.
+      ~reconcile = reconciliation, conciliate, conciliatory | English | to bring together again | Latin reconciliare, to bring together again. Accountants do it with numbers, which don’t hold grudges.
+    classis | Latin | those called up
+      ~class = classes, classic, classical, classify, classroom, classy | English | those called up | Latin classis, those called up together. Rome sorted its citizens by wealth, to know who could afford a horse and armor.
+  clāmāre | Latin | to cry out
+    ~claim = claims, claimed, disclaim | English | to cry out
+    ~clamor = clamorous | English | shouting | Latin for shouting. It has kept its volume.
+    ~proclaim = proclamation | English | to cry forth
+    ~exclaim = exclamation | English | to cry out
+    ~acclaim = acclamation | English | to shout at
+  clārus | Latin | loud, bright
+    ~clear = clearly, clarity, clarify, clearance, clearing | English | loud, bright | Latin clarus. Sounds were clear before skies and glass were, if it really began with shouting, as most scholars think.
+    ~claret | English | clear wine | Old French for a clear, pale wine. The English loved it so much that they kept the name when it turned dark red.
+    ~clarinet = clarinets, clarion | English | little trumpet | Latin clarus, by way of a trumpet with a bright sound. The first ones, people said, sounded like a trumpet from far away.
+    chiaro | Italian | bright
+      ~chiaroscuro | English | bright and dark | Italian for “bright-dark”. In a painting by Caravaggio, the lamp decides who matters.
+    esclairier | Old French | to light up
+      éclair | French | flash of lightning
+        ~eclair = eclairs, éclair | English | flash of lightning | French for a flash of lightning. Perhaps for the shine on top, or for how long one lasts on a plate.
+  ἐκκλησία = ekklesia | Ancient Greek | assembly
+    ~ecclesiastic = ecclesiastical, Ecclesiastes | English | of the assembly | Greek ekklesia, the citizens called out of their houses to vote. The Christians took the word for their own gathering.
+! hale | healthy | Old English hal, sound and whole: another word.
+! low | not high | Old Norse lagr, lying close to the ground: another word.
+!! hall | A covered place, from a root for hiding. Its nearest relative is hell.
+!! call = recall | It’s exactly what the root means, and still it’s Old Norse kalla, from another root.
+!! hollow = hole, holler | Old English holh, a hollow place.
+!! halt = hold | Nothing gets pulled there.
+! drag = pull, tow, truck, load, carry, lift, cargo, rope, move, heave | That’s the work, but from other roots.
+! shout = cry, scream, yell, summon | That’s the meaning of the root, from other words.
+
+# want
+? The root is empty. It’s {in the second half of the moon’s month = wane}, {in two weeks at the beach = vacation}, {in a cleaner’s closet = vacuum}, and {in front of a mirror = vain}.
+*h₁weh₂- | PIE | empty
+  *wanô | Proto-Germanic | lack
+    vanta | Old Norse | to lack
+      ~want = wants, wanted, wanting, unwanted | English | to lack | Old Norse vanta, to lack. “For want of a nail the shoe was lost”, says the rhyme. Only around 1700 did it come to mean that you’d like one.
+    wanian | Old English | to grow less
+      wane = waning, waned, wanes | English | to grow less | Old English wanian, to grow less, as the moon does for half of every month.
+    wan- | Old English | lacking
+      wanton = wantonly | English | not brought up | Old English wan-, lacking, and togen, brought up. A wanton child was one that nobody had raised.
+  vacāre = vaco | Latin | to be empty
+    ~vacation = vacations, vacationer | English | being empty | Latin vacatio, freedom from duties. In the 1300s it was the empty time between two terms of a law court.
+    ~vacant = vacate, vacancy | English | empty
+    ~vacuum = vacuums, vacuous | English | empty space | Latin for “empty”. Nature hates one, said the philosophers. In 1657, sixteen horses couldn’t pull apart two half globes with nothing inside.
+    ~evacuate = evacuation, evacuated | English | to empty out | Latin evacuare, to empty out. The doctors used it first, about bowels.
+    *vocitum | Vulgar Latin | emptied
+      vuidier | Old French | to empty
+        ~void = devoid, voided | English | empty
+        ~avoid = avoided, avoidance, unavoidable | English | to empty out | Old French esvuidier, to empty out. It used to mean clearing a room. Now you just don’t go in.
+  vānus | Latin | idle, hollow
+    ~vain = vanity, vainly | English | hollow | Latin vanus, hollow. All that time at the mirror, and nothing behind it: “vanity of vanities”, says the Bible.
+    ēvānēscere | Latin | to fade away
+      ~vanish = vanished, vanishing | English | to fade away | Latin evanescere, to turn into nothing. The English lost the first letter on the way.
+      ~evanescent | English | fading away | Latin evanescere, to fade away. It’s for soap bubbles, and for the smell of bread.
+    ~vaunt = vaunted | English | to talk big | Old French vanter, to brag: hollow talk, about oneself.
+  vāstus | Latin | desolate
+    ~vast = vastness, vastly | English | desolate | Latin vastus, desolate. An ocean was vast because there was nothing there.
+    ~devastate = devastation, devastated, devastating | English | to lay bare | Latin devastare, to leave a country bare.
+  *wōstaz | Proto-Germanic | desolate
+    wast | Old French | wilderness
+      ~waste = wastes, wasted, wasteland, wasteful | English | wilderness | The Franks’ word for land where nothing grows. The garbage came later, and in a way it’s how you get there.
+!! wander = wand, wind, wend | From a root for turning and winding.
+!! wait = watch, wake | The Franks’ word for keeping watch, from a root for being awake.
+!! vanilla | Spanish vainilla, a little pod.
+!! van = caravan | It’s caravan with the front cut off, and that’s Persian.
+! wan = pale, warn, war | Old English wann, dark. Where that came from, nobody knows.
+! wish = desire, need, lack, hunger, crave, longing, greed | That’s what it means, but they’re from other roots.
+! empty = hollow, blank, nothing, bare | That’s the meaning of the root, from other words.
+
+# defy
+? The root trusts. It’s {in a dog’s name = Fido}, {in a love of vinyl records = hi-fi}, {in a ring before the wedding = fiancé}, {in a government in Washington = federal}, and {in a statement under oath = affidavit}.
+*bʰeydʰ- | PIE | to trust
+  fīdere = fido | Latin | to trust
+    *disfīdāre | Vulgar Latin | to end one’s trust
+      desfier | Old French | to renounce
+        ~defy = defiant, defiance, defied, defies | English | to end one’s trust | Old French desfier. A knight told his lord out loud that he no longer trusted him. After that he could attack him with a clear conscience.
+    ~Fido | English | I trust | Latin for “I trust”. Abraham Lincoln’s dog had the name, and after that, everybody’s did.
+    cōnfīdere | Latin | to trust fully
+      ~confide = confident, confidence, confidential, confidant | English | to trust fully | Latin confidere, to trust completely: another person with your secret, or yourself with the microphone.
+    ~diffident = diffidence | English | not trusting | Latin diffidere, to distrust. The one you don’t trust, in this case, is yourself.
+    fiancer | Old French | to promise
+      ~fiancé = fiancée, affiance | English | promised | French fiancer, to promise. With one e it’s him, and with two it’s her.
+  fidēs | Latin | trust
+    feid | Old French | trust
+      ~faith = faithful, faiths, unfaithful, faithless | English | trust | Old French feid, from Latin fides. French has worn it down to foi. English kept the old last sound, and hardly anyone else did.
+    fidēlis | Latin | loyal
+      ~fidelity = infidelity | English | loyalty
+        ~hi-fi | English | high fidelity | “High fidelity”: records that were true to the orchestra, if you sat exactly between the speakers.
+          ~Wi-Fi | English | a rhyme | A branding firm made it up in 1999, because it rhymed with hi-fi. It isn’t short for anything. But the second half still goes back to Latin fides.
+      ~infidel = infidels | English | without trust | Latin infidelis, disloyal. In the Crusades, both sides had a word for the other, and it was this one.
+      feauté | Old French | loyalty
+        ~fealty | English | loyalty | Old French feauté: Latin fidelitas after a few hundred years on horseback.
+    perfidus | Latin | breaking trust
+      ~perfidy = perfidious | English | broken trust | Latin perfidus, one who breaks his word. “Perfidious Albion” is England, as seen from France.
+    ~fiduciary | English | held in trust
+    affīdāvit | Medieval Latin | he has sworn
+      ~affidavit = affidavits | English | he has sworn | Medieval Latin for “he has sworn”: a whole sentence that lawyers use as a noun.
+  foedus | Latin | treaty
+    ~federal = federation, federalist, federate | English | by treaty | Latin foedus, a treaty between parties that trust each other. Think of that when you follow the news from Washington.
+    ~confederate = confederacy, confederation | English | joined by treaty | Latin confoederatus, joined by a treaty. In a magic show he’s the one sitting in the third row.
+  *bīdaną | Proto-Germanic | to wait
+    bīdan | Old English | to wait
+      bide = biding | English | to wait | Old English bidan, to wait. By now the only thing anyone does it with is time.
+    ābīdan | Old English | to wait for
+      abide = abiding, abode | English | to wait for | Old English abidan, to wait it out, full of trust. The Dude does it, in a bathrobe.
+!! define = finite, final, finish, confine | Latin finis, an end.
+!! deify = deity, divine | Latin deus, a god.
+!! fiddle | Probably from a Latin word for a joyful noise.
+!! confetti | Italian for candy, from Latin conficere, to prepare.
+!! identify = identity | Latin idem, the same.
+! trust = true, truth, believe, belief, loyal, loyalty | That’s the meaning of the root, from other words.
+! dare = challenge, rebel, resist, disobey, oppose, refuse | That’s what it means now, but they’re from other roots.
+
+# lager
+? The root is flat on its back. It’s {in a courtroom = law}, {in a dragon’s cave = lair ~ den}, {in a box with five new kittens = litter}, {in an accountant’s big book = ledger}, and {at the bottom of a wine barrel = lees}.
+*legʰ- | PIE | to be flat on one’s back
+  *legrą | Proto-Germanic | place to rest
+    legar | Old High German | bed, camp
+      Lager | German | storeroom
+        ~lager = lagers | English | stored beer | German Lagerbier, beer for storing. Bavarian brewers put it down in a cold cave in spring, and in autumn it was better than when they’d left it.
+        ~laager | English | camp | A camp inside a ring of ox wagons, in South Africa. Beer and wagons, and it’s the same German word.
+    leger | Old English | bed
+      lair = lairs | English | bed | Old English leger, anyone’s bed. Then only beasts and villains had one.
+    belegeren | Dutch | to camp around
+      ~beleaguer = beleaguered | English | to camp around | Dutch belegeren, to set up your camp all around a town, and wait.
+  *ligjaną | Proto-Germanic | to rest flat
+    licgan | Old English | to rest flat
+      lie = lies, lying, lain, underlie | English | to rest flat
+      ledger = ledgers | English | one that stays put | The book that always lay in the same place: first a big one in church, and then the one with the accounts.
+  *lagjaną | Proto-Germanic | to put down
+    lecgan | Old English | to put down
+      lay = laid, lays, laying, layer, layers, layout, layoff | English | to put down | Old English lecgan, to put down. Hens do it, bricklayers do it, and grammar teachers wish you’d do it right.
+      ledge = ledges | English | crossbar | Probably from the bar laid across a door or a gate. Then it was the edge of a cliff, and the place for the flowerpots.
+  *lagą | Proto-Germanic | what’s put down
+    lag | Old Norse | what’s put down
+      ~law = laws, lawyer, outlaw, lawful, unlawful, lawless | English | what’s put down | Old Norse lag, what has been put down for good. The Vikings brought it, though that isn’t what they’re remembered for.
+        ~bylaw = bylaws | English | town rules | The by is Norse for a town, as in Whitby and Grimsby. These are the rules for one town only.
+      félagi | Old Norse | partner
+        ~fellow = fellows, fellowship | English | partner in money | Old Norse felagi, someone who puts down money with you: a business partner. The first half meant cattle, and then cash.
+  *lēgaz | Proto-Germanic | close to the ground
+    lágr | Old Norse | close to the ground
+      ~low = lower, lowest, below, lowly | English | close to the ground
+  lectus | Latin | bed
+    lit | Old French | bed
+      ~litter = litters | English | bed | Latin lectus, a bed. A bed of straw, then the kittens born in it, and then the straw all over the floor.
+      ~coverlet = coverlets | English | bed cover | French for “cover-bed”. The end only looks like the one in piglet.
+  *legyā | Gaulish | sediment
+    ~lees | English | what settles | What settles at the bottom of the barrel. It’s one of the few words that the Gauls have left us, and of course it’s about wine.
+! lie | to say what isn’t so | Old English leogan, from another root. Poets have been grateful for the mix-up.
+! lay | not a priest | Greek laos, the people: another word.
+! low | what cows say | Old English hlowan, to moo: another word.
+!! league = legion | Latin ligare, to tie, and legere, to choose.
+!! lagoon = lake | Latin lacus, a pool.
+!! delay = relay | Old French laier, to leave behind.
+!! lawn | An old word for open land, from Celtic.
+! legal = legislation, legitimate, illegal | It would fit so well, but Latin lex is usually given another root, about gathering.
+! beer = ale, brew, hops, barley, pilsner, stout, cellar, bar, storage, foam | In the same glass, but not in the same family.
+! bed = sleep, rest, couch, recline | That’s close to the meaning of the root, but from other words.
+
+# flax
+? The root folds and braids. It’s {in a partner in crime = accomplice}, {on a schoolgirl’s skirt = pleat}, {in a carpenter’s stack of thin boards = plywood}, and {on your phone = app}.
+*pleḱ- | PIE | to braid, to fold
+  *flahsą | Proto-Germanic | what’s braided
+    fleax | Old English | what’s braided
+      flax = flaxen | English | what’s braided | The plant that linen is made from. Its fibers are the color of blond hair, so hair can be flaxen. In a braid it’s back where it started.
+  plectere | Latin | to braid
+    ~plexus = plexuses | English | a braid | Latin for “a braid”: a net of nerves. The solar one is where a punch takes your breath away.
+    complexus | Latin | braided together
+      ~complex = complexity, complexes | English | braided together | Latin complexus, braided together. A psychologist can find one in anybody.
+      ~complexion = complexions | English | mixture | How the four humors were braided together in you. Doctors read the mixture in your face, and in the end only the face was left.
+    ~perplex = perplexed, perplexing, perplexity | English | tangled up | Latin perplexus, tangled all the way through.
+  plicāre = plico | Latin | to fold
+    pleit | Old French | a fold
+      ~pleat = pleats, pleated | English | a fold
+      ~plait = plaits, plaited | English | a fold | The same word as pleat. In a skirt it’s folded, and in hair it’s braided.
+      ~plight | English | a fold | Anglo-Norman plit, a fold, and so the state you’re in. It turned into a bad state because an Old English word for danger was spelled just like it.
+    plier | Old French | to bend
+      ~ply = pliers, plywood, plies, pliable, pliant | English | to bend, a fold | Old French plier, to bend and to fold. It’s in pliers, in plywood, and in every roll of two-ply toilet paper.
+    applicāre | Latin | to fold onto, to attach
+      ~apply = application, app, apps, applicant, appliance, applied | English | to fold onto | Latin applicare, to fold onto. An application was cut down to an app when it had to fit onto a phone.
+    explicāre | Latin | to unfold
+      ~explicit = explicitly, explicate, inexplicable | English | unfolded | Latin for “unfolded”: nothing is left for you to imagine.
+      ~exploit = exploits, exploitation | English | unfolding | Old French esploit, something unfolded: a success. The hero’s exploits are the noun, and what happens to the workers is the verb.
+    implicāre | Latin | to fold in
+      ~imply = implicit, implicate, implication, implied | English | to fold in | Latin implicare, to fold in. What you imply is tucked inside, and somebody has to unwrap it.
+      ~employ = employee, employer, employment, unemployed | English | to fold in | Old French emploier, from Latin implicare, to fold in. An employee is, literally, someone who got involved.
+    displicāre | Latin | to unfold
+      ~display = displays, displayed | English | to unfold | Old French despleier, to unfold: first of all a flag.
+        ~splay = splayed | English | to spread | It’s display with its head cut off. Toes do it, and so do new spies’ playing cards.
+      ~deploy = deployed, deployment | English | to unfold | French déployer, to unfold: an army opens out like a map.
+    complicāre | Latin | to fold together
+      ~complicate = complicated, complication | English | to fold together
+      ~accomplice = accomplices, complicit, complicity | English | folded together | “A complice” was someone folded in with you. Then the a got stuck to it, which is what happens to accomplices.
+    replicāre | Latin | to fold back
+      ~reply = replies, replied | English | to fold back | Latin replicare, to fold back. For most of history, you answered a letter on paper that had to be folded.
+      ~replica = replicas, replicate | English | a repeat
+    ~supplicate = suppliant, supplication | English | to beg
+    ~supple = suppleness | English | bending | Latin supplex, begging on your knees, and probably from this root. The begging is over, but the knees still bend.
+    ~duplicate = duplex, duplicity | English | folded in two | Latin duplicare, to fold in two. Duplicity is having a second face on the inside.
+    ~multiply = multiple, multiplication, multiplex | English | manyfold
+!! flex = flexible, reflex, reflect | It bends too, but Latin flectere has a root of its own.
+!! comply = supply, complete, supplement, compliant | Latin plere, to fill.
+!! play = player, playful | Old English plegan, to move about.
+!! please = plea, pleasant | Latin placere, to please.
+! fold = folder, manifold, twofold | That’s the meaning of the root, but the word is from another.
+! linen = line, lingerie, lint, linseed | Latin linum is the same plant, and another root.
+! braid = knot, weave, weaving, hair, rope, cloth, fiber, cotton, tangle | Close in meaning, but from other roots.
+
+# fleet
+? The root moves with the water. It’s {in a rich god under the ground = Pluto}, {on a doctor’s chest X-ray = pneumonia ~ tuberculosis}, {in a maker of arrows = fletcher}, and {in what the tide brings in after a shipwreck = flotsam}.
+*plew- | PIE | to move on water
+  *fleutaną | Proto-Germanic | to be carried by water
+    flēot | Old English | ship
+      fleet = fleets | English | ship | Old English fleot, a ship. London’s Fleet Street has it from a river, the Fleet, which is still there under the pavement.
+    flēotan | Old English | to be carried by water
+      fleeting = fleetingly | English | drifting by | Old English fleotan, to drift. A fleeting moment is one that you watch from the bank.
+  *flutōną | Proto-Germanic | to be carried by water
+    flotian | Old English | to rest on water
+      float = floats, floating, floated, afloat | English | to rest on water
+    floterian | Old English | to toss on the waves
+      flutter = fluttering, flutters | English | to toss on the waves | Old English floterian, to be tossed about by the waves. Wings took it over in the Middle Ages, and hearts soon after.
+    floter | Old French | to rest on water
+      ~flotsam | English | what drifts | What drifts away from a wreck by itself. What the crew threw overboard is jetsam. The two had different owners, so lawyers cared.
+    flota | Spanish | ships
+      ~flotilla = flotillas | English | little ships | Spanish for a small group of ships. Ducks have them too.
+  *flōaną | Proto-Germanic | to run, as water does
+    flōwan | Old English | to run, as water does
+      flow = flows, flowing, overflow, inflow | English | to run, as water does
+    flōd | Old English | high water
+      flood = floods, flooded, flooding | English | high water
+  *fleuganą | Proto-Germanic | to move through the air
+    flēogan | Old English | to move through the air
+      fly = flies, flying, flew, flight, flights, butterfly | English | to move through the air | Old English fleogan. From the water into the air it’s one small step: a gull does both in one motion.
+    flycge | Old English | ready for the air
+      fledge = fledgling, fledged, fledglings | English | ready for the air | Old English flycge, with enough feathers to leave the nest. If you’re fully fledged, you can go.
+    fleche | Old French | arrow
+      ~fletcher = fletch, fletching | English | arrow maker | Old French fleche, an arrow, probably from the Franks’ word for something that goes through the air. Everyone named Fletcher had an ancestor who made them.
+  pluvia | Latin | rain
+    ~pluvial | English | of rain
+    ~plover = plovers | English | rain bird | Perhaps from Latin pluvia, rain. What the bird has to do with it, nobody knows. Maybe it came with the autumn weather.
+  pulmō | Latin | breathing organ
+    ~pulmonary | English | of the lungs | Latin pulmo, a lung: the one organ that stays on top when it’s thrown into the water, as every butcher knows.
+  πνεύμων = pneumon | Ancient Greek | breathing organ
+    ~pneumonia | English | lung disease | Greek for a lung was pleumon, the one that stays on top of the water. Then it became pneumon, because it made people think of pneuma, breath.
+  πλοῦτος = ploutos | Ancient Greek | riches, abundance
+    ~Pluto = plutonium | English | the rich one | Greek Plouton, “the rich one”. It was bad luck to say Hades. And everything valuable is under the ground: seeds, silver, and in the end everybody.
+    ~plutocrat = plutocracy, plutocratic | English | one who rules by riches | Greek ploutos, riches, which seems to have begun as something overflowing. A plutocrat has so much that he can rule with it.
+! flee = fled | It’s what a bird does when you clap your hands. But the Gothic word began with thl-, so it’s from another root.
+!! fluid = fluent, influence, influenza, flux, fluctuate, flush | Latin fluere means the same and sounds the same, and still it’s from another root. The dictionaries insist.
+!! plumber = plumb, plunge, plummet | Latin plumbum, lead.
+!! flute | Perhaps it only imitates the sound.
+!! flat = flatter | From a root for broad and level.
+! navy = ship, boat, armada, sail, sea, admiral, sailor, captain, harbor, naval | On the same water, but from other roots.
+! water = river, wet, swim, rain, stream, tide, wave, drift | That’s the element, but they’re from other roots.
+! fast = quick, swift, rapid, speed | A fleet runner is in this family. These aren’t.
+
+# interest
+? The root means to exist. It’s {in Gandhi’s kind of protest = satyagraha}, {in what you confess = sin}, {in a family of lions = pride}, and {in an old sign for good luck that will never be one again = swastika}.
+*h₁es- | PIE | to exist
+  esse = sum | Latin | to exist
+    interesse | Latin | to be in between
+      ~interest = interests, interested, interesting, disinterested | English | to be in between | Latin interest, “it makes a difference”. The bank’s kind was first the damages for paying late.
+    praesēns | Latin | being there
+      ~present = presence, represent, presently, representative, omnipresent | English | being there | Latin praesens, being there. The kind with a ribbon on it was put there, in front of someone.
+    ~absent = absence, absentee | English | being away
+    essentia | Latin | being
+      ~essence = essential, essentially, quintessential | English | being | Cicero needed a word for Greek philosophy, so “being” got a noun. Now you can buy it in small bottles, with vanilla.
+    ēns | Latin | being
+      ~entity = entities | English | a being
+    prōde | Late Latin | useful
+      prud | Old French | brave
+        ~proud = pride, proudly | English | brave | Old French prud, brave and good, from a Latin word for useful. The English met it in Norman knights, and decided it meant “stuck-up”.
+        ~prowess | English | bravery | Old French proece, bravery. In French, un preux is still a knight without fear.
+        ~prude = prudish, prudery | English | a fine woman | French prudefemme, a fine, honorable woman. It was a compliment for a long time.
+      prou | Old French | profit
+        ~improve = improvement, improved, improving | English | to turn a profit | Anglo-Norman emprouer, to turn a profit, usually out of land. You can still do it to a house.
+  ὄντος = ontos | Ancient Greek | of being
+    ~ontology = ontological | English | study of being | Greek for “the study of being”. It asks what there is. “Everything”, said the philosopher Quine, and then argued about it for forty years.
+  *isti | Proto-Germanic | exists
+    is | Old English | exists
+      is = am, are | English | exists
+  gēse | Old English | so be it
+    yes = yeah | English | so be it | Old English gese, probably yea and si, “so be it”. It was the strong one, for when somebody had just said no.
+  *sanþaz | Proto-Germanic | true
+    sōþ | Old English | true
+      sooth = soothsayer, forsooth | English | truth | Old English soth, true: what really exists. A soothsayer is supposed to say it.
+      sōþian | Old English | to prove true
+        soothe = soothing, soothed | English | to say it’s true | Old English sothian, to prove that something’s true. Then it was to agree with everything somebody said. Nothing calms people faster.
+  *sundijō | Proto-Germanic | guilt
+    synn | Old English | guilt
+      sin = sins, sinful, sinner, sinners | English | guilt | Probably “the one it truly was”: the guilty one. The root is about being, so some would say that it comes with the job.
+  sát = sat | Sanskrit | existing, true
+    satī | Sanskrit | faithful wife
+      ~suttee = sati | English | faithful wife | Sanskrit sati, a true and faithful wife. The British used it for the widow who burned with her husband, and in 1829 they banned it.
+    satyá = satya | Sanskrit | truth
+      ~satyagraha | English | holding on to truth | Sanskrit for “holding on to the truth”. Gandhi held a contest in his newspaper to find a name for his way of protesting, and then touched up the winner.
+    sattva | Sanskrit | a being
+      ~bodhisattva = bodhisattvas | English | being on the way | Sanskrit for “a being on the way to awakening”: one who could leave this world behind, and stays to help the others.
+    svasti | Sanskrit | well-being
+      ~swastika = swastikas | English | well-being | Sanskrit su, good, and asti, “it exists”: well-being. It had hung over doors in India for more than 2,000 years before 1920, and it still does.
+! enter = interior, internal, intern, interval | That’s the in-between half of the word. Try the other half.
+!! prudent = prudence, provide | Latin prudens, seeing ahead. It isn’t what makes a prig, and it’s from a root for seeing.
+!! prove = approve, improvise, probable, probe | Latin probus, good and honest, from another root.
+!! yesterday | Old English geostran. A German would hear Gestern in it.
+!! arrest = rest, restaurant | Latin restare, to stay behind.
+! exist = existence, exists | That’s the meaning of the root, but it’s built on Latin for standing.
+! bank = money, loan, rate, curious, curiosity, hobby, debt, attention, bored, boring | That’s what it means, one way or the other, but they’re from other roots.
+
+# gist
+? The root throws. It’s {under a plane’s wing = jet}, {on a falcon’s leg = jess}, {on a beach after a storm = jetsam}, and {in a wild guess = conjecture}.
+*(H)yeh₁- = ye | PIE | to throw
+  iacere = iacio | Latin | to throw
+    iacēre = iaceo | Latin | to be thrown down, to lie
+      gist | Old French | it lies
+        ~gist | English | it lies | Law French for “it lies”: this was the point on which a case lay. French gravestones still begin with ci-gît, “here lies”.
+        ~joist = joists | English | one that lies | Old French giste. It’s the beam that lies there so that a floor can lie on it.
+      adiacēns | Latin | lying close by
+        ~adjacent = adjacency | English | lying close by
+        aise | Old French | elbow room
+          ~ease = easy, easily, disease, uneasy, easier | English | elbow room | Perhaps Latin adiacens, what lies close by: room for your elbows, and so comfort. With dis- in front, it’s the opposite.
+    iactāre = iacto | Latin | to hurl
+      jeter | French | to throw
+        ~jet = jets | English | a throw | French jeter, to throw. For a few hundred years it was a fountain that threw water. Then it was an engine that threw fire.
+        ~jetty = jetties | English | thrown out | French jetée, “thrown”: a wall of stones thrown out into the sea.
+        ~jetsam = jettison | English | what’s thrown out | What a crew throws overboard to save the ship. If it drifts off by itself, it’s flotsam.
+        ~jut = juts, jutting | English | to be thrown forward | It’s jet with another vowel: whatever sticks out has been thrown forward.
+        ges | Old French | throws
+          ~jess = jesses | English | throw strap | The leather strap on a falcon’s leg. The falconer holds on to it until the throw.
+    ~project = projects, projection, projector, projectile | English | thrown forward | Latin proiectum, something thrown forward. The slides are, and the deadline is too.
+    ~object = objects, objection, objective, objectionable | English | thrown in the way | Latin obiectum, what’s thrown in your way. You notice it, or you trip over it, or you stand up in court.
+    ~subject = subjects, subjective, subjection | English | thrown under | Latin subiectus, thrown under: under a king, or under a microscope.
+    ~reject = rejection, rejected, rejects | English | to throw back
+    ~inject = injection, injections | English | to throw in
+    ~eject = ejection, ejected | English | to throw out
+    ~interject = interjection | English | to throw in between
+    ~dejected = dejection | English | thrown down | Latin deiectus, thrown down. You can see it from across the street.
+    ~abject | English | thrown away
+    ~adjective = adjectives | English | thrown at | Latin for “thrown at”: at a noun, that is. Some writers throw too many.
+    ~conjecture = conjectures, conjectural | English | thrown together | Latin coniectura, what you’ve thrown together from a few facts. In mathematics one can stay up in the air for 350 years.
+    ~trajectory = trajectories | English | thrown across
+  ἱέναι = hienai, iemi | Ancient Greek | to send, to throw
+    καθετήρ = katheter | Ancient Greek | let down
+      ~catheter = catheters | English | let down | Greek katheter, something let down inside. They’ve been doing it since Hippocrates, and he had no anesthetic.
+    ἔνεμα = enema | Ancient Greek | sent in
+      ~enema = enemas | English | sent in | Greek for “sent in”. The Egyptians were first: one court doctor had the title “shepherd of the king’s bottom”.
+! jet | black stone | Greek gagates, the stone from the town of Gagai: another word.
+!! jest = gesture, digest, suggest, congested | Latin gerere, to carry.
+!! joust = just, justice, adjust | Latin iuxta, side by side, and ius, a right.
+!! guest = host | From a root for strangers.
+!! junction = join, joint, junta | Latin iungere, to join.
+!! theme = thesis | Greek tithenai, to put.
+! point = summary, essence, meaning, nub, core, idea, main, substance | That’s what it means, but they’re from other roots.
+! throw = toss, fling, hurl, cast, pitch, ball | That’s the meaning of the root, from other words.
+
+# corset
+? The root has arms and legs. It’s {in a boardroom = corporation}, {in a morgue = corpse}, {on the wrist of a girl at the prom = corsage}, {over your belt = midriff}, and {in a small Irishman with a pot of gold = leprechaun ~ elf}.
+*kʷrep- | PIE | flesh, shape
+  corpus | Latin | flesh and bones
+    cors | Old French | flesh and bones
+      ~corset = corsets, corselet | English | little body | French for “little body”. In the Middle Ages it was a tight laced jacket, and men had them too.
+      ~corsage = corsages | English | top of a dress | French for the top half of a dress. That’s where the flowers were pinned, and they took over the name.
+      ~corpse = corpses, corse | English | body | Any body, until about 1700, even one that was still walking. The p was put in by people who knew Latin.
+      ~corps | English | body of people | A body of people: soldiers, dancers or diplomats. It’s the French spelling, and half the letters are only there for show.
+    corporāre | Latin | to give a body to
+      ~corporation = corporations, corporate, incorporate, incorporated | English | made into a body | Latin corporare, to give something a body. In law it’s a person. It can own, sue and be sued, and it never has to die.
+    ~corporal | English | of the body | As in corporal punishment. The soldier is another word: Italian caporale, from capo, a head.
+    ~corporeal = incorporeal | English | having a body | What ghosts aren’t.
+    ~corpulent = corpulence | English | full-bodied | Latin corpulentus, with plenty of body.
+    ~corpuscle = corpuscles | English | little body | Latin for “little body”. You have about 25 trillion red ones, and each lives for four months.
+    ~corpus = corpora | English | body of texts | Everything somebody wrote, as one body. In habeas corpus it’s a prisoner: “you shall have the body”, alive and in front of a judge.
+    luchorpán | Old Irish | tiny man
+      ~leprechaun = leprechauns | English | little body | Old Irish luchorpan, explained for centuries as lu, small, and corp, from Latin corpus. A newer idea is that monks made him out of Rome’s wolf priests, the Luperci.
+  *hrefaz | Proto-Germanic | belly
+    hrif | Old English | belly
+      midriff = midriffs | English | mid-belly | Old English hrif, the belly, with a wall in the middle: the diaphragm. In the 1940s fashion found it and left it uncovered.
+! corporal | a soldier | Italian caporale, from capo, a head: another word.
+!! course = courier, current, corridor, corsair, concourse | Latin currere, to run.
+!! corner = cornet, unicorn, corn | Latin cornu, a horn.
+!! court = courtesy, courtyard, cohort | Latin cohors, a yard.
+!! coral | Greek korallion, and before that nobody’s sure.
+!! cork | Spanish or Arabic, from the tree. It floats, and has no family here.
+! bra = lace, waist, dress, girdle, underwear, garter, breath, tight, fashion, hips | In the same drawer, but from other roots.
+! body = flesh, torso, skeleton, figure, dead, chest | That’s the meaning of the root, from other words.
+
+# molar
+? The root grinds. It’s {in a stack of thin Russian pancakes = blini}, {on a gilded clock = ormolu}, {in a whirlpool off the coast of Norway = maelstrom}, and {in a hundred shops under one roof = mall}.
+*melh₂- | PIE | to crush, to pulverize
+  mola | Latin | turning stone
+    molāris | Latin | for crushing
+      ~molar = molars | English | crusher | Latin molaris, a stone for crushing grain. You have twelve, if you’ve kept your wisdom teeth.
+    molīna | Late Latin | building with turning stones
+      mylen | Old English | building with turning stones
+        ~mill = mills, miller, milling, windmill, sawmill, treadmill | English | crushing grain | Late Latin molina. The Romans brought the machine north, and the word came along.
+    immolāre | Latin | to sprinkle with flour
+      ~immolate = immolation | English | to sprinkle with flour | Latin immolare, to sprinkle with salted flour. That was done to an animal before the sacrifice. What came next has taken over the word.
+    ēmolumentum | Latin | pay for crushing grain
+      ~emolument = emoluments | English | pay for crushing grain | Probably the share you left at the mill. The American Constitution won’t let a president accept one from a king.
+    or moulu | French | crushed gold
+      ~ormolu | English | crushed gold | French for “crushed gold”. It was mixed with mercury and burned onto bronze, for clocks and candlesticks. The clocks lived longer than the gilders.
+  malleus | Latin | hammer
+    maillet | Old French | wooden hammer
+      ~mallet = mallets | English | wooden hammer | Latin malleus, a hammer, probably from the same crushing root. Judges, croquet players and cartoon mice use one.
+    pallamaglio | Italian | ball and hammer
+      ~mall = malls | English | ball and hammer | From pall-mall, a game with a ball and a wooden hammer. London played it on a lane called The Mall. When the game went out of fashion, people went there to stroll, and then to shop.
+    ~maul = mauled, mauling | English | to hammer | Latin malleus, a hammer. First you did it with a tool. Now bears do it, and critics.
+    ~malleable | English | can be hammered | Latin for “can be hammered”: said of gold, of copper, and of the very young.
+  *melwą | Proto-Germanic | flour
+    melu | Old English | flour
+      meal = oatmeal, cornmeal, wholemeal, mealy | English | flour | As in oatmeal: grain that’s been crushed. The one at eight, noon and six is another word.
+      mellow = mellows | English | soft | Perhaps soft like flour, and then like a ripe pear. People get there later, if at all.
+  *muldō | Proto-Germanic | soil
+    molde | Old English | soil
+      mold = mould, molder, moldering | English | soil | Loose, crumbled earth, as in leaf mold. To molder is to be on the way there.
+  malen | Dutch | to crush
+    maalstroom | Dutch | crushing stream
+      ~maelstrom = maelstroms | English | crushing stream | Dutch for “crushing stream”: a whirlpool off Norway. On old maps it could swallow whales. In real life there are boat trips.
+  *mlinъ | Proto-Slavic | pancake
+    блин = blin | Russian | pancake
+      ~blini = blin, blinis | English | pancake | The Russian word used to be mlin, “what’s been crushed”, after the flour. They’re eaten by the stack in the last week before Lent.
+      ~blintz = blintzes | English | little pancake | Yiddish blintse, a little one of the same, filled with cheese. It moved to New York around 1900 and never looked back.
+  ἄμυλον = amylon | Ancient Greek | starch, “not crushed”
+    ~amylase = amyl, amylose | English | starch splitter | Greek amylon, “not crushed”: starch, which was washed out of the grain without a stone. You have this enzyme in your spit. That’s why bread turns sweet if you chew it long enough.
+! mold | a form for casting | Latin modulus, a small measure: another word.
+! meal | breakfast, lunch or dinner | Old English mael, a fixed time: another word.
+!! molecule = demolish, molest | From a Latin word for a heavy mass.
+!! moral = morale, morals | Latin mores, customs.
+!! melody | Greek melos, a song.
+!! milk = emulsion | From a root for milking.
+! tooth = teeth, dentist, jaw, chew, bite, gum, crown, dental, incisor, canine | In the same mouth, but from other roots.
+! grind = crush, grinder, crumb, pepper, coffee | That’s the meaning of the root, from other words.
+
+# sewer
+? The root is wet. It’s {in a painter’s thick colors = gouache}, {in a jug on an old washstand = ewer ~ pitcher}, {in land with a shore all around it = island}, and {in the north of Europe = Scandinavia}.
+*h₂ekʷeh₂ | PIE | water
+  aqua | Latin | water
+    *exaquāria | Vulgar Latin | drain
+      seuwiere | Old French | drain of a pond
+        ~sewer = sewers, sewage, sewerage | English | water out | Vulgar Latin exaquaria, “water out”. It had a clean start in life, as the overflow of a fishpond.
+    aquārium | Latin | place for water
+      ~aquarium = aquariums, aquaria | English | place for water | In Latin it was a place where cattle drank. In 1853 the London Zoo opened a house full of fish tanks, and a shorter word was needed than “aqua-vivarium”.
+      ewer | Old French | jug
+        ~ewer = ewers | English | jug for water | It’s the same Latin word as aquarium, with most of the letters poured out: a wide jug, for washing your hands before dinner.
+    ~aquatic = aquatics | English | of water
+    aquātiō | Latin | watering
+      guazzo | Italian | puddle
+        ~gouache | English | puddle | Italian guazzo, a puddle. The paint is thick, and it covers what’s under it, but it’s mixed with water all the same.
+    acquerello | Italian | little water
+      ~aquarelle = aquarelles | English | little water | Italian acquerello, “little water”: a painting in thin, clear colors. With this one, you can’t cover up a mistake.
+    aquaeductus | Latin | water channel
+      ~aqueduct = aqueducts | English | water leading | Latin for “water leading”. Rome had eleven of them. The longest came from 90 kilometers away, downhill all the way.
+    aqua vītae | Latin | water of life
+      ~aquavit | English | water of life | “Water of life”, said the doctors, in Latin, about strong alcohol. The Scandinavians kept the name, and add caraway.
+    ~Aquarius | English | water carrier | Latin for the water carrier. The Babylonians already saw him up there, with a jar that never runs dry.
+    ~aqua = aquamarine, aqueous | English | water
+    ~aquifer = aquifers | English | water bearer
+  *awjō | Proto-Germanic | land in the water
+    īeg | Old English | land in the water
+      island = islands, islander | English | land in the water | Old English iegland, “water land”. Nobody says the s, because it was never there. Scholars put it in, since they took the word for Latin.
+      eyot = ait | English | little land in the water | Said like the number eight: a little one in the Thames. Oxford and Cambridge row past one every spring.
+    *Skadinawjō | Proto-Germanic | dangerous land in the water
+      Scandināvia | Latin | land in the north
+        ~Scandinavia = Scandinavian, Scandinavians | English | dangerous land in the water | Probably “the dangerous land in the water”, after the sandbanks at its southern tip. The Romans had only heard of it, and thought the sea went all the way around.
+!! isle = islet, insular, insulate, peninsula, isolate | Latin insula. It means exactly the same, and it’s no relation at all.
+!! eagle = aquiline | Latin aquila, the eagle. The aqu- goes nowhere near a river.
+!! equal = equator, equation | Latin aequus, level.
+!! sew = seam, sewing | Old English seowian, to stitch.
+! drain = pipe, gutter, water, waste, toilet, ditch, rat, river, canal, sea, tunnel, wet, swim | In the same neighborhood, but from other roots.
+
+# end
+? The root is a forehead. It’s {in a poker player’s first move = ante}, {in a clown’s tricks = antic}, {in your great-great-grandmother = ancestor}, {on the other side of the globe = Antipodes}, and {in an Indian philosophy = Vedanta}.
+*h₂ent- | PIE | front, forehead
+  *andijaz | Proto-Germanic | the far side
+    ende | Old English | the far side
+      end = ends, ending, endless, ended, weekend, endings | English | the far side | At first it was the edge that faces you from the other side: the far bank, the last hill. Books came later.
+  ante | Latin | before, in front
+    ~ante = antes, penny-ante | English | before | Latin for “before”: what you pay before you’ve seen your cards.
+    antecessor | Latin | one who goes before
+      ~ancestor = ancestors, ancestry, ancestral | English | one who went before | Latin antecessor, one who goes before. Two parents, four grandparents: 20 generations back, there are a million places at the table.
+    ~anterior | English | farther in front
+    antīquus | Latin | old
+      ~antique = antiques, antiquity, antiquated | English | old
+      antico | Italian | old
+        ~antic = antics | English | old | Italian antico, old. Under Rome, diggers found Nero’s palace, its walls full of dancing monsters. “Antic” was their style, and then anyone who behaved like that.
+    ancien | Old French | former, old
+      ~ancient = ancients | English | from before | Late Latin anteanus, “from before”. The t at the back is a mistake that everybody made.
+    *anteoculāris | Vulgar Latin | before the eyes
+      ~antler = antlers | English | before the eyes | Probably “the one before the eyes”: at first it was only the lowest branch on a stag’s head.
+    avant | French | before
+      ~advance = advanced, advances, advancement | English | to move to the front | Old French avancer. The d was put in by scholars who thought they saw Latin ad in it. They were wrong, and it stayed.
+      ~advantage = advantages, vantage, disadvantage, advantageous | English | being in front | French avantage, being in front. In tennis, it’s one point.
+      ~vanguard = avant-garde | English | guard in front | French avant-garde, the soldiers who go first. Around 1900 the painters took it over, along with the manifestos.
+  ἀντί = anti | Ancient Greek | against, facing
+    ἀντίποδες = antipodes | Ancient Greek | feet against feet
+      ~antipodes = antipodean | English | feet against feet | Greek for “feet against feet”: the people on the other side of the globe, standing sole to sole with us.
+    ἀντίφωνος = antiphonos | Ancient Greek | sounding in reply
+      ~anthem = anthems, antiphon | English | voices in reply | Greek antiphona, voices replying to voices: two halves of a choir, taking turns. Now a whole stadium does it at once, more or less in tune.
+    ~antidote = antidotes | English | given against | Greek for “given against”. One king took a bit of every poison daily, just in case. When he wanted to poison himself, it didn’t work.
+    ~antagonist = antagonize, antagonism, antagonistic | English | one who fights against
+    ~antithesis | English | set against
+  and- | Old English | against, facing
+    andswaru | Old English | reply
+      answer = answers, answered, answering | English | to swear against | Old English andswaru, swearing back: what you said under oath when somebody accused you.
+    andlang | Old English | lengthwise
+      along = alongside | English | facing lengthwise | Old English andlang, stretching the long way, as a path does beside a river.
+  und | Old Norse | as far as
+    ~until = unto | English | as far as | Old Norse und, “as far as”, and till, which means the same. So it says it twice, just to be sure.
+  ánta = anta | Sanskrit | conclusion, edge
+    vedānta | Sanskrit | conclusion of the Vedas
+      ~Vedanta | English | conclusion of the Vedas | Sanskrit for “the end of the Vedas”: the last part of the old holy books, and then the philosophy that says you and the universe are one.
+/ anti- | ἀντί | antipod*, anthem*, antiphon*, antidot*, antagon*, antithe*
+/ ante- | ante | ante, antes, anterior*, antechamb*, antebellum, antecede*, antedate*, anteroom*
+!! ant | Old English aemette, probably “the one that cuts off”.
+!! amend = mend, emend | Latin menda, a mistake.
+!! bend = send, lend, spend, blend | They rhyme, and that’s all.
+!! entire = integer, intact | Latin integer, untouched.
+!! auntie = aunt | Latin amita, your father’s sister.
+! finish = final, stop, over, last, begin, start, close, conclude, death, tail, finale, die | That’s what it means now, or the opposite, but from other roots.
+! front = forehead, face, before, brow, against | That’s the meaning of the root, from other words.
+
+# thug
+? The root covers things up. It’s {in a senator’s wardrobe = toga}, {on a bathroom wall = tile}, {on top of an old cottage = thatch}, {under a sailor’s feet = deck}, and {in a dinosaur with plates on its back = stegosaurus}.
+*(s)teg- | PIE | to cover
+  tegere | Latin | to cover
+    ~toga = togas | English | what covers you | From Latin tegere, to cover. It was up to six meters of wool, without a single pin. A Roman who had to run for it had a problem.
+      ~togs = tog | English | clothes | Thieves’ slang. Around 1600 a “togeman” was a cloak, probably Latin with a slang ending. A tog is also how the British measure a warm blanket.
+    tēgula | Latin | piece of a roof
+      ~tile = tiles, tiled, tiling | English | piece of a roof | Latin tegula. They were on roofs long before bathrooms. King Pyrrhus was stopped by one, thrown by an old woman from a house in Argos.
+      ~tuile = tuiles | English | piece of a roof | A thin almond cookie, bent over a rolling pin while it’s hot. Then it looks like something from a French roof, and that’s its name.
+    dētegere | Latin | to uncover
+      ~detect = detects, detected, detection, detector, detecting | English | to uncover | Latin detegere, to uncover. At first you did it to a secret by telling it. Finding one out came later.
+        detective = detectives | English | uncoverer | In 1842 London’s police tried eight men without uniforms. Dickens had them over for brandy and cigars, and wrote down everything they said.
+    prōtegere | Latin | to cover in front
+      ~protect = protects, protected, protection, protector, protective | English | to cover in front
+      ~protégé = protege, protégée, protégés, proteges | English | one who’s covered | French for somebody under another person’s cover. It works well, until the day he paints better than his teacher.
+    integere | Latin | to cover over
+      ~integument = integuments, tegument | English | covering | A biologist’s word for whatever a body is wrapped in: skin, scales, shell or rind. Yours weighs about four kilos.
+  στέγω = stego | Ancient Greek | to cover
+    ~stegosaurus = stegosaur, stegosaurs, stegosauruses | English | roof lizard | Greek for “roof lizard”. In 1877 people thought that the plates lay flat along its back, like shingles.
+    ~steganography | English | covered writing | Greek for “covered writing”. In Herodotus the message is tattooed on a man’s shaved head. Then everybody waits for his hair to grow.
+  *þakjaną | Proto-Germanic | to cover
+    þeccan | Old English | to cover
+      thatch = thatched, thatching, thatcher | English | roof covering | Straw or reeds. It keeps out rain, and lets in sparks. London banned it after a fire in 1212, and had to ban it again.
+    dekken | Middle Dutch | to cover
+      ~deck = decks, decked, bedeck, bedecked | English | covering | Dutch for a roof. On a ship it was the roof over the cargo, before anyone thought of it as the floor under the crew.
+  स्थगति = sthagati | Sanskrit | hides, covers
+    ठग = thag | Hindi | swindler
+      ~thug = thugs, thuggery, thuggish | English | swindler | Hindi thag, a swindler: probably one who covers up. The British used it for gangs who made friends with travelers, and strangled them. Queen Victoria couldn’t wait for a novel about one, and had the proofs sent.
+!! tectonic = architect, architecture, technique, technology | Greek tekton, a carpenter.
+!! tug = tow, team | A root for pulling.
+!! tiger | Greek tigris, probably from Persian. It has its own covering.
+!! toggle | A sailor’s pin, probably from the root of tug.
+! roof = cover, hide, conceal, shell, skin, lid, blanket, hat, ceiling, veil | That’s what the root does, in other words.
+! robber = gangster, criminal, crook, bully, gang, thief, steal, hoodlum, villain, violence, strangle | They would get along. But the root only covers things.
+
+# floor
+? The root is flat. It’s {in a concert hall = piano}, {on the open grassland of South Africa = veld}, {inside your hand = palm}, {on the map of Europe = Poland}, and {in a big Scottish family = clan ~ tribe}.
+*pleh₂- | PIE | flat, to spread out
+  *flōraz | Proto-Germanic | flat ground
+    flōr | Old English | flat ground
+      floor = floors, floored, flooring | English | flat ground | In London the first one is up a flight of stairs. In New York you’re already standing on it.
+  *felþuz | Proto-Germanic | open land
+    feld | Old English | open land
+      field = fields, infield, outfield, afield | English | open land
+    veld | Dutch | open land
+      ~veld = veldt | English | open land | Dutch for open land. In South Africa it really is: grass as far as you can see, and at night, eyes.
+    Feldspat | German | rock from open land
+      ~feldspar = feldspars | English | rock from open land | German Feldspat, a rock farmers turned up with the plow. It makes up more than half of the Earth’s crust, so they didn’t have to look hard.
+  plānus | Latin | flat
+    ~plane = planes, planar | English | flat
+    ~plain = plains | English | flat, clear
+    ~plan = plans, planned, planning, planner | English | drawing on a flat sheet | A house, before it’s a house: drawn from above, on something flat. Most of the changes come when the walls are up.
+    explānāre | Latin | to flatten out
+      ~explain = explains, explained, explaining, explanation, explanatory | English | to flatten out | Latin explanare, to flatten out. You take something crumpled, and stroke it until it’s smooth.
+    spianata | Italian | leveled ground
+      ~esplanade = esplanades | English | leveled ground | First it was the strip in front of a fortress, kept bare so that nobody could creep up. When there were no more sieges, people strolled there.
+    piano | Italian | flat, quiet
+      ~piano = pianos, pianist, pianists, pianissimo | English | flat, quiet | Short for pianoforte, “quiet-loud”. The harpsichord could only do one. They kept the quiet half of the name, which surprises the neighbors.
+    llano | Spanish | flat land
+      ~llano = llanos | English | flat land | The grassland of Venezuela and Colombia. It’s so flat that for half of the year it’s a lake, and cowboys go by boat.
+  planta | Latin | sole of the foot, shoot
+    ~plant = plants, planted, planting, plantation, transplant, implant, planter | English | shoot | Latin planta, probably what you pressed into the ground with the flat of your foot.
+    cland | Old Irish | offspring
+      clann | Scottish Gaelic | offspring
+        ~clan = clans, clansman, clansmen | English | offshoots | Latin planta, a shoot. Early Irish had no p, so it said cland: the children, all shoots of one family. The tartans came later, mostly from the shops.
+    supplantāre | Latin | to trip up
+      ~supplant = supplants, supplanted | English | to trip up | Latin supplantare, to put your foot under somebody else’s: a wrestler’s trick. It works from behind a desk, too.
+  palma | Latin | flat of the hand
+    ~palm = palms, palmetto, palmist | English | flat of the hand | First it was the hand, and then the tree, because the leaves look like a hand held open.
+  *poľe | Proto-Slavic | open land
+    Polanie | Polish | people of the open land
+      ~Poland = Polish, Pole, Poles | English | land of the field people | Named after a tribe, the Polans, probably “people of the fields”. Flat land is lovely, unless your neighbors own armies.
+!! polka = polkas | Czech, probably from pulka, a half: it’s danced in half steps.
+!! flour = flower, floral, flourish | Latin flos, a blossom.
+!! flood = flow, float, fleet | A root for running water.
+!! applaud = explode, plausible, applause | Latin plaudere, to clap.
+!! planet = planets, planetary | Greek for a wanderer. The rest of its family tree is dark.
+! flat = plate, plateau, platter, level, smooth, even | That’s the meaning of the root, from others that are close to it.
+! carpet = rug, wood, ceiling, wall, ground, room, house, basement, door, board, stairs, parquet | In the same room, but from other roots.
+
+# trophy
+? The root makes a turn. It’s {on a beach with coconuts = tropics}, {in a dog with a stick = retrieve}, {in a chest full of gold = trove ~ treasure, hoard}, {in a singer under a balcony = troubadour}, and {in the way the universe will end = entropy}.
+*trep- | PIE | to turn
+  τρέπω = trepo | Ancient Greek | to turn
+    τροπή = trope | Ancient Greek | turn, flight
+      τρόπαιον = tropaion | Ancient Greek | mark of a turning point
+        ~trophy = trophies | English | where the enemy turned | Greek tropaion. On the spot where the enemy turned and ran, the winners hung his armor on a tree. Later it got handles, and a place on the shelf.
+      τροπικός = tropikos | Ancient Greek | of the turn
+        ~tropic = tropics, tropical, subtropical | English | of the turn | The line where the sun turns back in June or December. It’s a word from astronomy. The coconuts were an accident.
+      ~entropy = entropic | English | turning inward | A German physicist made it from Greek in 1865: how much heat has turned to nothing useful. It explains the universe, and children’s rooms.
+      ~heliotrope = heliotropes | English | turns to the sun | Greek for “turns to the sun”. It’s a purple flower that smells of vanilla and cherry pie, and then the color.
+    τρόπος = tropos | Ancient Greek | turn, manner
+      ~trope = tropes | English | turn of phrase | Greek for a turn: words turned away from their usual meaning. Now it’s also what a film does again and again, such as splitting up in a haunted house.
+      *tropāre | Vulgar Latin | to make up tunes
+        trover | Old French | to make up, to discover
+          ~trove = troves | English | discovered | In law French, tresor trové was treasure somebody had found. The English took the second half for a thing of its own.
+          ~retrieve = retrieves, retrieved, retriever, retrievers, retrieval | English | to discover again | Old French retrover. Hunters said it to a dog that had lost the scent: go back, and do it again.
+          ~contrive = contrives, contrived, contrivance | English | to make up
+        trobar | Occitan | to make up songs
+          ~troubadour = troubadours | English | maker of songs | From the south of France, around 1100. Often he was a nobleman, and the lady was married, usually to his boss.
+    Ἄτροπος = Atropos | Ancient Greek | not to be turned
+      ~atropine | English | can’t be turned aside | Atropos, “she can’t be turned”, was the Fate with the scissors. It’s the poison of deadly nightshade. Eye doctors use a drop, to make your pupils wide.
+!! atrophy = dystrophy, hypertrophy | Greek trophe, food: what isn’t fed gets thin.
+!! troop = troupe, trooper | Old French, perhaps for a flock.
+!! trouble = turbine, disturb, turbulent, turbid | Latin turba, a crowd in disorder.
+!! trot = trotter | An old Germanic word for treading.
+! trepidation = intrepid | Latin trepidus, alarmed. It may be from a root that sounds the same, for trembling.
+! turn = twist, spin, bend, rotate, flee | That’s the meaning of the root, from other words.
+! medal = cup, prize, win, winner, victory, champion, award, silver, gold, shelf, sport, contest, tournament | They go with it, but they’re from other roots.
+
+# loud
+? The root is all ears. It’s {in a strong man with twelve jobs = Hercules}, {in the two dots on a German u = umlaut}, {in 18 kings of France = Louis}, {in an Italian goodbye = ciao}, and {in a look that makes you cross the street = leer}.
+*ḱlew- | PIE | to hear
+  *hlūdaz | Proto-Germanic | well heard
+    hlūd | Old English | well heard
+      loud = louder, loudest, loudly, aloud, loudness | English | well heard | Not a matter of volume at first, but of whether anyone heard. Upstairs neighbors stand by the old meaning.
+    Laut | German | sound
+      ~umlaut = umlauts | English | sound shift | “Sound around”: one vowel leans toward the next, as in foot and feet. Jacob Grimm spread the word, between fairy tales. Heavy metal bands use the dots for decoration.
+      ~ablaut | English | sound change | “Sound off”: sing, sang, sung. Jacob Grimm gave it to grammar. Children take it further, with bring, brang, brung.
+  hlysnan | Old English | to hear
+    listen = listens, listened, listening, listener, listeners | English | to hear | Old English hlysnan. The t crept in from another word. It has never made a sound, and here that’s only polite.
+  *hleuzą | Proto-Germanic | ear, cheek
+    hlēor | Old English | cheek
+      leer = leers, leered, leering | English | over the cheek | Old English hleor, the cheek, the part next to the ear. Probably it’s a look at somebody over your own cheek.
+  *Hlūdawīgaz | Proto-Germanic | famous in battle
+    Louis | French | famous in battle
+      ~Louis = Ludwig, Louise, Lewis, Aloysius | English | famous in battle | Eighteen kings of France had it. One was the Sun, one lost his head, and one was the Fat, but his friends probably didn’t say so.
+        ~Louisiana | English | the king’s land | Named for number XIV, who never saw it. In 1803 Napoleon sold it for about three cents an acre. It was nearly a quarter of today’s United States.
+  Chlothar | Frankish | famous army
+    ~Lothario = Lotharios | English | famous army | A seducer in an English play of 1703. His name is as old as the Franks and means “famous army”, which is how he saw himself.
+  κλέος = kleos | Ancient Greek | what’s heard of you, fame
+    ~Hercules = Herculean, Heracles | English | Hera’s fame | Greek for “the fame of Hera”: his stepmother, who put two snakes in his cradle. Perhaps his parents hoped that it would calm her.
+    ~Cleopatra | English | her father’s fame | Greek for “her father’s fame”. The one you’re thinking of was the seventh. Nobody asks about the other six.
+    ~Clio | English | she who makes famous | The Muse of history, “she who makes famous”. She has eight sisters, and a small French car.
+  *slovo | Proto-Slavic | word
+    *slověninъ | Proto-Slavic | one who has our words
+      sclavus | Medieval Latin | captive from the east
+        ~Slav = Slavs, Slavic, Slavonic | English | people of the word | Probably “people of the word”: the ones you can talk to. The Germans next door were called nemtsi, “the mute ones”.
+        ~slave = slaves, slavery, enslave, enslaved, slavish | English | captive from the east | So many Slavs were captured and sold in the Middle Ages that their name was used for anyone who had been.
+        ciao | Italian | your servant
+          ~ciao | English | your servant | Venetian s-ciao, “I’m your slave”. It was very polite. Now you can say it to a cat.
+!! cloud = clod, clot | Old English clud, a rock.
+!! clown | Perhaps from a word for a lump: a clumsy man from the country.
+!! lute = lutenist | Arabic al-ud, “the wood”.
+!! clear = clarity, claim, clarify, clarinet | Latin clamare, to call out. That’s for the mouth, not for the ear.
+!! lout | Probably from an old word for bowing down.
+! noise = sound, volume, shout, scream, noisy, quiet, silent, music, ear, deafening, hear, yell | That’s what the root picks up, in other words.
+! famous = fame, glory, renown, celebrity | That’s one of its meanings, but from other roots.
+
+# parade
+? The root gets things ready. It’s {in an emergency exit from a plane = parachute}, {in a palace full of purple = emperor}, {in what a fencer does = parry}, {in every family = parent}, and {in a snake = viper}.
+*perh₃- | PIE | to bring forth, to provide
+  parāre | Latin | to make ready
+    parer | French | to make ready, to dress up
+      ~parade = parades, paraded, parading | English | show of readiness | A row of men and horses to show the king they were ready. The elephants and the giant balloons came later.
+      ~pare = pares, pared, paring | English | to make ready | To get something ready, by taking a little off: first a hoof, then an apple, and in the end a budget.
+    ~prepare = prepares, prepared, preparing, preparation | English | to make ready beforehand
+    ~repair = repairs, repaired, repairing, reparation, reparations | English | to make ready again
+    ~separate = separates, separated, separation, several, sever, severed | English | to put apart
+    ~apparatus = apparatuses | English | things made ready | Latin for equipment. In a gym it’s the thing you’re afraid of, and in a laboratory it’s what you broke.
+    apareillier | Old French | to fit out
+      ~apparel | English | what you’re fitted out with | It was for ships as well as for knights. Now it’s a word for clothes on the door of a shop that would rather not say “clothes”.
+    imperāre | Latin | to command
+      ~emperor = emperors, empress | English | commander | Latin imperator, a title that soldiers shouted at a general who had won. Augustus liked it so much that he took it as his first name.
+      ~empire = empires, imperial, imperious | English | command
+      ~imperative = imperatives | English | of command | The verb form for commands. “Stop!”, “Eat!”, “Forgive me!” It’s the only one that a dog understands.
+    emparer | Old French | to fortify
+      ~rampart = ramparts | English | fortification | French rempart, a bank of earth against cannons. In the American anthem, it’s what they watch the flag over, all night.
+    parare | Italian | to ward off
+      ~parry = parries, parried, parrying | English | to ward off | Italian parare, to be ready for a blow. With a sword you have a fifth of a second. With a remark, you usually think of it on the stairs.
+      ~parasol = parasols | English | wards off the sun | Italian for “wards off the sun”. In Rome and in China it was a sign of rank: somebody else had to hold it.
+      ~parachute = parachutes, parachutist | English | wards off a fall | French, from the 1780s: “wards off a fall”. A balloonist tried one out on a dog, and the dog did well.
+      ~parapet = parapets | English | guards the chest | Italian parapetto, a wall that comes up to your chest. If it only comes up to your knees, it’s for the pigeons.
+  parere | Latin | to bring forth, to give birth
+    ~parent = parents, parental, parenting, parenthood | English | one who brings forth | Latin parens. Mothers did the work, and fathers got the same word.
+    ~postpartum | English | after birth
+    reperīre | Latin | to bring forth again, to discover
+      ~repertoire = repertoires, repertory | English | inventory | Latin repertorium, a list where you can find things. Everybody’s uncle has one, with three jokes in it.
+    ~pauper = paupers, poor, poverty, impoverish, impoverished | English | bringing forth little | Probably “one who brings forth little”: first a field that didn’t yield, and then the family that lived on it.
+    vīpera | Latin | live-bearing snake
+      ~viper = vipers | English | gives birth to live young | Probably Latin vivipera, “gives birth to live young”. Other snakes lay eggs. The Romans believed that the little ones chewed their way out.
+!! paradox = parallel, parable, parasite, paragraph, paranoid | Greek para, beside.
+!! paradise | Old Persian, a garden with a wall around it.
+!! pair = peer, compare, par, umpire | Latin par, equal.
+!! parrot | Perhaps from the French name Pierre, for no reason a bird would accept.
+!! spare = sparing | Old English sparian, to leave unharmed.
+! march = marching, band, drum, float, street, soldiers, flag, costume, crowd, trumpet, uniform, show, procession, carnival | They’re in the same street, but from other roots.
+! ready = produce, provide, bear, birth, supply | That’s the meaning of the root, from other words.
+
+# neon
+? The root is fresh. It’s {in the home town of pizza = Naples}, {at the dentist’s = Novocain}, {in a convent = novice}, {in a very old skull from a German valley = Neanderthal}, and {in a star that blew up = nova}.
+*néwos | PIE | recent
+  νέος = neos | Ancient Greek | recent
+    ~neon | English | recent | Found in London in 1898, in liquid air. William Ramsay’s 13-year-old son wanted a Latin name. His father liked the idea, and did it in Greek.
+    Νεάπολις = Neapolis | Ancient Greek | recent city
+      ~Naples = Neapolitan, Neapolitans | English | recent city | Greek settlers called it Neapolis, because there was an older town next door. That was about 2,500 years ago.
+    Neander | German | Neumann in Greek
+      ~Neanderthal = Neanderthals, Neandertal | English | valley of the recent man | A valley named for a pastor, Neander, whose family had put their name, Neumann, into Greek. In 1856 workers there dug up a man who was anything but.
+    ~neophyte = neophytes | English | freshly planted | Greek for “freshly planted”: somebody just baptized. He still has soil on him.
+  novus | Latin | recent
+    ~nova = novas, supernova, supernovas | English | recent star | Short for nova stella. In 1572 Tycho Brahe saw a star where there had been none. It wasn’t young at all. It was an old one, exploding.
+    ~novice = novices, novitiate | English | recent arrival | Latin novicius. In Rome it was a slave who had only just been bought. Later, it was a nun in her first year.
+    ~Novocain = novocaine | English | recent cocaine | From 1905. Dentists had been using cocaine, which had its fans among the dentists. The replacement took its name from it, but not the parties.
+    novellus | Latin | young, fresh
+      ~novel = novels, novelist, novelists, novella, novellas | English | fresh little thing | Italian novella: a bit of gossip, then a short tale, and in the end 900 pages by a Russian.
+      ~novelty = novelties | English | freshness
+    ~innovate = innovates, innovation, innovative, innovator, renovate, renovation | English | to make fresh | In 1548 you could be imprisoned for it in England: it meant changing the prayers. Now it’s on every company’s wall.
+    nouveau | French | recent
+      ~nouveau = nouveau riche, art nouveau | English | recent
+  *niwjaz | Proto-Germanic | recent
+    nīwe | Old English | recent
+      new = newer, newest, newly, news, newspaper, renew, renewal, anew, newborn | English | recent | The one with an s is a loan from French: nouvelles, “fresh things”. Compass points have nothing to do with it.
+  nū | Old English | at this moment
+    now = nowadays | English | at this moment | Probably a small cousin. By the time you’ve read this, it’s another one.
+  *novъ | Proto-Slavic | recent
+    Новгород = Novgorod | Russian | recent town
+      ~Novgorod | English | recent town | It was a recent town in the ninth century, and nobody has changed the sign. It’s one of the oldest in Russia.
+!! noon = nones | Latin nona hora, the ninth hour. It used to be three in the afternoon.
+!! nine = ninety, novena, November | Some people think that they counted on their fingers in fours, and then started afresh. Nobody can prove it.
+!! newt | An ewt. The n jumped over from “an”.
+!! know = noble, notice, notion | A root for being acquainted.
+!! Napoleon | An old name, probably Germanic. The Italians heard a lion in it.
+! light = sign, lamp, glow, bright, tube, bar, gas, electric, color, shine, argon, helium, xenon, krypton | In the same window, but from other roots.
+! fresh = young, modern, recent, latest, begin, original | That’s the meaning of the root, from other words.
+
+# hectic
+? The root holds on tight. It’s {in a building with a bell = school}, {in the best fighter of Troy = Hector}, {in an artist’s notebook = sketch}, {in the guard of a harem = eunuch}, and {in millions of years = epoch}.
+*seǵʰ- | PIE | to hold
+  ἔχω = ekho | Ancient Greek | to hold, to have
+    ἑκτικός = hektikos | Ancient Greek | held by habit
+      ~hectic | English | held by habit | A hectic fever was one that held on: that of tuberculosis, with red cheeks and shining eyes. Around 1900 the doctors lost the word to people with calendars.
+    ~Hector = hectoring, hectored, hectors | English | holds fast | “He holds fast”, and he did, for ten years. In the 1650s some London street bullies borrowed his name, and since then it’s also a verb.
+    σχολή = skhole | Ancient Greek | holding back, leisure
+      ~school = schools, schooling, scholar, scholars, scholarly, scholastic, scholarship | English | leisure | Greek for leisure. When you didn’t have to work, you could finally discuss triangles. Tell that to someone who’s 12.
+    σχῆμα = skhema | Ancient Greek | how a thing holds itself
+      ~scheme = schemes, scheming, schemer, schematic, schema | English | how a thing holds itself | Greek for shape. It became a diagram, then a plan, and then a plan that you don’t tell the others about.
+    σχέδιος = skhedios | Ancient Greek | done offhand
+      schizzo | Italian | quick drawing
+        ~sketch = sketches, sketched, sketchy, sketching | English | done offhand | Italian schizzo, from Greek for something done on the spot. Leonardo left thousands, and about twenty paintings.
+    ἐποχή = epokhe | Ancient Greek | holding still
+      ~epoch = epochs, epochal | English | holding still | Greek for a stop: a fixed point in the sky, from which you count. Geologists let it grow to a few million years.
+    εὐνοῦχος = eunoukhos | Ancient Greek | keeper of the bed
+      ~eunuch = eunuchs | English | keeper of the bed | Greek for “keeper of the bed”. The sultan wanted a man at the door who wouldn’t come in. One of them, Zheng He, commanded China’s largest fleet.
+    κάθεξις = kathexis | Ancient Greek | holding on to
+      ~cathexis = cathexes, cathect | English | holding on to | Freud’s German word was plain: Besetzung, “occupation”. His translator reached for Greek. It’s the energy you put into a person, a cause, or a team that always loses.
+    ἴσχω = iskho | Ancient Greek | to hold back
+      ~ischemia = ischemic, ischaemia | English | blood held back | Greek for “blood held back”. It’s what goes wrong in a heart attack. When your foot falls asleep, it’s mostly a pinched nerve.
+    ~cachexia = cachectic | English | bad condition
+  *segaz | Proto-Germanic | victory, what you hold at the end
+    ~Siegfried = Sigurd, Sigmund, Sigrid | English | victory and peace | German for “victory” and “peace”. He bathed in dragon’s blood, and nothing could hurt him, apart from one spot where a leaf had been.
+!! hectare = hecatomb, hectogram | Greek hekaton, a hundred.
+!! schedule = schedules | Latin schedula, a little strip of paper.
+!! echo = echoes | Greek for a ringing sound: almost the same letters, and another word.
+!! schism = schizophrenia, scissors | Greek skhizein, to split.
+!! synecdoche | Greek dekhesthai, to receive. It means a part for the whole, as in “all hands on deck”.
+! busy = rush, hurry, stress, fast, frantic, chaos, chaotic, crazy, frenzied, fever, traffic, crowded, deadline | That’s what it means now, but from other roots.
+! hold = grip, grab, keep, have, own, grasp | That’s the meaning of the root, from other words.
+
+# jail
+? The root is hollow. It’s {where a parrot lives = cage}, {on a pond with ducks = decoy}, {in a mild gray sky = cumulus}, {on the bread that some people can’t eat = celiac}, and {in the alphabet on a Moscow street sign = Cyrillic}.
+*ḱewh₁- | PIE | to swell, to be hollow
+  cavus | Latin | hollow
+    cavea | Latin | hollow place, pen
+      ~cage = cages, caged | English | pen | Latin cavea. In Rome it was for lions, and also for the public: the seats in a theater had the same name.
+      kooi | Dutch | pen for ducks
+        ~decoy = decoys | English | the pen | Dutch de kooi, “the pen”: a pond with nets, and a tame duck to bring in the wild ones. The English word swallowed the “the”, and then the duck.
+      caveola | Late Latin | little pen
+        gaiole | Old French | little pen
+          ~jail = jails, jailed, jailer, gaol, jailbird | English | little pen | It came from France twice, in two dialects, and the British couldn’t decide. So they wrote gaol, and said the other one.
+          ~cajole = cajoles, cajoled, cajoling | English | to sing in a pen | French cajoler: probably to chatter like a jay that wants to get out. If you do it well, somebody opens the door.
+      gabbione | Italian | big pen
+        ~gabion = gabions | English | big pen | A big basket full of earth, to hide behind when there are cannons. Now it’s made of wire, full of stones, and holds up the side of a highway.
+    ~cave = caves, cavern, caverns, cavernous | English | hollow
+    ~cavity = cavities | English | hollow | Between two teeth, it’s a small one. To your tongue it’s the Grand Canyon.
+    ~excavate = excavates, excavated, excavation, excavator | English | to hollow out
+    ~concave = concavity | English | hollow
+    cava | Spanish | cellar
+      ~cava | English | cellar | Spanish for a cellar. It’s made like the French one with the corks, and it was called that too, until the French went to court.
+  κοῖλος = koilos | Ancient Greek | hollow
+    κοιλία = koilia | Ancient Greek | belly
+      ~celiac = coeliac | English | of the belly | Greek koilia, the belly. A Dutch doctor saw in the hungry winter of 1944 that these children got better. There was no bread.
+  cumulus | Latin | heap
+    ~cumulus | English | heap | Latin for a heap. One of those white woolly ones can weigh 500 tons. An amateur, a London pharmacist, gave the clouds their names in 1802.
+    ~accumulate = accumulates, accumulated, accumulation, cumulative | English | to heap up
+  κύριος = kyrios | Ancient Greek | strong man, lord
+    κυριακόν = kyriakon | Ancient Greek | the lord’s house
+      ċiriċe | Old English | the lord’s house
+        ~church = churches, kirk, churchyard | English | the lord’s house | Greek kyriakon, “the lord’s”. A lord was one who was swollen with strength. Goths probably carried it north, long before most of their neighbors had one.
+    Κύριλλος = Kyrillos | Ancient Greek | the lord’s man
+      ~Cyrillic = Cyril | English | the lord’s man | Saint Cyril made an alphabet for the Slavs. It wasn’t this one. His pupils made this one, more like Greek, and gave him the credit.
+    ~Kyrie | English | O lord
+!! alcove | Arabic al-qubba, the vault. That’s exactly the idea, and it’s no relation.
+!! caveat = caution, cautious | Latin cavere, to be careful.
+!! caviar | Persian or Turkish, probably from a word for egg.
+!! cavalry = cavalier, chivalry, cavalcade | Latin caballus, a horse.
+!! hole = hollow, hell, hull | A root for covering. It means almost the same, and it’s no relation.
+! prison = cell, bars, prisoner, lock, key, guard, crime, criminal, sentence, inmate, police, arrest, dungeon, cop | In the same building, but from other roots.
+! vault = arch, swell, empty, hollowed, pit, tunnel, cellar | That’s the meaning of the root, from other words.
+
+# oriole
+? The root gets up early. It’s {in a Sunday with painted eggs = Easter}, {in a city nobody ever found = El Dorado}, {in the green lights over Norway = aurora}, {in Vienna = Austria}, and {in the land of the kangaroo = Australia}.
+*h₂ews- | PIE | to shine, to dawn
+  aurum | Latin | the metal that shines
+    aureolus | Latin | small and shining
+      oriol | Old French | yellow bird
+        ~oriole = orioles | English | the shining one | Latin aureolus, for its yellow feathers. The American bird isn’t even related. Homesick settlers saw the color, and that was enough.
+      ~aureole = aureoles, aureola | English | shining crown | Latin aureola corona. Painters put one around a saint. The moon has one, too, on a night with thin clouds.
+    ~auric = aureate, auriferous | English | of the metal that shines
+    auriflamma | Medieval Latin | shining flame
+      ~oriflamme | English | shining flame | A red silk flag that the kings of France took to war. As long as it was up, they took no prisoners. At Agincourt it was up, and it was lost.
+    dorado | Spanish | covered with it
+      ~Eldorado = El Dorado, dorado | English | the man covered with it | It wasn’t a city at first, but a man: a chief who powdered himself with gold dust and then jumped into a lake. People drained the lake, too.
+  aurōra | Latin | first light
+    ~aurora = auroras, aurora borealis | English | first light | The Roman goddess of the morning. She asked Zeus to let her lover live forever, and forgot to ask for “young”.
+  auster | Latin | south wind
+    ~Australia = Australian, Australians, austral | English | southern land | It was on the maps for centuries, as Terra Australis, the southern land, before any mapmaker had seen it. They’d thought the globe needed a counterweight.
+    ~Australopithecus | English | southern ape | “Southern ape”, from a small skull found in South Africa in 1924. The famous one from Ethiopia was named after a Beatles song at the camp.
+  *austrą | Proto-Germanic | where it gets light
+    ēast | Old English | where it gets light
+      east = eastern, eastward, easterly, easterner | English | where it gets light | The side where it gets light. For thousands of years maps had it at the top, so you had to orient them.
+    Ōstarrīhhi | Old High German | realm where it gets light
+      ~Austria = Austrian, Austrians | English | realm toward the sunrise | German Österreich, the realm at the sunrise end of Bavaria. Souvenir shops in Vienna sell a T-shirt that says there are no kangaroos.
+    ~Ostrogoth = Ostrogoths, Ostrogothic | English | Goth toward the sunrise | The other half were the Visigoths. This half ruled Italy for 60 years, from Ravenna, and left it some of its best mosaics.
+  *Austrǭ | Proto-Germanic | goddess of the morning
+    Ēastre | Old English | goddess of the morning
+      Easter = Easters | English | goddess of the morning | After a goddess of the spring, says Bede, a monk from around 725. Nobody else ever mentions her. The rabbit isn’t in Bede.
+  ἠώς = eos | Ancient Greek | first light
+    ~Eocene | English | first light of the recent | It began 56 million years ago. There were palms in Alaska, and horses the size of a fox.
+!! orient = origin, original, oriental, orientation | Latin oriri, to rise. It means nearly the same, and it’s no relation.
+!! orange | Persian narang. The n fell off on the way.
+!! aural = auricle | Latin auris, an ear.
+!! aura | Greek for a breeze.
+!! austere = austerity | Greek austeros, dry and bitter.
+! bird = robin, feather, nest, wing, sing, song, yellow, baseball, Baltimore, canary, finch, fly, egg | On the same branch, but from other roots.
+! dawn = sunrise, morning, sun, shine, gold, glow, light, day, south | That’s the meaning of the root, from other words.
+
+# wield
+? The root is in charge. It’s {in a paper heart in February = valentine}, {in the last stop of the Trans-Siberian train = Vladivostok}, {in a farewell speech at school = valedictorian}, {in a wireless headphone = Harold}, and {in a duck = Donald}.
+*h₂welh₁- | PIE | to be strong, to rule
+  *waldaną | Proto-Germanic | to rule
+    wealdan | Old English | to rule
+      wield = wields, wielded, wielding | English | to rule | Old English wealdan, to rule. Kings did it to countries. These days you do it to an ax, a pen, or a spatula.
+        unwieldy | English | hard to rule | What nobody can rule: a mattress on a spiral staircase.
+    *harjawaldaz | Proto-Germanic | army ruler
+      *heriwald | Frankish | army ruler
+        ~herald = heralds, heralded, heraldry, heraldic | English | army ruler | Frankish for “army ruler”. By the time of the tournaments he only announced the knights. But he knew everybody’s coat of arms by heart.
+      Haraldr | Old Norse | army ruler
+        ~Harold = Harald | English | army ruler | King Harald of Denmark had a bad tooth, and was called Bluetooth. A thousand years later, engineers gave his nickname to your headphones.
+    Waltheri | Old High German | ruler of the army
+      ~Walter = Walther | English | ruler of the army | “Ruler of the army”. It’s Harold back to front: the same two pieces, in the other order.
+  valēre | Latin | to be strong
+    ~valid = validity, validate, invalid | English | strong
+    ~valor = valiant, valorous | English | strength
+    ~valence = valency, valences, covalent | English | strength | How many hands an atom has to hold others with. Carbon has four, and that’s why there are pears, plastic and people.
+    ~value = values, valued, valuable, evaluate, valuation, devalue, undervalue | English | worth
+    ~avail = available, availability, unavailing | English | to be of worth
+    valedīcere | Latin | to say ‘be strong’
+      ~valedictorian = valedictorians, valediction, valedictory | English | one who says goodbye | Romans said vale, “be strong”, when they left. At an American school the best student gets to say it for ten minutes, and mentions the future.
+    Valentīnus | Latin | strong man
+      ~valentine = valentines | English | strong man | A Roman priest, or perhaps two. Nobody connected him with love until Chaucer, who wrote that on his day the birds choose their mates.
+    Valentia | Latin | strength
+      ~Valencia | English | strength | Romans founded it in Spain, for old soldiers, and called it “Strength”. The oranges and the paella arrived much later.
+    ~prevail = prevails, prevailed, prevailing, prevalent, prevalence | English | to be stronger
+    ~convalesce = convalescent, convalescence | English | to grow strong | Latin for growing strong. It used to take months, by the sea, with a blanket over your knees and somebody else’s novel.
+    ~ambivalent = ambivalence | English | strong on both sides | Made up around 1910 by a Swiss psychiatrist: two feelings, equally strong. You can watch it in anyone who’s reading a menu.
+  *volděti | Proto-Slavic | to rule
+    Владивосток = Vladivostok | Russian | rule the east
+      ~Vladivostok | English | rule the east | Russian for “rule the east”. It’s seven time zones from Moscow, and a week by train.
+    ~Vladimir | English | great ruler
+  *Dumnowalos | Proto-Celtic | world ruler
+    Domhnall | Scottish Gaelic | world ruler
+      ~Donald | English | world ruler | Gaelic for “ruler of the world”. Several Scottish kings had it, and so does a duck.
+!! valet = varlet | Gaulish for a young man who serves.
+!! wild = wilderness, bewilder | Old English wilde, untamed: nobody’s in charge there.
+!! valley = vale, avalanche | Latin vallis, a dip in the land.
+!! weld = welding, welder | An old word for boiling, which the iron nearly does.
+!! wallet | Nobody knows. It was a pilgrim’s bag before it was a man’s.
+! sword = ax, axe, weapon, knife, hammer, tool, handle, hold, use, brandish, spear, wave | In the same hand, but from other roots.
+! rule = power, strong, strength, king, govern, control, reign, ruler, leader, command | That’s the meaning of the root, from other words.
+
+# rodeo
+? The root goes in circles. It’s {on a cowboy’s heels = rowel}, {in a casino in Monte Carlo = roulette}, {in what an actor learns by heart = role}, {in Jane Austen’s carriages = barouche}, and {under a big dome in Rome = rotunda}.
+*Hreth₂- | PIE | to run, to roll
+  rota | Latin | wheel
+    rodear | Spanish | to go around
+      ~rodeo = rodeos | English | going around | Spanish for riding around the cattle, once a year, to bring them in and count them. All the neighbors came to help, so somebody had to show off.
+    rotula | Latin | little wheel
+      rolle | Old French | little wheel of parchment
+        ~roll = rolls, rolled, rolling, roller, enroll, enrollment, unroll | English | little wheel | Latin rotulus, a little wheel: a long parchment, wound up, with a list of names. That’s what a teacher calls in the morning.
+        rôle | French | little wheel of paper
+          ~role = roles | English | little wheel of paper | French actors had it on a stick: only their own lines, and the last words of everyone else’s. So you had to listen.
+        contreroller | Old French | to check against a copy
+          ~control = controls, controlled, controlling, controller, uncontrollable | English | to check against a copy | It began as bookkeeping: contre-rolle, a second list to hold against the first one. The remote came later.
+          ~comptroller = comptrollers | English | keeper of the copy | Somebody around 1500 thought that it came from French compte, an account. It doesn’t. The mistake is still on the door, and the mpt isn’t said.
+    rotella | Late Latin | little wheel
+      roele | Old French | little wheel
+        ~rowel = rowels | English | little wheel | The spiked wheel on a spur. In a western, it’s what you hear before you see the man.
+        roulette | French | little wheel
+          ~roulette | English | little wheel | French for “little wheel”. Add up all the numbers on it, and you get 666. Nobody in Monte Carlo has ever minded.
+    rotundus | Latin | like a wheel
+      ~rotund = rotundity, orotund | English | like a wheel
+      ~rotunda = rotundas | English | like a wheel | The Pantheon in Rome is one. It’s as high as it’s wide, so that a ball of 43 meters would just fit in.
+      reont | Old French | like a wheel
+        ~round = rounds, rounded, rounding, roundabout | English | like a wheel
+        rondeau | French | tune that comes back
+          ~rondo = rondeau, rondel, roundel, roundelay, rondos | English | tune that comes back | The tune goes away for a while and comes back, and does it again. Mozart’s Turkish March is one, as every piano teacher knows.
+    ~rotate = rotates, rotated, rotating, rotation, rotary, rotor | English | to turn like a wheel
+    *birotium | Late Latin | two-wheeler
+      Barutsche | German | two-wheeler
+        ~barouche = barouches | English | two-wheeler | “Two-wheeler” in Latin. By the time the English had it, it had four. In Jane Austen, people who own one manage to mention it.
+!! surround = abundant, undulate | Latin superundare, to overflow. The spelling was changed by people who saw a circle in it.
+!! road = ride, raid | Old English ridan, to sit on a horse.
+!! rotisserie = roast | Old French rostir, to cook over a fire. The wheel is an accident.
+!! rot = rotten | Old Norse rotinn, gone bad.
+! scroll = shred, escrow | From a root for cutting: it was a strip of parchment. Only its ending was changed, to match its neighbors here.
+! cowboy = bull, horse, saddle, lasso, ranch, cattle, spur, spurs, bronco, boots, hat, calf, cow, rope | In the same dust, but from other roots.
+! wheel = circle, turn, spin, ring, cart, cycle, circus, bicycle, chariot | That’s what the root does, in other words.
+
+# thyme
+? The root goes up in smoke. It’s {in a little bottle from Paris = perfume}, {on Mona Lisa’s mouth = sfumato}, {in a pot of crawfish in Louisiana = étouffée}, {in a room that made Descartes think = stove}, and {on the banks of the Liffey = Dublin}.
+*dʰewh₂- | PIE | smoke, mist
+  θύω = thyo | Ancient Greek | to burn for the gods
+    θύμον = thymon | Ancient Greek | herb for burning
+      ~thyme | English | herb for burning | Greek thymon, probably because it was burned on altars. The h isn’t said. It’s there to show that somebody knew Greek.
+        ~thymus | English | gland like a sprig of it | A gland behind your breastbone, perhaps named after a sprig of the herb. It trains your immune system, and shrinks when you grow up.
+    θυμός = thymos | Ancient Greek | spirit, temper
+      ~enthymeme = enthymemes | English | kept in mind | An argument with a piece left out: “He’s a politician, so don’t believe him.” You fill in the rest, and so you think it’s your own.
+      ~alexithymia = dysthymia, euthymia | English | no words for feelings
+    tūs | Latin | incense
+      ~thurible = thuribles, thurifer | English | burner for incense | A church’s incense burner on chains. In Santiago it takes eight men to swing it. Twice it has flown out of the window.
+  fūmus | Latin | smoke
+    ~fume = fumes, fumed, fuming | English | smoke
+    ~fumigate = fumigation, fumigated | English | to smoke out
+    parfum | French | smoke through and through
+      ~perfume = perfumes, perfumed, perfumery | English | smoke through and through | At first it wasn’t in a bottle. You burned it, and stood in it: fur and gloves needed it most.
+    sfumato | Italian | gone up in smoke
+      ~sfumato | English | gone up in smoke | Leonardo’s way of painting without lines. Look at the corners of Mona Lisa’s mouth, and you’ll see nothing but shadow. That’s why nobody’s sure.
+  τῦφος = typhos | Ancient Greek | smoke, haze
+    ~typhus = typhoid | English | haze in the head | Greek typhos, smoke: a fever with a fog in the head. It killed more of Napoleon’s soldiers than the Russians did.
+    *extūfāre | Vulgar Latin | to fill with steam
+      estuve | Old French | steam bath
+        ~stew = stews, stewed, stewing | English | steam bath | First it was a public bath, and in London a kind that sold more than water. Then it was the turn of the beef to sit in it.
+        étouffer | French | to smother
+          ~étouffée = etouffee | English | smothered | French for “smothered”: crawfish or shrimp in Louisiana, under a lid and a thick sauce. The French word probably had steam in it.
+      stuba | Old High German | heated room
+        ~shtiebel = shtiebels, shtiblach | English | little heated room | Yiddish for a little room: a very small synagogue, where everyone knows who sits where, and who’s late.
+        ~stove = stoves | English | heated room | Perhaps from the same steam. First it was a whole heated room. Descartes spent a winter day in one, and came out with “I think, therefore I am”.
+  *dūstą | Proto-Germanic | what’s blown about
+    dust = dusty, dusted, dusting, duster | English | what’s blown about | It only looks as if it’s lying there.
+  dub | Old Irish | dark as smoke
+    ~Dublin = Dubliner, Dubliners | English | dark pool | Irish Dubh Linn, “black pool”, where the Vikings kept their ships. The Irish name today is another one, about a ford. The dark was perhaps smoke at first.
+!! time = tide, timing | Old English tima. It sounds the same, and in the kitchen it matters just as much.
+!! rhyme = rhythm | Greek rhythmos, a flow.
+!! theme = thesis, thesaurus | Greek for something that’s set down.
+!! thigh | Old English theoh, from a root for swelling.
+!! thumb | A root for swelling, too: the fat one.
+! typhoon | Mostly Chinese or Arabic, for a big wind. The Greek storm monster Typhon lent it his spelling, and he may have been full of smoke.
+! herb = basil, oregano, rosemary, parsley, sage, spice, mint, garden, kitchen, sauce, chicken, lemon, soup, dill, seasoning | On the same shelf, but from other roots.
+! smoke = fog, mist, steam, vapor, burn, fire, incense, smell, scent | That’s the meaning of the root, from other words.
+
+# soprano
+? The root is at the bottom and at the top. It’s {in a ring with a milky stone = opal}, {on a mountain = summit ~ peak}, {in a knight on his knees = vassal}, {at the edge of a roof = eaves}, and {in a man who parks your car = valet}.
+*upó | PIE | under, and up from there
+  super | Latin | above
+    *superānus | Vulgar Latin | the one above
+      soprano | Italian | the one above
+        ~soprano = sopranos | English | the one above | Italian for the highest. In the Pope’s choir no women were allowed, so boys sang it, and later men, who had paid a terrible price.
+      soverain | Old French | the one above
+        ~sovereign = sovereigns, sovereignty | English | the one above | Old French soverain. The g was put in by people who thought of reign. On the gold coin of 1489, Henry VII sits on his throne.
+    ~superb = superbly | English | above the others | Latin superbus, proud. The last king of Rome was called that, and it wasn’t a compliment. He was thrown out.
+    ~supreme = supremacy | English | highest
+    summus | Latin | highest
+      ~summit = summits | English | highest point | Old French somet, a little top. In 1950 Churchill used it for a meeting of leaders. They’ve met at sea level, too.
+      ~sum = sums, summary, summarize, summation | English | highest line | Romans added upward, and wrote the result on top. So it’s the highest line, and the bottom line is a newer idea.
+      ~consummate = consummated, consummation | English | to bring to the top
+  ~supine | English | lying face up | Latin supinus, on your back, face up. Most people who use it think it’s any way of lying down. The other way is called prone.
+  ὑπό = hypo | Ancient Greek | under
+    ~hyphen = hyphens, hyphenate, hyphenated | English | under one | Greek hyph’ hen, “under one”: a little bow under the line, to hold two words together. Now it’s a stroke, and people argue about it by e-mail.
+    ~hypochondriac = hypochondria | English | under the ribs | Greek for “under the cartilage” of the ribs. That’s where the ancients kept sadness. The doctor has looked, and it’s nothing.
+  *upp | Proto-Germanic | upward
+    up = upper, upward | English | upward
+    open | Old English | put upward
+      open = opens, opened, opening, opener | English | put upward | Like the lid of a chest: what’s up isn’t shut.
+  efes | Old English | edge of a roof
+    eaves = eavesdrop, eavesdropper, eavesdropping, eavesdroppers | English | edge of a roof | The place where the rain drips off. If you stood just there, by the wall, you’d hear every word from inside. It was a crime, and it had a name.
+  ofer | Old English | above
+    over = above | English | above
+  über | German | above
+    ~uber | English | above | German for “above”. Nietzsche hoped for a new kind of man. We got a ride to the airport.
+  उपल = upala | Sanskrit | stone
+    ~opal = opals, opalescent | English | stone | Probably Sanskrit upala: the upper millstone, and then any stone. The Romans paid fortunes for it. Then a novel by Walter Scott gave it a bad name.
+  *wassos | Gaulish | one who stands under
+    vassus | Medieval Latin | servant
+      ~vassal = vassals, vassalage | English | one who stands under | He knelt, put his hands between his lord’s hands, and got some land. In Gaulish, he’d been the boy who stood by.
+      vaslet | Old French | young servant
+        ~valet = valets, varlet | English | young servant | A little vassal: he shaved you, dressed you, and knew too much. Now he gets the keys.
+!! opera = operate, operation, opus, cooperate | Latin opus, work. This one never does any of it lying down.
+!! soap = soapy | An old Germanic word. The Romans borrowed it, and dyed their hair with the stuff.
+!! sober = sobriety | Latin sobrius, without drink.
+!! soup = supper, sip, sop | A Germanic word for bread in liquid.
+! singer = sing, song, voice, choir, alto, tenor, baritone, diva, aria, high, pitch, music, note, stage | On the same stage, but from other roots.
+! low = below, beneath, bottom, top, peak, roof, high, down | That’s about the meaning of the root, from other words.
+
+# loan
+? The root gets left behind. It’s {in a saint’s finger in a golden box = relic}, {in three dots = ellipsis}, {in a sun that goes out at noon = eclipse}, {in an empty ship = derelict}, and {in a novel without the letter e = lipogram}.
+*leykʷ- | PIE | to leave, to remain
+  *laihną | Proto-Germanic | what’s left with you
+    lán | Old Norse | what’s left with you
+      ~loan = loans, loaned | English | what’s left with you | The Vikings brought the word. It’s something that’s left with you for a while. The bank remembers exactly how long.
+    lǣnan | Old English | to leave with somebody
+      lend = lends, lender, lenders, lending, lent | English | to leave with somebody | It got its d from the past tense, by mistake. Books are the thing you do it with when you don’t need them back.
+  linquere | Latin | to leave
+    relinquere | Latin | to leave behind
+      ~relinquish = relinquishes, relinquished | English | to leave behind
+      ~relic = relics, relict | English | what’s left behind | What a saint has left us: a tooth, a sandal. Calvin said that all the pieces of the True Cross together would fill a ship.
+      ~reliquary = reliquaries | English | box for what’s left | A gold box for a small piece of a saint. If it’s shaped like an arm, there’s an arm in it, or somebody was told so.
+      ~derelict = derelicts, dereliction | English | left entirely | Latin for “left entirely”: a ship without a crew. If you found one, you could keep a good part of it.
+    dēlinquere | Latin | to fail to do
+      ~delinquent = delinquents, delinquency | English | failing to do | One who leaves undone what he ought to do. For a bill it means only late. For a 15-year-old, it means the police.
+  λείπω = leipo | Ancient Greek | to leave
+    ἔκλειψις = ekleipsis | Ancient Greek | failure to show up
+      ~eclipse = eclipses, eclipsed, eclipsing | English | failure to show up | Greek for not showing up. In 585 BC the sun did it in the middle of a battle. Both armies stopped, and made peace.
+      ~ecliptic | English | where it fails to show up | The path that the sun takes past the stars. The moon has to cross it before there’s anything to see through special glasses.
+    ἔλλειψις = elleipsis | Ancient Greek | falling short
+      ~ellipsis = ellipses | English | falling short | Greek for falling short: something’s missing. In novels of 1890 three dots stood for the best part of the evening…
+      ~ellipse = elliptic, elliptical | English | falling short | A slice through a cone, at an angle that falls short of its side. For 1,800 years it was a toy. Then Kepler saw that the planets run on one.
+    ~lipogram = lipograms | English | leaving out a letter | A text that leaves out a letter. Ernest Wright wrote 50,000 words without an e. He tied down the key on his typewriter.
+    ~paralipsis | English | leaving aside | Greek for leaving aside: “I won’t even mention my opponent’s debts.” It’s an old trick, and it’s in good health.
+! lent | the weeks before Easter | An old word for spring, when the days get longer.
+! eleven = twelve | “One left” and “two left”, after ten. Many dictionaries hang them here, but newer ones prefer another root, for sticking.
+!! alone = lone, lonely, loner | “All one”.
+!! leave = life, live | A root for sticking: what stays where it is. The meaning is the same, but not the family.
+!! liquid = liquor, liquidate, liqueur | Latin liquere, to be fluid.
+!! elixir | Arabic al-iksir, a powder for making gold.
+! debt = bank, money, borrow, interest, mortgage, owe, credit, pay, payment, rate, house, student | At the same counter, but from other roots.
+! remain = stay, rest, abandon, desert, quit, remainder, forsake | That’s the meaning of the root, from other words.
+
+# gorgeous
+? The root has a big appetite. It’s {on the roof of a cathedral = gargoyle}, {in a lion = carnivore}, {in what surgeons say to each other = jargon}, {in a valley with steep walls = gorge ~ canyon, ravine}, and {in a giant who drank the milk of 17,913 cows = gargantuan}.
+*gʷerh₃- | PIE | to swallow
+  gurges | Latin | whirlpool
+    gorge | Old French | throat
+      gorgias | Old French | with a fine collar
+        ~gorgeous = gorgeously | English | with a fine collar | Old French gorgias: probably well dressed around the throat, with lace and jewels. So it all started with a neckline.
+      ~gorge = gorges, gorged, gorging, engorge, disgorge | English | throat | French for the throat. A mountain can have one, with a river going down.
+      ~gorget = gorgets | English | throat armor | A steel collar. Officers wore a tiny silver one long after it could stop anything. On a hummingbird, it’s the patch that glitters.
+      gargouille | Old French | throat
+        ~gargoyle = gargoyles | English | throat | Old French gargouille, a throat, and probably the sound of one. Rain runs out through its mouth. If no water comes out, it’s only a grotesque.
+        ~gargle = gargles, gargled, gargling | English | to use the throat | Part of it is the root, and part of it is simply the noise you make.
+    garganta | Spanish | throat
+      Gargantua | French | giant with a big throat
+        ~gargantuan | English | like a giant with a big throat | Gargantua is a giant in Rabelais. As a baby he needed all those cows. As a student, he took the bells of Notre-Dame for his horse.
+    ~regurgitate = regurgitates, regurgitated, regurgitation | English | to flood back | What a gull does for its chicks, and what a student does for an examiner.
+  gargon | Old French | chatter of birds
+    ~jargon | English | chatter of birds | Old French for the twittering of birds, probably with the same throat in it. It’s still what experts sound like from below.
+  vorāre | Latin | to swallow
+    ~devour = devours, devoured, devouring | English | to swallow down
+    ~voracious = voracity, voraciously | English | ready to swallow
+    ~carnivore = carnivores, carnivorous, herbivore, herbivores, omnivore, omnivores | English | flesh swallower | Latin for one who swallows flesh. There are plants that do it. The Venus flytrap counts to two before it shuts.
+    ~locavore = locavores | English | swallower of local things | Made up in San Francisco in 2005: somebody who eats only what grows nearby. Bananas are a problem, and so is coffee.
+  βορά = bora | Ancient Greek | food for beasts
+    ἑλλέβορος = helleboros | Ancient Greek | food for fawns
+      ~hellebore = hellebores | English | food for fawns | Perhaps “eaten by fawns”: the Christmas rose. The Greeks gave it to the mad. It’s poisonous, so in a way it always worked.
+!! gorgon | Greek gorgos, terrible. One look was enough.
+!! gorgonzola | A town near Milan.
+!! gorilla = gorillas | From a Greek report of a trip to Africa: a tribe of hairy women, said the interpreter.
+!! gourmet = gourmand | Old French for a wine merchant’s boy.
+! gurgle | Probably from the sound alone.
+!! gullible = gull | An old word for a young bird, which opens its mouth for anything.
+! beautiful = pretty, lovely, stunning, handsome, attractive, splendid, model, beauty, dress, hot | That’s what it means now, from other words.
+! swallow = eat, neck, throat, gulp, drink, food, mouth, hungry, greedy, appetite, collar | That’s the meaning of the root, from other words.
+
+# ensemble
+? The root is all for one. It’s {in a Russian teapot = samovar}, {in the city that threw snowballs at Santa Claus = Philadelphia}, {in the oldest hymns of India = Sanskrit}, {in a sugar pill = homeopathy}, and {in a machine from every office of the 1980s = facsimile}.
+*sem- | PIE | one, together
+  simul | Latin | at one time
+    ensemble | French | at one time
+      ~ensemble = ensembles | English | at one time | French, from Latin in simul, “all at one time”. For a musician it’s hard work. For a dress and shoes, it’s expensive.
+    ~simultaneous = simultaneously | English | at one time
+    assembler | Old French | to bring to one place
+      ~assemble = assembles, assembled, assembling, assembly, assemblies, reassemble | English | to bring to one place | It’s done with parliaments and with bookshelves. In both cases, there’s a piece left over.
+  similis | Latin | like another one
+    ~similar = similarity, similarities, similarly, simile, similes, dissimilar | English | like another one
+    ~resemble = resembles, resembled, resemblance, semblance, dissemble | English | to look like another one
+    ~simulate = simulated, simulation, simulator | English | to make like another one
+    ~assimilate = assimilation, assimilated | English | to make like the others
+    ~facsimile = facsimiles, fax | English | “make one like it!” | Latin fac simile: “make one like it!” In the 1980s it was cut down to fax. Then it was cut down to nothing.
+  simplus | Latin | folded once
+    ~simple = simply, simpler, simplest, simplicity, simplify, simpleton | English | folded once | Latin for “folded once”. Anything more, and it’s getting complicated.
+  singulus | Latin | one by one
+    ~single = singles, singular | English | one by one
+  ὁμός = homos | Ancient Greek | one and the same
+    ἀνώμαλος = anomalos | Ancient Greek | not even
+      ~anomaly = anomalies, anomalous | English | not even | Greek for uneven ground. A scientist trips over one, curses it, and if he’s lucky it’s named after him.
+    ~homeopathy = homeopathic, homeopath | English | like suffering | A German doctor’s idea from 1796: cure like with like, but thinner. At the usual strength, you’d have to drink a lake to find one drop.
+    ~homogeneous = homogenize, homogenized, homonym, homophone | English | of one kind
+    ἀδελφός = adelphos | Ancient Greek | from one womb
+      ~Philadelphia | English | brotherly love | Greek adelphos, a brother, is “from one womb”. William Penn wanted a city of brotherly love. Its football fans are still working on it.
+  सम् = sam | Sanskrit | together
+    ~Sanskrit | English | put together | “Put together”, and very well: around 400 BC Panini described its grammar in some 4,000 short rules. Linguists still take off their hats.
+    ~samsara | English | flowing together | “Flowing together”: the round of birth, death and birth. The aim is to get out of it. It’s also a perfume, from Paris.
+    ~samadhi | English | putting together
+  *samъ | Proto-Slavic | one’s own self
+    самовар = samovar | Russian | self-boiler
+      ~samovar = samovars | English | self-boiler | Russian for “self-boiler”. Taking your own to Tula, where they’re made, is what Russians do instead of carrying coals to Newcastle.
+    самиздат = samizdat | Russian | self-publisher
+      ~samizdat | English | self-publisher | A joke about Soviet publishers, who were all called something-izdat. You typed a banned book at home with five carbons. The last copy was for good eyes.
+  *samô | Proto-Germanic | one and the same
+    sōma | Old Norse | to suit
+      ~seem = seems, seemed, seeming, seemingly, seemly, unseemly | English | to suit | A Viking word: to suit, to go together. Something that suited well enough was believed.
+    ~same = sameness | English | one and the same | The Vikings’ word again. The English had one of their own, ilk, and it’s only alive in “of that ilk”.
+  sum | Old English | a certain one
+    some = someone, something, somebody, sometimes, somehow, somewhere | English | a certain one
+!! semi = semifinal, semicircle, semicolon | Latin semi-, a half: a root of its own.
+!! sample = example, exempt | Latin eximere, to take out.
+!! symbol = parable, ballistic | Greek for what’s thrown together. The sym- looks right, but nobody knows where it’s from.
+!! summer = midsummer | Old English sumor.
+!! sesame | Probably from Akkadian, “oil plant”.
+! band = orchestra, group, music, play, musician, quartet, outfit, dress, suit, clothes, choir, cast, team, theater, matching | They play along, but they’re from other roots.
+! one = together, unite, unity, union, joined, whole, unit, both | That’s the meaning of the root, from other words.
+
+# leash
+? The root doesn’t try very hard. It’s {on a hot dog = relish}, {in a landlord’s desk = lease}, {in the medicine cabinet = laxative}, {in a free market = laissez-faire}, and {in what Romantic poets do on a sofa = languish}.
+*sleh₁g- | PIE | to be slack
+  laxus | Latin | loose
+    ~lax = laxity | English | loose
+    ~relax = relaxes, relaxed, relaxing, relaxation | English | to loosen again | Latin relaxare. Doctors first did it to muscles and bowels. People did it to themselves only later, when they were told to.
+    ~laxative = laxatives | English | loosening | It loosens. Chaucer already mentions one, and it’s for a rooster with bad dreams.
+    laxāre | Latin | to loosen
+      laissier | Old French | to let go
+        ~leash = leashes, leashed, unleash, unleashed | English | letting go | Old French laisse: probably what you let the dog run on. So it’s named for the wrong end of the walk.
+        ~lease = leases, leased, leasing, lessee, lessor, leaseholder | English | letting go | Old French for letting go: the owner lets go of a house for a year, and doesn’t let go of the deposit.
+        laisser faire | French | let them do it
+          ~laissez-faire = laissez faire | English | let them do it | Around 1680 a French minister asked some merchants what he could do for them. Leave us alone, said one, and economists have quoted him ever since.
+      relaissier | Old French | to leave behind
+        ~relish = relishes, relished, relishing | English | aftertaste | Old French reles, what’s left behind on your tongue. First it was only a taste, then the pleasure of it, and then something with pickles.
+        ~release = releases, released, releasing | English | to let go again
+      laschesse | Old French | slackness
+        ~laches | English | slackness | A lawyer’s word, said like “latches”. You knew about it, you did nothing for years, and now you want your money. Too late, says the judge.
+  *slakaz | Proto-Germanic | loose
+    slæc | Old English | loose
+      slack = slacks, slacker, slackers, slacken, slackened, slacking | English | loose | In 1918 Americans used the noun with -er for men who dodged the army. In the 1990s it was a way of life, with a couch.
+    slacian | Old English | to loosen
+      slake = slakes, slaked, slaking | English | to loosen | Old English slacian. You can do it to a rope, a fire, or a thirst. They all let go of you a little.
+  languēre | Latin | to be faint
+    ~languid = languidly, languor, languorous | English | faint | Latin languidus. In a poem it’s a lady on a sofa. In a cat, it’s the time between two meals.
+    ~languish = languishes, languished, languishing | English | to grow faint | People used to do it for love. Now it’s done in prisons, and by mail in a spam folder.
+!! lash = eyelash, lashes | Perhaps from the sound of a whip.
+!! lasso = lace, latch | Latin laqueus, a noose. It also holds animals, but it’s no relation.
+!! leech | Old English laece, a worm that sucks blood. It never lets go.
+!! language = tongue, linguist, lingo, bilingual | Latin lingua, the tongue.
+! delay = relay, relays | Old French laier, to leave. It may belong here, or to an old Germanic word. Nobody has settled it.
+! lag = laggard | Nobody knows. It fits so well that it’s suspicious.
+! dog = walk, collar, puppy, bark, rope, strap, lead, chain, pet, muzzle, park, harness, cord | On the same walk, but from other roots.
+! loose = loosen, lazy, limp, weak, tired, free, idle, rest, sloppy | That’s the meaning of the root, from other words.
+
+# marquee
+? The root stays at the edge. It’s {in Hamlet’s homeland = Denmark}, {on the side of a page = margin}, {in an explosion of strange sea creatures = Cambrian}, {in a tabletop of tiny wooden pieces = marquetry}, and {in a line the Pope drew through the ocean = demarcation}.
+*merǵ- | PIE | edge, border
+  *markō | Proto-Germanic | border
+    mearc | Old English | border, sign
+      mark = marks, marked, marking, marker, markings, landmark, trademark, hallmark, bookmark | English | border sign | Old English mearc, a border, and then the stone or the notched tree that showed where it was.
+        benchmark = benchmarks | English | surveyor’s sign | A surveyor cut a notch into a wall, and set an iron bracket in it to hold his leveling rod. He called the bracket a bench.
+      Mierce | Old English | border people
+        ~Mercia = Mercian | English | border people | The old kingdom in the middle of England. One of its kings, Offa, dug a ditch along the whole of Wales, to leave no doubt.
+    marka | Frankish | border
+      marchis | Old French | lord of the border
+        ~marquis = marquess, marquesses, marchioness | English | lord of the border | He guarded the edge of the kingdom, so he ranked above a count. The most famous one, de Sade, guarded nothing.
+        marquise | French | lady of the border lord
+          ~marquee = marquees | English | lady of the border lord | French marquise. At first it was a tent set over an officer’s tent, fine enough for a lady. The English took the s for a plural, and dropped it.
+      marchier | Old French | to tread
+        ~march = marches, marched, marching, marcher | English | to tread | Probably from setting footprints as signs in the ground. Armies do it in step, but not on bridges, since one fell down in 1831.
+      marquer | French | to put a sign on
+        ~remark = remarks, remarked, remarkable, remarkably | English | to put a sign on again
+        marqueterie | French | work with colored signs
+          ~marquetry | English | work with colored signs | A picture made of thin wood in twenty colors: tulips, parrots, a violin on a door. No paint, and one sneeze is a disaster.
+    Danmǫrk | Old Norse | borderland of the Danes
+      ~Denmark | English | borderland of the Danes | Probably the woods at the border with the Saxons. For a while, that border was 60 kilometers south of where it is now.
+    Markgraf | German | count of the border
+      ~margrave = margraves | English | count of the border | A German count at the border. Bach sent six concertos to the one of Brandenburg. There’s no sign that he ever had them played, or paid.
+    demarcar | Spanish | to draw a border
+      ~demarcation = demarcate, demarcated | English | drawing a border | In 1493 the Pope drew a line down the Atlantic: west for Spain, east for Portugal. Nobody mentioned it to the people who lived there.
+  margō | Latin | edge
+    ~margin = margins, marginal, marginally, marginalize, marginalia | English | edge | Fermat wrote in one that he had a wonderful proof, but too little space. The next proof took 358 years, and 129 pages.
+  *kombrogī | Proto-Celtic | people of the same land
+    Cymru | Welsh | Wales
+      ~Cambrian = Cambria, Cumbria, Cumbrian | English | Welsh | Cymru, Wales: “people inside the same borders”. The rocks there are full of the first animals with legs and eyes, 500 million years old.
+! march | the third month | Latin Martius, the month of Mars.
+!! market = merchant, merchandise, commerce, mercy, merchants | Latin merx, goods.
+!! Mars = martial, Martian | The Roman god of war. He crosses borders, but he isn’t from one.
+!! margarine = Margaret, margarita | Greek margaron, a pearl, for its shine.
+!! marsh = marine, mermaid, marina | A root for the sea.
+!! marble | Greek marmaros, a shining stone.
+! theater = movie, cinema, film, sign, lights, title, actor, tent, wedding, circus, star, entrance, canopy, letters, show, premiere, awning, headline | Under the same roof, but from other roots.
+! border = edge, boundary, frontier, limit, line, side, end, rim, brink, fence | That’s the meaning of the root, from other words.
+
+# tribe
+? The root can count, but not very far. It’s {in a packed suitcase = travel}, {in a march with signs = protest}, {behind the climbing roses = trellis}, {in Ravi Shankar’s hands = sitar}, and {in front of a Russian sleigh = troika}.
+*tréyes | PIE | three
+  þrī | Old English | three
+    three = third, thirds, thirteen, thirty, thrice, threefold | English | three
+  þriðjungr | Old Norse | third part
+    ~riding = ridings | English | third part | Yorkshire was cut in thirds: North, East and West. The Norse word began with th-, but “North thriding” was hard to say. There never was a South one.
+  trēs | Latin | three
+    tribus | Latin | a third of Rome
+      ~tribe = tribes, tribal, tribesman, tribalism | English | a third of Rome | Rome is said to have begun with three of them. Latin tribus was probably “a third”. Later there were 35, and nobody changed the word.
+      tribūnus | Latin | head of a tribe
+        ~tribune = tribunes | English | head of a tribe | He spoke for the common people of Rome, and could stop any law with one word: veto. Whoever laid a hand on him could be killed for it. Newspapers like the name.
+        ~tribunal = tribunals | English | seat of a tribune
+      tribuere | Latin | to share out
+        ~tribute = tributes, tributary, tributaries | English | shared out
+        ~contribute = contributes, contributed, contribution, contributor | English | to share out together
+        ~distribute = distributes, distributed, distribution, distributor | English | to share out
+        ~attribute = attributes, attributed, attribution | English | to assign
+    testis | Latin | third man, witness
+      ~testify = testifies, testified, testifying, testimony, testimonial | English | to be a witness | A witness was testis in Latin, probably “the third one standing by”. Two people quarrel, and he saw how it began.
+      prōtestārī | Latin | to declare in public
+        ~protest = protests, protested, protester, protesters, protesting, Protestant, Protestants | English | to declare in public | To be a witness for something, out loud. In 1529 some German princes did it against the emperor, and a large part of Christian Europe got its name from that.
+      testāmentum | Latin | will
+        ~testament = testaments | English | will | A will, signed by witnesses. The Bible has two of them because of a translation: Greek had one word for a will and for a promise.
+      testiculus | Latin | little witness
+        ~testicle = testicles, testis, testes, testicular | English | little witness | Latin for a “little witness”. Of what, no Roman tells us. There’s a tale about men who swore an oath with a hand on them, and no proof of it at all.
+      ~detest = detests, detested, detestable | English | to curse, calling a witness
+      ~contest = contests, contestant, contestants, contested | English | to call witnesses
+    tripālium | Late Latin | three stakes
+      travail | Old French | torment, toil
+        ~travel = travels, traveled, traveling, traveler, travelers, travelled, traveller | English | torment, toil | Probably from tripalium: three stakes, with someone tied to them. In French it became the word for work, and in English for a trip. Medieval inns may explain it.
+        ~travail = travails | English | toil
+    tremaculum | Late Latin | net in three layers
+      tramail | Old French | fishing net
+        ~trammel = trammels, trammeled, untrammeled, untrammelled | English | net in three layers | A fishing net in three layers: what gets through one is caught by the next. Hardly anybody meets it now, except with un- in front.
+    trilīx | Latin | woven with three threads
+      treliz | Old French | coarse cloth
+        ~trellis = trellises, trellised | English | woven with three threads | Probably from a cloth with three threads in it, and then anything that’s crossed the same way. Roses climb it without counting.
+    ~triple = triples, tripled, triplet, triplets, treble | English | threefold
+    ~trio = trios | English | group of three
+    ~trinity | English | group of three
+  трое = troe | Russian | three together
+    тройка = troika | Russian | set of three
+      ~troika = troikas | English | set of three | Three horses side by side: the middle one trots while the outer two gallop. With three people in charge of a country, it’s often much the same.
+  سه = se | Persian | three
+    سه‌تار = setar | Persian | three strings
+      ~sitar = sitars, sitarist | English | three strings | Persian for “three strings”. By now it has about twenty. Nobody changed the name, because they’d have had to stop and count.
+    तिपाई = tipai | Hindi | with three feet
+      ~teapoy = teapoys | English | with three feet | Hindi for “three feet”: a little table. The English put their cups on it, and were sure that it was named for the tea.
+! riding | on a horse | Old English ridan. The two have met only in Yorkshire.
+!! test = tests, testing, tester | Latin testum, an earthen pot, in which gold was tried out.
+!! try = tried, trial, trials | French trier, to sift.
+!! tribulation = tribulations | Latin tribulum, a sledge with sharp stones, for threshing.
+!! triumph = trump, triumphant | Greek thriambos, a hymn to the god of wine.
+!! truce = true, truth, trust | Old English treow, good faith.
+!! trick = trickery, tricky | Old French trique, a cheat.
+! clan = family, people, village, ethnic, nation, native, chief, ancestor, race, folk, group | That’s what it means now, but from other roots.
+! number = one, two, four, five, count, few, several | It’s a number, but from another root.
+
+# strap
+? The root does pirouettes. It’s {in a nightclub = strobe}, {in a sore throat = strep}, {in the last act of a Greek tragedy = catastrophe}, {in the word “don’t” = apostrophe}, and {in a pair of eyes that can’t agree = strabismus}.
+*strebʰ- | PIE | to turn, to wind
+  στρέφω = strepho | Ancient Greek | to turn
+    στρόφος = strophos | Ancient Greek | twisted cord
+      stroppus | Latin | cord, band
+        strop | Old English | band
+          strop = strops, stropped, stropping | English | band | A barber sharpens his razor on it, back and forth, on leather. It’s the older form of the word. Romans had it on ships, for the loop that holds an oar.
+          strap = straps, strapped, strapping, strapless | English | band | The Scottish way of saying a word that had an o in it. It began as a Greek twisted cord, and reached England on an oar.
+    στροφή = strophe | Ancient Greek | a turn
+      ~strophe = strophes, strophic | English | a turn | The choir in a Greek play sang this while it danced one way. Then it turned around, and sang the next one going back.
+      καταστροφή = katastrophe | Ancient Greek | overturning
+        ~catastrophe = catastrophes, catastrophic | English | overturning | The turn downward that ends a play. In a comedy it ended in a wedding, and that was called a catastrophe too.
+      ἀποστροφή = apostrophe | Ancient Greek | turning away
+        ~apostrophe = apostrophes | English | turning away | It turns away a letter that nobody needs. In a speech, it’s when you turn away from the audience to talk to someone who isn’t there, like Death.
+      ἐπιστροφή = epistrophe | Ancient Greek | turning back
+        ~epistrophe | English | turning back | Ending every phrase with the same words: “of the people, by the people, for the people”. Thelonious Monk made a tune of it.
+      βουστροφηδόν = boustrophedon | Ancient Greek | as the ox turns
+        ~boustrophedon | English | as the ox turns | As an ox turns when it plows: one line from left to right, the next from right to left. Early Greek laws were carved like that. Many people mow the lawn in it.
+    στρεπτός = streptos | Ancient Greek | twisted
+      ~streptococcus = streptococci, streptococcal | English | twisted berries | “Twisted berries”: tiny round things in a chain, like a necklace. A surgeon in Vienna gave them the name in 1874.
+        ~strep | English | twisted | One syllable left of six. It’s a word for a mother on the phone with a doctor.
+      ~streptomycin | English | twisted fungus | “Twisted fungus”: it came out of the soil in 1943, and was the first drug against tuberculosis. The student who found it had to sue his professor for the credit.
+  στρόβος = strobos | Ancient Greek | whirling
+    ~stroboscope = stroboscopic | English | seeing things whirl
+      ~strobe = strobes | English | whirling | If it flashes at the right speed, a turning wheel stands still. Engineers looked at machines that way. In the 1960s it was turned on dancers.
+  στραβός = strabos | Ancient Greek | squinting
+    ~strabismus | English | squinting | When the two eyes point different ways. Strabo, who described the whole Roman world, had this for a name: the squinter.
+!! strip = stripe, stripes, stripper | Another old family, for a line or a stroke.
+!! trophy = trope, tropic, heliotrope | Greek trope. It also means a turn, and it’s from another root. So close!
+!! street = stratum, straw | Latin strata, a paved way.
+!! stress = strict, strain, string | Latin stringere, to pull tight.
+!! trap = traps, trapped, trapeze | Old English treppe. It’s something that you step in.
+! belt = buckle, leather, bag, watch, band, rope, shoulder, bra, harness, sandal, cord | They hold things too, but from other roots.
+! turn = twist, spin, rotate, wind, bend, curl, whirl, revolve, tornado | That’s the meaning of the root, from other words.
+
+# auburn
+? The root is as pale as a sheet. It’s {in a box of old photographs = album}, {under a hill in Iceland = elf}, {in someone who steps on your feet = oaf}, {in a song for lovers at sunrise = aubade}, and {in the king who let the cakes burn = Alfred}.
+*h₂elbʰós | PIE | white
+  albus | Latin | white
+    alburnus | Medieval Latin | whitish
+      alborne | Old French | blond
+        ~auburn | English | blond | Old French for blond. In the 1500s the English often spelled it abrun, which looked like brown, and the hair turned darker.
+    ~album = albums | English | white tablet | Latin for a white tablet, where Rome put up its news. German students had blank ones, for friends to write in. Then came stamps, photographs and songs.
+    albino | Portuguese | whitish
+      ~albino = albinos, albinism | English | whitish
+    albūmen | Latin | egg white
+      ~albumen = albumin | English | egg white | The white of an egg. Photographs were once printed on paper coated with it, and one factory in Dresden is said to have broken 60,000 eggs a day.
+    albēdō | Latin | whiteness
+      ~albedo = albedos | English | whiteness | How much light a thing throws back. Fresh snow returns most of it. The Moon returns about as much as an old road.
+    alba | Occitan | dawn
+      aubade | French | dawn song
+        ~aubade = aubades | English | dawn song | A song for two people, one of whom should have been out of the window an hour ago.
+    dealbāre | Latin | to whitewash
+      dauber | Old French | to plaster
+        ~daub = daubs, daubed, dauber, daubing | English | to whitewash | Probably from a Latin word for whitewashing. In old English houses it was brown: mud, straw and dung, pressed onto a wall of sticks.
+    ~alb = albs | English | white robe
+  *albiz | Proto-Germanic | elf
+    ælf | Old English | elf
+      elf = elves, elfin, elven, elvish | English | the white one | Probably “the white one”. They stole babies, and shot invisible arrows at cows. The pointed ears came much later, and the toy workshop later still.
+      Ælfrēd | Old English | advised by elves
+        Alfred = Alfredo | English | advised by elves | “Advised by elves”. He hid from the Vikings in a swamp, and came out again and beat them. The bit about the cakes was first written down a hundred years later.
+    álfr | Old Norse | elf
+      ~oaf = oafs, oafish | English | elf | A child that the elves had left in place of yours. That was how people explained a slow one, and a clumsy one.
+    Alberich | Old High German | elf king
+      Auberon | Old French | elf king
+        ~Oberon | English | elf king | “King of the elves”. In German he’s Alberich, a dwarf who guards a treasure. In France he became handsome, and Shakespeare gave him a wife who talks back.
+      ~Aubrey | English | elf king
+  *Albiū | Proto-Celtic | white land, the world
+    ~Albion | English | white land | The oldest name we have for Britain: perhaps for its cliffs, perhaps just “the world”. The French like to put perfidious in front of it.
+  *albī | Proto-Germanic | river
+    ~Elbe | English | the white one
+!! albatross | Spanish alcatraz, from Arabic. The b was put in later, because the bird is so pale. It’s only paint.
+!! aubergine = eggplant | Arabic al-badinjan.
+!! alabaster | Greek alabastros, perhaps an Egyptian word.
+!! alpaca | Aymara allpaqa, from the Andes.
+!! burn = burnt, burns | A root for boiling. On a head, the sun can do both.
+!! Alps = alp, alpine | Perhaps for the snow, perhaps from an older word for a mountain. // That one is still in dispute.
+! brown = hair, red, redhead, ginger, copper, chestnut, brunette, color, dye, hazel | That’s what it means now, but from other roots.
+! white = snow, milk, pale, blonde, cream, ivory, bleach, bright, silver, chalk | That’s the meaning of the root, from other words.
+
+# matter
+? The root packs your lunch. It’s {in a nest of wooden dolls = matryoshka}, {under the streets of Paris = metro}, {in a green rain of computer code = matrix}, {in a song for five voices = madrigal}, and {in the goddess who lets nothing grow in winter = Demeter}.
+*méh₂tēr | PIE | mother
+  mōdor | Old English | mother
+    mother = mothers, motherhood, motherly, grandmother, godmother, motherland | English | mother
+  māter | Latin | mother
+    māteria | Latin | tree trunk, timber
+      matere | Old French | stuff
+        ~matter = matters, mattered | English | timber, stuff | In Latin it was timber: the trunk, the mother of all the shoots. Cicero needed a word for what the world is made of, and decided on wood.
+      ~material = materials, materialize, materially, immaterial, materialism, materialistic | English | of timber
+      madeira | Portuguese | wood
+        ~Madeira | English | woods | Portuguese for wood. The island was all forest when sailors landed there around 1420. They set fire to it, and it’s said to have burned for seven years.
+    mātrīx | Latin | womb
+      ~matrix = matrices | English | womb | Latin for a womb, and then for a mold where something takes shape. In 1850 a mathematician used it for a box full of numbers. In the movie, we’re in the box.
+      mātrīcula | Late Latin | little list
+        ~matriculate = matriculates, matriculated, matriculation | English | to put on a list | From a little Latin list. The university puts you on it, and from then on the money goes in one direction.
+    mātrōna | Latin | married woman
+      ~matron = matrons, matronly | English | married woman
+      Матрёна = matryona | Russian | a farm woman’s name
+        ~matryoshka = matryoshkas | English | little Matryona | “Little Matryona”, a name for a stout farm woman. The first one was carved in the 1890s, probably after a toy from Japan.
+    ~matrimony = matrimonial | English | being a mother | In Latin, it was what made you a mother. What your father left you was the patrimony, and that was the money.
+    mātrīcālis | Late Latin | of the womb, simple
+      madrigale | Italian | simple song
+        ~madrigal = madrigals | English | simple song | Probably a simple song, in the language you had learned at home and not in Latin. Gesualdo wrote the strangest ones. He had also murdered his wife.
+    ~maternal = maternity, maternally | English | of a mother
+  μήτηρ = meter | Ancient Greek | mother
+    μητρόπολις = metropolis | Ancient Greek | mother city
+      ~metropolis = metropolitan, metropolises | English | mother city | For the Greeks, the city that had sent out the ships. The colonies had their own laws and their own quarrels, but they took their fire from her hearth.
+      métropolitain | French | of the big city
+        ~metro = metros | English | of the big city | The railway of 1900 was the Métropolitain, named after one in London. It was the first part of the word that got off.
+    Δημήτηρ = Demeter | Ancient Greek | goddess of grain
+      ~Demeter | English | goddess of grain | The second half is “mother”, and the first is perhaps “earth”. Her daughter spends part of each year in the underworld, and she takes it badly.
+      Δημήτριος = Demetrios | Ancient Greek | of the grain goddess
+        ~Dmitri = Dimitri, Demetrius, Dmitry | English | of the grain goddess | A follower of the grain goddess. Kings had the name, and then a saint, and then the Russian who sat all the elements down at one table.
+!! mattress = mattresses | Arabic matrah, the place where something is thrown down.
+!! matador | Spanish matar, to kill.
+!! mature = premature, maturity, immature | Latin maturus, ripe.
+!! matinee = matinée, matins | French matin, the morning. In a theater, that’s three in the afternoon.
+!! mutter = muttered, mumble | It imitates the sound. In German it would have been right.
+!! mate = mates, checkmate | A mate shares your meat, and in chess, it’s Persian for “helpless”.
+! atom = physics, stuff, substance, thing, issue, problem, topic, mass, energy, subject, particle | That’s what it means now, but from other roots.
+! father = parent, daughter, son, sister, child, baby, family, lunch | Close family, but from other roots.
+
+# furnace
+? The root wears a wool sweater. It’s {in a picnic basket, with the coffee = thermos}, {in a surgeon’s grip = forceps}, {on a lobster = Thermidor}, {in an Indian spice jar = garam}, and {on the list of sins, under F = fornicate}.
+*gʷʰer- | PIE | warm, hot
+  furnus | Latin | oven
+    fornāx | Latin | oven, kiln
+      fornais | Old French | oven
+        ~furnace = furnaces | English | oven | Rome had a goddess for it, Fornax. In February everybody toasted grain in her honor, and whoever had missed the date got a second one, called the Feast of Fools.
+      ~Fornax | English | the oven in the sky | A French astronomer in Cape Town put it in the southern sky around 1752: a chemist’s oven. There’s hardly a bright star in it, and thousands of galaxies.
+    fornix | Latin | vault, brothel
+      ~fornicate = fornication, fornicator, fornicating | English | vault, brothel | An oven has a round roof, and a vault was probably named for it. In Rome, the rooms under the vaults were rented by the hour.
+  formus | Latin | warm
+    ~forceps | English | holder of hot things | What a smith picks up hot iron with. One family of midwives in London had a secret pair for a hundred years, and carried it into the room in a locked box.
+  θερμός = thermos | Ancient Greek | warm
+    ~thermos = thermoses | English | warm | A chemist in London made it for liquid gas. He didn’t patent it. Two Germans noticed that it also works for coffee, held a contest for the name, and got rich.
+    ~thermal = thermals, geothermal, exothermic, endothermic | English | of warmth
+    ~thermometer = thermometers | English | measure of warmth | On the first one with a hundred degrees, water boiled at 0 and froze at 100. Mr. Celsius wanted it that way. It was turned over soon after he died.
+    ~thermostat = thermostats | English | keeps the warmth steady
+    ~hypothermia = hypothermic | English | too little warmth | When your body gets down to about 90 degrees Fahrenheit, you stop shivering. Some people then feel hot, and take off their clothes.
+    θέρμη = therme | Ancient Greek | heat
+      thermidor | French | gift of heat
+        ~Thermidor | English | gift of heat | July and August in the calendar of the French Revolution. Robespierre lost his head in it. A play about that opened in Paris in 1891, and it’s said that a restaurant nearby named a dish after it.
+    Θερμοπύλαι = Thermopylai | Ancient Greek | hot gates
+      ~Thermopylae | English | hot gates | “Hot gates”, for the springs there. In 480 BC, 300 Spartans died in the pass. So did about 700 men from Thespiae, who should have hired a better poet.
+  *warmaz | Proto-Germanic | warm
+    wearm | Old English | warm
+      warm = warmth, warmer, warmly, warming, lukewarm | English | warm | The plainest word on this tree, and the only one that scholars still argue about. It may come from a root for burning.
+  گرم = garm | Persian | hot
+    गरम = garam | Hindi | hot
+      ~garam = garam masala | English | hot | Hindi for hot, though not as in chili. Cinnamon, cloves and cardamom are said to heat the body from the inside.
+!! furniture = furnish, furnished, furnishings | Old French fournir, to provide.
+!! fur = furry, furs | Old French forre, a sheath. It’s also for keeping the cold out.
+!! fire = fires, fireplace | A root for fire itself. That would have been too easy.
+!! form = formal, formula, reform | Latin forma, a shape.
+!! force = forces, fort, effort | Latin fortis, strong.
+!! term = terms, terminal | Latin terminus, a boundary stone.
+!! hermit = Hermes | Greek eremos, lonely.
+! oven = stove, boiler, basement, chimney, coal, blast, steel, heater, iron, kiln, fireplace, smelter | In the same business, but from other roots.
+! hot = heat, burn, sun, summer, cozy, blanket, tepid, fever, boil | That’s the meaning of the root, from other words.
+
+# category
+? The root likes company. It’s {on the night before an exam = cram}, {in somebody who won’t leave the house = agoraphobia}, {in Orwell’s farmyard = allegory}, {in a mistake that everyone can see = egregious}, and {in a ghost show by candlelight = phantasmagoria}.
+*h₂ger- | PIE | to gather
+  ἀγορά = agora | Ancient Greek | gathering, marketplace
+    ~agora = agoras, agorae | English | marketplace | The big square in Athens. You only wanted fish, and Socrates came up to you and asked what justice is.
+    ~agoraphobia = agoraphobic, agoraphobe | English | fear of the marketplace | A doctor in Berlin described it in 1871. He had three patients who couldn’t cross a square alone. It helped to walk behind a cart.
+    ἀγορεύω = agoreuo | Ancient Greek | to speak in public
+      κατηγορία = kategoria | Ancient Greek | accusation
+        ~category = categories, categorical, categorically, categorize, categorized | English | accusation | Greek for an accusation, in front of everybody. Aristotle used it for the kinds of things you can say about anything, and he counted ten.
+      ἀλληγορία = allegoria | Ancient Greek | saying something else
+        ~allegory = allegories, allegorical | English | saying something else | It says one thing in public and means another. The pigs are Bolsheviks. Many readers don’t mind, and just feel sorry for the horse.
+      παρηγορικός = paregorikos | Ancient Greek | soothing
+        ~paregoric | English | soothing | Greek for talking to someone kindly. In the drugstore it was a brown bottle for teething babies: camphor, honey, licorice, and opium.
+    phantasmagorie | French | gathering of ghosts
+      ~phantasmagoria = phantasmagorical, phantasmagoric | English | gathering of ghosts | In Paris in the 1790s, a lantern on wheels threw ghosts onto smoke, in an old convent. Greek phantoms, and probably this root for the crowd.
+  πανήγυρις = panegyris | Ancient Greek | gathering of everyone
+    ~panegyric = panegyrics | English | speech for everyone | A speech at a festival where all the Greeks came. It’s nothing but praise. Roman emperors sat through hours of it, and nobody ever saw one of them yawn.
+  grex = gregem | Latin | flock
+    ~gregarious = gregariousness | English | of the flock | Latin for living in a flock, first said of sheep and starlings. At a party there are two kinds of people, and this kind never has a coat on.
+    ēgregius | Latin | out of the flock
+      ~egregious = egregiously | English | out of the flock | Standing out from the flock. It was praise, until people in the 1500s used it as a joke so often that nobody could mean it anymore.
+    ~congregate = congregates, congregation, congregational | English | to flock together
+    ~segregate = segregates, segregated, segregation, desegregate | English | to take from the flock
+    ~aggregate = aggregates, aggregated, aggregation | English | to add to the flock
+  *krammōną | Proto-Germanic | to squeeze in
+    crammian | Old English | to stuff
+      cram = crams, crammed, cramming | English | to stuff | Old English for stuffing something in until it’s full. It’s done to suitcases, to geese, and to students in May.
+!! Gregory = Greg, Gregorian | Greek for “wide awake”. In class, it doesn’t always work.
+!! agony = agonize, antagonist, protagonist | Greek agon, a contest.
+!! catalog = catalogue, cathedral, catastrophe | Greek kata, “down”. // Only the beginning is the same.
+!! cater = caterer, catering | Old French acateor, a buyer.
+!! agriculture = acre, agrarian | Latin ager, a field.
+!! cat = cats, kitten | Probably from Africa, like the animal.
+! type = kind, class, sort, label, genre, group, division, box, species, order, classification | That’s what it means now, but from other roots.
+! gather = meet, crowd, herd, flock, collect, together, assemble, meeting, party, market, sheep | That’s the meaning of the root, from other words.
+
+# life
+? The root sticks to your fingers. It’s {on the clock at noon = twelve}, {in what you do when the party’s over = leave}, {in the part of you that gets the bill for the wine = liver}, {in a clinic in Beverly Hills = liposuction}, and {in five kings of Norway = Olaf}.
+*leyp- | PIE | to stick, fat
+  *lībaną | Proto-Germanic | to stay, to be left
+    līf | Old English | life
+      life = lifetime, lifeless, lifestyle, wildlife, afterlife, lifelong, lifeguard | English | what stays | Probably “what stays”, from sticking around. In German the same word, Leib, became the body, which is the part that doesn’t.
+    lifian | Old English | to live
+      live = living, lived, lively, alive, livelihood, outlive | English | to stay
+    lǣfan | Old English | to let stay
+      leave = leaving, leftover, leftovers | English | to let stay | It was about what you let stay behind, not about where you went. So the keys on the kitchen table use the word correctly.
+    leifr | Old Norse | heir
+      ~Leif | English | heir | Norse for an heir, the one who’s left. This one was a son of Erik the Red. Around the year 1000 he was blown off course, and landed in America.
+    Óláfr | Old Norse | heir of the ancestors
+      ~Olaf = Olav | English | heir of the ancestors | “What the ancestors left behind.” One of those five kings became a saint, and has a church in London. The snowman came later.
+    *ainalif | Proto-Germanic | one left
+      endleofan | Old English | one left
+        eleven = eleventh, elevenses | English | one left | “One left over”, when you’ve counted all your fingers. There’s one more number like that. After it, somebody found a system.
+    *twalif | Proto-Germanic | two left
+      twelf | Old English | two left
+        twelve = twelfth | English | two left | “Two left over”, when you’ve run out of fingers. It can be shared by two, three, four or six people, so eggs are still sold that way.
+  *librō | Proto-Germanic | liver
+    lifer | Old English | liver
+      liver = livers, liverwurst, liverwort | English | the fat one | Probably “the fat one”. Babylonian priests read the future in a sheep’s, and had clay models to practice on. Poets kept love in it before they used the heart.
+  λίπος = lipos | Ancient Greek | fat
+    ~lipid = lipids | English | fat | Fats, oils and waxes, which don’t mix with water. Every cell in your body is wrapped in a film of them, two molecules thick.
+    ~liposuction | English | sucking out fat | Greek for fat, and Latin for sucking. A father and son in Rome thought of it in the 1970s. Rubens would have been out of work.
+    ~lipoprotein = lipoproteins | English | fat and protein
+  ἄλειφαρ = aleiphar | Ancient Greek | oil for the skin
+    ~aliphatic | English | of oil | What chemists call a molecule whose carbon atoms sit in a chain and not in a ring. Greek for the oil that wrestlers rubbed on before a match.
+! leave | permission, or time off | From a root for being dear: you got it from somebody who was pleased with you.
+!! lip = lips, lipstick | Old English lippa. It’s two different ways of being soft.
+!! leaf = leafy, leaflet | Old English leaf, perhaps from a root for peeling.
+!! libido = love, beloved | A root for what’s dear and pleasing.
+!! eclipse = ellipse, ellipsis | Greek leipein, to be missing.
+!! library = libretto | Latin liber, the bark of a tree, and then a book.
+!! loaf = loaves | Old English hlaf, bread.
+! biology = born, death, soul, breath, birth, health, existence, heart, being, animal, vital | That’s what it means now, but from other roots.
+! glue = stick, sticky, fat, grease, oil, tape, cling, remain, stay, butter | That’s the meaning of the root, from other words.
+
+# treat
+? The root pulls a sled. It’s {in the Mona Lisa = portrait}, {on a red-checked tablecloth = trattoria}, {in a farmer’s barn = tractor}, {behind a fishing boat = trawl}, and {in somebody whose cat didn’t come home = distraught}.
+*tragʰ- | PIE | to pull
+  trahere | Latin | to pull
+    tractāre | Latin | to pull around, to handle
+      traitier | Old French | to handle
+        ~treat = treats, treated, treating, treatment, treatments, mistreat, maltreat | English | to handle | Latin for pulling a thing around, and so for dealing with it. You can do it to a wound, a subject or a friend, and only the friend gets ice cream.
+        ~treaty = treaties | English | what’s been handled | What has been dealt with. We have both sides’ copies of one from about 1259 BC, between Ramses II and the Hittites. Each king writes that the other one asked for it.
+        ~entreat = entreaty, entreaties | English | to deal with
+        ~treatise = treatises | English | handling of a subject
+      trattoria | Italian | eating house
+        ~trattoria = trattorias, trattorie | English | where you’re looked after | Italian trattare, to look after someone. Six tables, and somebody’s grandmother in the kitchen. If there are photos of the food, it isn’t one.
+    prōtrahere | Latin | to draw out
+      portraire | Old French | to draw
+        ~portrait = portraits, portray, portrays, portrayed, portrayal, portraiture | English | drawn out | What has been pulled out of a face and onto a canvas. Winston Churchill hated his so much that his wife had it burned.
+    trait | French | line
+      ~trait = traits | English | line | French for a line, drawn with one pull of the pencil: in a face first, and then in a character.
+    ~tract = tracts, traction | English | stretch pulled out
+    ~tractor = tractors | English | puller | Latin for a puller. Around 1800 it was a pair of metal rods, sold by an American for pulling pain out of people. A doctor tried it with wooden ones. They also worked.
+    ~distract = distracts, distracted, distracting, distraction | English | to pull apart
+      ~distraught | English | pulled apart | Pulled in different directions. English gave it a new ending, to go with straught, an old form of stretched.
+    ~attract = attracts, attracted, attractive, attraction | English | to pull toward
+    ~abstract = abstracts, abstraction | English | pulled away
+    ~contract = contracts, contractor, contracted, contraction | English | to pull together
+    ~extract = extracts, extracted, extraction | English | to pull out
+    ~subtract = subtracts, subtraction, subtracted | English | to pull from under
+    *tragīnāre | Vulgar Latin | to drag
+      traïner | Old French | to drag
+        ~train = trains, trained, training, trainer, trainee | English | what drags behind | What drags along behind a queen, and then a line of wagons. Gardeners also did it to a rose, pulling it into shape, and after that it was done to soldiers.
+    tracier | Old French | to follow a track
+      ~trace = traces, traced, tracing | English | to follow a track
+  trāgula | Latin | dragnet
+    trailler | Old French | to tow
+      ~trail = trails, trailed, trailing, trailer, trailers | English | to tow | In 1913, trailers for the next movie came after the one you’d paid for. That’s how they got the name. People went home, so they were moved to the front.
+    traghelen | Middle Dutch | to drag a net
+      ~trawl = trawls, trawled, trawler, trawlers, trawling | English | to drag a net | Probably Dutch, from a Latin dragnet. In 1376 people in England already asked the king to ban a net like that, because it took everything off the bottom.
+! drag = draw, draft, dray, drawer | It means the same and nearly sounds the same, but the consonants don’t fit. Scholars have tried for 200 years.
+! trigger = trek | Dutch trekken, to pull. It would be perfect here, and nobody can prove it.
+!! treason = traitor, betray, tradition | Latin tradere, to hand over.
+!! treasure = treasury, trove | Greek thesauros, a storeroom.
+!! threat = threaten, threats | Old English threat, a crowd that presses in on you.
+!! tree = trees, true | Old English treow. You’re looking at one.
+!! trade = tread, trades | Low German for a track, where people walk back and forth.
+! candy = sweet, Halloween, cookie, chocolate, dessert, trick, cake, snack, dog, doctor, cure, medicine, therapy | That’s what it means now, but from other roots.
+! pull = tug, haul, tow, lead, sled, rope, stretch, yank | That’s the meaning of the root, from other words.
+
+# cemetery
+? The root lies down after lunch. It’s {in what ghosts do = haunt}, {in the deepest sleep = coma}, {in eight kings of England = Henry}, {on a hill above the town, with cannons = citadel ~ fortress, castle}, and {in a Hindu god with four arms = Shiva}.
+*ḱey- | PIE | to lie down, to settle
+  κοιμᾶν = koiman | Ancient Greek | to put to sleep
+    κοιμητήριον = koimeterion | Ancient Greek | bedroom
+      coemētērium | Late Latin | burial place
+        ~cemetery = cemeteries | English | bedroom | Greek for a bedroom, or a dormitory. The first Christians buried their dead there, because they expected them to get up again.
+    κῶμα = koma | Ancient Greek | deep sleep
+      ~coma = comas, comatose | English | deep sleep | Greek for deep sleep. In Homer, the god of sleep pours one over Zeus, so that he’ll miss an important part of the war.
+  *haimaz | Proto-Germanic | home, village
+    hām | Old English | home, village
+      home = homes, homeless, homely, hometown, homeland, homework, homecoming | English | home
+    heimta | Old Norse | to bring home
+      hanter | Old French | to visit often
+        ~haunt = haunts, haunted, haunting | English | to bring home | Probably Norse for bringing the sheep home. In French you did it to a tavern: you kept coming back. Shakespeare was one of the first to leave it to the ghosts.
+    ham | Old French | village
+      hamelet | Old French | little village
+        ~hamlet = hamlets | English | little village | A village without a church. The prince had nothing to do with it: he was Amleth in the old Danish books, and his h was put on in England.
+    *Haimrik | Frankish | ruler of the home
+      ~Henry = Henrys, Harry | English | ruler of the home | “Ruler of the home”. The eighth English king of that name needed six wives to run his.
+    היימיש = heymish | Yiddish | homey
+      ~heimish = haimish, heymish | English | homey | Yiddish for cozy: a sofa, a pot of soup, and someone who tells you that you look thin.
+  hīd | Old English | land for one household
+    hide = hides | English | land for one household | As much land as one household needed. The Domesday Book counts all of England in them. In good soil they were small, and in bad soil big.
+  cīvis | Latin | member of the community
+    cīvitās | Latin | community, town
+      cité | Old French | town
+        ~city = cities, citywide | English | town
+        ~citizen = citizens, citizenship | English | someone from the town
+      cittadella | Italian | little city
+        ~citadel = citadels | English | little city | Italian for a little city, with thick walls. It was there to protect the big one. Some of the guns pointed at the big one too.
+    ~civil = civilian, civilians, civility, civilization, civilized, uncivil | English | of the community
+    ~civic = civics | English | of the community
+  cūnae | Latin | cradle
+    incūnābula | Latin | swaddling clothes
+      ~incunabula = incunabulum | English | swaddling clothes | Latin for a baby’s first wrappings: the books printed before 1501, when printing was in the cradle. About half a million of them are left.
+  शिव = shiva | Sanskrit | friendly, kind
+    ~Shiva | English | the kind one | Sanskrit for “kind”, probably from “one of the household”. He destroys the world at the end of each age, so it’s wise to be polite.
+! hide | a skin, or to keep out of sight | Both are from a root for covering.
+! shiva | the seven days of mourning | It’s the Hebrew word for seven.
+!! cement = cemented | Latin caementum, chips of stone.
+!! comma = commas | Greek komma, a piece cut off. It’s a much shorter rest.
+!! comet = comets | Greek kometes, long-haired.
+!! symmetry = symmetrical, meter | Greek metron, a measure.
+!! seminary = seminar, semen | Latin semen, a seed.
+!! hunt = hunter, hunting | Old English huntian. It’s what the living do to the dead’s old houses.
+! grave = tomb, burial, funeral, death, dead, coffin, corpse, bury, mourning, zombie, ghost, stone, headstone, graveyard, crypt | In the same place, but from other roots.
+! bed = sleep, lie, rest, house, settle, dwell, village, town, nap, pillow, couch, castle, king | That’s the meaning of the root, from other words.
+
+# age
+? The root has all the time in the world. It’s {on an island that doesn’t exist = utopia}, {on the calendar, with the weddings = June}, {in a man named after his father = junior}, {in an old Indian book about medicine = Ayurveda}, and {in a town just north of the Bronx = Yonkers}.
+*h₂ey- | PIE | life force, long life
+  aevum | Latin | lifetime
+    aetās | Latin | lifetime
+      eage | Old French | lifetime
+        ~age = ages, aged, aging, ageless, ageism | English | lifetime | Latin aetas lost nearly everything on its way through France. By 1200 all that was left was one vowel and the French ending.
+      aeternus | Latin | lasting forever
+        ~eternal = eternally, eternity | English | lasting forever
+    ~longevity | English | long life | Jeanne Calment of Arles got to 122. At 90 she had sold her apartment to a lawyer, who paid her every month until she died. He died first.
+    ~primeval = primaeval | English | of the first age
+    ~coeval | English | of the same age
+    ~medieval | English | of the age in between
+  αἰών = aion | Ancient Greek | lifetime
+    ~eon = eons, aeon, aeons | English | lifetime | Greek for one lifetime. Geologists have made it the biggest box they’ve got: Earth is only in its fourth.
+  οὐ = ou | Ancient Greek | not, “not ever”
+    ~utopia = utopian, utopias | English | no place | “No place”: a joke that Thomas More made in 1516. The Greek for “no” is probably “not in your life”, with the “not” worn away.
+  *aiwaz | Proto-Germanic | long time
+    ei | Old Norse | always
+      ~aye = ayes | English | always | “Always”, as in “forever and aye”. The sailor’s yes turned up around 1575, and it may be the same word: always, sir.
+    ǣfre | Old English | in all one’s life
+      ever = never, every, forever, everyone, everything, everybody, everywhere, whenever, however | English | in all one’s life
+  iuvenis | Latin | young
+    ~juvenile = juveniles | English | young
+    ~rejuvenate = rejuvenates, rejuvenated, rejuvenation | English | to make young again
+    iūnior | Latin | younger
+      ~junior = juniors | English | younger | Latin for younger. You can still be one at 80, if your parents had only one idea.
+    Iūnō | Latin | goddess of marriage
+      ~Juno | English | goddess of marriage | Jupiter’s wife. She’s perhaps “the young one”. Some scholars want her on her husband’s tree instead. She wouldn’t like that.
+      Iūnius | Latin | month of the goddess
+        ~June = Junes | English | month of the goddess | Probably named for the goddess of marriage. Brides still like it, though the Romans thought that its first half was bad luck.
+  *jungaz | Proto-Germanic | young
+    geong | Old English | young
+      young = younger, youngest, youngster, youngsters | English | young
+      youth = youths, youthful | English | being young
+    jonkheer | Dutch | young lord
+      ~Yonkers | English | the young lord’s land | The land of the jonkheer, a young Dutch gentleman. In the 1640s he owned it all, and wrote a book to say how good the pumpkins were.
+    Junker | German | young lord
+      ~Junker = Junkers | English | young lord | It began as a young lord, and grew into an old one: a Prussian with a big estate, a big mustache, and a small opinion of parliaments. Bismarck was one.
+  आयुस् = ayus | Sanskrit | life
+    ~Ayurveda = Ayurvedic | English | knowledge of life | “Knowledge of life”. One of its old books tells you how to rebuild a nose with skin from the face. Surgeons in Europe learned it from India around 1800.
+!! agent = agile, agenda, agency | Latin agere, to do or to drive.
+!! jungle = jungles | Sanskrit jangala, dry land. It wasn’t even wet.
+!! July | From Julius Caesar, who had a high opinion of himself.
+!! edge = edgy, edges | Old English ecg, the sharp side.
+!! ache = aches, achy | Old English acan. It comes with the years, but it’s no relation.
+!! agate | Greek, perhaps after a river in Sicily.
+! old = elder, year, birthday, century, era, time, number, adult, wrinkle, generation, epoch, period, millennium, senior, wine, cheese | That’s what it means now, but from other roots.
+! life = alive, live, vital, energy, health, strength, immortal | That’s the meaning of the root, from other words.
+
+# mutiny
+? The root can’t stay in its chair. It’s {off the highway, with a neon sign = motel}, {between the cushions of the sofa = remote}, {in an angry crowd = mob ~ horde}, {in four notes by Beethoven = motif}, and {in Detroit, with a tambourine = Motown}.
+*myewh₁- | PIE | to push, to move
+  movēre | Latin | to move
+    *movita | Vulgar Latin | movement
+      meute | Old French | uprising, pack of hounds
+        mutin | French | rebellious
+          ~mutiny = mutinies, mutineer, mutineers, mutinous, mutinied | English | rebellious | From an old French uprising, which was also a pack of hounds. The men of the Bounty put their captain in a small boat. He sailed it 3,600 miles, and pressed charges.
+    movoir | Old French | to move
+      ~move = moves, moved, moving, movement, mover, remove, removal | English | to move
+        ~movie = movies, moviegoer | English | pictures that move | At first, people in Hollywood also used it for whoever made them. Around 1910, landlords there had signs that said “No dogs, no actors”, and “No movies”.
+    mōmentum | Latin | movement
+      ~moment = moments, momentary, momentarily, momentous | English | movement | Latin for a small push, like a grain that tips the scales, and then for the time that it takes. In the Middle Ages there were exactly 40 of them in an hour.
+      ~momentum | English | movement | Mass times speed, says physics. Sports commentators can see it too, but only afterward.
+    mōbilis | Latin | easily moved
+      ~mobile = mobility, mobilize, immobile, automobile, automobiles | English | easily moved
+      ~mob = mobs, mobbed, mobster, mobsters | English | easily moved | Latin mobile vulgus, “the crowd, which is easily moved”. It was cut down to three letters in the 1680s. Jonathan Swift was furious, and nobody listened.
+    mōtor | Latin | mover
+      ~motor = motors, motorist, motorbike, motorcycle, motorcade, locomotive | English | mover
+      ~motel = motels | English | hotel for drivers | A Californian opened one in 1925, and the whole name wouldn’t fit on the roof. So he took the start of one word and the end of the other.
+      ~Motown | English | town of cars | Detroit, where the cars came from. Berry Gordy had worked on an assembly line there, and he made records the same way.
+      ~moped = mopeds | English | engine and pedals | An engine and pedals. A Swedish journalist put the word together in 1952. In Rome, nobody has pedaled since.
+    motif | French | what moves
+      ~motif = motifs | English | what moves | What gets a piece going, and keeps coming back. The most famous one has four notes, and three of them are the same.
+      ~motive = motives, motivate, motivated, motivation | English | what moves
+    remōtus | Latin | moved away
+      ~remote = remotes, remotely, remoteness | English | moved away | Moved away, like an island. The first one for a TV came in 1950. It had a cable, people fell over it, and its name was Lazy Bones.
+    émouvoir | French | to stir up
+      ~emotion = emotions, emotional, emotionally, emoticon | English | stirring up | In the 1500s it was a stir in the street, with shouting. Later it was one inside you, and that’s harder to send home.
+    ~promote = promotes, promoted, promotion | English | to move forward
+    ~commotion | English | moving together
+!! emoji = emojis | Japanese e, a picture, and moji, a letter. It’s about feelings, and that’s pure luck.
+!! mutant = mutate, mutation, mutual, commute | Latin mutare, to change.
+!! mute = muted | Latin mutus, silent. That would be the opposite.
+!! motto = mottos | Latin muttum, a grunt.
+!! mountain = mount, amount | Latin mons, a hill. It never goes anywhere.
+!! mutton = sheep | A Gaulish word for a ram.
+! ship = pirate, captain, sailor, crew, rebel, revolt, uprising, boat, rebellion, navy, treason, revolution, bounty, riot | That’s what it means now, but from other roots.
+! push = go, shift, shove, travel, run, stir, walk, action, drive | That’s the meaning of the root, from other words.
+
+# lunge
+? The root goes on and on. It’s {in the forty days before Easter = Lent}, {at the racetrack = furlong}, {in the last guest at the door = linger}, {on a globe, from pole to pole = longitude}, and {in the most famous stolen letter = purloin}.
+*dl̥h₁gʰós | PIE | long
+  *langaz | Proto-Germanic | long
+    lang | Old English | long
+      long = longer, longest, longing, headlong, sidelong, along, length, lengthen, lengthy | English | long
+      belong = belongs, belonged, belonging, belongings | English | to go along with
+    furlang | Old English | furrow’s length
+      furlong = furlongs | English | furrow’s length | How far a team of oxen could plow before it needed a rest. Eight of them make a mile. Horses still run in them, without the plow.
+    lencten | Old English | spring
+      Lent = Lenten | English | spring | Old English for spring, when the days stretch out. Then the church needed a name for forty days without meat, and spring had to find a new one.
+    lengan | Old English | to delay
+      linger = lingers, lingered, lingering | English | to keep delaying | The -er is for doing something again and again, as in flutter and chatter. In a doorway, it’s for saying goodbye.
+    *Langobardaz | Proto-Germanic | with a big beard
+      Langobardus | Latin | with a big beard
+        ~Lombard = Lombards, Lombardy | English | with a big beard | Probably for their beards. They took northern Italy in 568. Later, bankers from there lent money all over Europe, and in Dutch and Russian the name still means a pawnshop.
+  longus | Latin | long
+    longē | Latin | far away
+      purloigner | Old French | to put far away
+        ~purloin = purloins, purloined, purloining | English | to put far away | French for putting something far away. The English added: from its owner. In Poe, the police look everywhere except on the letter rack.
+    allonge | French | extension
+      ~lunge = lunges, lunged, lunging | English | extension | French for an extension: an arm, a leg and a sword, all at once. The English heard “a longe”, and thought that the a was theirs.
+      ~allonge = allonges | English | extension | A slip of paper, glued to a check or a mortgage when the back is full of signatures. After the crash of 2008, a lot of American banks were looking for theirs.
+    ~longitude = longitudes, longitudinal | English | length | Latin for length: the world the Romans knew was wider than it was high. At sea you need a very good clock to find it, and until the 1760s there was none.
+    ~prolong = prolongs, prolonged, prolonging | English | to make last
+    ~elongate = elongated, elongation | English | to stretch out
+    ~oblong = oblongs | English | rather long
+    ~longevity | English | long life
+  δολιχός = dolikhos | Ancient Greek | long
+    ~dolichocephalic | English | with a narrow head | Said of a narrow head. Around 1900, professors measured thousands of skulls with it. We learned very little about the people, and a lot about the professors.
+! lounge = lounging, lounges | Perhaps from the French for stretching out. It sounds right, and nobody can prove it.
+!! lung = lungs | Old English lungen, probably “the light one”, because it floats.
+!! plunge = plunged, plumber, plumb | Latin plumbum, lead.
+!! lingerie = linen, line | French for things made of flax.
+!! linguine = lingo, language, linguist | Italian for “little tongues”.
+!! languid = languish | A root for being slack. That’s after the fencing.
+!! lunch = luncheon, lunches | Perhaps from lump: a thick piece of bread.
+! attack = sword, fencing, thrust, jump, leap, foil, stab, exercise, squat, legs, gym, pounce, charge | That’s what it means now, but from other roots.
+! stretch = tall, endless, far, distance, extend, extension, large, high, reach, line | That’s the meaning of the root, from other words.
+
+# ferment
+? The root boils over. It’s {in a toaster = bread}, {in a sermon about Hell = brimstone ~ sulfur}, {in a big round glass after dinner = brandy ~ cognac}, {in an aspirin that fizzes = effervescent}, and {in what a knight does with his sword = brandish}.
+*bʰrewh₁- | PIE | to boil, to bubble
+  fervēre | Latin | to boil
+    fermentum | Latin | yeast
+      ~ferment = ferments, fermented, fermenting, fermentation | English | yeast | Latin for yeast. The pot bubbles without any fire, and for thousands of years nobody knew who was in there. Pasteur looked.
+    ~fervent = fervently, fervid | English | boiling
+    ~fervor = fervour | English | boiling heat
+    effervēscere | Latin | to start boiling
+      ~effervescent = effervesce, effervescence | English | starting to boil | Latin for starting to boil. It’s said of tablets, champagne and some people, and none of them can keep it up all evening.
+    cōnferva | Latin | plant that knits bones
+      confirie | Old French | plant that knits bones
+        ~comfrey | English | plant that knits bones | You packed the boiled root around a broken arm, and it set hard, like plaster. So people called it knitbone. The Latin is about things that boil together, and heal.
+  brēowan | Old English | to brew
+    brew = brews, brewed, brewer, brewers, brewery, breweries, brewing | English | to boil
+  *braudą | Proto-Germanic | risen dough
+    brēad | Old English | bread
+      bread = breads, breadcrumb, breadcrumbs | English | risen dough | Probably for the bubbles in the dough. The older word was loaf. A lord was once a “loaf keeper”, and a lady was the one who kneaded.
+  broþ | Old English | what’s been boiled
+    broth = broths | English | what’s been boiled | The water that something was boiled in. In 2014 it was sold through a window in New York, in coffee cups, as something new.
+  beorma | Old English | yeast foam
+    barm | English | yeast foam
+      barmy | English | full of foam | Barm is the foam on top of the beer. So it’s someone who has foam where other people have a brain. In London, it can be quite friendly.
+  *brinnaną | Proto-Germanic | to burn
+    byrnan | Old English | to burn
+      burn = burns, burned, burnt, burner, burning, heartburn, sunburn | English | to burn
+    brynstān | Old English | burning stone
+      brimstone | English | burning stone | “Burning stone”, the old name for sulfur. It comes out of volcanoes, it burns blue, and it stinks. A preacher hardly had to add anything.
+    brand | Old English | burning stick
+      brand = brands, branded, branding, firebrand | English | burning stick | A burning stick, then the mark that it leaves on a cow, then the one on a crate of soap. Now it’s what a teenager is told to build.
+    *brand | Frankish | torch, sword
+      brandir | Old French | to wave a sword
+        ~brandish = brandishes, brandished, brandishing | English | to wave a sword | The Franks had one word for a torch and for a sword, because both of them flash. In movies, whoever does this loses.
+    brandewijn | Dutch | burnt wine
+      ~brandy = brandies | English | burnt wine | Dutch for “burnt wine”: you heat it, and only the best part goes on the ship. It’s said that they meant to pour the water back in.
+! beer = beers, ale | Nobody knows. Some scholars would put it on this very tree.
+!! firm = affirm, farm, confirm | Latin firmus, strong.
+!! brown = bear, beaver | A root for the color.
+!! branch = branches | Late Latin branca, a paw.
+!! bride = bridal | Old English bryd. Nobody knows more than that.
+!! ferocious = fierce, feral | Latin ferus, wild.
+!! fern = ferns | Old English fearn. It has feathers, sort of.
+! wine = yeast, alcohol, kimchi, cheese, pickle, pickles, yogurt, vinegar, sour, kombucha, sauerkraut, grape, bacteria, sugar, dough | In the same pot, but from other roots.
+! boil = bubble, steam, heat, foam, froth, cook, simmer, stew, hot, fizz, kettle, soup, rise | That’s the meaning of the root, from other words.
+
+# deputy
+? The root washes behind its ears. It’s {in a thick soup = puree}, {on the way up from Hell to Heaven = purgatory}, {in someone who’s good to sit next to at dinner = raconteur}, {in a machine that beats grandmasters = computer ~ robot}, and {in what a surgeon hopes not to do = amputate}.
+*pewH- | PIE | to clean
+  pūrus | Latin | clean
+    ~pure = purely, purity, purify, impure, purist, purer | English | clean
+    ~Puritan = Puritans, puritanical, Puritanism | English | one who wants it clean | It was meant as an insult. They wanted to scrub everything Roman out of the English church. In 1647 their Parliament did away with Christmas.
+    purer | Old French | to strain
+      ~puree = purée, purees, pureed | English | strained | French for strained: you press peas through a sieve until they give up. Most of us had it as our first meal, and spat it out.
+    pūrgāre | Latin | to clean
+      ~purge = purges, purged, purging | English | to clean
+      ~purgatory | English | place for cleaning | A place to be cleaned, by fire. Dante made it a mountain, with a terrace for each sin. The gluttons have to walk past a tree full of fruit.
+  putāre | Latin | to prune, to reckon
+    amputāre | Latin | to prune all around
+      ~amputate = amputates, amputated, amputation, amputee | English | to prune all around | Gardeners did it first, to vines. Latin putare was to prune, then to tidy up accounts, and in the end just to think.
+    député | Old French | assigned
+      ~deputy = deputies, deputize, depute, deputation | English | someone assigned | Someone who’s been chosen for the job, or at least sent to do it. In a western, he’s the one who shouldn’t have gone in first.
+    computāre | Latin | to reckon together
+      ~compute = computes, computed, computing, computation, computational | English | to reckon
+      ~computer = computers | English | one who reckons | Until the 1940s it was a person with a pencil. Six women programmed the first big electronic one in America, and weren’t invited to the dinner.
+      conter | Old French | to count, to tell
+        ~count = counts, counted, counting, counter, countless | English | to reckon
+          ~discount = discounts, discounted | English | to reckon off
+        raconter | French | to tell again
+          ~raconteur = raconteurs | English | one who tells it again | French raconter, to tell again. In many languages numbers and tales share a verb, and so they do in a bank teller. The best ones also know when to stop.
+      ~account = accounts, accountant, accounting, accountable | English | a reckoning
+    reputāre | Latin | to think over
+      ~reputation = reputations, repute, reputed, reputable, disrepute | English | what people think | What others think when they’ve thought again. Cassio, who has just lost his in a drunken fight, calls it “the immortal part of myself”.
+    ~dispute = disputes, disputed, disputing | English | to think differently
+    ~putative = putatively | English | supposed | What everybody thinks it is, and nobody has checked. Lawyers mostly say it about fathers.
+    ~impute = imputes, imputed | English | to charge to someone
+! count | a nobleman | Latin comes, a companion of the emperor.
+!! put = puts, putting | Old English putian, to push. It’s everywhere, and it’s nobody’s cousin here.
+!! putty | French potée, what fits in a pot.
+!! putrid = putrefy, pus | Latin putere, to stink. The root would have something to say about that.
+!! purple | Greek porphyra, a sea snail that gave the dye.
+!! depot = deposit | Latin deponere, to put down.
+!! purse = purser, disburse | Greek byrsa, a hide.
+! sheriff = cop, police, badge, assistant, helper, substitute, vice, second, western, star, agent, representative, officer, marshal | That’s what it means now, but from other roots.
+! clean = wash, soap, tidy, prune, cut, trim, think, scrub, bath, spotless | That’s the meaning of the root, from other words.
+
+# orient
+? The root gets up before you do. It’s {in the vat where milk turns into cheese = rennet}, {in another man with flowers at the same door = rival}, {four seconds before a rocket was going to leave = abort}, {on the cover of Darwin’s big book = origin}, and {behind binoculars, very quietly = ornithology}.
+*h₃er- | PIE | to stir, to rise
+  orīrī | Latin | to rise
+    oriēns | Latin | rising
+      ~orient = orients, oriental, oriented, orientation, disorient, disoriented, orienteering | English | rising | Latin for rising, as the sun does. Old maps had the east at the top, and old churches still point that way.
+    orīgō | Latin | beginning
+      ~origin = origins, original, originally, originate, originality, originals | English | rising | Latin for a rising, like that of a spring. Darwin put it on his cover in 1859, and inside he hardly says a word about how it all began.
+      ~aborigine = aborigines, aboriginal | English | there from the beginning
+    aborīrī | Latin | to set, to miscarry
+      ~abort = aborts, aborted, aborting, abortion, abortive | English | to set, to miscarry | In Latin the sun could do it: aboriri, to go down. Apollo 13 did it two days after the start, and got home.
+  rīvus | Latin | brook
+    rīvālis | Latin | sharing a brook
+      ~rival = rivals, rivaled, rivalry, rivalries, unrivaled | English | sharing a brook | In Latin, someone who gets water from the same brook. He was your neighbor until about July.
+    dērīvāre | Latin | to draw off water
+      ~derive = derives, derived, deriving, derivation, derivative | English | to draw off water | Latin for leading water off a stream, into your own field. Every word on this tree has done it.
+    ~rivulet = rivulets | English | small brook
+  *rinnaną | Proto-Germanic | to run, to flow
+    rinnan | Old English | to run
+      run = runs, running, ran, runner, runners, runaway | English | to run
+    *rynet | Old English | what makes milk run together
+      rennet | English | what makes milk set | It’s from the stomach of a calf, and it makes milk run together in lumps. Somebody must have been the first to try that. He isn’t remembered, which seems unfair.
+  *rīsaną | Proto-Germanic | to rise
+    rīsan | Old English | to rise
+      rise = rises, rising, risen, arise, arisen, sunrise, uprising | English | to rise
+    reisa | Old Norse | to raise
+      ~raise = raises, raised, raising | English | to make rise
+    rǣran | Old English | to raise
+      rear = rears, reared, rearing | English | to make rise
+  eornost | Old English | battle, seriousness
+    earnest = earnestly, earnestness | English | battle | Probably from this root: something that made you get up. In Old English it could be a fight. Oscar Wilde found it funnier as a name.
+  ὄρνις = ornis | Ancient Greek | bird
+    ~ornithology = ornithologist, ornithologists, ornithological | English | study of birds | Greek for a bird is perhaps “one that rises”. The real James Bond did this for a living. Ian Fleming had his field guide on a shelf in Jamaica.
+  ὄρος = oros | Ancient Greek | mountain
+    ~orogeny = orogenies, orogenic | English | birth of mountains | How mountains are born. India ran into Asia about 50 million years ago, and it’s still pushing. Everest still gains a few millimeters a year.
+    Ὀρειάς = oreias | Ancient Greek | mountain nymph
+      ~oread = oreads | English | mountain nymph | A nymph who lives in the mountains. Echo was one, until she lost everything but the ends of other people’s sentences.
+! rear | the back of something | Latin retro, behind.
+!! river = arrive, rivers | Latin ripa, the bank. It’s full of water, and it’s no relation. // The word for a small brook would be.
+!! oracle = oral, adore | Latin orare, to speak.
+!! orbit = orbital | Latin orbita, the track of a wheel.
+!! order = ordinary, ordinal | Latin ordo, a row.
+!! ornament = adorn, ornate | Latin ornare, to fit out.
+!! horizon = horizontal | Greek horizein, to draw a border. The sun does get up there.
+! east = dawn, morning, sun, Asia, compass, direction, China, west, silk, express, map, spice | In the same direction, but from other roots.
+! climb = stand, wake, awake, stir, up, lift, grow, ascend, jump, bird, mountain | That’s the meaning of the root, from other words.
+
+# stupid
+? The root bangs its fist on the table. It’s {at the back of the orchestra = timpani ~ drums, kettledrum}, {in a voice you know from one hello = timbre}, {in a joke about Scotsmen and money = stereotype}, {in a sentance like this one = typo}, and {in Cinderella’s kitchen = stepmother}.
+*(s)tewp- | PIE | to hit, to push
+  stupēre | Latin | to be stunned
+    ~stupid = stupidity, stupidly, stupidest | English | stunned | Latin for stunned, as if you’d been hit on the head. It wore off after a while. That was the difference from a fool.
+    ~stupor = stupors | English | being stunned
+    ~stupefy = stupefied, stupefying | English | to stun
+    ~stupendous = stupendously | English | stunning | The same blow on the head, but you enjoy it. People say it of cathedrals, and salesmen of mattresses.
+  τύπτω = typto | Ancient Greek | to hit
+    τύπος = typos | Ancient Greek | mark of a blow
+      ~type = types, typed, typing, typist, typical, typically, typewriter | English | mark of a blow | Greek for the dent that a blow leaves, as on a coin. For 500 years metal letters hit the paper. Now it’s only your thumbs.
+      ~typography = typographer, typographic, typographical | English | writing with marks
+        ~typo = typos | English | mark | Short for a printer’s mistake. A Bible of 1631 lost one little word, and the seventh commandment said: “Thou shalt commit adultery.”
+      ~stereotype = stereotypes, stereotyped, stereotypical | English | solid print | A solid metal plate, to print the same page over and over without setting it again. In 1922 a journalist saw that we have those in our heads.
+      ~prototype = prototypes | English | first mark
+      ~archetype = archetypes, archetypal | English | first stamp | The first stamp, from which all the others were made. Jung thought that we’re all born with the same set: a hero, a trickster, a wise old man.
+    τύμπανον = tympanon | Ancient Greek | drum
+      tympanum | Latin | drum
+        ~tympanum | English | eardrum
+        timpani | Italian | drums
+          ~timpani = timpanist, tympani | English | drums | Copper kettles with a skin on top. They came west with Turkish cavalry, one on each side of a horse. Haydn used them to wake up the English.
+        timbre | French | drum, little bell
+          ~timbre = timbres | English | drum | A drum, then a little bell, then the way that a bell sounds. It’s why a cello and a clarinet can play the same note and nobody mixes them up.
+          ~timbrel = timbrels | English | small drum | Miriam danced with one after the Red Sea had closed again. At least, in the King James Bible she did. Today she’d have a tambourine.
+  stēap | Old English | high, sheer
+    steep = steeper, steepest, steeply, steepness | English | high, sheer
+    stēpel | Old English | high tower
+      steeple = steeples, steeplechase | English | high tower | In 1752, it’s said, two Irishmen raced on horseback from one church to another, straight across the fields. You could see the finish from the start.
+  stēopmōdor | Old English | a bereaved child’s new parent
+    stepmother = stepfather, stepson, stepdaughter, stepbrother, stepsister, stepchild | English | one for the bereaved | The first half meant bereaved, perhaps “pushed out”: it was about the orphan. In the Grimms’ first Snow White, the queen was no stepmother. She was the real one.
+! stump = stub, stubble, stubborn | Perhaps. They come from this root, or from one that lives next door.
+! study = student, studio, studious | Latin studere, to be eager. It may be from a brother of this root, which is hard to believe in May.
+!! step = steps, stepped, stairs | Old English steppan, to tread. // It isn’t the one in Cinderella.
+!! typhoon = typhoons | Chinese for a big wind, with some help from a Greek monster.
+!! stomach = stomachs | Greek stoma, a mouth.
+!! timber = timbers | Old English for a building, and then what you need for one.
+!! stew = stove, stewed | Greek typhos, steam. It’s about a hot bath.
+!! stoic = stoicism | Greek stoa, the porch where they taught.
+! dumb = dull, fool, idiot, foolish, smart, silly, moron, dunce, slow, brain, ignorant, clever, intelligent, dense, mistake | That’s what it means now, but from other roots.
+! hit = beat, strike, push, punch, blow, knock, drum, slap, stun, stunned, shove, bang | That’s the meaning of the root, from other words.
+
+# ditch
+? The root pins things to the wall. It’s {in your lower leg = fibula}, {around the lowest fields in Holland = dike ~ levee, dam}, {in a library drawer, with tiny pages = microfiche}, {above an altar = crucifix}, and {around Marie Antoinette’s shoulders = fichu}.
+*dʰeygʷ- | PIE | to stick in, to fix
+  dīc | Old English | trench, wall
+    ditch = ditches, ditched, ditching | English | trench, wall | If you make a trench, you get a wall for free. Old English had one word for both. This is the half with the water in it.
+    dig = digs, digging, dug, digger, diggers | English | to make a trench
+  dík | Old Norse | trench, wall
+    ~dike = dikes, dyke, dykes | English | trench, wall | The half that you can stand on. The boy who saved Haarlem with his finger isn’t Dutch. An American wrote about him in 1865, and the Dutch put up a statue for the tourists.
+  fīgere | Latin | to fasten
+    fībula | Latin | clasp
+      ~fibula = fibulas, fibulae | English | clasp | Latin for a clasp, a kind of safety pin. Next to the shinbone, the thin one looks like the needle of it.
+    fīxus | Latin | fastened
+      ~fix = fixes, fixed, fixing, fixture, fixtures, fixation, fixate | English | fastened
+      ~affix = affixes, affixed | English | fastened to
+      ~prefix = prefixes | English | fastened in front
+      ~suffix = suffixes | English | fastened behind
+      ~crucifix = crucifixes, crucify, crucified, crucifixion | English | fastened to a cross | For hundreds of years, Christians hardly ever made one. It would have been like wearing a little electric chair.
+    trānsfīgere | Latin | to pierce through
+      ~transfix = transfixes, transfixed, transfixing | English | to pierce through | To put a spear right through someone. Since nobody moves much after that, you can also do it with a look.
+    ficher | French | to drive in
+      fiche | French | peg, card
+        ~microfiche = microfiches, fiche | English | small card | In French it was a peg, then a card you pinned up, then a card with notes. This one holds a hundred pages of an old newspaper, and gives you a headache.
+      fichu | French | stuck on
+        ~fichu = fichus | English | stuck on | A bit of lace that’s been stuck around the neck in a hurry. In French the word also means “done for”, and in 1789 it was.
+    fincar | Spanish | to stay put
+      ~finca = fincas | English | where you stay put | A Spanish country estate, where you’ve put down your stakes. Hemingway had one in Cuba, and wrote The Old Man and the Sea there, among some fifty cats.
+    suffīgere | Latin | to fasten underneath
+      soffitto | Italian | ceiling
+        ~soffit = soffits | English | ceiling | The underside of an arch, a stair, or the part of a roof that sticks out. You’ve seen thousands. Only builders and wasps ever think about it.
+!! figure = fiction, effigy, figures | Latin fingere, to shape with your hands.
+!! fetish = fetishes | Portuguese feitiço, something made by magic.
+!! fiber = fibre, fibers | Latin fibra, a thread.
+!! dish = disk, disc, dishes | Greek diskos, something you throw.
+!! stitch = stitches | Old English stice, a prick.
+!! digit = digital, digits | Latin digitus, a finger. It’s only good for a very small hole.
+! trench = hole, canal, moat, road, water, mud, drain, gutter, channel, shovel, abandon, dump, car, field, culvert | That’s what it means now, but from other roots.
+! pin = nail, attach, glue, fasten, stick, stuck, screw, clasp, needle, stake, repair, mend | That’s the meaning of the root, from other words.
+
+# alloy
+? The root ties its shoes twice. It’s {in a long point at Wimbledon = rally}, {between two bones = ligament ~ tendon, cartilage}, {in a jungle, with an ape-man on it = liana}, {in music that never lifts its feet = legato}, and {in what you don’t bring up at dinner = religion}.
+*leyǵ- | PIE | to bind
+  ligāre | Latin | to bind
+    alligāre | Latin | to bind to
+      aloiier | Old French | to bind together
+        ~alloy = alloys, alloyed, unalloyed | English | to bind together | The first good one was bronze: copper with a little tin. After that, nobody was afraid of a man with a copper sword.
+      alier | Old French | to join
+        ~ally = allies, allied, alliance, alliances | English | to join
+        ralier | Old French | to join again
+          ~rally = rallies, rallied, rallying | English | to join again | At first it was for soldiers who had run away, and were brought together again. At Wimbledon in 2010, two men went on with it for eleven hours, over three days.
+    religāre | Latin | to tie fast
+      ~rely = relies, relied, relying, reliable, reliance, reliant | English | to tie fast
+      religiō | Latin | bond, awe
+        ~religion = religions, religious, religiously | English | bond | Probably a bond with the gods. Cicero thought it came from reading everything twice. So people have disagreed about it from the start.
+    ~ligament = ligaments | English | band | It ties one bone to the next. When a skier hears a pop in the knee, it was one of these.
+    lien | French | bond
+      ~lien = liens | English | bond | It ties your house to the bank. In France it’s also what you click on, on a web page.
+    ~ligature = ligatures | English | tying | For a surgeon it’s a thread, for a clarinetist a clamp, and for a printer it’s two letters that hold hands, like æ.
+    lier | French | to bind
+      liaison | French | binding
+        ~liaison = liaisons, liaise | English | binding | A cook’s word first: it was the egg yolk that binds a sauce. Officers and lovers came to it later.
+      liane | French | climbing plant
+        ~liana = lianas | English | climbing plant | Probably “the one that binds”. It ties the treetops of a rainforest together. It’s rooted in the ground, which Tarzan never mentions.
+      ~liable = liability, liabilities | English | bound
+    legare | Italian | to bind
+      ~legato | English | bound | Italian for “bound”: every note waits until the next one has come. A piano can’t do that. A good pianist makes sure you don’t notice.
+      lega | Italian | pact
+        ~league = leagues | English | pact
+    ~oblige = obliges, obliged, obliging, obligation, obligations, obligatory | English | to bind
+    ferlier | Old French | to bind tight
+      ~furl = furls, furled, unfurl, unfurled, unfurling | English | to bind tight | Probably French for “to bind tight”. You do it to a sail, a flag or an umbrella, and the wind has to go and bother somebody else.
+! league | about three miles | A Gaulish measure. The Nautilus went 20,000 of them, and that’s how far, not how deep.
+!! alligator = alligators | Spanish el lagarto, the lizard.
+!! alley = alleys | French aller, to go.
+!! legal = law, loyal, privilege, legislate | Latin lex, the law. It ties your hands, but not in this way.
+!! colleague = college, delegate | Latin collega, someone chosen along with you.
+!! allegiance = liege | An old Germanic word, probably for a free man.
+! metal = brass, bronze, steel, silver, tin, gold, copper, nickel, mixture, mix, iron, wheels, blend, zinc, titanium, aluminum, car | That’s what it means now, but from other roots.
+! tie = rope, knot, bind, string, bond, chain, band, lace, cord, fasten, join, wrap | That’s the meaning of the root, from other words.
 `;
 
 // Trees for the title screen. None of them may be about a puzzle word, or they'd give answers away.
 
 export const DEMO = String.raw`
+
+# Cognillion
+*ǵenh₁- | PIE | to give birth
+  *kunją | Proto-Germanic | family
+    cynn | Old English | family
+      kin | English
+  *kindą | Proto-Germanic | child
+    Kind | German | child
+  nāscī | Latin | to be born
+    nātūra | Latin | birth
+      ~nature | English
+    cognātus | Latin | born together
+      ~cognate | English
+        Cognillion | English
+  γένος = genos | Ancient Greek | birth, kind
 
 # wolf
 *wĺ̥kʷos | PIE | wolf

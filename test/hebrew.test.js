@@ -25,10 +25,20 @@ test('a word counts with "the" in front of it, in the plural and in the feminine
   }
 });
 
+test('quotation marks inside others are single', () => {
+  assert.equal(rules.quote('שד, ״הנסתר״'), '״שד, ׳הנסתר׳״');
+  assert.equal(rules.quote('מנכ״ל ורמטכ״ל'), '״מנכ״ל ורמטכ״ל״');
+});
+
+test('the puzzle word with "the" in front of it is still the puzzle word', () => {
+  for (const [word, guess] of [['חולצה', 'החולצה'], ['גננת', 'הגננת'], ['חצאית', 'החצאיות']]) assert.equal(g.check(tree(word), new Set(), guess).type, 'self', guess);
+  assert.equal(g.check(tree('צמיד'), new Set(), 'הצמיד').type, 'hit');
+});
+
 test('full and short spelling are the same word, but another word is another word', () => {
   assert.equal(check('מכחול', 'כחל').type, 'hit');
   assert.equal(check('מכחול', 'אלכהול').type, 'hit');
-  for (const word of ['פרנסה', 'מזוודה', 'חיילים', 'ילדים', 'שולחן']) {
+  for (const word of ['פרנסה', 'מזוודה', 'חיילים', 'חתולים', 'שולחן']) {
     for (const t of trees) assert.notEqual(g.check(t, new Set(), word).type, 'hit', `${t.word}: ${word}`);
   }
 });
@@ -69,5 +79,13 @@ test('foreign words are fenced off, so that they read from left to right', () =>
 
 test('letters that sound alike are forgiven', () => {
   assert.deepEqual(meant(tree('מכחול'), 'אלקוהול'), { form: 'אלכוהול', sure: true });
-  assert.equal(meant(tree('קופסה'), 'כפסולה')?.form, 'קפסולה');
+  assert.equal(meant(tree('פשיטה'), 'מופשת')?.form, 'מופשט');
+});
+
+test('a verse on a card may spell its own word like another one', () => {
+  const tree = HE.trees.find((t) => t.word === 'מגזר');
+  const { id, card } = tree.nodes.find((n) => n.form === 'גזירה');
+  const { shown } = g.replay(tree, ['גזירה']);
+  assert.ok(g.veiled(tree, shown, card, id).join('').includes('גְּזֵרָה'));
+  assert.ok(g.veiled(tree, shown, 'גזרה').includes(null)); // that one is still to be found
 });

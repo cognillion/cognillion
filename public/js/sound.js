@@ -138,32 +138,63 @@ export function ancestor() {
   pluck(ROOT * 2, 0.02, 0.12);
 }
 
-/** Arriving at the guess. Rarer words, with more leaves, get a longer flourish. */
-export function arrive(leaves) {
+/** Arriving at the guess. The rarer the word, the longer the flourish. */
+export function arrive(rank) {
   if (!ctx) return;
-  [5, 7, 8, 10, 12, 13].slice(0, leaves + 2).forEach((n, i) => pluck(note(n), i * 0.075, 0.2));
+  [5, 7, 8, 10, 12, 13].slice(0, rank + 2).forEach((n, i) => pluck(note(n), i * 0.075, 0.2));
 }
 
-export function wrong() {
+/** A leaf comes down: it rustles, and sways from note to note. If it turned into a new clue, a light comes on at the end. */
+export function fall() {
   if (!ctx) return;
-  tone(150, { gain: 0.2, decay: 0.16, type: 'triangle' });
-  tone(126, { at: 0.11, gain: 0.2, decay: 0.2, type: 'triangle' });
+  const t = ctx.currentTime;
+  const src = new AudioBufferSourceNode(ctx, { buffer: noise, loop: true });
+  const band = new BiquadFilterNode(ctx, { type: 'bandpass', Q: 1.6, frequency: 2400 });
+  band.frequency.setValueAtTime(2400, t);
+  band.frequency.exponentialRampToValueAtTime(420, t + 1);
+  const env = new GainNode(ctx, { gain: 0 });
+  env.gain.setValueAtTime(0, t);
+  for (const [at, gain] of [[0.08, 0.07], [0.3, 0.02], [0.5, 0.06], [0.75, 0.015], [0.9, 0.04], [1.1, 0]]) env.gain.linearRampToValueAtTime(gain, t + at);
+  src.connect(band).connect(env).connect(out);
+  src.start(t, Math.random() * 0.5);
+  src.stop(t + 1.15);
+  [[8, 0], [6, 0.16], [7, 0.36], [4, 0.54], [5, 0.76], [2, 0.96]].forEach(([n, at]) => tone(note(n), { at, gain: 0.075, attack: 0.012, decay: 0.7 }));
 }
 
-/** A curious little rise, for a note or a hint. */
+/** Clippers close: two quick, dry clicks. */
+export function snip() {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  [[0, 3600], [0.03, 5400]].forEach(([at, frequency]) => {
+    const src = new AudioBufferSourceNode(ctx, { buffer: noise });
+    const band = new BiquadFilterNode(ctx, { type: 'bandpass', Q: 3, frequency });
+    const env = new GainNode(ctx, { gain: 0 });
+    env.gain.setValueAtTime(0, t + at);
+    env.gain.linearRampToValueAtTime(0.16, t + at + 0.004);
+    env.gain.exponentialRampToValueAtTime(0.001, t + at + 0.06);
+    src.connect(band).connect(env).connect(out);
+    src.start(t + at, Math.random() * 0.5);
+    src.stop(t + at + 0.08);
+  });
+}
+
+/** It has come down, and there's a clue. */
+export function clue() {
+  if (!ctx) return;
+  [9, 12].forEach((n, i) => VOICES.hellenic(note(n), i * 0.12, 0.08));
+}
+
+/** A leaf grows back. */
+export function grow(at = 0.55) {
+  if (!ctx) return;
+  [5, 7, 9, 10].forEach((n, i) => tone(note(n), { at: at + i * 0.09, gain: 0.07, attack: 0.02, decay: 0.6, type: 'triangle' }));
+}
+
+/** A curious little rise, for a guess that needs a word of explanation. */
 export function aside() {
   if (!ctx) return;
   pluck(note(4), 0, 0.12);
   pluck(note(6), 0.11, 0.12);
-}
-
-export function tick() {
-  if (ctx) tone(880, { gain: 0.05, decay: 0.05 });
-}
-
-export function timeUp() {
-  if (!ctx) return;
-  [4, 2, 0].forEach((n, i) => pluck(note(n) / 2, i * 0.16, 0.2));
 }
 
 export function finale() {

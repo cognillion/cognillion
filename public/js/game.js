@@ -2,22 +2,20 @@
 // The page and the Cloudflare Worker both import this file, so they always agree on a score.
 // It serves every edition of the game. What is particular to one language is in its folder: en/ or he/.
 
-export const ROUNDS = 7;
-export const SECONDS = 60;
-const POINTS_PER_SECOND = 20; // right answers win more time: a second for every so many points
+export const ROUNDS = 3;
+export const PLACES = 5; // with this many relatives of a word, or fewer if the family is small (see placesOf), the leaves pay. A player can go on for more
+export const LEAVES = 5; // how many wrong guesses a round may take
+export const LEAF_POINTS = 20; // for every leaf left at that moment
+export const LAST_POINTS = 50; // for the right one of three, which is easier than thinking of a word
 // The journey itself earns a little. A word earns most: by rarity, times how many steps away it is.
 export const BRANCH_POINTS = 1;
 export const WORD_POINTS = 2;
 export const CARD_POINTS = 50; // for finding a word that has a card of its own
 const RARITY_POINTS = [10, 200]; // for the most familiar word and for the rarest
-const NEAREST = 0.25; // what's left of a word's points when it's one step from the puzzle word, or built on another word
-// By what a word is worth all told. The best come first.
-export const TIERS = [
-  { from: 185, leaves: 4 }, // a hidden gem
-  { from: 150, leaves: 3 }, // rare
-  { from: 105, leaves: 2 }, // uncommon
-  { from: 0, leaves: 1 }, // familiar
-];
+const NEAREST = 0.25; // what's left of a word's points when it's one step from the puzzle word
+// How good a find is, by what it's worth all told: familiar, uncommon, rare, or a hidden gem. Each edition's rules.js says
+// from how many points, since Hebrew families are closer together.
+export const GEM = 4;
 
 const LETTERS = {
   ß: 'ss', æ: 'ae', œ: 'oe', ø: 'o', þ: 'th', ð: 'd', ł: 'l', đ: 'd', ı: 'i', ς: 'σ',
@@ -57,7 +55,7 @@ export function parse(source, rules, lexicon = {}) {
     };
 
     if (line.startsWith('# ')) {
-      tree = { rules, word: line.slice(2).trim(), hint: '', nodes: [], decoys: [], others: new Set(), also: [], affixes: [], start: -1, join: null };
+      tree = { rules, word: line.slice(2).trim(), hint: '', lead: '', clues: [], nodes: [], decoys: [], others: new Set(), also: [], affixes: [], start: -1, join: null };
       trees.push(tree);
       stack = [];
       side = 0;
@@ -87,29 +85,35 @@ export function parse(source, rules, lexicon = {}) {
       const [under, lang, words] = line.slice(2).split('|').map((x) => x.trim());
       const parent = named(under, lang);
       if (!languages.has(lang)) fail(`unknown language "${lang}"`);
-      for (const form of list(words ?? '')) tree.also.push({ form, lang, parent });
+      for (const item of list(words ?? '')) { // "word", or "word/form/form" with other forms of it
+        const [form, ...aliases] = item.split('/');
+        tree.also.push({ form, aliases, lang, parent });
+      }
       return;
     }
 
     if (line.startsWith('? ')) {
-      tree.hint = line.slice(2).trim();
+      Object.assign(tree, readHint(line.slice(2).trim()));
       return;
     }
 
-    if (line.startsWith('! ')) {
+    if (/^!!? /.test(line)) {
       const bar = line.indexOf('|');
       if (bar < 0) fail('needs a "|" and a reason');
-      const [form, aliases = ''] = line.slice(2, bar).split('=');
+      const [form, aliases = ''] = line.slice(line.indexOf(' '), bar).split('=');
       // A second "|" makes it a twin: a word that is spelled like one on the tree but means something else.
       // "! word = forms | what it means | what to say if that is the one meant"
       const [first, second, ...rest] = line.slice(bar + 1).split('|').map((s) => s.trim());
       const twin = second !== undefined;
       if (twin && (!first || !second || rest.length)) fail('a twin has "| meaning | note" and nothing more');
+      const [told, nudge] = (twin ? second : first).split(' // ');
       tree.decoys.push({
         keys: [...list(form), ...list(aliases)].map(normalize),
         word: list(form)[0],
         mean: twin ? first : '',
-        note: twin ? second : first,
+        note: nudge ? `${told} ${nudge}` : told,
+        told, // the note without the nudge that only helps while the round is on
+        friend: twin || line.startsWith('!!'), // a false friend: many would think that it's family
       });
       return;
     }
@@ -183,12 +187,40 @@ export function parse(source, rules, lexicon = {}) {
     if (t.join) addGhost(t);
     for (const n of t.nodes) {
       n.steps = stepsTo(t, n);
-      n.derived = isDerived(t, n);
+      n.base = baseOf(t, n);
       n.affix = affixOf(t, n);
     }
     index(t);
+    for (const clue of t.clues) {
+      clue.ids = check(t, new Set(), clue.answer).targets;
+      if (!clue.ids) throw new Error(`words.js, the hint of "${t.word}": "${clue.answer}" isn't an answer`);
+    }
   }
   return trees;
+}
+
+/**
+ * A hint has its answers marked in it: "The root is about birth. Look for {a spirit in a lamp = genie} and {a garden = kindergarten}."
+ * `hint` is all of it as the player reads it, `lead` the sentences without a clue, and `clues` each clue by itself,
+ * in a sentence made of how its own sentence starts: "Look for a garden."
+ */
+export function readHint(text) {
+  const clues = [];
+  const lead = [];
+  const marked = [];
+  const hidden = text.replace(/\{(.+?) = (.+?)\}/g, (_, phrase, answer) => `\u0001${marked.push({ phrase, answer }) - 1}\u0002`);
+  const show = (part) => part.replace(/\u0001(\d+)\u0002/g, (_, i) => marked[i].phrase);
+  for (const sentence of hidden.split(/(?<=[.!?…]["”״’)]*)\s+/)) {
+    const first = sentence.indexOf('\u0001');
+    if (first < 0) { lead.push(sentence); continue; }
+    const [end] = sentence.match(/[.!?…]*$/);
+    for (const [, i] of sentence.matchAll(/\u0001(\d+)\u0002/g)) {
+      const said = sentence.slice(0, first) + marked[i].phrase + end;
+      const [answer, others = ''] = marked[i].answer.split(' ~ ');
+      clues.push({ text: said[0].toUpperCase() + said.slice(1), answer, others: others.split(', ').filter(Boolean) });
+    }
+  }
+  return { hint: show(hidden), lead: lead.join(' '), clues };
 }
 
 /**
@@ -229,20 +261,21 @@ function stepsTo(tree, n) {
 }
 
 /**
- * Was this extra word made from another word of its own language, as windmill was from wind? Or borrowed
- * from one that was? They're easy to think of by the dozen, so they count as a single step.
+ * The word of its own language that this extra one was made from, as windmill was from wind, or null. They're easy to
+ * think of by the dozen, so they count as the word they were made from.
  */
-function isDerived(tree, n) {
+function baseOf(tree, n) {
   for (let m = n; m?.extra; m = tree.nodes[m.parent]) {
     const from = tree.nodes[m.parent];
-    if (m.built && from.lang === m.lang) return true;
+    if (m.built && from.lang === m.lang) return baseOf(tree, from) ?? from.id;
     // Waterfall may be listed under Old English wæter, beside water. It's a compound all the same.
     if (m.family !== 'germanic' || from.family !== 'germanic') continue;
     const whole = m.keys[0];
-    const parts = from.kids.map((id) => tree.nodes[id]).filter((k) => k.lang === m.lang).map((k) => k.keys[0] ?? '');
-    if (parts.some((part) => part.length > 2 && part.length < whole.length - 2 && (whole.startsWith(part) || whole.endsWith(part)))) return true;
+    const parts = from.kids.map((id) => tree.nodes[id]).filter(({ lang, keys: [part = ''] }) => (
+      lang === m.lang && part.length > 2 && part.length < whole.length - 2 && (whole.startsWith(part) || whole.endsWith(part))));
+    if (parts.length) return parts.reduce((x, y) => (y.keys[0].length > x.keys[0].length ? y : x)).id;
   }
-  return false;
+  return null;
 }
 
 const carries = ({ form, key }, word) => (form.endsWith('-') ? word.startsWith(key) : word.endsWith(key));
@@ -280,12 +313,16 @@ function addLexicon(tree, { freq, extra }) {
   }
 }
 
-/** The "+" lines, for any words the lexicon hasn't already added. */
+/** The "+" lines, for any words the lexicon hasn't already added. Their other forms are only given here. */
 function addAlso(tree) {
-  for (const { form, lang, parent } of tree.also) {
-    if (tree.nodes.some((n) => n.lang === lang && normalize(n.form) === normalize(form))) continue;
+  for (const { form, aliases, lang, parent } of tree.also) {
     const same = tree.nodes[parent].family === tree.rules.languages.get(lang).family;
-    addExtra(tree, { form, lang, parent, built: same, borrowed: !same });
+    let node = tree.nodes.find((n) => n.lang === lang && normalize(n.form) === normalize(form));
+    if (!node) {
+      addExtra(tree, { form, lang, parent, built: same, borrowed: !same });
+      node = tree.nodes.at(-1);
+    }
+    if (node.extra) Object.assign(node, { aliases, keys: [form, ...aliases].map(normalize) });
   }
 }
 
@@ -347,39 +384,51 @@ function isPartOf(a, b) {
 /**
  * Judge a guess. `found` is the set of node ids already found, and `shown` of all those on the drawing:
  * a word can't be copied from there.
- * One spelling can be several words at once; all of them come back in `targets`.
- * `meaning` is for a spelling that is also a twin, a word of another meaning that isn't on the tree. By default the
- * word on the tree is meant. 'ask' gives back `{ type: 'which' }` for the player to choose, and 'other' the twin.
+ * One spelling can be several words at once; all of them come back in `targets`. `built` is for a word that counts as the
+ * one it was made from.
+ * A spelling may be two words, as light is. If one of them is on the tree, that's the one that was meant, and if both are, both.
  */
-export function check(tree, found, guess, shown = found, plain = tree.rules.plain, meaning = 'tree') {
+export function check(tree, found, guess, shown = found, plain = tree.rules.plain) {
   const key = normalize(guess);
   if (!key) return { type: 'empty' };
   const exact = tree.byKey.get(key);
   // A twin only speaks up if the guess isn't also a form of a word on the tree, such as its plural.
   const aside = (list) => {
     const d = list.find((x) => x.keys.includes(key));
-    return d && !(d.mean && formsOf(tree, key).some((id) => guessable(tree, tree.nodes[id]))) ? d.note : undefined;
+    return d && !(d.mean && formsOf(tree, key).some((id) => guessable(tree, tree.nodes[id]))) ? d : undefined;
   };
   if (key === normalize(tree.word)) return { type: 'self' };
-  if (!exact && aside(tree.decoys)) return { type: 'decoy', note: aside(tree.decoys) };
+  const trap = !exact && aside(tree.decoys);
+  if (trap) return { type: 'decoy', decoy: trap, note: trap.note };
+  // With "the" written onto it, as in Hebrew, it's still the puzzle word, whatever else it looks like.
+  const alone = exact ? null : tree.byKey.get(tree.rules.withoutThe?.(key));
+  if (alone?.every((id) => id === tree.start)) return { type: 'self' };
   if (!exact && tree.others.has(key)) return { type: 'miss' };
 
   const matches = exact ?? formsOf(tree, key);
   const affix = (id) => { const a = tree.nodes[id].affix; return a && carries(a, key) ? a : null; };
   const bare = tree.rules.prefixes.has(key) && matches.every((id) => tree.nodes[id].extra);
-  const right = matches.filter((id) => !bare && !affix(id) && guessable(tree, tree.nodes[id]));
-  const old = right.filter((id) => found.has(id));
-  if (old.length) return { type: 'repeat', ids: old };
+  let right = matches.filter((id) => !bare && !affix(id) && guessable(tree, tree.nodes[id]));
+  // Windmill counts as wind. What is only made from the puzzle word itself is no find at all.
+  const built = right.length > 0 && right.every((id) => tree.nodes[id].base !== null);
+  if (built) {
+    const bases = [...new Set(right.map((id) => tree.nodes[id].base))];
+    right = bases.filter((id) => !affix(id) && guessable(tree, tree.nodes[id]));
+    // Nor is nonuniform for onion, since uniform only shares its uni-.
+    const common = right.length ? null : bases.map((id) => tree.nodes[id].affix).find(Boolean);
+    if (common) return { type: 'affix', form: common.form, alone: false };
+    if (!right.length) return { type: 'near' };
+  }
+  // Of two words spelled alike, one may have been found by another of its forms. The other can still be.
+  const fresh = right.filter((id) => !found.has(id));
+  if (right.length && !fresh.length) return { type: 'repeat', ids: right, built };
   // Latin, and forms nobody wrote down, can be copied too. But if the guess is also right, let it be right.
-  const there = [...shown].filter((id) => right.includes(id) || (!right.length && id !== tree.start && tree.nodes[id].keys.includes(key)));
+  const there = [...shown].filter((id) => fresh.includes(id) || (!right.length && id !== tree.start && tree.nodes[id].keys.includes(key)));
   if (there.length) return { type: 'shown', ids: there };
   if (right.length) {
-    const twins = tree.decoys.filter((d) => d.mean && d.keys.includes(key));
-    if (twins.length && meaning === 'other') return { type: 'decoy', note: twins[0].note };
-    if (twins.length && meaning === 'ask') return { type: 'which', twins, ids: right };
     // A journey goes up one half of the word only. If both have this spelling, take the half with a card.
-    const { side } = tree.nodes[right.find((id) => tree.nodes[id].card) ?? right[0]];
-    return { type: 'hit', targets: right.filter((id) => tree.nodes[id].side === side), form: !exact };
+    const { side } = tree.nodes[fresh.find((id) => tree.nodes[id].card) ?? fresh[0]];
+    return { type: 'hit', targets: fresh.filter((id) => tree.nodes[id].side === side), form: !exact, built };
   }
   const shared = matches.map(affix).find(Boolean);
   if (shared || bare) return { type: 'affix', form: shared?.form ?? `${key}-`, alone: !shared || shared.key === key };
@@ -395,7 +444,53 @@ export function tells(tree, shown, text) {
   return text.split(/[^\p{L}\p{M}]+/u).filter(Boolean).flatMap(tree.rules.within).some((word) => check(tree, shown, word).type === 'hit');
 }
 
+const MOST_GAPS = 3;
+
+/**
+ * A card as it can be read during the round: a list of stretches of text, with null for each word that would give away
+ * an answer that isn't on the drawing yet. One with too many of those stops early, at the end of a sentence.
+ * What can be read off the drawing in another language is no secret: French "puis né" may stand beside puisné.
+ * Nor is a word that's there already, however it's written: with "and" written onto it, or in the short spelling of a verse that
+ * has vowel points. `own` is the word whose card it is: a verse there means that word, even if the short spelling is also
+ * that of another one.
+ */
+export function veiled(tree, shown, text, own = null) {
+  const { within, loose } = tree.rules;
+  const like = (key, id) => tree.nodes[id].keys.some((form) => loose(form) === loose(key) && (isPartOf(form, key) || isPartOf(key, form)));
+  const there = (word) => {
+    const keys = within(word).map((part) => normalize(part));
+    const verse = loose && /[\u05b0-\u05bc\u05c1\u05c2]/.test(word);
+    if (verse && own !== null && keys.some((key) => like(key, own))) return true;
+    if (tree.byKey.has(keys[0])) return false;
+    return keys.some((key) => legible.has(key)) || formsOf(tree, keys[0]).some((id) => shown.has(id)) || (verse && keys.some((key) => loose(key) && !tree.byKey.has(key) && [...shown].some((id) => like(key, id))));
+  };
+  const legible = new Set([...shown].flatMap((id) => [...tree.nodes[id].keys, normalize(tree.nodes[id].said)]));
+  const gives = (word, before = '', after = '') => {
+    if ([word, before + word, word + after].some((w) => legible.has(normalize(w)))) return false;
+    const { type } = check(tree, shown, word);
+    if (['repeat', 'shown', 'self'].includes(type) || there(word)) return false;
+    return type === 'hit' || tree.rules.within(word).slice(1).some((part) => check(tree, shown, part).type === 'hit');
+  };
+  const out = [];
+  let gaps = 0;
+  for (const sentence of text.split(/(?<=[.!?…]["”״’)]*\s)/)) {
+    const pieces = sentence.split(/([\p{L}\p{M}]+)/u).map((piece, i, all) => (i % 2 && gives(piece, all[i - 2], all[i + 2]) ? null : piece));
+    const more = pieces.filter((piece) => piece === null).length;
+    if (out.length && gaps + more > MOST_GAPS) { out.push('…'); break; }
+    gaps += more;
+    out.push(...pieces);
+  }
+  return out.reduce((all, piece) => {
+    if (piece !== null && typeof all.at(-1) === 'string') all.push(all.pop() + piece);
+    else if (piece !== '') all.push(piece);
+    return all;
+  }, []);
+}
+
 const TRANSLATION = 20; // letters; a longer one is cut at a comma
+
+/** What a word means, without whatever would give away an answer that isn't on the drawing yet. All of it if there's no `shown`. */
+export const meaning = (tree, node, shown = null) => node.gloss.split(', ').filter((part) => !(shown && tells(tree, shown, part))).join(', ');
 
 /**
  * A short translation to stand under a foreign word on the drawing, or '' if there's nothing to add.
@@ -403,7 +498,7 @@ const TRANSLATION = 20; // letters; a longer one is cut at a comma
  */
 export function translation(tree, node, shown = null) {
   if (node.lang === tree.rules.language) return '';
-  const fine = node.gloss.split(', ').filter((part) => part && !(shown && tells(tree, shown, part)));
+  const fine = meaning(tree, node, shown).split(', ').filter(Boolean);
   let short = fine.shift() ?? '';
   for (const part of fine) {
     if (short.length + part.length + 2 > TRANSLATION) break;
@@ -411,6 +506,9 @@ export function translation(tree, node, shown = null) {
   }
   return short;
 }
+
+/** Whether the drawing says by now what the root means, so that nobody needs to be told in words. */
+export const rootRead = (tree, shown) => tree.trunks.every((trunk) => shown.has(trunk.at(-1)) && translation(tree, tree.nodes[trunk.at(-1)], shown));
 
 /** How to say a foreign word, or '' if it's plain from how it's written. Like a translation, it waits if it would give an answer away. */
 export const pronunciation = (tree, node, shown = null) => (shown && tells(tree, shown, node.said) ? '' : node.said);
@@ -425,7 +523,7 @@ export function written(tree, node, sound = node.said) {
 }
 
 /**
- * The journey for a correct guess: `up` from the start word to the common ancestor,
+ * How two words are related, for the points: `up` from the start word to the common ancestor,
  * then `down` in steps. Each step lists every node reached at that moment, because
  * a spelling shared by several languages travels down several branches at once.
  * `rise` names the branch climbed to leave each word in `up`, and `all` is everything to draw.
@@ -448,8 +546,35 @@ export function journey(tree, targets) {
   return { up, rise, down, all: [...new Set([...up, ...rise, ...down.flat()])] };
 }
 
+/**
+ * How these words came to be, in the order it happened: from the root down through everything that they once were. That's the way
+ * the light goes on the drawing. The parts are those of journey(), and here `up` is only the root. (For a word made of two, which
+ * has two roots, it is the journey.)
+ */
+export function descent(tree, targets) {
+  if (tree.join) return journey(tree, targets);
+  const down = [];
+  for (const target of targets) {
+    lineage(tree, target).reverse().slice(1).forEach((id, i) => {
+      down[i] ??= [];
+      if (!down[i].includes(id)) down[i].push(id);
+    });
+  }
+  const up = [tree.trunk.at(-1)];
+  return { up, rise: [], down, all: [...new Set([...up, ...down.flat()])] };
+}
+
 /** The branch from a word up to its parent. They go by the node at their lower end, or by the ghost there. */
 export const branchBetween = (tree, lower, upper) => (tree.nodes[lower].parent === upper ? lower : tree.join.ghost);
+
+/** How the puzzle word itself came to be. Everyone sees it before they begin. */
+export const origins = (tree) => (tree.join ? tree.trunks.map((trunk) => journey(tree, [trunk.at(-1)])) : [descent(tree, [tree.start])]).map((trip) => ({ ...trip, targets: [] }));
+
+/**
+ * Which of these words can be read on the drawing: all but the answers that the player still has to find. Those are
+ * gaps, even where a journey goes through them.
+ */
+export const readable = (tree, found, ids) => ids.filter((id) => found.has(id) || !guessable(tree, tree.nodes[id]));
 
 /** The puzzle word's own line, or both its lines: everything that must be drawn for the rest to hang from. */
 export const spine = (tree) => new Set([...tree.trunks.flat(), ...(tree.join ? [tree.join.ghost] : [])]);
@@ -492,7 +617,8 @@ export function applyCrowd(trees, crowd) {
   for (const t of trees) t.crowd = crowd?.[t.word] ?? null;
 }
 
-export const tierOf = (points) => TIERS.find((t) => points >= t.from);
+/** From 1 for a familiar word to 4 for a hidden gem. */
+export const tierOf = ({ tiers }, points) => 1 + tiers.filter((from) => points >= from).length;
 
 const rarityPoints = (value) => {
   const [low, high] = RARITY_POINTS;
@@ -507,7 +633,7 @@ export function bonusFor(tree, targets) {
   const nodes = targets.map((id) => tree.nodes[id]);
   const value = Math.min(...targets.map((id) => rarity(tree, id)));
   const steps = Math.max(...nodes.map((n) => n.steps));
-  const closeness = nodes.every((n) => n.derived) ? 0 : Math.min(1, (steps - 1) / (tree.rules.far - 1));
+  const closeness = Math.min(1, (steps - 1) / (tree.rules.far - 1));
   const points = rarityPoints(value) * (NEAREST + (1 - NEAREST) * closeness);
   const base = Math.max(5, Math.round(points / 5) * 5);
   const best = nodes.find((n) => n.card) ?? nodes.reduce((a, b) => (rarity(tree, b.id) < rarity(tree, a.id) ? b : a));
@@ -530,84 +656,163 @@ export function alike(tree, id) {
   return targets.includes(id) ? targets : [id];
 }
 
-/**
- * The time a round's points have won so far, in whole seconds. Counting it for the round, not for each word,
- * lets small answers add up: ten poor ones win as much time as one good one.
- */
-export const secondsFor = (points) => Math.floor(points / POINTS_PER_SECOND);
+// ---- A round ----
 
-// ---- Help ----
-// A player who is stuck can have part of the tree uncovered. Whatever is uncovered earns nothing.
-// It's kept among the round's guesses, as ">" for the puzzle word's own line, or ">" and the name of a word.
-
-const HELP = '>';
-export const isHelp = (guess) => guess.startsWith(HELP);
-
-/** What to uncover next: first the line from the puzzle word up to its roots, then one answer after another. Or null. */
-export function nextHelp(tree, shown) {
-  if ([...spine(tree)].some((id) => !shown.has(id))) return HELP;
-  const trunk = spine(tree);
-  // A word on a branch that's still missing helps most, and an easy one: the gems are for the player to find.
-  const offshoot = (id) => lineage(tree, id).find((n, i, path) => trunk.has(path[i + 1]));
-  const left = carded(tree).filter((id) => !shown.has(id) && !tree.nodes[id].affix && guessable(tree, tree.nodes[id]))
-    .map((id) => ({ id, open: shown.has(offshoot(id)), points: pointsFor(tree, [id]) }))
-    .sort((a, b) => a.open - b.open || a.points - b.points);
-  return left.length ? HELP + nodeKey(tree.nodes[left[0].id]) : null;
-}
-
-/** The journeys that uncover it: one up each half of the puzzle word, or one to the word. */
-export function helpTrips(tree, help) {
-  if (help === HELP) return tree.trunks.map((trunk) => ({ ...journey(tree, [trunk.at(-1)]), targets: [] }));
-  const node = tree.nodes.find((n) => HELP + nodeKey(n) === help);
-  return node ? [{ ...journey(tree, [node.id]), targets: [], word: node.id }] : [];
-}
-
-/** Replay a round's guesses from scratch. Wrong, repeated and copied guesses score nothing. */
-export function replay(tree, guesses) {
-  const found = new Set();
-  const shown = new Set([tree.start]);
-  const accepted = [];
-  const trips = []; // everything that was drawn, in order
-  let score = 0;
-  for (const guess of guesses) {
-    if (isHelp(guess)) {
-      for (const trip of helpTrips(tree, guess)) {
-        trip.all.forEach((id) => shown.add(id));
-        trips.push(trip);
-      }
-      continue;
-    }
-    const { type, targets } = check(tree, found, guess, shown);
-    if (type !== 'hit') continue;
-    const points = pointsFor(tree, targets);
-    score += points;
-    const trip = { ...journey(tree, targets), targets, spelling: guess };
-    trip.all.forEach((id) => shown.add(id));
-    trips.push(trip);
-    targets.forEach((id) => found.add(id));
-    accepted.push({ guess, targets, points });
+const placesFor = new WeakMap(); // tree -> how many
+/** How many relatives of this word it takes for the leaves to pay: five, or fewer when there are hardly more than that. */
+export function placesOf(tree) {
+  if (!placesFor.has(tree)) {
+    // Windmill counts as wind, and a word that hardly anyone has met can't be asked for.
+    const family = new Set(tree.nodes.filter((n) => guessable(tree, n) && n.base === null && !(n.extra && n.freq !== null && n.freq < 2.5)).map((n) => n.keys[0]));
+    placesFor.set(tree, clamp(Math.round(family.size * 0.6), 3, PLACES));
   }
-  return { score, found, shown, accepted, trips };
+  return placesFor.get(tree);
 }
 
-// ---- The look back ----
+/**
+ * A round, move by move, from scratch. These are the moves, in the order they were made:
+ *   mouse    a right answer
+ *   !banana  a wrong guess, which costs a leaf
+ *   ?        a leaf given up for a clue
+ *   =mouse   the last chance, when there are no leaves left: the right one of three. It gives back one leaf
+ *   =!moose  the last chance, missed
+ *   >        on to the next word, whenever the player has had enough. It costs nothing and earns nothing
+ * What a wrong guess is, is for the page to say (see judge.js). The server only counts them.
+ */
+export function replay(tree, moves) {
+  const found = new Set();
+  const round = {
+    found,
+    shown: new Set(readable(tree, found, [...spine(tree)])), // what can be read on the drawing
+    trips: origins(tree), // everything that was lit, in order
+    accepted: [], // { guess, targets, points }, with `grew` for one that brought back a leaf, and `last` for the last chance
+    wrong: [],
+    clues: [], // the ones that are open: { text or gloss, word, id, ids, others }, with the `others` that fit it but aren't family
+    places: placesOf(tree),
+    leaves: LEAVES,
+    lost: 0, // leaves so far, whether or not they grew back
+    chance: null, // the last one: true or false once it has been taken
+    left: false, // whether the player went on to the next word
+    full: false, // whether they have found as many as it takes for the leaves to pay,
+    spared: 0, // and what those paid. Nothing that comes after can change it
+    done: false, // whether there's nothing left to find
+    points: 0,
+  };
+  const find = (guess, targets, points, more = {}) => {
+    const trip = { ...descent(tree, targets), targets, spelling: guess };
+    targets.forEach((id) => found.add(id));
+    readable(tree, found, trip.all).forEach((id) => round.shown.add(id));
+    round.points += points;
+    round.trips.push(trip);
+    round.accepted.push({ guess, targets, points, ...more });
+    if (round.accepted.length < round.places) return;
+    if (!round.full) Object.assign(round, { full: true, spared: round.leaves * LEAF_POINTS });
+    round.done = !anyLeft(tree, round);
+  };
+  const lose = () => {
+    round.leaves--;
+    round.lost++;
+    help(tree, round);
+  };
+
+  for (const move of moves) {
+    const phase = phaseOf(round);
+    if (phase === 'over') break;
+    if (move[0] === '=') {
+      if (phase !== 'last') continue;
+      const { targets } = move[1] === '!' ? {} : check(tree, found, move.slice(1), round.shown);
+      round.chance = Boolean(targets);
+      if (!targets) continue;
+      round.leaves = 1;
+      find(move.slice(1), targets, LAST_POINTS, { last: true });
+    } else if (move === '>') {
+      round.left = true;
+    } else if (phase === 'last') {
+      continue;
+    } else if (move === '?') {
+      lose();
+    } else if (move[0] === '!') {
+      round.wrong.push(move.slice(1));
+      lose();
+    } else {
+      const { type, targets } = check(tree, found, move, round.shown);
+      if (type !== 'hit') continue;
+      const points = pointsFor(tree, targets);
+      const grew = tierOf(tree.rules, points) === GEM && round.leaves < LEAVES;
+      if (grew) round.leaves++;
+      find(move, targets, points, { grew });
+    }
+  }
+  return { ...round, more: Boolean(nextClue(tree, round)), phase: phaseOf(round), score: round.points + round.spared };
+}
+
+/** Where a round stands: 'play', 'last' when only the last chance is left, or 'over'. */
+/** Is there any word left that would count as a find? */
+const anyLeft = (tree, { found, shown }) => tree.nodes.some((n) => !found.has(n.id) && guessable(tree, n) && check(tree, found, n.form, shown).type === 'hit');
+
+const phaseOf = ({ done, leaves, chance, left }) => (left || done ? 'over' : leaves > 0 ? 'play' : chance === null ? 'last' : 'over');
+
+/** The clue that would open next, if there is one. */
+const nextClue = (tree, { found, clues }) => cluesFor(tree).find(({ id }) => !found.has(id) && !clues.some((open) => open.id === id));
+
+function help(tree, round) {
+  const next = nextClue(tree, round);
+  if (next) round.clues.push(next);
+}
+
+const cluesOf = new WeakMap(); // tree -> its clues
+/**
+ * The clues of a tree in the order they open. The ones of its hint come first. After those, the most surprising other words
+ * with a card, each by what it means or once meant, as `gloss`. Not one that would give an answer away, or that can be read
+ * off the drawing in another language.
+ */
+function cluesFor(tree) {
+  if (!cluesOf.has(tree)) {
+    const bare = (word) => word.replace(/\p{M}/gu, ''); // without the vowel points
+    const written = tree.clues.map(({ text, answer, ids, others }) => ({ text, others, word: bare(answer), ids, id: ids.find((id) => tree.nodes[id].form === answer) ?? ids.find((id) => tree.nodes[id].card) ?? ids[0] }));
+    const start = new Set([tree.start]);
+    const legible = new Set(tree.trunk.filter((id) => !guessable(tree, tree.nodes[id])).flatMap((id) => [tree.nodes[id].form, tree.nodes[id].said]).map(normalize));
+    const more = answers(tree)
+      .filter((id) => !written.some(({ ids }) => ids.includes(id)) && !legible.has(tree.nodes[id].keys[0]))
+      .filter((id) => tree.nodes[id].gloss && !tells(tree, start, tree.nodes[id].gloss))
+      .sort((a, b) => surprise(tree, b) - surprise(tree, a))
+      .map((id) => ({ gloss: tree.nodes[id].gloss, word: bare(tree.nodes[id].form), ids: alike(tree, id), id }));
+    cluesOf.set(tree, [...written, ...more]);
+  }
+  return cluesOf.get(tree);
+}
+
+/** How much of the shorter word is in the other one, letter after letter, from 0 to 1. */
+function likeness(a, b) {
+  let row = Array(b.length + 1).fill(0);
+  for (const letter of a) row = b.split('').reduce((next, other, i) => [...next, letter === other ? row[i] + 1 : Math.max(row[i + 1], next[i])], [0]);
+  return row.at(-1) / Math.min(a.length, b.length);
+}
+
+/**
+ * How surprising it is that this word is in the family, roughly from 0 to 1. The best surprise is a word that everyone
+ * knows, far out on the tree, and that neither looks like the puzzle word nor has anything to do with it. How far apart
+ * two words are in meaning is measured for English only (en/apart.js).
+ */
+export function surprise(tree, id) {
+  const n = tree.nodes[id];
+  const far = Math.min(1, (n.steps - 1) / (tree.rules.far - 1));
+  const known = 1 - Math.max(0, measuredRarity(n) - 45) / 55;
+  const plain = 0.4 * far + 0.3 * known + 0.3 * (1 - likeness(n.keys[0], normalize(tree.word)));
+  const apart = tree.rules.apart(tree.word, n.form);
+  return apart === undefined ? plain : 0.55 * plain + 0.45 * apart;
+}
+
+// ---- The whole tree ----
 
 /** Every word with a card of its own, the puzzle word first. */
 export const carded = (tree) => [tree.start, ...tree.nodes.filter((n) => n.card && n.id !== tree.start).map((n) => n.id)];
 
-/**
- * The words to build the tree of answers from, the most wanted first: the player's finds, then the other words with
- * cards, the best of each first. The page shows as many as can be read.
- */
-export function highlights(tree, found) {
-  const worth = new Map();
-  const value = (id) => {
-    if (!worth.has(id)) worth.set(id, guessable(tree, tree.nodes[id]) ? pointsFor(tree, alike(tree, id)) : 0);
-    return worth.get(id);
-  };
-  const best = (ids) => ids.filter((id) => id !== tree.start).sort((a, b) => value(b) - value(a));
-  return [...new Set([...best([...found]), ...best(carded(tree))])];
-}
+/** The words with a card that can be found by guessing. */
+export const answers = (tree) => carded(tree).filter((id) => guessable(tree, tree.nodes[id]) && !tree.nodes[id].affix);
+
+/** Everything on the drawing: the words with cards, and those they came from. A find that isn't one of them joins it later. */
+export const whole = (tree) => new Set([...spine(tree), ...carded(tree).flatMap((id) => lineage(tree, id))]);
 
 // ---- The daily puzzle ----
 
@@ -620,9 +825,14 @@ const dayNumber = (y, m, d) => Math.floor((Date.UTC(y, m, d) - FIRST_DAY) / DAY_
 export const localDay = (now = new Date()) => dayNumber(now.getFullYear(), now.getMonth(), now.getDate());
 export const utcDay = (now = new Date()) => dayNumber(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
 
-/** The seven trees for a day. The list starts over once every word has been used. */
-export function treesFor(day, trees) {
+/** The day on which this day's words came for the first time. The list starts over once every word has been used. */
+export function firstDay(day, trees) {
   const sets = Math.floor(trees.length / ROUNDS);
-  const set = (((day - 1) % sets) + sets) % sets;
-  return trees.slice(set * ROUNDS, (set + 1) * ROUNDS);
+  return ((((day - 1) % sets) + sets) % sets) + 1;
+}
+
+/** The trees for a day. */
+export function treesFor(day, trees) {
+  const first = firstDay(day, trees);
+  return trees.slice((first - 1) * ROUNDS, first * ROUNDS);
 }

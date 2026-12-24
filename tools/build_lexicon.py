@@ -80,6 +80,19 @@ COMBINING = {
     'cholera': {'χλωρός': 'chloro- chlor-'},
     'meal': {'μέτρον': '-meter -metry -metric'},
     'atom': {'τέμνω': '-tomy -ectomy -tome'},
+    'pretzel': {'βραχύς': 'brachy-', 'βραχίων': 'brachio-'},
+    'platinum': {'πλατύς': 'platy-'},
+    'street': {'strātum': 'strato-', 'στέρνον': 'sterno-'},
+    'fleet': {'πλοῦτος': 'pluto-', 'πνεύμων': 'pneumono-', 'pulmō': 'pulmono-'},
+    'sewer': {'aqua': 'aqua- aqui-'},
+    'interest': {'ὄντος': 'onto-'},
+    'molar': {'ἄμυλον': 'amylo-'},
+    'thug': {'στέγω': 'stego- stegano-'},
+    'trophy': {'τροπή': '-tropy -tropic -tropism -tropia', 'τρόπος': 'tropo-'},
+    'neon': {'νέος': 'neo-'},
+    'thyme': {'θυμός': '-thymia'},
+    'gorgeous': {'vorāre': '-vore -vorous'},
+    'ensemble': {'ὁμός': 'homo- homeo- homoeo-'},
 }
 
 # Wrong turns found by reading the report: a different word that happens to be spelled the same.

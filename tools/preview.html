@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!-- The picture that messaging apps show beside a link to the game. To make it again, serve the project's folder with any file
+     server, open tools/preview.html there 1200 by 630 pixels large, and save a screenshot as public/preview.png, or with ?lang=he
+     as public/preview-he.png. -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="../public/style.css">
+<style>
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body { display: grid; grid-template-columns: 1fr 560px; align-items: center; padding: 0 36px 0 68px; }
+  [dir='rtl'] body { padding: 0 68px 0 36px; }
+  #land { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; fill: var(--land); }
+  #sky { background: linear-gradient(var(--age-0) 6%, var(--age-1) 30%, var(--age-2) 52%, var(--age-3) 74%, var(--age-4) 96%); }
+  h1 { font: 700 40px/1 var(--words); color: var(--soft); }
+  h2 { margin: 28px 0 32px; font: 700 68px/1.12 var(--words); letter-spacing: var(--tight); text-wrap: balance; }
+  p { font-size: 30px; line-height: 1.3; color: var(--soft); }
+  #tree { width: 560px; height: 590px; overflow: visible; }
+  #tree text { font: 700 50px var(--words); text-anchor: middle; }
+</style>
+<body>
+<div id="sky"></div><svg id="land" viewBox="0 0 1000 725" preserveAspectRatio="xMidYMid slice"><path fill-rule="evenodd"/></svg>
+<div><h1></h1><h2></h2><p></p></div>
+<svg id="tree" viewBox="0 0 560 590"></svg>
+<script type="module">
+  import { LAND } from '../public/js/land.js';
+  import { limb, line } from '../public/js/bough.js';
+  const lang = new URLSearchParams(location.search).get('lang') === 'he' ? 'he' : 'en';
+  const he = lang === 'he';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = he ? 'rtl' : 'ltr';
+  document.body.dataset.ready = '';
+  document.querySelector('#land path').setAttribute('d', LAND);
+
+  const say = (selector, html) => { document.querySelector(selector).innerHTML = html; };
+  // The first word looks like a puzzle word, and the second like one that has been found.
+  const [near, far] = he
+    ? ['מחברת', 'תחבורה']
+    : ['muscle', 'mouse'];
+  say('h1', he ? 'קוגניליון' : 'Cognillion');
+  say('h2', he ? `מה הקשר בין ${near} ל${far}?` : `What do ${near} and ${far} have in common?`);
+  say('p', he ? 'משחק יומי על מקורות המילים.<br>חינם, בלי הרשמה.' : 'A daily game of word origins.<br>Free, with nothing to sign up for.');
+
+  const branch = (x) => {
+    const points = line({ x: 280, y: 118 }, { x, y: 458 }, 400);
+    return `<path d="${limb(points, { wide: 24, thin: 14 })}" style="fill: var(--bough)"/>`;
+  };
+  const [here, there] = he ? [430, 130] : [130, 430];
+  const pill = (x, y, word, fill, line, ink) => `<g><rect data-pill x="${x}" y="${y - 44}" height="80" rx="20" style="fill: ${fill}; stroke: ${line}; stroke-width: 5"/><text x="${x}" y="${y + 13}" style="fill: ${ink}">${word}</text></g>`;
+  say('#tree', [
+    branch(here), branch(there),
+    '<circle cx="280" cy="78" r="50" style="fill: var(--light)"/><text x="280" y="99" style="fill: var(--cloud); font-size: 62px">?</text>',
+    pill(here, 500, near, 'var(--ink)', 'var(--ink)', 'var(--cloud)'),
+    pill(there, 500, far, 'color-mix(in oklab, var(--bough) 13%, var(--cloud))', 'var(--bough)', 'var(--ink)'),
+  ].join(''));
+  await document.fonts.load('700 50px "Cognillion Words"');
+  await document.fonts.ready;
+  for (const pill of document.querySelectorAll('[data-pill]')) {
+    const wide = pill.nextSibling.getComputedTextLength() + 48;
+    pill.setAttribute('width', wide);
+    pill.setAttribute('x', Number(pill.getAttribute('x')) - wide / 2);
+  }
+  document.body.dataset.done = '';
+</script>
+</body>
