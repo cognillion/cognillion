@@ -3,7 +3,7 @@
 **Play it: https://cognillion.cognillion.workers.dev**
 
 A daily game of word origins, in English and in Hebrew. You get three words, one at a time, from *king* to *alloy*, or from
-מכחול to מסירה. For each of them, name words of the same language that share its root, as many as you can: an offshoot, or the unlikeliest
+מכחול to מסירה. For each of them, name five words of the same language that share its root: an offshoot, or the unlikeliest
 cousin you can think of. A right answer lights the way down the family tree, from the ancient root to the
 word you guessed. A wrong one costs a leaf, and you have five.
 
@@ -34,13 +34,13 @@ own, so your real ones stay as they are. "Real day", or reloading the page, goes
 
 ## Rules
 
-- **As many relatives as you can.** Only wrong guesses are limited, never right ones. A round goes on until the leaves are gone, the player
-  ends it, or there's nothing left to find. What was found stands on shelves in the panel, by how rare it is. There's no clock.
+- **Five relatives.** A round is over at the fifth find, when the leaves are gone, or when the player ends it. What was found
+  stands on shelves in the panel, by how rare it is. There's no clock.
 - **Five leaves.** They stand on the edge of the box for guesses, since they are the wrong guesses a player has left: the one nearest the
   Guess button comes off first. The last one turns gold, and the box with it. What they grow on changes from day to day, and every right guess
   does it some good. On odd days it's a **radish** stuck in the ground, and the leaves are what it's pulled by: every find pulls it farther out,
-  with the fifth it's free, and each one after that pulls up a little relative. On even days it's a branch with a **nest of owls**, after a
-  design by Codex: every find hatches one, and there's always one more egg. A wrong guess costs a leaf, and the leaf turns into help: it drifts over to the clues, right above the input, and becomes a new one,
+  and with the fifth it's free. On even days it's a branch with a **nest of owls**, after a design by Codex: there are five eggs, and every
+  find hatches one. A wrong guess costs a leaf, and the leaf turns into help: it drifts over to the clues, right above the input, and becomes a new one,
   as long as the word has any left. A word that fits an open clue, but isn't the one it's about, costs nothing. Whoever would rather have a clue than a leaf presses Clue, at the other end of the edge:
   clippers cut a leaf off, and it falls into place as the clue. A wrong guess is said once, in the line above the input, and isn't kept.
 - **Give up.** The button stands under the Guess button, and one press ends the round. Nothing falls or buzzes: the whole tree shows itself,
@@ -59,8 +59,8 @@ own, so your real ones stay as they are. "Real day", or reloading the page, goes
 - **Rarity times distance.** A word is worth 10 to 200 points by how rare it is. That shrinks to a quarter for a word one step from the
   puzzle word (*escapism* for *escape*), and counts in full from six steps on. A word with a card of its own is worth 50 more, and every
   step on the way there 3.
-- **Leaves are worth points.** At the fifth find, or the third or fourth if the family is small, every leaf that's left is worth 20. That's paid once and can't
-  be lost again, so going on for more is never a risk.
+- **Leaves are worth points.** At the fifth find, every leaf that's left is worth 20. A family with only four words to find, of which there's
+  one, ends at the fourth.
 - **Hidden gems.** By what it's worth all told, an answer is a hidden gem (185 points and up), rare (150), uncommon (105) or familiar. A gem
   grows a leaf back.
 - **Only the total is shown.** What a single word earned floats up along its branch as the light passes, and isn't written anywhere after.
@@ -91,7 +91,8 @@ own, so your real ones stay as they are. "Real day", or reloading the page, goes
   is, and the card of one find. That's the latest, until another word is pressed, on its shelf or on the tree.
 - **On a phone** the panel is below the tree, with **Give up** beside the word, away from the thumb. With the keyboard up there's no room for
   both, so the tree makes way: the box stays right above the keyboard, and the rest is for reading, with the word, its old forms and the leaves
-  that are left in two lines at the top. When the light goes to a find, all of that gives way to the tree, and the box stays where it is.
+  that are left in two lines at the top. **Guess** puts the keyboard away, so
+  that the whole tree is there to see what became of it, and a tap in the box brings it back.
   Pressing the old forms puts the keyboard away. After a round the card is short until **More** is pressed, so that the words under it can be seen.
 - **The tree has one color.** Where in the world a word comes from is told by the map.
 - **The map lies behind the tree, faint and a little out of focus.** From the start of a round it's faintly colored, in a red that nothing on

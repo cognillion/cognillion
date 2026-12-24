@@ -20,7 +20,7 @@ export const TEXT = {
     name: 'Cognillion',
     motto: 'Words that seem like total strangers often share an ancient root.', // beside the tree of the name
     unit: 'points',
-    lead: 'Three words a day. Find their English cousins, the more unexpected the better.',
+    lead: 'Three words a day. Find five English cousins of each, the more unexpected the better.',
     relatives: 'Relatives of',
     guess: 'Guess',
     example: 'an English word',
@@ -89,10 +89,10 @@ export const TEXT = {
     {
       text: 'That’s the whole game. A few things to know:',
       list: (touch) => [
-        'Find as many relatives of each word as you can. Take all the time you need, and give up whenever you like.',
+        'Find five relatives of each word. Take all the time you need, and give up whenever you like.',
         'You have five leaves. A wrong guess costs one, but it turns into a clue. Typos, repeats and words we can’t place cost nothing.',
         'When the last leaf is gone, you get one last chance: three words, one of them family.',
-        'At your fifth find (sooner if the family is small), each leaf you have left is worth 20 points. They’re yours to keep, so go on for more. A hidden gem, the rarest kind of find, grows a leaf back.',
+        'The fifth one ends the round, and each leaf you have left is worth 20 points. A hidden gem, the rarest kind of find, grows a leaf back.',
         'The map behind the tree follows each word through the world. Foreign words aren’t answers, but they’re spelled the way they sound. Say them aloud and listen for a relative.',
         touch ? 'Is it too small to read? Spread two fingers on the tree to enlarge it.' : 'Is it too small to read? Turn the mouse wheel over the tree to enlarge it.',
       ],
@@ -108,7 +108,7 @@ export const TEXT = {
   leaves: (n) => `${leaves(n)} left`,
   tries: (n) => `${n} leaves = ${n} wrong guesses`,
   empty: 'still to be found',
-  full: (n, earned) => `${['Three', 'Four', 'Five'][n - 3] ?? n} found, and your leaves earned you ${points(earned)}. Those are yours to keep, whether you go on for more or give up.`,
+  full: (n, earned) => `${['Three', 'Four', 'Five'][n - 3] ?? n} found, and your leaves earned you ${points(earned)}.`,
   // The clues
   ofRoot: (clue) => clue.replace(/^It’s /, 'The root is ').replace(/^It /, 'The root ').replace(/^Its /, 'The root’s '),
   look: (gloss) => `Look for a word that first meant “${gloss}”.`,

@@ -15,45 +15,42 @@ for (const { name, trees, rules, text: T } of [EN, HE]) {
   const each = (what, run) => test(`${name}: ${what}`, run);
   const words = (t) => g.answers(t).map((id) => t.nodes[id].form);
 
-  each('at the fifth find every leaf left pays, and the round goes on', () => {
+  each('the fifth find ends the round, and every leaf left pays', () => {
+    let small = 0;
     for (const t of trees) {
       const start = g.replay(t, []);
       assert.deepEqual([start.phase, start.score, start.leaves], ['play', 0, g.LEAVES]);
-      assert.ok(start.places >= 3 && start.places <= g.PLACES, t.word);
-      const moves = words(t);
-      const all = g.replay(t, moves);
-      assert.ok(all.full && all.accepted.length >= all.places, `${t.word} has too few answers`);
-      assert.equal(all.score, total(all) + g.LEAVES * g.LEAF_POINTS);
-      // It pays once, for the leaves that are there at that moment. What's lost later takes nothing back.
-      const filled = moves.slice(0, moves.indexOf(all.accepted[all.places - 1].guess) + 1);
-      const before = g.replay(t, filled.slice(0, -1));
+      assert.ok(start.places >= 4 && start.places <= g.PLACES, t.word);
+      if (start.places < g.PLACES) small++;
+      // The words with cards first, and after them any others: a few families have only four with a card.
+      const moves = [...words(t), ...t.nodes.filter((n) => !n.card && g.guessable(t, n)).map((n) => n.form)];
+      const round = g.replay(t, moves);
+      assert.ok(round.full && round.accepted.length <= round.places, `${t.word}: ${round.accepted.length}`);
+      assert.deepEqual([round.phase, round.spared, round.score], ['over', g.LEAVES * g.LEAF_POINTS, total(round) + g.LEAVES * g.LEAF_POINTS], t.word);
+      const last = moves.indexOf(round.accepted.at(-1).guess);
+      const before = g.replay(t, moves.slice(0, last));
       assert.ok(!before.full && before.spared === 0 && before.phase === 'play', t.word);
-      const round = g.replay(t, filled);
-      assert.deepEqual([round.full, round.spared, round.score], [true, g.LEAVES * g.LEAF_POINTS, total(round) + g.LEAVES * g.LEAF_POINTS], t.word);
-      if (!round.done) assert.equal(round.phase, 'play', t.word);
-      assert.equal(g.replay(t, [...filled, '!wrong', '?']).score, round.score);
-      if (all.accepted.length > all.places) assert.ok(all.score > round.score, t.word);
+      assert.equal(g.replay(t, [...moves, '!wrong', '?']).score, round.score, 'nothing counts after it');
       const half = g.replay(t, [moves[0], ...wrong(2)]);
       assert.deepEqual([half.score, half.leaves, half.lost, half.phase], [half.accepted[0].points, g.LEAVES - 2, 2, 'play'], t.word);
     }
+    assert.ok(small <= 2, `${small} families are too small for five`);
   });
 
-  each('a round is over when every word there is has been found, and not before', () => {
+  each('every word that was to be found can be, so no round is left without an end', () => {
     for (const t of trees) {
       const found = new Set();
       const moves = [];
-      for (const n of t.nodes.filter((x) => g.guessable(t, x))) {
+      // The rarest first, which is the way to run out of words early.
+      for (const n of t.nodes.filter((x) => g.guessable(t, x)).reverse()) {
         const { type, targets } = g.check(t, found, n.form, g.replay(t, []).shown);
         if (type !== 'hit') continue;
         targets.forEach((id) => found.add(id));
         moves.push(n.form);
+        if (moves.length > g.PLACES) break;
       }
-      if (moves.length > 40) continue; // nobody gets there, and it would take a while
-      const phases = moves.map((_, i) => g.replay(t, moves.slice(0, i + 1))).map(({ phase }) => phase);
-      const end = phases.indexOf('over');
-      assert.ok(end >= 0 && end >= g.placesOf(t) - 1, t.word);
-      const left = moves.slice(end + 1).filter((word) => judge(t, g.replay(t, moves.slice(0, end + 1)), word, { trees }).type === 'hit');
-      assert.deepEqual(left, [], t.word);
+      const round = g.replay(t, moves);
+      assert.ok(round.full && round.phase === 'over', t.word);
     }
   });
 

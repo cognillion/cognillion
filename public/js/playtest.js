@@ -15,7 +15,7 @@ function madeUp(tree) {
   for (;;) {
     const round = replay(tree, moves);
     if (round.phase === 'over') return moves;
-    if (round.full && Math.random() < 0.35) moves.push('>');
+    if (round.accepted.length && Math.random() < 0.05) moves.push('>');
     else if (round.phase === 'last') {
       const chance = Math.random() < 0.6 && lastChance(tree, round);
       moves.push(chance ? `=${tree.nodes.find((n) => nodeKey(n) === chance.right).form}` : '=!');

@@ -215,7 +215,7 @@ const press = (className, onclick, ...parts) => Object.assign(el('button', class
 // ---- Saving ----
 // Everything is kept on this device. Closing the page doesn't lose a game or restart it.
 
-const RULES_NOW = 11; // goes up with every change of the scoring rules, so that no game goes on under other rules than it began with
+const RULES_NOW = 12; // goes up with every change of the scoring rules, so that no game goes on under other rules than it began with
 const SAVE = `game:${RULES_NOW}`; // today's game
 const BEGUN = `begun:${RULES_NOW}`; // days played later that were left halfway
 const PLAYED = 'played'; // the player's best game of each word
@@ -734,7 +734,7 @@ function shake() {
 /** Not quite a word on the tree, but nearly: ask. Pressing the word, or Enter on an empty line, says yes. */
 function offer(form) {
   game.offer = form;
-  const button = press('', () => { game.offer = null; submit(form); $('guess').focus(); }, form);
+  const button = press('', () => { game.offer = null; submit(form); guessed(); }, form);
   button.dir = 'auto';
   say(...T.didYouMean(button));
   sound.aside();
@@ -884,8 +884,8 @@ async function go(made, { branch, word, arrive }, pace = 1) {
       dusk(false, mine.queue.length ? 350 : hidden ? 0 : LINGER - 500);
       say();
       drawFinds(made.guess);
+      drawClues(); // before the card, which is brought into sight: see turnTo()
       showCard(made.guess);
-      drawClues();
       if (hidden) await savour(350); // it has to be seen again first
       if (game !== mine || drawing.dead) return;
       drawLeaves(true);
@@ -894,17 +894,14 @@ async function go(made, { branch, word, arrive }, pace = 1) {
   }), pace);
   if (mine.queue.length || view?.dead) dusk(false);
   const { now } = mine;
-  if (now?.full && made === now.accepted[now.places - 1]) await payLeaves(mine);
+  if (now?.full && made === now.accepted.at(-1)) await payLeaves(mine);
   if (game === mine && game.now.phase === 'over') endRound();
 }
 
-/**
- * That was the fifth: every leaf that's left pays, one after the other, and stays where it is. From here on the player goes on
- * for as long as they like.
- */
+/** That was the last one: every leaf that's left pays, one after the other, and then there's a moment to look at what they grew on. */
 async function payLeaves(mine) {
   const { now, round } = mine;
-  if (now.phase === 'play') say(T.full(now.places, now.spared));
+  say(T.full(now.accepted.length, now.spared));
   const pause = mine.queue.length ? 70 : 190;
   for (let i = 0; i < now.leaves; i++) {
     await wait(i ? pause : 2 * pause);
@@ -913,6 +910,7 @@ async function payLeaves(mine) {
     sound.word(5 + i, ['hellenic'], 0.7);
     addPoints(LEAF_POINTS);
   }
+  await wait(1800); // the radish is free, or the last owl has hatched
 }
 
 // ---- The last chance ----
@@ -964,7 +962,7 @@ async function takeLast(word) {
       addPoints(made.points);
     },
   }, 0.7);
-  if (game?.now === now && now.phase === 'play' && !(now.full && now.accepted.length === now.places)) say(T.lastRight);
+  if (game?.now === now && now.phase === 'play') say(T.lastRight);
   drain(); // something may have been typed meanwhile
 }
 
@@ -1334,11 +1332,20 @@ function reply(button, text) {
 
 // ---- Buttons ----
 
+/**
+ * What becomes of the box once a guess is in. On a phone the keyboard goes, so that all of the tree can be seen, and a tap in the box
+ * brings it back. It stays where the box still holds something: a single letter, for the rest to follow.
+ */
+function guessed() {
+  if (!touch) $('guess').focus();
+  else if (!$('guess').value) $('guess').blur();
+}
+
 $('form').addEventListener('submit', (e) => {
   e.preventDefault();
   sound.wake();
   submit($('guess').value.trim() || game.offer || '');
-  $('guess').focus();
+  guessed();
 });
 $('next').addEventListener('click', next);
 $('why').addEventListener('click', () => {
@@ -1411,7 +1418,7 @@ $('theme').addEventListener('click', () => {
   const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   localStorage.setItem('cognillion:theme', theme);
   setTheme(theme);
-  if (game?.playing) $('guess').focus();
+  if (game?.playing && !touch) $('guess').focus();
 });
 night.addEventListener('change', () => {
   if (!localStorage.getItem('cognillion:theme')) setTheme(night.matches ? 'dark' : 'light');
@@ -1426,7 +1433,7 @@ $('sound').addEventListener('click', () => {
   sound.wake();
   sound.setMuted(!sound.isMuted());
   drawSound();
-  if (game?.playing) $('guess').focus();
+  if (game?.playing && !touch) $('guess').focus();
 });
 
 for (const button of $('language').children) {

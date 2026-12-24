@@ -1,13 +1,12 @@
-// A branch with the player's leaves at one end and a nest at the other, after a design by Codex (drafts/leaves-codex). There's always
-// one egg in the nest. A find hatches it, and there's another: nobody knows how many relatives are still to come. The nest gets
-// rather crowded.
+// A branch with the player's leaves at one end and a nest at the other, after a design by Codex (drafts/leaves-codex). In the nest
+// is an egg for every relative there is to find, and a find hatches one.
 
 import { make } from './view.js';
 import { Leaves, calm } from './leaves.js';
 
 const [WIDE, HIGH, BASE, MIDDLE] = [276, 45, 29, 73]; // the drawing, how low the nest is on it, and where its middle is
 const NEST = 139;
-const PITCH = 27; // from one owl to the next
+const PITCH = 27; // from one place in the nest to the next
 const LEAVES = [[151, 31, 16, 1], [177, 31, 26, 1.05], [205, 33, 18, 1.04], [231, 32, 25, 1.01], [258, 29, 17, 0.98]]; // x, y, how far each leans, and its size
 const LONG = 27 / 19; // of a leaf here, next to LEAF in bough.js
 const LEAN = [2, -3, 4, -2, 1];
@@ -35,10 +34,7 @@ export class Owls extends Leaves {
     const left = MIDDLE - NEST / 2;
     path(this.all, 'nest-back', `M${left + 6} ${BASE}q${NEST / 2 - 6}-6 ${NEST - 12} 0`);
     this.birds = make('g', {}, this.all);
-    this.egg = make('g', { class: 'seat' }, this.all);
-    this.shell = make('g', {}, this.egg);
-    path(this.shell, 'shell', 'M-9-6C-9-13-4-22 0-22C5-22 9-13 9-6Q9 2 0 2T-9-6Z');
-    for (const [cx, cy, r] of [[-3, -13, 1.4], [2, -16, 1], [3, -10, 1.5]]) make('circle', { class: 'fleck', cx, cy, r }, this.shell);
+    this.eggs = make('g', {}, this.all);
     const nest = make('g', { transform: `translate(${left} ${BASE}) scale(${f(NEST / 140)} 1)` }, this.all);
     path(nest, 'nest', 'M0-3Q70 4 140-3Q133 14 72 13Q12 14 0-3Z');
     path(nest, 'reed', 'M2-2Q60 7 138-2M12 4Q38 9 91 5M54 9Q101 12 128 2');
@@ -75,40 +71,32 @@ export class Owls extends Leaves {
     return seat;
   }
 
-  /** Where each of `n` in the nest sits: in one row, or else the elder ones behind the others, and all of them a little smaller. */
-  seats(n) {
-    const size = n <= 5 ? 1 : n <= 12 ? 0.82 : n <= 20 ? 0.68 : 0.58;
-    const behind = n <= 5 ? 0 : Math.floor(n / 2);
-    return Array.from({ length: n }, (_, i) => {
-      const back = i < behind;
-      const [at, row] = back ? [i, behind] : [i - behind, n - behind];
-      const step = Math.min(PITCH * size, (NEST - 26 * size) / Math.max(1, row - (behind ? 0.5 : 1)));
-      const aside = behind && behind * 2 === n ? (back ? 0.25 : -0.25) : 0; // so that nobody sits right behind another
-      return { x: MIDDLE + (at - (row - 1) / 2 + aside) * step, y: BASE + (i % 2 ? -1 : 1) - (back ? 10 * size : 0), size };
-    });
+  egg() {
+    const seat = make('g', { class: 'seat' }, this.eggs);
+    const shell = make('g', {}, seat);
+    path(shell, 'shell', 'M-9-6C-9-13-4-22 0-22C5-22 9-13 9-6Q9 2 0 2T-9-6Z');
+    for (const [cx, cy, r] of [[-3, -13, 1.4], [2, -16, 1], [3, -10, 1.5]]) make('circle', { class: 'fleck', cx, cy, r }, shell);
+    return seat;
   }
 
   show({ gems, fresh, hurt, places }) {
-    while (this.birds.childElementCount > gems.length) this.birds.lastChild.remove();
-    const seats = this.seats(gems.length + 1);
-    const sit = (el, { x, y, size }, i, slowly) => {
-      el.style.transition = slowly ? '' : 'none';
-      el.style.transform = `translate(${f(x)}px, ${f(y)}px) scale(${size}) rotate(${LEAN[i % LEAN.length]}deg)`;
+    const sit = (el, i) => {
+      el.style.transform = `translate(${f(MIDDLE + (i - (places - 1) / 2) * PITCH)}px, ${BASE + (i % 2 ? -1 : 1)}px) rotate(${LEAN[i]}deg)`;
     };
-    gems.forEach((gem, i) => {
-      const old = this.birds.children[i];
-      sit(old ?? this.owl(gem), seats[i], i, old && (fresh || hurt));
-    });
-    sit(this.egg, seats.at(-1), 1, false);
+    while (this.birds.childElementCount > gems.length) this.birds.lastChild.remove();
+    gems.slice(this.birds.childElementCount).forEach((gem) => sit(this.owl(gem), this.birds.childElementCount - 1));
+    // Owls fill the places from one end, and the eggs that are still to hatch wait in the rest.
+    while (this.eggs.childElementCount > places - gems.length) this.eggs.firstChild.remove();
+    while (this.eggs.childElementCount < places - gems.length) this.egg();
+    [...this.eggs.children].forEach((egg, i) => sit(egg, gems.length + i));
     if (calm.matches) return;
     const birds = [...this.birds.children].map((seat) => seat.firstChild);
     if (hurt) for (const bird of birds) bird.animate([{ transform: 'none' }, { transform: 'translateY(3px) scaleY(.86)' }, { transform: 'none' }], { duration: 520, easing: 'ease-out' }); // they duck
     if (!fresh) return;
     this.hatch(birds.at(-1));
     birds.at(-2)?.animate([{ transform: 'none' }, { transform: 'rotate(8deg) translateY(-2px)' }, { transform: 'none' }], { duration: 700, delay: 250, easing: 'ease-in-out' }); // the one before leans over to see
-    this.shell.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.1)', offset: 0.7 }, { transform: 'none' }], { duration: 500, delay: 750, easing: 'ease-out', fill: 'backwards' });
-    if (gems.length !== places) return;
-    // The leaves have paid: the whole family is pleased for a moment.
+    if (gems.length < places) return;
+    // The nest is full: the whole family is pleased.
     this.birds.classList.add('glad');
     clearTimeout(this.sober);
     this.sober = setTimeout(() => this.birds.classList.remove('glad'), 2600);
@@ -123,9 +111,9 @@ export class Owls extends Leaves {
       .finished.then(() => cap.remove(), () => cap.remove());
   }
 
-  /** A right guess, and the light has set out: something stirs in the egg. */
+  /** A right guess, and the light has set out: something stirs in the next egg. */
   sway() {
     if (calm.matches) return;
-    this.shell.animate([0, 9, -9, 6, -6, 0].map((turn) => ({ transform: `rotate(${turn}deg)` })), { duration: 900, easing: 'ease-in-out' });
+    this.eggs.firstChild?.firstChild.animate([0, 9, -9, 6, -6, 0].map((turn) => ({ transform: `rotate(${turn}deg)` })), { duration: 900, easing: 'ease-in-out' });
   }
 }

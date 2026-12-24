@@ -3,9 +3,9 @@
 // It serves every edition of the game. What is particular to one language is in its folder: en/ or he/.
 
 export const ROUNDS = 3;
-export const PLACES = 5; // with this many relatives of a word, or fewer if the family is small (see placesOf), the leaves pay. A player can go on for more
+export const PLACES = 5; // the relatives of a word to find, or fewer if the family is smaller: the last one ends the round, and every leaf left pays
 export const LEAVES = 5; // how many wrong guesses a round may take
-export const LEAF_POINTS = 20; // for every leaf left at that moment
+export const LEAF_POINTS = 20; // for every leaf left then
 export const LAST_POINTS = 50; // for the right one of three, which is easier than thinking of a word
 // The journey itself earns a little. A word earns most: by rarity, times how many steps away it is.
 export const BRANCH_POINTS = 1;
@@ -664,7 +664,7 @@ export function placesOf(tree) {
   if (!placesFor.has(tree)) {
     // Windmill counts as wind, and a word that hardly anyone has met can't be asked for.
     const family = new Set(tree.nodes.filter((n) => guessable(tree, n) && n.base === null && !(n.extra && n.freq !== null && n.freq < 2.5)).map((n) => n.keys[0]));
-    placesFor.set(tree, clamp(Math.round(family.size * 0.6), 3, PLACES));
+    placesFor.set(tree, Math.min(PLACES, family.size));
   }
   return placesFor.get(tree);
 }
@@ -693,9 +693,8 @@ export function replay(tree, moves) {
     lost: 0, // leaves so far, whether or not they grew back
     chance: null, // the last one: true or false once it has been taken
     left: false, // whether the player went on to the next word
-    full: false, // whether they have found as many as it takes for the leaves to pay,
-    spared: 0, // and what those paid. Nothing that comes after can change it
-    done: false, // whether there's nothing left to find
+    full: false, // whether they have found as many as there are places for, which ends the round,
+    spared: 0, // and what the leaves left over paid then
     points: 0,
   };
   const find = (guess, targets, points, more = {}) => {
@@ -705,9 +704,9 @@ export function replay(tree, moves) {
     round.points += points;
     round.trips.push(trip);
     round.accepted.push({ guess, targets, points, ...more });
-    if (round.accepted.length < round.places) return;
-    if (!round.full) Object.assign(round, { full: true, spared: round.leaves * LEAF_POINTS });
-    round.done = !anyLeft(tree, round);
+    // Two words spelled alike go in one guess, so in a small family there may be nothing left to find before the places are full.
+    if (round.accepted.length < round.places && anyLeft(tree, round)) return;
+    Object.assign(round, { full: true, spared: round.leaves * LEAF_POINTS });
   };
   const lose = () => {
     round.leaves--;
@@ -750,7 +749,7 @@ export function replay(tree, moves) {
 /** Is there any word left that would count as a find? */
 const anyLeft = (tree, { found, shown }) => tree.nodes.some((n) => !found.has(n.id) && guessable(tree, n) && check(tree, found, n.form, shown).type === 'hit');
 
-const phaseOf = ({ done, leaves, chance, left }) => (left || done ? 'over' : leaves > 0 ? 'play' : chance === null ? 'last' : 'over');
+const phaseOf = ({ full, leaves, chance, left }) => (left || full ? 'over' : leaves > 0 ? 'play' : chance === null ? 'last' : 'over');
 
 /** The clue that would open next, if there is one. */
 const nextClue = (tree, { found, clues }) => cluesFor(tree).find(({ id }) => !found.has(id) && !clues.some((open) => open.id === id));
