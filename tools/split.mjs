@@ -14,10 +14,12 @@ import { whence } from '../public/js/judge.js';
 const LANGUAGES = ['en', 'he'];
 
 export async function edition(lang) {
-  const [{ WORDS, DEMO, LEARN }, { LEXICON }, { RULES }, { LISTS }, { FIRSTS }] = await Promise.all(['words', 'lexicon', 'rules', 'lists', 'firsts'].map((file) => import(`../public/js/${lang}/${file}.js`)));
+  const [{ WORDS, RESERVE = '', DEMO, LEARN }, { LEXICON }, { RULES }, { LISTS }, { FIRSTS }] = await Promise.all(['words', 'lexicon', 'rules', 'lists', 'firsts'].map((file) => import(`../public/js/${lang}/${file}.js`)));
   Object.assign(RULES, LISTS);
   const blocks = WORDS.split(/\n(?=# )/).map((block) => block.trim()).filter((block) => block.startsWith('# '));
-  return { blocks, lexicon: LEXICON, rules: RULES, demo: DEMO, learn: LEARN, trees: parse(WORDS, RULES, LEXICON), firsts: readFirsts(FIRSTS) };
+  const trees = parse(WORDS, RULES, LEXICON);
+  // The trees in RESERVE aren't puzzles, but wrong answers come from them too.
+  return { blocks, lexicon: LEXICON, rules: RULES, demo: DEMO, learn: LEARN, trees, every: [...trees, ...parse(RESERVE, RULES, LEXICON)], firsts: readFirsts(FIRSTS) };
 }
 
 /** Where words are found in old books, for each puzzle word: { form: [where, what it says there] }. See firsts.js. */
@@ -37,7 +39,7 @@ export const indexFile = ({ trees, demo, learn }) => ({ words: trees.map((t) => 
  * `plain`, those common words that could be taken for a form of an answer (see formsOf() in game.js) or for a foreign word, and, for each
  * tree, `whence`, where the wrong answers to its questions come from, and `firsts`, where its words are found in old books.
  */
-export function dayFile({ blocks, lexicon, rules, trees, firsts }, day) {
+export function dayFile({ blocks, lexicon, rules, trees, every, firsts }, day) {
   const range = [(day - 1) * ROUNDS, day * ROUNDS];
   const own = trees.slice(...range);
   const loose = new Set(own.flatMap((t) => [...t.byLoose.keys()]));
@@ -45,7 +47,7 @@ export function dayFile({ blocks, lexicon, rules, trees, firsts }, day) {
     words: blocks.slice(...range).join('\n'),
     lexicon: Object.fromEntries(own.flatMap(({ word }) => (lexicon[word] ? [[word, lexicon[word]]] : []))),
     plain: [...rules.plain].filter((key) => own.some((t) => t.foreign.has(key)) || (rules.loose && [key, ...rules.stems(key)].some((form) => loose.has(rules.loose(form))))).join(' '),
-    whence: Object.fromEntries(own.map((t) => [t.word, Object.fromEntries(questionsFor(t).flatMap(({ wrong }) => wrong).map((word) => [word, whence(t, word, trees)]).filter(([, from]) => from))])),
+    whence: Object.fromEntries(own.map((t) => [t.word, Object.fromEntries(questionsFor(t).flatMap(({ wrong }) => wrong).map((word) => [word, whence(t, word, every)]).filter(([, from]) => from))])),
     firsts: Object.fromEntries(own.map((t) => [t.word, firsts[t.word] ?? {}])),
   };
 }

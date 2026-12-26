@@ -16,8 +16,10 @@ import * as g from '../public/js/game.js';
 Object.assign(ENGLISH_RULES, ENGLISH_LISTS);
 Object.assign(HEBREW_RULES, HEBREW_LISTS);
 
-function edition(name, { WORDS, DEMO, LEARN }, lexicon, rules, text) {
-  const trees = g.parse(WORDS, rules, lexicon);
+/** `puzzles` are the trees that have a day. `trees` has those in RESERVE too: they have to stay sound, since wrong answers come from them. */
+function edition(name, { WORDS, RESERVE = '', DEMO, LEARN }, lexicon, rules, text) {
+  const puzzles = g.parse(WORDS, rules, lexicon);
+  const trees = [...puzzles, ...g.parse(RESERVE, rules, lexicon)];
   const tree = (word) => trees.find((t) => t.word === word);
   const check = (word, guess, found = new Set()) => g.check(tree(word), found, guess);
   const worth = (word, guess) => {
@@ -25,7 +27,7 @@ function edition(name, { WORDS, DEMO, LEARN }, lexicon, rules, text) {
     assert.equal(r.type, 'hit', `${word}: ${guess}`);
     return g.bonusFor(tree(word), r.targets);
   };
-  return { name, words: WORDS, demo: g.parse(DEMO, rules), learn: g.parse(LEARN, rules)[0], lexicon, rules, text, trees, tree, check, worth };
+  return { name, words: WORDS, demo: g.parse(DEMO, rules), learn: g.parse(LEARN, rules)[0], lexicon, rules, text, puzzles, trees, tree, check, worth };
 }
 
 export const EN = edition('English', english, ENGLISH_LEXICON, ENGLISH_RULES, ENGLISH_TEXT);

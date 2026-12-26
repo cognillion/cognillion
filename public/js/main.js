@@ -86,9 +86,9 @@ const libraries = new Map();
 const library = () => {
   const [code, rules] = [lang, RULES];
   return once(libraries, code, async () => {
-    const [{ LISTS }, { WORDS: source }] = await Promise.all(['lists', 'words'].map((file) => import(`./${code}/${file}.js`)));
+    const [{ LISTS }, { WORDS: source, RESERVE = '' }] = await Promise.all(['lists', 'words'].map((file) => import(`./${code}/${file}.js`)));
     Object.assign(rules, LISTS);
-    return source.split(/\n(?=# )/).filter((block) => block.startsWith('# ')).map((block) => ({ block }));
+    return (source + RESERVE).split(/\n(?=# )/).filter((block) => block.startsWith('# ')).map((block) => ({ block }));
   });
 };
 const CLOSED = { כ: 'ך', מ: 'ם', נ: 'ן', פ: 'ף', צ: 'ץ' }; // Hebrew letters at the end of a word

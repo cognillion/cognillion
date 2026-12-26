@@ -26,14 +26,14 @@ COUNTS = get_frequency_dict('he', wordlist='best')
 PREFIXES = ['', 'ה', 'ו', 'ב', 'ל', 'מ', 'ש', 'כ', 'וה', 'שה', 'מה', 'כש', 'ול', 'וב', 'ומ', 'וש']
 
 PARSE = """
-import { WORDS } from './public/js/he/words.js';
+import { WORDS, RESERVE } from './public/js/he/words.js';
 import { RULES } from './public/js/he/rules.js';
 import * as g from './public/js/game.js';
 import { meant } from './public/js/spelling.js';
 let text = '';
 for await (const part of process.stdin) text += part;
-const trees = g.parse(WORDS, { ...RULES, plain: new Set() });
-const strict = g.parse(WORDS, { ...RULES, plain: new Set(), loose: null });
+const trees = g.parse(WORDS + RESERVE, { ...RULES, plain: new Set() });
+const strict = g.parse(WORDS + RESERVE, { ...RULES, plain: new Set(), loose: null });
 const words = JSON.parse(text), seen = {};
 const [part, parts] = process.env.PART.split('/').map(Number); // several of these run side by side, each with its own trees
 trees.forEach((t, i) => {

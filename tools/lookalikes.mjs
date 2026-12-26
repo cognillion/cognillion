@@ -22,10 +22,10 @@ if (isMainThread) {
   process.stdout.write(JSON.stringify(Object.fromEntries(Object.entries(first).map(([word, [, form]]) => [word, form]))));
 } else {
   const { code, words, part, threads } = workerData;
-  const [{ WORDS }, { LEXICON }, { RULES }] = await Promise.all(['words', 'lexicon', 'rules'].map((file) => import(`../public/js/${code}/${file}.js`)));
+  const [{ WORDS, RESERVE = '' }, { LEXICON }, { RULES }] = await Promise.all(['words', 'lexicon', 'rules'].map((file) => import(`../public/js/${code}/${file}.js`)));
   const none = new Set();
   const out = {};
-  parse(WORDS, { ...RULES, plain: none }, LEXICON).forEach((tree, i) => {
+  parse(WORDS + RESERVE, { ...RULES, plain: none }, LEXICON).forEach((tree, i) => {
     if (i % threads !== part) return;
     for (const word of words) {
       if (out[word] || word.length < 4) continue;

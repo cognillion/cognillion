@@ -7,7 +7,7 @@ import * as g from '../public/js/game.js';
 import { meant } from '../public/js/spelling.js';
 import { HE, forms } from './editions.js';
 
-const { trees, tree, check, rules, worth } = HE;
+const { puzzles, trees, tree, check, rules, worth } = HE;
 
 test('final letters and vowel points do not matter', () => {
   assert.equal(g.normalize('שָׁלוֹם'), 'שלומ');
@@ -60,8 +60,19 @@ test('rarer words earn more', () => {
 });
 
 test('most puzzles grow from a Semitic root', () => {
-  const semitic = trees.filter((t) => t.nodes[t.trunk.at(-1)].family === 'semitic');
-  assert.ok(semitic.length / trees.length > 0.8, `${semitic.length} of ${trees.length}`);
+  const semitic = puzzles.filter((t) => t.nodes[t.trunk.at(-1)].family === 'semitic');
+  assert.ok(semitic.length / puzzles.length > 0.8, `${semitic.length} of ${puzzles.length}`);
+});
+
+// A native speaker sees a Hebrew root in a word at a glance. What came back through Aramaic or Arabic is harder. The first ten days are from before this rule.
+test('every puzzle has a relative that came through another Semitic language, and few questions about plain Hebrew ones', () => {
+  const way = (t, id) => g.lineage(t, id).slice(1, -1).map((x) => t.nodes[x].lang);
+  for (const t of puzzles.slice(10 * g.ROUNDS)) {
+    assert.ok(g.answers(t).some((id) => way(t, id).some((lang) => ['ארמית', 'ערבית', 'אכדית', 'אמהרית', 'אוגריתית', 'פונית'].includes(lang))), t.word);
+    const questions = g.questionsFor(t);
+    const plain = questions.filter(({ id }) => way(t, id).every((lang) => lang === 'עברית'));
+    assert.ok(!plain.length || (questions.length === 3 && plain.length < 3), `${t.word}: ${plain.map(({ form }) => form)}`);
+  }
 });
 
 test('foreign words are fenced off, so that they read from left to right', () => {

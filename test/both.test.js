@@ -7,11 +7,11 @@ import { meant } from '../public/js/spelling.js';
 import { toHebrew, toLatin } from '../public/js/keyboard.js';
 import { EN, HE } from './editions.js';
 
-for (const { name, words, demo, lexicon, rules, trees } of [EN, HE]) {
+for (const { name, words, demo, lexicon, rules, puzzles, trees } of [EN, HE]) {
   const each = (what, run) => test(`${name}: ${what}`, run);
 
   each('the word list parses and makes whole days', () => {
-    assert.equal(trees.length % g.ROUNDS, 0);
+    assert.equal(puzzles.length % g.ROUNDS, 0);
     assert.equal(new Set(trees.map((t) => t.word)).size, trees.length);
     assert.equal(Object.keys(lexicon).length, trees.length, 'run the tool that makes lexicon.js after adding a tree');
     assert.ok(demo.every((t) => !trees.some((u) => u.word === t.word)), 'the title screen must not give answers away');

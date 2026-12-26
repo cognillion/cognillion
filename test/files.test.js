@@ -31,7 +31,7 @@ for (const lang of ['en', 'he']) {
         // Any form of an answer gets the same reply, whichever of the two is asked.
         const some = common.filter((_, k) => k % 61 === (3 * i + j) % 61);
         for (const word of [...[...same.byLoose.keys()].flatMap((key) => [key, `ה${key}`]), ...some]) assert.equal(g.check(t, new Set(), word).type, g.check(same, new Set(), word).type, `${t.word}: ${word}`);
-        for (const { wrong } of g.questionsFor(t)) for (const word of wrong) assert.deepEqual(file.whence[t.word][word] ?? null, whence(same, word, all.trees), `${t.word}: ${word}`);
+        for (const { wrong } of g.questionsFor(t)) for (const word of wrong) assert.deepEqual(file.whence[t.word][word] ?? null, whence(same, word, all.every), `${t.word}: ${word}`);
       });
     });
   });
@@ -47,7 +47,7 @@ for (const lang of ['en', 'he']) {
     const book = lang === 'he' ? /^(משנה, |תלמוד, )?[א-ת׳״ ]+( [א-ת]+, [א-ת]+| ע״[אב])$/ : /(\b1\d{3}s?|\b20\d\d)$/;
     let count = 0;
     for (const [word, firsts] of Object.entries(all.firsts)) {
-      const tree = all.trees.find((t) => t.word === word);
+      const tree = all.every.find((t) => t.word === word);
       for (const [form, [where, quote = '']] of Object.entries(firsts)) {
         count++;
         assert.ok(tree?.nodes.some((n) => n.form === form && n.lang === all.rules.language), `${form}@${word}`);
