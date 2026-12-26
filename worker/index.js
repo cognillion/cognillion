@@ -5,10 +5,15 @@
 import * as english from '../public/js/en/words.js';
 import { LEXICON as ENGLISH_LEXICON } from '../public/js/en/lexicon.js';
 import { RULES as ENGLISH_RULES } from '../public/js/en/rules.js';
+import { LISTS as ENGLISH_LISTS } from '../public/js/en/lists.js';
 import * as hebrew from '../public/js/he/words.js';
 import { LEXICON as HEBREW_LEXICON } from '../public/js/he/lexicon.js';
 import { RULES as HEBREW_RULES } from '../public/js/he/rules.js';
-import { parse, replay, bonusFor, treesFor, utcDay, applyCrowd, nodeKey, ROUNDS } from '../public/js/game.js';
+import { LISTS as HEBREW_LISTS } from '../public/js/he/lists.js';
+import { parse, replay, isOld, pointsFor, treesFor, utcDay, applyCrowd, nodeKey, ROUNDS } from '../public/js/game.js';
+
+Object.assign(ENGLISH_RULES, ENGLISH_LISTS);
+Object.assign(HEBREW_RULES, HEBREW_LISTS);
 
 // Each tree stands alone in the word list, so only the ones of the day need to be read.
 // Reading every tree at once made the worker too slow to start once the lists grew long.
@@ -34,7 +39,7 @@ function dayTrees(lang, day) {
 // Read the days that can be played right now ahead of time, so a request seldom has to wait for it.
 for (const lang of EDITIONS.keys()) for (const d of [-1, 0, 1]) dayTrees(lang, utcDay() + d);
 const MAX_BODY = 60_000;
-const MAX_MOVES = 400; // a word. The largest family has about 160 words to find, and every hidden gem allows for one more wrong guess
+const MAX_MOVES = 60; // a word. There are five questions with three words each, five leaves, and one bonus
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 const reply = (body, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
@@ -55,7 +60,8 @@ function problem({ lang, day, player, moves, again }, local) {
   if (!isOpen(day, local)) return 'That puzzle is closed.';
   if (again !== undefined && typeof again !== 'boolean') return 'Bad request.';
   if (typeof player !== 'string' || !UUID.test(player)) return 'Bad player id.';
-  return areRounds(moves) ? null : 'Bad moves.';
+  // A page that was open since before there were questions still plays by the old rules, and its score can't stand beside the others.
+  return !areRounds(moves) ? 'Bad moves.' : moves.some(isOld) ? 'The rules have changed. Please reload the page.' : null;
 }
 
 /**
@@ -103,12 +109,12 @@ async function averagesOf(lang, day, again, env) {
 }
 
 /** What a player thought of by themselves. One that was picked out of three says nothing about how rare it is. */
-const own = ({ accepted }) => accepted.filter((a) => !a.last);
+const own = ({ bonus }) => (bonus ? [bonus] : []);
 
 /** The rarest thing a player found, the one worth the most: { word, node, points }. Null if they found nothing. */
 function rarestOf(trees, rounds) {
-  const finds = rounds.flatMap((r, i) => own(r).map(({ targets, points }) => (
-    { word: trees[i].word, node: nodeKey(trees[i].nodes[bonusFor(trees[i], targets).id]), points })));
+  const finds = rounds.flatMap((r, i) => own(r).map(({ id, targets }) => (
+    { word: trees[i].word, node: nodeKey(trees[i].nodes[id]), points: pointsFor(trees[i], targets) })));
   const name = (f) => `${f.word}|${f.node}`;
   // Between equals the order is the same for everyone, or the players who had one couldn't be counted.
   return finds.sort((a, b) => b.points - a.points || (name(a) < name(b) ? -1 : 1))[0] ?? null;

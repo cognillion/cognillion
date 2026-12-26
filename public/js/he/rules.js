@@ -2,10 +2,8 @@
 // words that run from left to right in their place inside a line that runs from right to left.
 // The English edition has a file just like this one. game.js and view.js work from either.
 
-import { PLAIN } from './plain.js';
-import { KNOWN } from './known.js';
 import { DATES } from './dates.js';
-import { filter } from '../known.js';
+import { QUESTIONS } from './questions.js';
 import { readDates } from '../ages.js';
 
 // Every language on the trees, by family. Answers are in Hebrew; the others are the way there.
@@ -15,9 +13,9 @@ const FAMILIES = {
   germanic: 'אנגלית, אנגלית עתיקה, גרמנית, יידיש, הולנדית, דנית, נורדית עתיקה, פרוטו־גרמאנית',
   italic: 'לטינית, לטינית עממית, לטינית של ימי הביניים, צרפתית, צרפתית עתיקה, איטלקית, ספרדית, פורטוגזית',
   hellenic: 'יוונית, יוונית עתיקה',
-  slavic: 'רוסית, פולנית',
-  indic: 'סנסקריט, פרסית, אווסטית, הינדי',
-  other: 'שומרית, מצרית עתיקה, הודו־אירופית, סוואהילית, טורקית',
+  slavic: 'רוסית, פולנית, סרבית',
+  indic: 'סנסקריט, פרסית, פרסית עתיקה, אווסטית, הינדי',
+  other: 'שומרית, מצרית עתיקה, הודו־אירופית, סוואהילית, טורקית, הונגרית',
 };
 const languages = new Map();
 for (const [family, names] of Object.entries(FAMILIES)) {
@@ -32,7 +30,7 @@ const SPOKEN = new Map(Object.entries({
   'שורש שמי': [0, ''], 'הודו־אירופית': [0, '4500–2500 לפנה״ס'],
   שומרית: [1, '3000–2000 לפנה״ס'], 'מצרית עתיקה': [1, '2700–700 לפנה״ס'], אכדית: [1, '2500–500 לפנה״ס'], סנסקריט: [1, 'מ־1500 לפנה״ס בערך'],
   אווסטית: [1, '1500–400 לפנה״ס'], אוגריתית: [1, '1400–1200 לפנה״ס'], ארמית: [1, 'מ־900 לפנה״ס בערך'], פונית: [1, '900 לפנה״ס עד 400'],
-  'יוונית עתיקה': [1, '800 לפנה״ס עד 300'], 'פרוטו־גרמאנית': [1, '500 לפנה״ס עד 200'],
+  'פרסית עתיקה': [1, '600–300 לפנה״ס'], 'יוונית עתיקה': [1, '800 לפנה״ס עד 300'], 'פרוטו־גרמאנית': [1, '500 לפנה״ס עד 200'],
   לטינית: [2, '700 לפנה״ס עד 500'], 'לטינית עממית': [2, 'עד 700 בערך'],
   'אנגלית עתיקה': [3, '450–1100'], ערבית: [3, 'מ־500 בערך'], 'לטינית של ימי הביניים': [3, '600–1500'], 'נורדית עתיקה': [3, '700–1350'], 'צרפתית עתיקה': [3, '850–1350'],
 }).map(([name, [age, years]]) => [name, { age, years }]));
@@ -99,10 +97,6 @@ function pattern(root) {
 
 const akin = (key, { roots }) => roots.some((root) => pattern(root).test(key));
 
-const exists = filter(KNOWN);
-/** A word is known with "and", "the" and their like in front of it too. */
-const knows = (key) => exists(key) || (/^[ומשהכלב]/.test(key) && key.length > 3 && knows(key.slice(1)));
-
 /** Roughly how a word sounds. These letters are told apart on paper only: ט and ת, כ, ק and ח, ס and ש, א, ה and ע. */
 function sounds(key) {
   return key.replace(/ט/g, 'ת').replace(/[קח]/g, 'כ').replace(/ש/g, 'ס').replace(/[העא]/g, 'א').replace(/(?<=.)[ויא]/g, '').replace(/(.)\1+/g, '$1');
@@ -128,8 +122,7 @@ export const RULES = {
   rtl: true,
   far: 4, // this many steps from the puzzle word, a word earns its points in full. A Hebrew root branches all at once, so its families are broad, not tall
   tiers: [80, 120, 150], // what an uncommon word, a rare one and a hidden gem are worth at least
-  plain: PLAIN,
-  knows,
+  plain: new Set(), knows: () => false, // from lists.js, once that's needed
   akin,
   stems,
   withoutThe: (key) => (key.startsWith('ה') ? key.slice(1) : undefined),
@@ -137,6 +130,7 @@ export const RULES = {
   sounds,
   prefixes: new Set(), // none of Hebrew's is also a word in its own right
   spoken: (language) => SPOKEN.get(language) ?? STILL,
+  questions: QUESTIONS,
   dates,
   dated,
   oldest: 1, // the first of the ages that had any Hebrew

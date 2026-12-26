@@ -2,7 +2,8 @@
 // The Hebrew edition has a file with the same names in it. Where a line has a word in bold, `word` and the like
 // are ready-made page elements, so those lines are lists of parts instead of one string.
 
-const number = (n) => n.toLocaleString('en');
+/** 12,345. The browser's own way takes a phone longer than drawing the page. */
+const number = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 const plural = (n, one, many = `${one}s`) => `${number(n)} ${n === 1 ? one : many}`;
 const points = (n) => plural(n, 'point');
 const steps = (n) => plural(n, 'step');
@@ -20,12 +21,10 @@ export const TEXT = {
     name: 'Cognillion',
     motto: 'Words that seem like total strangers often share an ancient root.', // beside the tree of the name
     unit: 'points',
-    lead: 'Three words a day. Find five English cousins of each, the more unexpected the better.',
-    relatives: 'Relatives of',
+    lead: 'Three words a day. Spot the words that secretly grew from the same root, and see how they drifted apart.',
     guess: 'Guess',
     example: 'an English word',
-    places: 'Relatives you’ve found',
-    clues: 'Clues to relatives you haven’t found',
+    clues: 'Clues to the word we’re after',
     whole: 'Back to the tree',
     more: 'More',
     trade: 'Clue',
@@ -58,7 +57,7 @@ export const TEXT = {
   // "How to play", one step at a time. A _word_ is made bold.
   learn: [
     {
-      text: 'Every round gives you one word. Here it’s _muscle_. Above it are the words it grew from, up to a root that nobody ever wrote down. Other English words grew from that root too, and your job is to name them.',
+      text: 'Every round gives you one word. Here it’s _muscle_. Above it are the words it grew from, up to a root that nobody ever wrote down. Other English words grew from that root too, and your job is to spot them.',
       next: 'Show me one',
     },
     {
@@ -77,7 +76,7 @@ export const TEXT = {
       next: 'One more',
     },
     {
-      text: 'Now a distant one. The farther and the rarer a word is, the more it’s worth.',
+      text: 'One more, and this one is far from home.',
       ask: ['mosquito', 'mask', 'musk'],
       right: { word: 'musk', text: '_Musk_! It came through Persian from a Sanskrit word for a testicle, which was called a “little mouse” as well.' },
       wrong: {
@@ -89,11 +88,10 @@ export const TEXT = {
     {
       text: 'That’s the whole game. A few things to know:',
       list: (touch) => [
-        'Find five relatives of each word. Take all the time you need, and give up whenever you like.',
-        'You have five leaves. A wrong guess costs one, but it turns into a clue. Typos, repeats and words we can’t place cost nothing.',
-        'When the last leaf is gone, you get one last chance: three words, one of them family.',
-        'The fifth one ends the round, and each leaf you have left is worth 20 points. A hidden gem, the rarest kind of find, grows a leaf back.',
-        'The map behind the tree follows each word through the world. Foreign words aren’t answers, but they’re spelled the way they sound. Say them aloud and listen for a relative.',
+        'You get a few questions about each word, with three words to choose from. The right one is worth 50 points, and less after a wrong try.',
+        'Then comes the bonus: think of one more word from the same root, and type it. It’s worth three times the points, and the rarer it is, the more.',
+        'You have five leaves. A wrong answer costs one. In the bonus it turns into a clue. Each leaf you keep is worth 20 points.',
+        'The tree is your best clue. The foreign words on it are spelled the way they sound: say them aloud, and listen for an echo.',
         touch ? 'Is it too small to read? Spread two fingers on the tree to enlarge it.' : 'Is it too small to read? Turn the mouse wheel over the tree to enlarge it.',
       ],
       next: 'Play',
@@ -103,19 +101,24 @@ export const TEXT = {
   // A round
   place: (n, all) => `Word ${n} of ${all}`,
   treeOf: (word) => `Word tree for ${word}`,
-  opening: ['Which other English words grew from this root? Say its old forms aloud: a relative may sound like one of them.'],
+  ask: 'Which of these comes from the same root as', // the word follows, and a question mark
+  askBonus: 'Bonus: type one more word from the same root as',
+  opening: ['The old words on the tree are your clue.'],
+  bonus: ['It’s worth three times the points. A wrong guess costs a leaf, and brings another clue.'],
+  onward: 'Next question',
+  toBonus: 'On to the bonus',
   before: (score) => [`You’ve met this word before and earned ${points(score)}. Can you do better?`],
   leaves: (n) => `${leaves(n)} left`,
-  tries: (n) => `${n} leaves = ${n} wrong guesses`,
   empty: 'still to be found',
-  full: (n, earned) => `${['Three', 'Four', 'Five'][n - 3] ?? n} found, and your leaves earned you ${points(earned)}.`,
+  paid: (earned) => `Your leaves earned you ${points(earned)}.`,
   // The clues
   ofRoot: (clue) => clue.replace(/^It’s /, 'The root is ').replace(/^It /, 'The root ').replace(/^Its /, 'The root’s '),
   look: (gloss) => `Look for a word that first meant “${gloss}”.`,
+  letters: ({ first, long }) => `The word of the first clue starts with ${first.toUpperCase()} and has ${long} letters.`,
 
   // What becomes of a guess. A wrong one:
-  elsewhere: ({ form, language, gloss }) => `It has a root of its own, ${language} ${form}${gloss ? `, ${gloss}` : ''}.`,
-  notKin: 'not a relative',
+  elsewhere: ({ form, language, gloss }) => `It comes from ${language} ${form}${gloss ? `, ${gloss}` : ''}.`,
+  notKin: 'another root',
   // One that costs nothing:
   near: (word, start) => [word, ' is built on ', start, ' itself. Look farther up the tree, for words that went their own way.'],
   affix: (form) => [form, ` is only a common ${kind(form)}. Try a whole word.`],
@@ -134,19 +137,14 @@ export const TEXT = {
   corrected: (word, meant) => [word, ' counts as ', meant, '.'],
   didYouMean: (meant) => ['Did you mean ', meant, '?'],
   // And a right one:
-  away: (n) => `${steps(n)} away`,
-  since: (date) => `in English since ${/s$/.test(date) ? 'the ' : ''}${date}`,
-  grew: 'A hidden gem! A leaf grows back.',
+  since: (date) => `First recorded ${/^(before|about)/.test(date) ? '' : 'in '}${/s$/.test(date) ? 'the ' : ''}${date}`,
+  /** Since when a word has been known, and what an old book has it in. */
+  firstUse: ({ since, where, quote }) => (quote ? [since && `${since}. `, quote, ` (${where})`] : [since]).filter(Boolean),
   half: (word) => `That’s one half of ${word}. What’s the other?`,
-
-  // The last chance
-  lastAsk: (word) => ['No leaves left, but there’s one last chance. Which of these is related to ', word, '?'],
-  lastRight: 'You caught it, and a leaf grows back.',
-  lastWrong: (word) => ['It was ', word, '. '],
 
   // The look back
   why: (word) => `Why ${word}?`,
-  lastChance: 'last chance',
+  sought: 'This is the word the clue was after.',
   next: 'Next word',
   last: 'See your result',
   back: 'Back to your result',
@@ -173,6 +171,7 @@ export const TEXT = {
     : now === was ? `You matched your old score for these words, ${points(was)}.` : `Your best for these words is still ${points(was)}.`),
   total: (score) => (score === 1 ? 'point' : 'points'),
   comparing: 'Comparing scores…',
+  noWords: 'We couldn’t fetch the words. Check your connection and press again.',
   offline: 'Couldn’t reach the scoreboard. Your result is saved on this device.',
   // `again`: the player knew some of the words, and is compared only with others who did.
   first: (again) => (again ? 'You’re the first today to play these words again.' : 'You’re the first to finish today. Check back later to see how you compare.'),
@@ -206,7 +205,7 @@ export const TEXT = {
   sendPicture: 'Share as a picture',
   saved: 'Saved',
   notSaved: 'Couldn’t make the picture',
-  /** `rounds` has a line of pictures for each word: what became of every guess. */
+  /** `rounds` has a line of pictures for each word: how every question went. */
   share: ({ day, score, beat, rounds }) => [
     `Cognillion no. ${day}: ${points(score)}`,
     beat === null ? '' : `Beat ${beat}% of players`,

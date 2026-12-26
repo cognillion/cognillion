@@ -1,5 +1,5 @@
-// The root of the word, stuck in the ground, with the player's leaves on it to pull it by. Every find pulls it farther out, and with
-// the fifth it's free.
+// The root of the word, stuck in the ground, with the player's leaves on it to pull it by. Every answer pulls it farther out, and with
+// the last one it's free.
 
 import { LEAF } from './bough.js';
 import { make, mix } from './view.js';
@@ -35,7 +35,7 @@ export class Radish extends Leaves {
     make('path', { class: 'skin', d: BODY }, this.body);
     this.face = make('g', {}, this.body);
     this.crumbs = make('g', {}, svg);
-    this.soil = make('path', { class: 'soil' }, svg); // for when the box it stands on is put away: see style.css
+    this.soil = make('path', { class: 'soil' }, svg);
     this.state = { leaves: 5, gems: [], places: 5 };
     this.begin();
   }
@@ -82,8 +82,13 @@ export class Radish extends Leaves {
     }
     if (!fresh || calm.matches) return;
     this.dig();
-    if (gems.length < places) return;
-    this.body.animate([ // free!
+    if (gems.length >= places) this.cheer(); // free!
+  }
+
+  /** It dances. */
+  cheer() {
+    if (calm.matches) return;
+    this.body.animate([
       { transform: 'none' }, { transform: 'translateY(-15px) rotate(-7deg)', offset: 0.3 }, { transform: 'translateY(0) rotate(5deg)', offset: 0.55 },
       { transform: 'translateY(-5px) rotate(-3deg)', offset: 0.75 }, { transform: 'none' },
     ], { duration: 1000, delay: 250, easing: 'ease-out' });

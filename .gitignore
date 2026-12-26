@@ -5,3 +5,4 @@ node_modules/
 .venv/
 *.csv.gz
 __pycache__/
+public/data/

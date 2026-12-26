@@ -1,11 +1,9 @@
 // What is particular to the English edition: its languages, and how English words are put together.
 // The Hebrew edition has a file just like this one. game.js and view.js work from either.
 
-import { PLAIN } from './plain.js';
 import { APART } from './apart.js';
-import { KNOWN } from './known.js';
 import { DATES } from './dates.js';
-import { filter } from '../known.js';
+import { QUESTIONS } from './questions.js';
 import { readDates } from '../ages.js';
 import { say } from './say.js';
 
@@ -81,7 +79,7 @@ const HEADS = new Set('un re pre dis mis over under out up down off by fore afte
 
 /** Is it made from an answer by adding to it, as "hydrate" is from hydra, or by joining it to another word? */
 function akin(key, { answer }) {
-  const joins = (part, small) => small.has(part) || (part.length > 2 && knows(part));
+  const joins = (part, small) => small.has(part) || (part.length > 2 && RULES.knows(part));
   for (let i = 4; i < key.length; i++) {
     const tail = key.slice(i);
     if (joins(tail, TAILS) && (answer(key.slice(0, i)) || (/^[aeiouy]/.test(tail) && answer(`${key.slice(0, i)}e`)))) return true;
@@ -99,8 +97,6 @@ function sounds(key) {
     .replace(/(?<=[^aeiouyhw])h/g, '').replace(/[aeiouyhw]+/g, 'a').replace(/(.)\1+/g, '$1').replace(/(?<=.)a$/, '');
 }
 
-const knows = filter(KNOWN);
-
 export const RULES = {
   language: 'English', // the only one answers can be in
   languages,
@@ -108,8 +104,7 @@ export const RULES = {
   rtl: false,
   far: 6, // this many steps from the puzzle word, a word earns its points in full
   tiers: [105, 150, 185], // what an uncommon word, a rare one and a hidden gem are worth at least
-  plain: PLAIN,
-  knows,
+  plain: new Set(), knows: () => false, // from lists.js, once that's needed
   akin,
   stems,
   sounds,
@@ -120,6 +115,7 @@ export const RULES = {
   prefixes: new Set('a ab ad an ante anti be bi co com con contra de dis em en endo equi ex extra for fore il im in inter intra intro ir mal meta mid mini mono multi non ob para per peri poly post pre pro re retro semi sub super sur syn trans tri ultra un uni'.split(' ')),
 
   spoken: (language) => SPOKEN.get(language) ?? STILL,
+  questions: QUESTIONS,
   dates,
   dated,
   oldest: 2, // the first of the ages that had any English

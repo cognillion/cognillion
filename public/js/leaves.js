@@ -1,6 +1,6 @@
-// The player's five leaves, on the edge of the box they guess in. A wrong guess makes one come off (see fall.js), and a hidden gem
-// makes one grow back. What they grow on changes from day to day, and every right guess does it some good: on odd days it's a
-// radish that's pulled out of the ground (radish.js), on even days a branch with a nest of owls (owls.js).
+// The player's five leaves, on the edge of the box with the words to choose from. A wrong answer makes one come off (see fall.js). What
+// they grow on changes from day to day, and every question that's answered does it some good: on odd days it's a radish that's pulled
+// out of the ground (radish.js), on even days a branch with a nest of owls (owls.js).
 
 import { LEAVES } from './game.js';
 
@@ -48,8 +48,7 @@ export class Leaves {
   }
 
   /**
-   * How the round stands: this many `leaves` are left, and `gems` has an entry for every find, which is true for a hidden gem.
-   * With `places` finds the leaves have paid. With `moving`, whatever is new comes about before the player's eyes. Gives back the
+   * How the round stands: this many `leaves` are left, and `gems` has an entry for every question that's answered, out of `places`. With `moving`, whatever is new comes about before the player's eyes. Gives back the
    * leaves that broke off, as in where(), the outermost first.
    */
   set({ leaves, gems, places }, moving = false) {

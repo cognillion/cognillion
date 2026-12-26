@@ -3,13 +3,18 @@
 import * as english from '../public/js/en/words.js';
 import { LEXICON as ENGLISH_LEXICON } from '../public/js/en/lexicon.js';
 import { RULES as ENGLISH_RULES } from '../public/js/en/rules.js';
+import { LISTS as ENGLISH_LISTS } from '../public/js/en/lists.js';
 import { TEXT as ENGLISH_TEXT } from '../public/js/en/text.js';
 import * as hebrew from '../public/js/he/words.js';
 import { LEXICON as HEBREW_LEXICON } from '../public/js/he/lexicon.js';
 import { RULES as HEBREW_RULES } from '../public/js/he/rules.js';
+import { LISTS as HEBREW_LISTS } from '../public/js/he/lists.js';
 import { TEXT as HEBREW_TEXT } from '../public/js/he/text.js';
 import assert from 'node:assert/strict';
 import * as g from '../public/js/game.js';
+
+Object.assign(ENGLISH_RULES, ENGLISH_LISTS);
+Object.assign(HEBREW_RULES, HEBREW_LISTS);
 
 function edition(name, { WORDS, DEMO, LEARN }, lexicon, rules, text) {
   const trees = g.parse(WORDS, rules, lexicon);

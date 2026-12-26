@@ -1,57 +1,86 @@
-// A round: its places and leaves, the clues, the last chance, and what becomes of every guess.
+// A round: its questions and leaves, the bonus with its clues, and what becomes of every guess.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as g from '../public/js/game.js';
-import { judge } from '../public/js/judge.js';
-import { lastChance } from '../public/js/chance.js';
+import { judge, noteOn, whence } from '../public/js/judge.js';
 import { EN, HE } from './editions.js';
 
-const node = (tree, key) => tree.nodes.find((n) => g.nodeKey(n) === key);
 const wrong = (n) => Array.from({ length: n }, (_, i) => `!wrong${i}`);
 const total = (round) => round.accepted.reduce((sum, a) => sum + a.points, 0);
+/** Every question answered at once, which is how to get to the bonus. */
+const picks = (t) => g.questionsFor(t).map(({ form }) => `=${form}`);
+/** An answer that no question gives away, for the bonus. */
+const left = (t) => { const { found } = g.replay(t, picks(t)); return g.answers(t).filter((id) => !g.alike(t, id).some((x) => found.has(x))).map((id) => t.nodes[id].form); };
 
 for (const { name, trees, rules, text: T } of [EN, HE]) {
   const each = (what, run) => test(`${name}: ${what}`, run);
   const words = (t) => g.answers(t).map((id) => t.nodes[id].form);
 
-  each('the fifth find ends the round, and every leaf left pays', () => {
-    let small = 0;
+  each('a round asks a few questions, and then there is the bonus, which ends it', () => {
     for (const t of trees) {
       const start = g.replay(t, []);
-      assert.deepEqual([start.phase, start.score, start.leaves], ['play', 0, g.LEAVES]);
-      assert.ok(start.places >= 4 && start.places <= g.PLACES, t.word);
-      if (start.places < g.PLACES) small++;
-      // The words with cards first, and after them any others: a few families have only four with a card.
-      const moves = [...words(t), ...t.nodes.filter((n) => !n.card && g.guessable(t, n)).map((n) => n.form)];
-      const round = g.replay(t, moves);
-      assert.ok(round.full && round.accepted.length <= round.places, `${t.word}: ${round.accepted.length}`);
-      assert.deepEqual([round.phase, round.spared, round.score], ['over', g.LEAVES * g.LEAF_POINTS, total(round) + g.LEAVES * g.LEAF_POINTS], t.word);
-      const last = moves.indexOf(round.accepted.at(-1).guess);
-      const before = g.replay(t, moves.slice(0, last));
-      assert.ok(!before.full && before.spared === 0 && before.phase === 'play', t.word);
-      assert.equal(g.replay(t, [...moves, '!wrong', '?']).score, round.score, 'nothing counts after it');
-      const half = g.replay(t, [moves[0], ...wrong(2)]);
-      assert.deepEqual([half.score, half.leaves, half.lost, half.phase], [half.accepted[0].points, g.LEAVES - 2, 2, 'play'], t.word);
+      assert.deepEqual([start.phase, start.score, start.leaves, start.question, start.clues.length], ['ask', 0, g.LEAVES, 0, 0]);
+      assert.ok(start.places >= 3 && start.places <= 5, `${t.word}: ${start.places}`);
+      const asked = g.replay(t, picks(t));
+      assert.deepEqual([asked.phase, asked.score, asked.leaves], ['play', start.places * g.PICK_POINTS[0], g.LEAVES], t.word);
+      assert.equal(asked.accepted.length, start.places, t.word);
+      const [word] = left(t);
+      assert.ok(word, `${t.word}: nothing is left for the bonus`);
+      const over = g.replay(t, [...picks(t), word]);
+      assert.deepEqual([over.phase, over.spared, over.score], ['over', g.LEAVES * g.LEAF_POINTS, total(over) + g.LEAVES * g.LEAF_POINTS], t.word);
+      assert.equal(over.bonus, over.accepted.at(-1));
+      assert.equal(over.bonus.points, g.BONUS * g.pointsFor(t, over.bonus.targets), t.word);
+      assert.ok(over.bonus.points > g.PICK_POINTS[0], `${t.word}: the bonus has to be worth the trouble`);
+      assert.equal(g.replay(t, [...picks(t), word, '!wrong', '?', '>']).score, over.score, 'nothing counts after it');
     }
-    assert.ok(small <= 2, `${small} families are too small for five`);
   });
 
-  each('every word that was to be found can be, so no round is left without an end', () => {
+  each('a wrong answer costs a leaf and some of the points, but never the round', () => {
     for (const t of trees) {
-      const found = new Set();
-      const moves = [];
-      // The rarest first, which is the way to run out of words early.
-      for (const n of t.nodes.filter((x) => g.guessable(t, x)).reverse()) {
-        const { type, targets } = g.check(t, found, n.form, g.replay(t, []).shown);
-        if (type !== 'hit') continue;
-        targets.forEach((id) => found.add(id));
-        moves.push(n.form);
-        if (moves.length > g.PLACES) break;
-      }
-      const round = g.replay(t, moves);
-      assert.ok(round.full && round.phase === 'over', t.word);
+      const [{ form, wrong: [a, b] }] = g.questionsFor(t);
+      const one = g.replay(t, [`=!${a}`]);
+      assert.deepEqual([one.phase, one.question, one.leaves, one.tried, one.wrong, one.clues.length], ['ask', 0, g.LEAVES - 1, [a], [a], 0], t.word);
+      assert.equal(g.replay(t, [`=!${a}`, `=!${a}`]).leaves, g.LEAVES - 1, 'only once');
+      assert.equal(g.replay(t, [`=!${a}`, `=${form}`]).score, g.PICK_POINTS[1]);
+      const two = g.replay(t, [`=!${a}`, `=!${b}`, `=${form}`]);
+      assert.deepEqual([two.score, two.leaves, two.question, two.tried], [g.PICK_POINTS[2], g.LEAVES - 2, 1, []]);
+      // Whoever gets everything wrong still has a try at the bonus.
+      const worst = g.replay(t, g.questionsFor(t).flatMap((q) => [...q.wrong.map((w) => `=!${w}`), `=${q.form}`]));
+      assert.deepEqual([worst.phase, worst.leaves, worst.clues.length], ['play', 1, 1], t.word);
+      // What isn't an answer to the question doesn't count, nor does typing.
+      for (const move of ['=!nonsense', '=nonsense', form, '!wrong', '?', '>']) assert.deepEqual(g.replay(t, [move]), g.replay(t, []), move);
     }
+  });
+
+  each('the questions: one of three is family, each word is asked about once, and there is something to say about all of them', () => {
+    const inside = (a, b) => a.length > 2 && b.includes(a);
+    let same = 0;
+    for (const t of trees) {
+      const questions = g.questionsFor(t);
+      const right = questions.map(({ form }) => g.normalize(form));
+      const all = questions.flatMap(({ choices }) => choices).map(g.normalize);
+      assert.equal(new Set(all).size, all.length, `${t.word}: ${all}`);
+      assert.ok(!all.includes(g.normalize(t.word)), t.word);
+      for (const { form, id, ids, wrong: others, choices } of questions) {
+        assert.deepEqual([...choices].sort(), [form, ...others].sort());
+        assert.equal(choices.length, 3, `${t.word}: ${form}`);
+        assert.ok(t.nodes[id].card && ids.includes(id), `${t.word}: ${form} has nothing to say`);
+        if (choices.every((word) => inside(g.normalize(t.word).slice(0, 4), g.normalize(word)))) same++;
+        for (const word of others) {
+          assert.ok(!['hit', 'near', 'affix'].includes(g.check(t, new Set(), word).type), `${t.word}: ${word} is family`);
+          assert.ok(noteOn(t, word) || whence(t, word, trees), `${t.word}: nothing is known about ${word}`);
+        }
+      }
+      // The first clue is about a word that is still to be found.
+      const { clues, found } = g.replay(t, picks(t));
+      assert.ok(clues.length === 1 && !found.has(clues[0].id), t.word);
+      assert.ok(right.length >= 3);
+    }
+    // The right one doesn't always stand in the same place.
+    const at = [0, 0, 0];
+    for (const t of trees) for (const { form, choices } of g.questionsFor(t)) at[choices.indexOf(form)]++;
+    assert.ok(Math.min(...at) > 0.8 * (at[0] + at[1] + at[2]) / 3, `${at}`);
   });
 
   each('what the root means is told once: on the drawing, or in words as long as the drawing has to keep it back', () => {
@@ -66,76 +95,61 @@ for (const { name, trees, rules, text: T } of [EN, HE]) {
     assert.ok(told > 0 && told < trees.length / 3, `${told}`);
   });
 
-  each('without a leaf there is one last chance, and it gives back one', () => {
-    for (const t of trees) {
-      const [right, other] = words(t);
-      const gone = g.replay(t, wrong(g.LEAVES));
-      assert.deepEqual([gone.phase, gone.leaves, gone.score], ['last', 0, 0]);
-      assert.equal(g.replay(t, [...wrong(g.LEAVES), right]).score, 0, 'typing is over');
-      const missed = g.replay(t, [...wrong(g.LEAVES), '=!wrong']);
-      assert.deepEqual([missed.phase, missed.chance, missed.score], ['over', false, 0]);
-      const taken = g.replay(t, [...wrong(g.LEAVES), `=${right}`]);
-      assert.deepEqual([taken.phase, taken.chance, taken.leaves, taken.score], ['play', true, 1, g.LAST_POINTS]);
-      assert.equal(g.replay(t, [...wrong(g.LEAVES), `=${right}`, '!wrong']).phase, 'over', 'there is no second one');
-      assert.ok(g.replay(t, [...wrong(g.LEAVES), `=${right}`, other]).accepted.length >= 1);
-      assert.equal(g.replay(t, [`=${right}`]).score, 0, 'nor one before the leaves are gone');
-    }
-  });
-
   each('what is said about where a find comes from gives no other answer away', () => {
     for (const t of trees) for (const n of t.nodes.filter((x) => g.guessable(t, x) && !x.card && x.parent >= 0)) {
-      const { shown } = g.replay(t, [n.form]);
+      const { shown } = g.remember(t, [n.form]);
       const said = g.meaning(t, t.nodes[n.parent], shown);
       assert.ok(!said || !said.split(', ').some((part) => g.tells(t, shown, part)), `${t.word}: ${n.form}`);
     }
   });
 
-  each('whoever reveals the words keeps what they found and their leaves, and the round is over', () => {
+  each('whoever has had enough keeps their points and their leaves, and the round is over', () => {
     for (const t of trees) {
-      const [right] = words(t);
-      const found = g.replay(t, [right, '!wrong']);
-      const gone = g.replay(t, [right, '!wrong', '>', '!later', '?']); // nothing counts after it
-      assert.deepEqual([gone.phase, gone.leaves, gone.score, gone.spared, gone.clues.length], ['over', found.leaves, found.score, 0, found.clues.length], t.word);
+      const before = g.replay(t, [...picks(t), '!wrong']);
+      const gone = g.replay(t, [...picks(t), '!wrong', '>', '!later', '?', left(t)[0]]);
+      assert.deepEqual([gone.phase, gone.leaves, gone.score, gone.bonus, gone.clues.length], ['over', before.leaves, before.score + before.leaves * g.LEAF_POINTS, null, before.clues.length], t.word);
     }
   });
 
-  each('a hidden gem grows a leaf back, but never one more than there were', () => {
-    let gems = 0;
-    for (const t of trees) for (const id of g.answers(t)) {
-      const { form } = t.nodes[id];
-      const points = g.pointsFor(t, g.alike(t, id));
-      const [fresh, hurt] = [g.replay(t, [form]), g.replay(t, [...wrong(2), form])];
-      assert.equal(fresh.leaves, g.LEAVES);
-      if (g.tierOf(rules, points) === g.GEM) gems++;
-      assert.equal(hurt.leaves, g.LEAVES - (g.tierOf(rules, points) === g.GEM ? 1 : 2), `${t.word}: ${form}`);
-    }
-    assert.ok(gems > trees.length / 2);
-  });
-
-  each('there is no clue at first, and every leaf that falls opens one, as long as there are any', () => {
+  each('the bonus starts with a clue, and every leaf that falls opens another, as long as there are any', () => {
     for (const t of trees) {
-      let { clues: before, more: left } = g.replay(t, []);
-      assert.equal(before.length, 0, t.word);
+      let { clues: before, more } = g.replay(t, picks(t));
+      assert.equal(before.length, 1, t.word);
       for (let lost = 1; lost <= g.LEAVES; lost++) {
-        const { clues, more } = g.replay(t, Array(lost).fill(lost % 2 ? '?' : '!wrong'));
-        assert.equal(clues.length, before.length + (left ? 1 : 0), `${t.word}: leaf ${lost}`);
-        left = more;
-        assert.deepEqual(clues.slice(0, before.length).map((c) => c.word), before.map((c) => c.word), 'a clue that is open stays');
-        before = clues;
+        const now = g.replay(t, [...picks(t), ...Array(lost).fill(lost % 2 ? '?' : '!wrong')]);
+        assert.equal(now.phase, lost === g.LEAVES ? 'over' : 'play');
+        assert.equal(now.clues.length, before.length + (more && lost < g.LEAVES ? 1 : 0), `${t.word}: leaf ${lost}`);
+        assert.deepEqual(now.clues.slice(0, before.length).map((c) => c.word), before.map((c) => c.word), 'a clue that is open stays');
+        ({ clues: before, more } = now);
       }
-      assert.ok(before.length >= 4, `${t.word}: ${before.length} clues`);
+      assert.ok(before.length >= 2, `${t.word}: ${before.length} clues`);
+      const { found } = g.replay(t, picks(t));
       for (const clue of before) {
-        assert.ok(clue.text || clue.gloss, `${t.word}: ${clue.word}`);
+        assert.ok(clue.text || clue.gloss || clue.letters.long > 1, `${t.word}: ${clue.word}`);
         assert.ok(clue.ids.every((id) => g.guessable(t, t.nodes[id])));
+        assert.ok(!found.has(clue.id), `${t.word}: the clue for ${clue.word}, which is there already`);
       }
-      assert.equal(new Set(before.map((c) => c.id)).size, before.length, `${t.word}: two clues for one word`);
+      const words = before.filter((c) => !c.letters);
+      assert.equal(new Set(words.map((c) => c.id)).size, words.length, `${t.word}: two clues for one word`);
+    }
+  });
+
+  each('a game from before there were questions is just the words that were found', () => {
+    for (const t of trees) {
+      const [a, b] = g.answers(t).map((id) => t.nodes[id].form);
+      const moves = [a, '!wrong', '?', `=${b}`, '=!wrong', '>'];
+      assert.ok(g.isOld(moves) && !g.isOld(picks(t)) && !g.isOld([]));
+      const old = g.outcome(t, moves);
+      assert.deepEqual([old.phase, old.spared, old.leaves, old.wrong.length, old.score], ['over', 0, 0, 0, total(old)], t.word);
+      assert.deepEqual(new Set(old.accepted.map(({ guess }) => guess)), new Set(old.accepted.length > 1 ? [a, b] : [a]), t.word);
+      assert.deepEqual(g.outcome(t, picks(t)), g.replay(t, picks(t)));
     }
   });
 
   each('a word on the drawing never has a gap in a card', () => {
     for (const t of trees) for (const id of g.answers(t)) {
       const { form, keys } = t.nodes[id];
-      const { shown } = g.replay(t, [form]);
+      const { shown } = g.remember(t, [form]);
       const [as, and] = [form, rules.rtl && !form.includes('־') ? `ו${form}` : form];
       for (const word of [as, and]) {
         if (word === and && t.byKey.has(g.normalize(and)) && !keys.includes(g.normalize(and))) continue; // that's another word
@@ -144,19 +158,12 @@ for (const { name, trees, rules, text: T } of [EN, HE]) {
     }
   });
 
-  each('no clue is about a word that has been found', () => {
-    for (const t of trees) for (const word of words(t).slice(0, 4)) {
-      const { found, clues } = g.replay(t, [word, ...Array(g.LEAVES - 1).fill('?')]);
-      assert.ok(clues.length && clues.every(({ id }) => !found.has(id)), `${t.word}: ${word}`);
-    }
-  });
-
   const bare = (key) => key.replace(/[וי]/g, '');
   each('a card read during the round has a gap for each answer that is still to be found', () => {
     let gaps = 0;
     for (const t of trees) for (const id of g.answers(t)) {
       const n = t.nodes[id];
-      const { shown } = g.replay(t, [n.form]);
+      const { shown } = g.remember(t, [n.form]);
       const legible = new Set([...shown].flatMap((x) => [t.nodes[x].form, t.nodes[x].said ?? '', ...t.nodes[x].keys]).map(g.normalize));
       const said = g.veiled(t, shown, n.card, n.id);
       gaps += said.filter((s) => s === null).length;
@@ -173,26 +180,6 @@ for (const { name, trees, rules, text: T } of [EN, HE]) {
     assert.ok(gaps > trees.length, 'nothing was hidden at all');
   });
 
-  each('the last chance is between three words, and only one is family', () => {
-    for (const t of trees) {
-      const round = g.replay(t, wrong(g.LEAVES));
-      const { choices, right } = lastChance(t, round);
-      assert.equal(new Set(choices.map(g.normalize)).size, 3, `${t.word}: ${choices}`);
-      const hits = choices.filter((c) => g.check(t, new Set(), c).type === 'hit');
-      assert.deepEqual(hits, [node(t, right).form], t.word);
-      assert.ok(node(t, right).card, `${t.word}: ${right} has nothing to say`);
-      // It isn't about a word that has been found, nor one that a clue is about.
-      const later = g.replay(t, [hits[0], ...wrong(g.LEAVES)]);
-      const other = later.phase === 'last' ? lastChance(t, later) : null;
-      if (other) assert.ok(!later.shown.has(node(t, other.right).id), t.word);
-      const told = new Set(round.clues.flatMap((c) => c.ids));
-      const legible = new Set([...round.shown].flatMap((id) => [t.nodes[id].form, t.nodes[id].said ?? '']).map(g.normalize));
-      if (g.answers(t).some((id) => !told.has(id) && !legible.has(g.normalize(t.nodes[id].form)))) assert.ok(!told.has(node(t, right).id), `${t.word}: ${right}`);
-    }
-    const [t] = trees;
-    assert.equal(lastChance(t, { shown: new Set(t.nodes.map((n) => n.id)), wrong: [], clues: [] }), null, 'nothing is left to ask');
-  });
-
   each('a false friend’s note makes sense when the round is over', () => {
     for (const t of trees) for (const d of t.decoys.filter((x) => x.friend)) {
       assert.ok(d.word && d.told, `${t.word}: ${d.keys[0]}`);
@@ -202,7 +189,7 @@ for (const { name, trees, rules, text: T } of [EN, HE]) {
   });
 
   each('only a word that isn’t family costs a leaf, and only once', () => {
-    const say = (t, moves, word) => judge(t, g.replay(t, moves), word, { trees });
+    const say = (t, moves, word) => judge(t, { ...g.replay(t, []), wrong: moves.map((move) => move.slice(1)) }, word, { trees });
     trees.forEach((t, i) => {
       for (const word of words(t)) assert.ok(!say(t, [], word).costs, `${t.word}: ${word}`);
       for (const d of t.decoys.filter((x) => !x.mean)) {
@@ -216,7 +203,7 @@ for (const { name, trees, rules, text: T } of [EN, HE]) {
       for (const word of words(far).slice(0, 6)) {
         const result = say(t, [], word);
         assert.notEqual(result.type, 'unknown', `${t.word}: ${word}`);
-        if (result.type === 'miss' && result.root) assert.ok(result.costs && trees.some((x) => x.nodes[g.lineage(x, x.start).at(-1)] === result.root || x.nodes.includes(result.root)));
+        if (result.type === 'miss' && result.from) assert.ok(result.costs && trees.some((x) => x.nodes.includes(result.from)));
       }
       for (const word of ['', '  ', t.word]) assert.ok(!say(t, [], word).costs);
     });
@@ -240,7 +227,7 @@ for (const { name, trees } of [EN, HE]) {
 
 test('a word that fits a clue is free only while the clue is open', () => {
   const t = EN.tree('zodiac');
-  const moves = ['?', '?', '?', '?', '?'];
+  const moves = [...picks(t), '?', '?', '?', '?'];
   const open = moves.findIndex((_, i) => g.replay(t, moves.slice(0, i + 1)).clues.some(({ others }) => others?.includes('mercury'))) + 1;
   assert.ok(open > 0);
   const say = (n) => judge(t, g.replay(t, moves.slice(0, n)), 'mercury', { trees: EN.trees });
@@ -249,8 +236,8 @@ test('a word that fits a clue is free only while the clue is open', () => {
 });
 
 test('what a guess costs, by example', () => {
-  const en = (word, guess, moves = []) => judge(EN.tree(word), g.replay(EN.tree(word), moves), guess, { trees: EN.trees });
-  const he = (word, guess, moves = []) => judge(HE.tree(word), g.replay(HE.tree(word), moves), guess, { trees: HE.trees });
+  const en = (word, guess, moves = []) => judge(EN.tree(word), { ...g.replay(EN.tree(word), []), wrong: moves.map((move) => move.slice(1)) }, guess, { trees: EN.trees });
+  const he = (word, guess, moves = []) => judge(HE.tree(word), { ...g.replay(HE.tree(word), []), wrong: moves.map((move) => move.slice(1)) }, guess, { trees: HE.trees });
   assert.equal(en('vegan', 'banana').costs, true);
   assert.equal(en('vegan', 'bananas', ['!banana']).type, 'again', 'its plural is no new guess');
   assert.equal(en('vegan', 'xyzzyq').type, 'unknown');

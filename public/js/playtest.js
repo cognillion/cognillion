@@ -1,12 +1,11 @@
 // Tools for trying the game out, on this computer only (npm run dev): go to any day, fill the days before it as if they had been
 // played, and come back to the real one. What is played this way is kept apart from the player's own games.
 
-import { answers, nodeKey, replay, treesFor } from './game.js';
-import { lastChance } from './chance.js';
+import { answers, questionsFor, replay } from './game.js';
 
 const shuffle = (list) => list.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
 
-/** What a made-up player does with a word: finds, misses, and now and then a last chance. */
+/** What a made-up player does with a word: right and wrong answers, and then the bonus, or not. */
 function madeUp(tree) {
   const moves = [];
   const skill = 0.3 + 0.6 * Math.random();
@@ -15,12 +14,12 @@ function madeUp(tree) {
   for (;;) {
     const round = replay(tree, moves);
     if (round.phase === 'over') return moves;
-    if (round.accepted.length && Math.random() < 0.05) moves.push('>');
-    else if (round.phase === 'last') {
-      const chance = Math.random() < 0.6 && lastChance(tree, round);
-      moves.push(chance ? `=${tree.nodes.find((n) => nodeKey(n) === chance.right).form}` : '=!');
+    if (round.phase === 'ask') {
+      const { form, wrong } = questionsFor(tree)[round.question];
+      const [other] = shuffle(wrong.filter((word) => !round.tried.includes(word)));
+      moves.push(other && Math.random() > skill ? `=!${other}` : `=${form}`);
     } else if (known.length && Math.random() < skill) moves.push(known.pop());
-    else moves.push(traps.length ? `!${traps.pop()}` : '?');
+    else moves.push(Math.random() < 0.3 ? '>' : traps.length ? `!${traps.pop()}` : '?');
   }
 }
 
@@ -45,22 +44,23 @@ export function playtest(on) {
   real.hidden = true;
 
   /** Twelve players who never were, and what they did the day before. The server on this computer believes in them. */
-  const crowdBefore = (n) => {
-    const { lang, trees } = on.language();
+  const crowdBefore = async (n) => {
+    const lang = on.language();
+    const trees = await on.treesOf(n - 1);
     return Promise.all(Array.from({ length: 12 }, () => fetch('/api/results', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ lang, day: n - 1, player: crypto.randomUUID(), moves: treesFor(n - 1, trees).map(madeUp) }),
+      body: JSON.stringify({ lang, day: n - 1, player: crypto.randomUUID(), moves: trees.map(madeUp) }),
     })));
   };
   /** Every day before this one is played, but for one in five, and other players have played the day before. */
-  const fill = () => {
+  const fill = async () => {
     if (!pretend(chosen())) return;
     if (on.thisDay() > 1) crowdBefore(on.thisDay()).then(on.refresh);
     const played = {};
     for (const past of on.allDays()) {
       if (past.today || past.day % 5 === 3) continue;
-      for (const tree of past.trees) {
+      for (const tree of await on.treesOf(past.day)) {
         const moves = madeUp(tree);
         played[tree.word] = { day: past.day, score: replay(tree, moves).score, moves };
       }

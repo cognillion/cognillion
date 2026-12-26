@@ -6,8 +6,11 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "split": "node tools/split.mjs",
+    "predev": "npm run split",
     "dev": "wrangler d1 migrations apply SCORES --local && wrangler dev",
     "test": "node --test \"test/*.test.js\"",
+    "predeploy": "npm run split",
     "deploy": "wrangler deploy && wrangler d1 migrations apply SCORES --remote"
   },
   "devDependencies": {

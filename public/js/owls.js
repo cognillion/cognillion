@@ -1,5 +1,5 @@
 // A branch with the player's leaves at one end and a nest at the other, after a design by Codex (drafts/leaves-codex). In the nest
-// is an egg for every relative there is to find, and a find hatches one.
+// is an egg for every question, and the right answer hatches one.
 
 import { make } from './view.js';
 import { Leaves, calm } from './leaves.js';
@@ -95,12 +95,17 @@ export class Owls extends Leaves {
     if (!fresh) return;
     this.hatch(birds.at(-1));
     birds.at(-2)?.animate([{ transform: 'none' }, { transform: 'rotate(8deg) translateY(-2px)' }, { transform: 'none' }], { duration: 700, delay: 250, easing: 'ease-in-out' }); // the one before leans over to see
-    if (gems.length < places) return;
-    // The nest is full: the whole family is pleased.
+    if (gems.length >= places) this.cheer(650);
+  }
+
+  /** The nest is full, or the bonus has been found: the whole family is pleased. */
+  cheer(delay = 0) {
+    if (calm.matches) return;
+    const birds = [...this.birds.children].map((seat) => seat.firstChild);
     this.birds.classList.add('glad');
     clearTimeout(this.sober);
     this.sober = setTimeout(() => this.birds.classList.remove('glad'), 2600);
-    birds.forEach((bird, i) => bird.animate([{ transform: 'none' }, { transform: 'translateY(-5px)' }, { transform: 'scale(1.04, .9)' }, { transform: 'none' }], { duration: 520, delay: 650 + i * 110, easing: 'ease-in-out' }));
+    birds.forEach((bird, i) => bird.animate([{ transform: 'none' }, { transform: 'translateY(-5px)' }, { transform: 'scale(1.04, .9)' }, { transform: 'none' }], { duration: 520, delay: delay + i * 110, easing: 'ease-in-out' }));
   }
 
   /** Out of the egg, with the top of it still on. */

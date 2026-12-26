@@ -11,31 +11,30 @@ let out = null;
 let noise = null;
 let muted = localStorage.getItem('cognillion:muted') === '1';
 
-/** Browsers only allow sound after a click or key press, so call this from one. */
+/** Browsers only allow sound after a click or key press, so call this from one. Without sound there's nothing to set up. */
 export function wake() {
+  if (muted) return;
   if (!ctx) {
     ctx = new AudioContext();
-    noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    noise = ctx.createBuffer(1, ctx.sampleRate / 2, ctx.sampleRate);
     const data = noise.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-
-    out = ctx.createGain();
-    out.gain.value = muted ? 0 : 0.8;
+    out = new GainNode(ctx, { gain: 0.8 });
     const limiter = ctx.createDynamicsCompressor();
     out.connect(limiter).connect(ctx.destination);
-
-    // A small room: fading noise used as a reverb.
-    const seconds = 1.8;
-    const room = ctx.createBuffer(2, ctx.sampleRate * seconds, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) {
-      const d = room.getChannelData(c);
-      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
-    }
-    const reverb = new ConvolverNode(ctx, { buffer: room });
-    const wet = new GainNode(ctx, { gain: 0.22 });
-    out.connect(reverb).connect(wet).connect(limiter);
+    if (!matchMedia('(pointer: coarse)').matches) setTimeout(() => echo(limiter), 1500);
   }
   if (ctx.state === 'suspended') ctx.resume();
+}
+
+/** A small room: fading noise used as a reverb. It's a lot of work, so it comes a little later, and not at all on a phone, whose speaker wouldn't show it. */
+function echo(limiter) {
+  const room = ctx.createBuffer(2, ctx.sampleRate * 1.8, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = room.getChannelData(c);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
+  }
+  out.connect(new ConvolverNode(ctx, { buffer: room })).connect(new GainNode(ctx, { gain: 0.22 })).connect(limiter);
 }
 
 export const isMuted = () => muted;
@@ -43,6 +42,7 @@ export const isMuted = () => muted;
 export function setMuted(value) {
   muted = value;
   localStorage.setItem('cognillion:muted', value ? '1' : '0');
+  if (!value) wake();
   if (out) out.gain.setTargetAtTime(value ? 0 : 0.8, ctx.currentTime, 0.02);
 }
 
@@ -102,7 +102,7 @@ export function branch(step, volume = 1) {
   env.gain.linearRampToValueAtTime(0.11 * volume, t + 0.12);
   env.gain.linearRampToValueAtTime(0, t + 0.3);
   src.connect(band).connect(env).connect(out);
-  src.start(t, Math.random() * 0.5);
+  src.start(t, Math.random() * 0.15);
   src.stop(t + 0.32);
 }
 
@@ -156,7 +156,7 @@ export function fall() {
   env.gain.setValueAtTime(0, t);
   for (const [at, gain] of [[0.08, 0.07], [0.3, 0.02], [0.5, 0.06], [0.75, 0.015], [0.9, 0.04], [1.1, 0]]) env.gain.linearRampToValueAtTime(gain, t + at);
   src.connect(band).connect(env).connect(out);
-  src.start(t, Math.random() * 0.5);
+  src.start(t, Math.random() * 0.15);
   src.stop(t + 1.15);
   [[8, 0], [6, 0.16], [7, 0.36], [4, 0.54], [5, 0.76], [2, 0.96]].forEach(([n, at]) => tone(note(n), { at, gain: 0.075, attack: 0.012, decay: 0.7 }));
 }

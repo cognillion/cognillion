@@ -3,11 +3,13 @@
 // It serves every edition of the game. What is particular to one language is in its folder: en/ or he/.
 
 export const ROUNDS = 3;
-export const PLACES = 5; // the relatives of a word to find, or fewer if the family is smaller: the last one ends the round, and every leaf left pays
-export const LEAVES = 5; // how many wrong guesses a round may take
-export const LEAF_POINTS = 20; // for every leaf left then
-export const LAST_POINTS = 50; // for the right one of three, which is easier than thinking of a word
-// The journey itself earns a little. A word earns most: by rarity, times how many steps away it is.
+// A round asks a few questions, each with three words to choose from. After them comes the bonus: one more relative that the player thinks
+// of without any help, which is worth a lot.
+export const PICK_POINTS = [50, 20, 10]; // for the right one of three: at once, after a wrong one, or when it's the only one left
+export const BONUS = 3; // what the word of the bonus is worth is multiplied by this
+export const LEAVES = 5; // how many wrong answers there are leaves for
+export const LEAF_POINTS = 20; // for every leaf left at the end
+// What a word is worth. The journey itself earns a little. The word earns most: by rarity, times how many steps away it is.
 export const BRANCH_POINTS = 1;
 export const WORD_POINTS = 2;
 export const CARD_POINTS = 50; // for finding a word that has a card of its own
@@ -658,101 +660,146 @@ export function alike(tree, id) {
 
 // ---- A round ----
 
-const placesFor = new WeakMap(); // tree -> how many
-/** How many relatives of this word it takes for the leaves to pay: five, or fewer when there are hardly more than that. */
-export function placesOf(tree) {
-  if (!placesFor.has(tree)) {
-    // Windmill counts as wind, and a word that hardly anyone has met can't be asked for.
-    const family = new Set(tree.nodes.filter((n) => guessable(tree, n) && n.base === null && !(n.extra && n.freq !== null && n.freq < 2.5)).map((n) => n.keys[0]));
-    placesFor.set(tree, Math.min(PLACES, family.size));
+/** A number for a text, always the same one. */
+const hash = (text) => [...text].reduce((h, c) => Math.imul(h ^ c.codePointAt(0), 0x01000193) >>> 0, 0x811c9dc5);
+
+const asked = new WeakMap(); // tree -> its questions
+/**
+ * The questions of a round, the easiest first: { id, ids, form, wrong, choices }. They're the same for everyone. Each edition has them
+ * in its questions.js, "king: genie/know/queen, puny/…", the right one of each three first. `ids` is all that is spelled that way, and
+ * `id` the one whose card is shown.
+ */
+export function questionsFor(tree) {
+  if (!asked.has(tree)) {
+    const text = tree.rules.questions ?? '';
+    const start = text.indexOf(`\n${tree.word}: `);
+    const line = start < 0 ? '' : text.slice(start + tree.word.length + 3, text.indexOf('\n', start + 1));
+    asked.set(tree, list(line).map((one) => {
+      const [form, ...wrong] = one.split('/');
+      const { targets = [] } = check(tree, new Set(), form);
+      if (!targets.length) throw new Error(`questions.js, "${tree.word}": "${form}" isn't an answer`);
+      const id = targets.find((x) => tree.nodes[x].form === form) ?? bonusFor(tree, targets).id;
+      return { id, ids: targets, form, wrong, choices: [form, ...wrong].sort((a, b) => hash(tree.word + a) - hash(tree.word + b)) };
+    }));
   }
-  return placesFor.get(tree);
+  return asked.get(tree);
 }
 
-/**
- * A round, move by move, from scratch. These are the moves, in the order they were made:
- *   mouse    a right answer
- *   !banana  a wrong guess, which costs a leaf
- *   ?        a leaf given up for a clue
- *   =mouse   the last chance, when there are no leaves left: the right one of three. It gives back one leaf
- *   =!moose  the last chance, missed
- *   >        on to the next word, whenever the player has had enough. It costs nothing and earns nothing
- * What a wrong guess is, is for the page to say (see judge.js). The server only counts them.
- */
-export function replay(tree, moves) {
+/** A round before anything has happened: the word, and the way it came. */
+function untouched(tree) {
   const found = new Set();
-  const round = {
+  return {
     found,
     shown: new Set(readable(tree, found, [...spine(tree)])), // what can be read on the drawing
     trips: origins(tree), // everything that was lit, in order
-    accepted: [], // { guess, targets, points }, with `grew` for one that brought back a leaf, and `last` for the last chance
+    accepted: [], // the words found: { guess, id, targets, points }, and `asked` with how many wrong ones came before it, if it was a question
     wrong: [],
-    clues: [], // the ones that are open: { text or gloss, word, id, ids, others }, with the `others` that fit it but aren't family
-    places: placesOf(tree),
-    leaves: LEAVES,
-    lost: 0, // leaves so far, whether or not they grew back
-    chance: null, // the last one: true or false once it has been taken
-    left: false, // whether the player went on to the next word
-    full: false, // whether they have found as many as there are places for, which ends the round,
-    spared: 0, // and what the leaves left over paid then
+    clues: [], // the ones that are open: { text, gloss or letters, word, id, ids, others }, with the `others` that fit it but aren't family
     points: 0,
   };
-  const find = (guess, targets, points, more = {}) => {
-    const trip = { ...descent(tree, targets), targets, spelling: guess };
-    targets.forEach((id) => found.add(id));
-    readable(tree, found, trip.all).forEach((id) => round.shown.add(id));
-    round.points += points;
-    round.trips.push(trip);
-    round.accepted.push({ guess, targets, points, ...more });
-    // Two words spelled alike go in one guess, so in a small family there may be nothing left to find before the places are full.
-    if (round.accepted.length < round.places && anyLeft(tree, round)) return;
-    Object.assign(round, { full: true, spared: round.leaves * LEAF_POINTS });
+}
+
+/** The light goes to these words. */
+function light(tree, round, { guess, targets, id = bonusFor(tree, targets).id, points, ...more }) {
+  const trip = { ...descent(tree, targets), targets, spelling: guess };
+  targets.forEach((x) => round.found.add(x));
+  readable(tree, round.found, trip.all).forEach((x) => round.shown.add(x));
+  round.points += points;
+  round.trips.push(trip);
+  round.accepted.push({ guess, id, targets, points, ...more });
+}
+
+/**
+ * A round, move by move, from scratch. These are the moves, in the order they were made. While there are questions:
+ *   =mouse    the right one of three
+ *   =!moose   a wrong one, which costs a leaf, if there is one
+ * And after them, in the bonus:
+ *   mouse     a right answer, which ends the round
+ *   !banana   a wrong guess. It costs a leaf, and gives a clue for it. With the last leaf the round ends
+ *   ?         a leaf given up for a clue
+ *   >         enough. The leaves that are left pay all the same
+ * What a wrong guess is, is for the page to say (see judge.js). The server only counts them.
+ */
+export function replay(tree, moves) {
+  const questions = questionsFor(tree);
+  const round = {
+    ...untouched(tree),
+    places: questions.length,
+    question: 0, // the one that is being asked, or as many as there are when all have been
+    tried: [], // the wrong ones that were chosen for it
+    leaves: LEAVES,
+    bonus: null, // the find that ended the round
+    left: false, // whether the player had enough before that
   };
-  const lose = () => {
-    round.leaves--;
-    round.lost++;
-    help(tree, round);
-  };
+  const lose = () => { round.leaves = Math.max(0, round.leaves - 1); };
 
   for (const move of moves) {
     const phase = phaseOf(round);
     if (phase === 'over') break;
-    if (move[0] === '=') {
-      if (phase !== 'last') continue;
-      const { targets } = move[1] === '!' ? {} : check(tree, found, move.slice(1), round.shown);
-      round.chance = Boolean(targets);
-      if (!targets) continue;
-      round.leaves = 1;
-      find(move.slice(1), targets, LAST_POINTS, { last: true });
+    if (phase === 'ask') {
+      if (move[0] !== '=') continue;
+      const { id, ids, form, wrong } = questions[round.question];
+      const same = (word) => normalize(word) === normalize(move.slice(1));
+      if (move[1] === '!') {
+        const chosen = wrong.find((word) => same(word) && !round.tried.includes(word));
+        if (!chosen) continue;
+        round.tried.push(chosen);
+        round.wrong.push(chosen);
+        lose();
+      } else if (same(form)) {
+        light(tree, round, { guess: form, id, targets: ids.filter((x) => !round.found.has(x)), points: PICK_POINTS[round.tried.length], asked: round.tried.length });
+        round.question++;
+        round.tried = [];
+        if (round.question < round.places) continue;
+        round.leaves = Math.max(1, round.leaves); // everyone gets a try at the bonus,
+        help(tree, round); // and a clue
+      }
     } else if (move === '>') {
       round.left = true;
-    } else if (phase === 'last') {
-      continue;
-    } else if (move === '?') {
+    } else if (move === '?' || move[0] === '!') {
+      if (move !== '?') round.wrong.push(move.slice(1));
       lose();
-    } else if (move[0] === '!') {
-      round.wrong.push(move.slice(1));
-      lose();
+      if (round.leaves) help(tree, round);
     } else {
-      const { type, targets } = check(tree, found, move, round.shown);
+      const { type, targets } = check(tree, round.found, move, round.shown);
       if (type !== 'hit') continue;
-      const points = pointsFor(tree, targets);
-      const grew = tierOf(tree.rules, points) === GEM && round.leaves < LEAVES;
-      if (grew) round.leaves++;
-      find(move, targets, points, { grew });
+      light(tree, round, { guess: move, targets, points: BONUS * pointsFor(tree, targets) });
+      round.bonus = round.accepted.at(-1);
     }
   }
-  return { ...round, more: Boolean(nextClue(tree, round)), phase: phaseOf(round), score: round.points + round.spared };
+  const phase = phaseOf(round);
+  const spared = phase === 'over' ? round.leaves * LEAF_POINTS : 0; // what the leaves that are left pay
+  return { ...round, phase, spared, more: Boolean(nextClue(tree, round)), score: round.points + spared };
 }
 
-/** Where a round stands: 'play', 'last' when only the last chance is left, or 'over'. */
-/** Is there any word left that would count as a find? */
-const anyLeft = (tree, { found, shown }) => tree.nodes.some((n) => !found.has(n.id) && guessable(tree, n) && check(tree, found, n.form, shown).type === 'hit');
+/** Where a round stands: 'ask' while there are questions, 'play' in the bonus, or 'over'. */
+const phaseOf = ({ question, places, leaves, bonus, left }) => (question < places ? 'ask' : bonus || left || !leaves ? 'over' : 'play');
 
-const phaseOf = ({ full, leaves, chance, left }) => (left || full ? 'over' : leaves > 0 ? 'play' : chance === null ? 'last' : 'over');
+/**
+ * A round of a game from before there were questions, when every word was typed: just the words that were found. Those games are
+ * still on players' devices. (Their moves were the same but for "=", which could only come after a leaf was gone.)
+ */
+export function remember(tree, moves) {
+  const round = untouched(tree);
+  for (const move of moves) {
+    const { type, targets } = check(tree, round.found, move.replace(/^=/, ''), round.shown);
+    if (type === 'hit' && !/^=?[!?>]/.test(move)) light(tree, round, { guess: move.replace(/^=/, ''), targets, points: pointsFor(tree, targets) });
+  }
+  return { ...round, places: round.accepted.length, leaves: 0, bonus: null, phase: 'over', spared: 0, score: round.points };
+}
 
-/** The clue that would open next, if there is one. */
-const nextClue = (tree, { found, clues }) => cluesFor(tree).find(({ id }) => !found.has(id) && !clues.some((open) => open.id === id));
+/** Is this from before there were questions? Every round begins with one now. */
+export const isOld = (moves) => moves.length > 0 && !moves[0].startsWith('=');
+/** What became of a word in a game that is kept on the device, whichever rules it was played by. */
+export const outcome = (tree, moves) => (isOld(moves) ? remember : replay)(tree, moves);
+
+/** The clue that would open next, if there is one. When there are no others left, it says how the word of the first one starts and how long it is. */
+function nextClue(tree, { found, clues }) {
+  const next = cluesFor(tree).find(({ id }) => !found.has(id) && !clues.some((open) => open.id === id));
+  if (next || !clues.length || clues.some(({ letters }) => letters)) return next;
+  const { id, ids, word, others } = clues[0];
+  return found.has(id) ? undefined : { letters: { first: [...word][0], long: [...word.replace(/[^\p{L}]/gu, '')].length }, id, ids, word, others };
+}
 
 function help(tree, round) {
   const next = nextClue(tree, round);
@@ -765,7 +812,7 @@ const cluesOf = new WeakMap(); // tree -> its clues
  * with a card, each by what it means or once meant, as `gloss`. Not one that would give an answer away, or that can be read
  * off the drawing in another language.
  */
-function cluesFor(tree) {
+export function cluesFor(tree) {
   if (!cluesOf.has(tree)) {
     const bare = (word) => word.replace(/\p{M}/gu, ''); // without the vowel points
     const written = tree.clues.map(({ text, answer, ids, others }) => ({ text, others, word: bare(answer), ids, id: ids.find((id) => tree.nodes[id].form === answer) ?? ids.find((id) => tree.nodes[id].card) ?? ids[0] }));
@@ -782,7 +829,7 @@ function cluesFor(tree) {
 }
 
 /** How much of the shorter word is in the other one, letter after letter, from 0 to 1. */
-function likeness(a, b) {
+export function likeness(a, b) {
   let row = Array(b.length + 1).fill(0);
   for (const letter of a) row = b.split('').reduce((next, other, i) => [...next, letter === other ? row[i] + 1 : Math.max(row[i + 1], next[i])], [0]);
   return row.at(-1) / Math.min(a.length, b.length);

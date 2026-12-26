@@ -1,4 +1,4 @@
-// What becomes of a guess. game.js says whether it's an answer. This says what a wrong one costs, and what can be said about
+// What becomes of a guess in the bonus, and what can be said about a wrong answer to a question. game.js says whether it's an answer. This says what a wrong one costs, and what can be said about
 // it. A leaf is only lost for a real word that isn't family: never for a slip, a word that can't be placed, or a repeat.
 
 import { check, normalize, lineage, guessable } from './game.js';
@@ -12,8 +12,8 @@ import { meant } from './spelling.js';
  *   fits     it fits an open clue as well as the answer does, as mercury does for quicksilver
  *   maybe    it may well be family, but it isn't on the tree
  *   unknown  no word that we know
- * `costs` is true for a guess that takes a leaf. `text` is the word that counts, and `typed` what was typed, if that differs.
- * `trees` are all the trees of the edition.
+ * `costs` is true for a guess that takes a leaf, and `from` is where such a word comes from: see source(). `text` is the word that counts, and `typed` what was typed, if that differs.
+ * `trees` are the trees of the edition, or those of them that have this word.
  */
 export function judge(tree, round, input, { trees = [tree] } = {}) {
   const text = input.trim();
@@ -38,7 +38,26 @@ export function judge(tree, round, input, { trees = [tree] } = {}) {
   if (!listed && (home.some((h) => h.root.form === rootOf(tree, tree.start).form) || mayBelong(tree, key))) return { type: 'maybe', text };
   if (!home.length && !listed && !forms(key).some((word) => tree.rules.knows(word)) && !tree.rules.plain.has(key)) return { type: 'unknown', text };
   const roots = new Set(home.map((h) => h.root.form));
-  return { ...result, costs: true, root: roots.size === 1 ? home[0].root : null };
+  return { ...result, costs: true, from: roots.size === 1 ? source(home[0]) : null };
+}
+
+/** What the word list says about this word, if it's a false friend of the puzzle word, or ''. */
+export const noteOn = (tree, word) => tree.decoys.find((d) => d.keys.includes(normalize(word)))?.told ?? '';
+
+/** Where a wrong answer to a question comes from, or null if there's a note on it already or nobody knows. */
+export function whence(tree, word, trees) {
+  const key = normalize(word);
+  const [home] = noteOn(tree, word) ? [] : elsewhere(tree, trees, [key, ...tree.rules.stems(key)]);
+  if (!home) return null;
+  const { form, said, lang, gloss } = source(home);
+  return { form, said, lang, gloss };
+}
+
+/** The oldest word it comes from that somebody wrote down, since "Latin tangere" says more than a form that linguists worked out. In Hebrew it's the root. */
+function source({ tree, node, root }) {
+  if (tree.rules.languages.get(root.lang).root) return root;
+  const old = lineage(tree, node.id).map((id) => tree.nodes[id]).filter((n) => n.lang !== tree.rules.language && !n.reconstructed && n.gloss);
+  return old.at(-1) ?? root;
 }
 
 const rootOf = (tree, id) => tree.nodes[lineage(tree, id).at(-1)];
@@ -46,7 +65,7 @@ const rootOf = (tree, id) => tree.nodes[lineage(tree, id).at(-1)];
 /** Where a word is on the other trees, going by those that were looked into by hand: a list of { tree, node, root }. */
 function elsewhere(tree, trees, keys) {
   for (const key of keys) {
-    const at = trees.filter((t) => t !== tree).flatMap((t) => (t.byKey.get(key) ?? []).map((id) => t.nodes[id]).filter((n) => !n.extra && !n.affix)
+    const at = trees.filter((t) => t.word !== tree.word).flatMap((t) => (t.byKey.get(key) ?? []).map((id) => t.nodes[id]).filter((n) => !n.extra && !n.affix)
       .map((node) => ({ tree: t, node, root: rootOf(t, node.id) })));
     if (at.length) return at;
   }

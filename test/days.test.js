@@ -26,11 +26,12 @@ test('a missed day is offered until all its words are played, one left halfway f
 });
 
 test('the best game of a word is the one that is kept', () => {
-  const old = game(1, 50, ['a']);
+  const old = game(1, 50, ['=a']);
   assert.equal(better(undefined, old), old);
-  assert.equal(better(old, game(5, 40, ['b'])), old);
-  assert.equal(better(old, game(5, 60, ['b'])).score, 60);
-  assert.equal(better(old, game(1, 45, ['a'])).score, 45, 'the same game, scored anew');
+  assert.equal(better(old, game(5, 40, ['=b'])), old);
+  assert.equal(better(old, game(5, 60, ['=b'])).score, 60);
+  assert.equal(better(old, game(1, 45, ['=a'])).score, 45, 'the same game, scored anew');
+  assert.equal(better(game(1, 900, ['a']), old), old, 'one from before there were questions can’t be compared');
 });
 
 test('a rematch counts only the words that were played before', () => {

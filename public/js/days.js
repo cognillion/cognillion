@@ -1,7 +1,7 @@
 // The days that have opened so far and what the player did on each, and how one score compares with others.
 // Only the arithmetic is here. main.js keeps the records on the device and draws the pages.
 
-import { ROUNDS, firstDay } from './game.js';
+import { ROUNDS, firstDay, isOld } from './game.js';
 
 /**
  * Every day that has opened, the first one first. Words that have come round again are still listed under their first
@@ -30,9 +30,9 @@ export function nextMissed(all) {
   return missed.find((one) => one.begun) ?? missed[0] ?? null;
 }
 
-/** The record to keep for a word: its best game. The same game may have been scored anew. */
+/** The record to keep for a word: its best game. The same game may have been scored anew. One by the old rules makes way for any other. */
 export function better(old, fresh) {
-  if (!old || fresh.score > old.score) return fresh;
+  if (!old || isOld(old.moves) || fresh.score > old.score) return fresh;
   return old.day === fresh.day && old.moves.join() === fresh.moves.join() ? fresh : old;
 }
 

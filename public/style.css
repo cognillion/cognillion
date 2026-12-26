@@ -1,101 +1,61 @@
-@font-face { font-family: "Cognillion Words"; src: url(fonts/cognillion-words-regular.woff2) format('woff2'); font-display: swap; }
-@font-face { font-family: "Cognillion Words"; font-weight: 700; src: url(fonts/cognillion-words-bold.woff2) format('woff2'); font-display: swap; }
-@font-face { font-family: "Cognillion Words"; font-style: italic; src: url(fonts/cognillion-words-italic.woff2) format('woff2'); font-display: swap; }
-@font-face { font-family: 'Alegreya Sans'; font-weight: 500; src: url(fonts/alegreya-sans-medium.woff2) format('woff2'); font-display: swap; }
-@font-face { font-family: 'Alegreya Sans'; font-weight: 700; src: url(fonts/alegreya-sans-bold.woff2) format('woff2'); font-display: swap; }
-@font-face { font-family: 'Frank Ruhl Libre'; font-weight: 400 700; src: url(fonts/frank-ruhl-libre.woff2) format('woff2'); font-display: swap; }
-@font-face { font-family: Assistant; font-weight: 400 700; src: url(fonts/assistant.woff2) format('woff2'); font-display: swap; }
+/* What there is to read is set in Literata, or in Frank Ruhl Libre for Hebrew, a little bolder than usual. Everything else is in a plain sans. See tools/build_fonts.py. */
+@font-face { font-family: Literata; font-weight: 400 700; src: url(fonts/literata.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Cognillion Rest'; font-weight: 400 700; src: url(fonts/cognillion-rest.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Cognillion Sans'; font-weight: 400 700; src: url(fonts/cognillion-sans.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Frank Ruhl Libre'; font-weight: 400 700; src: url(fonts/frank-ruhl-libre-2.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Heebo; font-weight: 400 700; src: url(fonts/heebo.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: 'Noto Naskh Arabic'; font-weight: 400 700; src: url(fonts/noto-naskh-arabic.woff2) format('woff2'); font-display: swap; }
 
+/* The colours. Whatever has to be read stands out from what's behind it by 7 to 1 at least, small print by 4.5 to 1 (test/colours.test.js).
+   Light: ink on paper, with the green of the tree and one gold. */
 :root {
-  --sky: #dbecef;
-  --cloud: #f7fbfc;
-  --ink: #0c2622;
-  --soft: #35524c;
-  --line: #aac8cc;
-  --light: #b98a3c;
-  --fine: #94503f;
-  --press: #21504a; /* a dark button under the pointer */
-  --gem: #94681c;
-  --bar: #8fb4b8;
-  /* The page behind the tree, from the root down: from old parchment to clear sky */
-  --age-0: #e4d3ab; --age-1: #eae1c4; --age-2: #dde5cf; --age-3: #cfe2dd; --age-4: #c9e0ea;
-  --bough: #4d6f65; /* the tree, */
-  --twig: #a9bab8; /* and a branch that nobody has been along */
-  --bud: #8ba09d;
-  --halo: rgb(250 249 243 / .88); /* around writing, where a branch passes behind it */
-  --land: rgb(255 255 255 / .42); /* in the picture to share */
-  /* The map, and on it where the words come from: a colour that neither the light nor the tree has */
-  --map: rgb(255 255 255 / .46); --road: #c2453f; --homes: .5;
-  --shine: #e9b84a; /* what glints on a rare find */
-  --shelf-4: #ecd9a8;
-  --shelf-3: #ece5c9;
-  --shelf-1: #e4f0f2;
-  --mine: #2c5b4f; /* what the player found, when the tree is there to be looked at */
-  --leaf: #7a9a5a; /* the player's leaves */
-  --leaf-text: #4c6b30;
-  --on-bough: #fff; /* writing on that colour */
+  --sky: #f3eee3; /* the page */
+  --cloud: #ffffff; /* cards on it */
+  --ink: #17211e;
+  --soft: #43504b;
+  --line: #cdc6b6;
+  --act: #1f4639; --on-act: #ffffff; --press: #2f6150; /* the main button, and under the pointer */
+  --light: #ab6f16; /* gold: the light on its way, and what can be pressed */
+  --fine: #a23b2a; /* wrong */
+  --gem: #7a4f0e; /* gold to write with */
+  --bar: #a7b9ac;
+  --bough: #356a57; /* the tree, */
+  --twig: #b7bdac; /* a branch that nobody has been along, */
+  --bud: #86968c;
+  --halo: #f3eee3; /* and around writing, where a branch passes behind it */
+  --map: rgb(110 92 45 / .11); /* the land, */
+  --road: #cf5a3f; /* and on it where the words come from: a colour that nothing else has */
+  --shine: #e0a92e; /* what glints on a rare find */
+  --shelf-4: #f5e4b4;
+  --shelf-3: #f3edd3;
+  --shelf-1: #e9e6db;
+  --mine: #28584a; /* what the player found, when the tree is there to be looked at */
+  --leaf: #6b9145; /* the player's leaves */
+  --on-bough: #ffffff; /* writing on the green of the tree */
 
-  --words: "Cognillion Words", 'Gentium Plus', Georgia, serif;
-  --ui: 'Alegreya Sans', 'Segoe UI', sans-serif;
-  --slant: italic;
-  --tight: -.02em; /* between the letters of a title */
+  --words: Literata, 'Cognillion Rest', Georgia, serif;
+  --ui: 'Cognillion Sans', 'Segoe UI', Roboto, sans-serif;
+  --read: 450; /* how bold a text is */
+  --tight: -.015em; /* between the letters of a title */
   color-scheme: light;
 }
-/* Dark: a clear night, from deep violet at the root to blue. Soft on soft, so that nothing glares in a dark room. */
+/* Dark: a quiet night blue. The writing is a warm white, so that nothing glares in a dark room. */
 :root[data-theme='dark'] {
-  --sky: #101d2e; --cloud: #1d2f45; --ink: #f3f6f8; --soft: #bdcdd9; --line: #3d556e;
-  --age-0: #35305a; --age-1: #29315a; --age-2: #1f3152; --age-3: #172a45; --age-4: #101d2e;
-  --bough: #8cc3b4; --twig: #3f5a6c; --bud: #6f8ba0;
-  --halo: rgb(18 28 46 / .88);
-  --land: rgb(168 200 232 / .085);
-  --map: rgb(168 200 232 / .12); --road: #ff917f; --homes: .5;
+  --sky: #131b28; --cloud: #202b3b; --ink: #f4f1e8; --soft: #c5ced8; --line: #44546b;
+  --act: #edbf62; --on-act: #1b1608; --press: #f7d38a;
+  --light: #edbf62; --fine: #f59d8e; --gem: #f0c878; --bar: #5f7f9d;
+  --bough: #7cbfa8; --twig: #46596d; --bud: #8297aa; --halo: #131b28;
+  --map: rgb(150 182 222 / .09); --road: #ff9379;
   --shine: #f3cf7c;
-  --shelf-4: #4a4030;
-  --shelf-3: #33384a;
-  --shelf-1: #16263a;
-  --mine: #9ad3c3;
-  --light: #e0b566;
-  --fine: #eba490;
-  --press: #c5d3dc;
-  --gem: #ecc777;
-  --bar: #56809c;
-  --leaf: #97bd74;
-  --leaf-text: #b2d392;
-  --on-bough: #0f2230;
+  --shelf-4: #4a3f25; --shelf-3: #373c3b; --shelf-1: #192331;
+  --mine: #8dcdb7; --leaf: #97bd74; --on-bough: #0e1d19;
   color-scheme: dark;
 }
-/* Dusk: while the light is on its way to a find, night falls on the page. */
-@property --sky { syntax: '<color>'; inherits: true; initial-value: #dbecef; }
-@property --cloud { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --ink { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --soft { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --line { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --light { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --bough { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --twig { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --bud { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --halo { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --age-0 { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --age-1 { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --age-2 { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --age-3 { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --age-4 { syntax: '<color>'; inherits: true; initial-value: #808080; }
-:is(#sky, #stage, header) { transition: --sky 1.3s, --cloud 1.3s, --ink 1.3s, --soft 1.3s, --line 1.3s, --light 1.3s, --bough 1.3s, --twig 1.3s, --bud 1.3s, --halo 1.3s, --age-0 1.3s, --age-1 1.3s, --age-2 1.3s, --age-3 1.3s, --age-4 1.3s, opacity .7s; transition-timing-function: cubic-bezier(.65, 0, .35, 1); }
-header { color: var(--ink); }
-[data-dusk] :is(#sky, #stage, header) {
-  --sky: #0b1524; --cloud: #18283c; --ink: #eef0ee; --soft: #9fb2c1; --line: #34495f;
-  --age-0: #18182d; --age-1: #14192c; --age-2: #101a2a; --age-3: #0d1828; --age-4: #0b1524;
-  --bough: #57796f; --twig: #30465a; --bud: #587085;
-  --halo: rgb(13 21 36 / .8);
-  --light: #f0c36c;
-  transition-duration: .8s;
-}
-/* Hebrew has no capitals, no italics and more even letters, which run into each other when set tight. */
+/* Hebrew has more even letters, which run into each other when set tight. */
 :root[lang='he'] {
-  --words: 'Frank Ruhl Libre', "Cognillion Words", 'Noto Naskh Arabic', 'David Libre', serif;
-  --ui: Assistant, 'Alegreya Sans', 'Segoe UI', sans-serif;
-  --slant: normal;
+  --words: 'Frank Ruhl Libre', Literata, 'Cognillion Rest', 'Noto Naskh Arabic', 'David Libre', serif;
+  --ui: Heebo, 'Cognillion Sans', 'Segoe UI', Roboto, sans-serif;
+  --read: 500;
   --tight: 0;
 }
 [lang='he'] button { text-decoration-skip-ink: none; } /* an underline would break at every vowel point */
@@ -125,8 +85,8 @@ h2:focus-visible { outline: none; }
 .main {
   padding: 11px 24px 12px;
   border-radius: 8px;
-  background: var(--ink);
-  color: var(--cloud);
+  background: var(--act);
+  color: var(--on-act);
   font-weight: 700;
 }
 .main:hover { background: var(--press); }
@@ -184,54 +144,42 @@ body { --beside: clamp(372px, 32vw, 452px); }
 #room { grid-area: 1 / 2; }
 .side { grid-area: 1 / 1; display: flex; flex-direction: column; min-height: 0; margin-block: 2px 22px; margin-inline-start: 24px; border-radius: 20px; background: color-mix(in srgb, var(--cloud) 68%, var(--sky)); overflow: hidden; }
 #panel { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 22px 22px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
-#whole { grid-area: 1 / 2; place-self: end center; margin-bottom: 22px; padding: 9px 18px 10px; border-radius: 99px; background: var(--ink); color: var(--cloud); animation: arrive .4s; }
+#whole { grid-area: 1 / 2; place-self: end center; margin-bottom: 22px; padding: 9px 18px 10px; border-radius: 99px; background: var(--act); color: var(--on-act); animation: arrive .4s; }
 #whole:hover { background: var(--press); }
 
 /* ---- The page behind the tree, the map, and the tree ---- */
 
-#sky { position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--age-0), var(--age-1) 22%, var(--age-2) 45%, var(--age-3) 70%, var(--age-4)); pointer-events: none; }
-/* The map lies between the sky and the tree, and is never quite in focus. It's faint until the light sets out, so that nothing competes with the words. At night `near` fades in over `far`: see ground.js. */
-#map { position: fixed; inset: 0; z-index: -1; overflow: hidden; direction: ltr; pointer-events: none; opacity: 0; transition: opacity .8s; }
-:is([data-screen='play'], [data-screen='summary']) #map { opacity: .5; }
-:is([data-dusk], [data-away]) body:is([data-screen='play'], [data-screen='summary']) #map { opacity: 1; }
-#world { position: absolute; top: 0; left: 0; transform-origin: 0 0; transition: transform 1.2s cubic-bezier(.6, 0, .3, 1); }
-#world svg { position: absolute; transition: opacity 1.2s; }
-/* It thins out towards its edges, where the drawing ends. */
-#world svg:not(.names) { will-change: opacity; mask: linear-gradient(90deg, transparent, rgb(0 0 0 / .5) 7%, #000 15%, #000 60%, rgb(0 0 0 / .85) 71%, rgb(0 0 0 / .5) 82%, rgb(0 0 0 / .15) 92%, transparent), linear-gradient(transparent, rgb(0 0 0 / .5) 7%, #000 14%, #000 80%, rgb(0 0 0 / .5) 91%, transparent); mask-composite: intersect; }
-#world .far { filter: blur(4px); }
-#world :is(.near, .light) { filter: blur(1.5px); }
-#world .near { --map: rgb(168 200 232 / .2); }
-#world :is(.near, .light) { --road: #ff917f; }
-html:not([data-dusk]) #world :is(.near, .light), [data-dusk] #world .far { opacity: 0; }
-.land { fill: var(--map); stroke: none; }
-.homes { opacity: var(--homes); transition: opacity .6s; }
-.tracing .homes { opacity: calc(var(--homes) * .5); }
-.home { opacity: 0; transition: opacity 1.4s, r 1.4s; }
-:is(.warmth, .crest) { stop-color: var(--road); }
-.light { color: var(--road); }
-/* The names of the languages on the way, only where no tree is */
-#world .names { opacity: 0; transition-duration: .4s; }
-[data-away] #world .names { opacity: 1; }
-.where { fill: #eef0ee; stroke: rgb(13 21 36 / .7); stroke-width: 4px; vector-effect: non-scaling-stroke; paint-order: stroke; stroke-linejoin: round; font: 700 calc(21px / var(--scale, 1)) var(--ui); text-anchor: middle; }
+#sky { position: fixed; inset: 0; z-index: -1; background: var(--sky); pointer-events: none; }
+/* The map lies between the sky and the tree. It's faint, so that nothing competes with the words. */
+#map { position: fixed; inset: 0; z-index: -1; overflow: hidden; direction: ltr; pointer-events: none; opacity: 0; transition: opacity .3s; }
+:is([data-screen='play'], [data-screen='summary']) #map { opacity: 1; }
+#world > * { position: absolute; top: 0; left: 0; }
+#world .land { width: 100%; height: 100%; color: var(--map); }
+#world .trail { width: 100%; height: 100%; fill: none; stroke: var(--road); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 8; }
+#world .glow { width: 170px; height: 170px; margin: -85px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--road) 75%, transparent), color-mix(in srgb, var(--road) 30%, transparent) 45%, transparent); opacity: 0; transition: opacity .3s; will-change: transform, opacity; }
+#world .where { padding: 1px 10px 2px; border-radius: 99px; background: var(--cloud); color: var(--ink); font: 700 17px/1.4 var(--ui); white-space: nowrap; opacity: 0; transition: opacity .3s; will-change: transform, opacity; }
+/* The glow and the name are only for when the map can be seen by itself. Behind a tree they would be in the way. */
+html:not([data-away]) #world :is(.glow, .where, .trail) { visibility: hidden; }
+html:not([data-away]) [data-screen='summary'] #world :is(.glow, .trail) { visibility: visible; opacity: .5; }
 /* On a find the box steps aside, for the tree and the map to have the page to themselves: see stepAside() in main.js. */
-.side { transition: opacity .45s; }
-[data-away] #play { opacity: 0; pointer-events: none; transition-duration: .6s; }
+.side { transition: opacity .25s; }
+[data-away] #play { opacity: 0; pointer-events: none; }
 #panel { display: flex; flex-direction: column; }
 #panel > * { flex: none; }
 
-.bough { fill: var(--bough); transition: opacity .4s, fill .6s; }
+.bough { fill: var(--bough); transition: opacity .3s; }
 .limb { stroke: none; }
-[data-dusk] .bough.lit { fill: var(--light); }
-[data-dusk] .lit .limb { stroke: color-mix(in srgb, var(--light) 22%, transparent); stroke-width: 11px; paint-order: stroke; stroke-linejoin: round; }
+.bough.lit { fill: var(--light); }
 .bough.pale { fill: var(--twig); }
 
-.word, .under { paint-order: stroke; stroke: var(--halo); stroke-width: 3.5px; stroke-linejoin: round; }
+.word, .under { paint-order: stroke; stroke: var(--halo); stroke-width: 4px; stroke-linejoin: round; }
 :is(.start, .found) :is(.word, .under) { stroke: none; }
-.word { font-family: var(--words); text-anchor: middle; fill: var(--ink); }
-.under { font: 700 13px var(--ui); text-anchor: middle; fill: var(--soft); }
-.means { font: var(--slant) 1.15em var(--words); fill: var(--ink); }
+/* Without geometricPrecision the browser sets every word anew in each frame in which the tree changes its size. */
+#stage text { text-rendering: geometricPrecision; }
+.word { font-family: var(--words); font-weight: calc(var(--read) + 50); text-anchor: middle; fill: var(--ink); }
+.under { font: 600 13px var(--ui); text-anchor: middle; fill: var(--soft); }
+.means { font: var(--read) 1.04em var(--words); fill: var(--ink); }
 .say { font: 500 .75em var(--ui); fill: var(--soft); }
-.reconstructed .word { font-style: var(--slant); }
 .pill { fill: transparent; }
 .start .word { font-weight: 700; fill: var(--cloud); }
 .start :is(.under, .lang) { fill: color-mix(in srgb, var(--cloud) 90%, transparent); }
@@ -250,6 +198,7 @@ html:not([data-dusk]) #world :is(.near, .light), [data-dusk] #world .far { opaci
 .bud { fill: var(--cloud); stroke: var(--bud); stroke-width: 1.8; opacity: 0; }
 .foreign .bud { fill: var(--bud); stroke: none; }
 #stage :is(.hidden, .coming, .tucked, .unborn) .label, #stage .unborn .bud, .short .under { opacity: 0; }
+.named .means { display: none; }
 :is(.hidden, .coming, .tucked) .bud { opacity: 1; }
 .tucked .bud { fill: var(--cloud); stroke: var(--bough); }
 .own.tucked:not(.found) .bud { transform: scale(.55); }
@@ -274,7 +223,7 @@ html:not([data-dusk]) #world :is(.near, .light), [data-dusk] #world .far { opaci
 .light.fade { opacity: 0; }
 .ring { fill: none; stroke: var(--soft); stroke-width: 2; }
 
-.points { direction: ltr; font: 700 17px var(--ui); font-variant-numeric: lining-nums; fill: var(--ink); paint-order: stroke; stroke: var(--sky); stroke-width: 5px; stroke-linejoin: round; pointer-events: none; }
+.points { direction: ltr; font: 700 18px var(--ui); font-variant-numeric: lining-nums; fill: var(--ink); paint-order: stroke; stroke: var(--sky); stroke-width: 5px; stroke-linejoin: round; pointer-events: none; }
 .points.branch { fill: var(--soft); font-size: 14px; }
 .points.bonus { font-size: 21px; }
 .points:is([data-rank='3'], [data-rank='4']) { font-size: 26px; }
@@ -291,7 +240,7 @@ html:not([data-dusk]) #world :is(.near, .light), [data-dusk] #world .far { opaci
 body:not([data-screen='intro']) #language { display: none; }
 [data-screen='intro'] header > :is(#home, #pips, .score) { display: none; }
 .switch { display: flex; gap: 4px; padding: 3px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--line); }
-.switch button { min-width: 84px; padding: 5px 14px 6px; border-radius: 99px; color: var(--soft); font: 500 17px/1.3 'Alegreya Sans', Assistant, sans-serif; }
+.switch button { min-width: 84px; padding: 5px 14px 6px; border-radius: 99px; color: var(--soft); font: 500 16px/1.3 'Cognillion Sans', Heebo, sans-serif; }
 .switch button:hover { color: var(--ink); }
 .switch [aria-pressed='true'] { background: var(--cloud); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-weight: 700; }
 @media (min-width: 861px), (min-width: 600px) and (max-height: 560px) {
@@ -310,18 +259,20 @@ body:not([data-screen='intro']) #language { display: none; }
 .choices button { padding: 8px 22px 10px; border-radius: 99px; background: var(--cloud); box-shadow: inset 0 0 0 1.5px var(--light); font: 700 22px/1.3 var(--words); }
 .choices button:hover { box-shadow: inset 0 0 0 2px var(--ink); }
 .choices button:disabled { opacity: .45; box-shadow: inset 0 0 0 1.5px var(--line); text-decoration: line-through; cursor: default; }
-.choices .right:disabled { opacity: 1; background: var(--ink); box-shadow: none; color: var(--cloud); text-decoration: none; }
+.choices .right:disabled { opacity: 1; background: var(--bough); box-shadow: none; color: var(--on-bough); text-decoration: none; }
 #tips { display: grid; gap: 9px; max-width: 33em; margin: 0 0 20px; padding: 0; list-style: none; text-align: start; }
 [data-screen='learn'] main:has(#tips:not([hidden])) #stage { opacity: 0; } /* there's no room for both */
 [data-screen='learn'] main:has(#tips:not([hidden])) #room { flex: 0 0 0; min-height: 0; }
 [data-screen='learn'] main:has(#tips:not([hidden])) #learn { margin-block: auto; }
 #tips li { padding: 9px 16px 10px; border-radius: 10px; background: var(--cloud); line-height: 1.32; }
 
-/* ---- A round: the word, the leaves and the places to fill ---- */
+/* ---- A round: the question, the leaves, and the three words to choose from ---- */
 
 #task { padding: 16px 22px 4px; }
 :is(#left, #forms) { display: none; } /* see .typing */
 #task h2 { color: var(--soft); font: 500 17px/1.25 var(--ui); }
+#task h2:focus { outline: none; }
+[data-step='ask'] #prompt::after { content: '?'; color: var(--soft); font-weight: 400; margin-inline-start: .06em; }
 #task h2 b { display: block; color: var(--ink); font: 700 clamp(32px, 3vw, 42px)/1.14 var(--words); letter-spacing: calc(var(--tight) / 2); overflow-wrap: anywhere; }
 /* What the leaves grow on stands on the upper edge of the box for guesses: see leaves.js */
 #desk { position: relative; margin: 4px 14px 0; }
@@ -355,8 +306,6 @@ body:not([data-screen='intro']) #language { display: none; }
 .radish .line { fill: none; stroke: var(--mark); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .radish .eye { fill: var(--mark); }
 .radish .crumb { fill: var(--soft); }
-.radish .soil { stroke: var(--soft); stroke-width: 2; stroke-linecap: round; opacity: 0; }
-#desk:has(#last:not([hidden])) .soil { opacity: 1; } /* the last chance: there's no box to stand on */
 /* Even days: a nest of owls, in Codex's colours */
 .owls { --wood: #426458; --willow: #764f34; --reed: #b88450; --straw: #e4b87f; --shell: #faf6e7; --fleck: #77978e; --coat: #235965; --wing: #378087; --cream: #fff4d9; --mark: #173e44; --bill: #dda147; stroke-linecap: round; stroke-linejoin: round; }
 [data-theme='dark'] .owls { --wood: #91b8a6; --willow: #a37453; --reed: #d6a269; --straw: #f3ce92; --shell: #dbe6e6; --fleck: #6d8f8c; --coat: #42798b; --wing: #66a7ae; --cream: #fff0ce; --mark: #163442; --bill: #f4bb64; }
@@ -395,50 +344,36 @@ body:not([data-screen='intro']) #language { display: none; }
 .falling .vein { fill: none; stroke: rgb(255 255 255 / .38); stroke-width: .7; stroke-linecap: round; }
 .falling.swept { opacity: 0 !important; }
 
-/* ---- Guessing ---- */
+/* ---- The three words, and the box of the bonus ---- */
+
+#tray { min-height: 66px; padding: 8px; border-radius: 14px; background: var(--cloud); box-shadow: inset 0 0 0 1px var(--line); }
+#picks { gap: 8px; }
+#picks button { flex: 1 1 auto; min-height: 50px; padding: 6px 12px 8px; border-radius: 9px; background: color-mix(in oklab, var(--light) 13%, var(--cloud)); font-size: 21px; }
+#picks button:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+#picks button:disabled { box-shadow: inset 0 0 0 1.5px var(--line); }
+#on { width: 100%; min-height: 50px; animation: arrive .3s; }
 
 #form { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding-block: 7px; padding-inline: 16px 7px; border-radius: 14px; background: var(--cloud); box-shadow: inset 0 0 0 1px var(--line); }
 #form:focus-within { box-shadow: inset 0 0 0 2px var(--ink); }
-#guess { width: 100%; min-width: 0; padding: 6px 0; border: 0; outline: 0; background: none; color: inherit; font: 24px var(--words); }
+#guess { width: 100%; min-width: 0; padding: 6px 0; border: 0; outline: 0; background: none; color: inherit; font: var(--read) 23px var(--words); }
 #guess::placeholder { color: var(--soft); opacity: .75; }
-#guess.news::placeholder { font: 500 17px var(--ui); opacity: 1; }
 #desk:has(#leaves.low) #form { box-shadow: inset 0 0 0 2.5px var(--light); } /* the last leaf */
 /* Right under it: what else there is to do. Seeing the words ends the round, so that button is quiet, and far from the one for guessing. */
 #desk.no { animation: no .3s; }
 @keyframes no { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-#last { padding: 12px 8px 16px; animation: arrive .7s; }
-#last-ask { margin-bottom: 12px; font-size: 19px; text-wrap: pretty; }
-#last-ask:focus { outline: none; }
-
 /* The latest find is at the top, right under the word, then the clues, and the box to type in at the bottom, where nothing moves it. */
 /* Giving up stands under the button for guessing and is just as large, in the red of a wrong guess */
 :is(#form .main, #skip) { min-width: 116px; }
 #skip { display: block; margin-block-start: 9px; margin-inline: auto 7px; background: var(--fine); white-space: nowrap; }
 #skip:hover { background: color-mix(in oklab, var(--fine) 82%, var(--ink)); }
 #skip:disabled { opacity: .5; cursor: default; }
-/* Under the box: a line that comes and goes, then the clues and the finds, and at the bottom the card of one find */
+/* Under the box: a line that comes and goes, then the clues of the bonus, or the card of the last answer */
 #feed { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
 #held, #notes { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
-/* The card has the height it needs, up to two thirds, and the clues and finds have the rest */
-#held { flex: 1 1 0; min-height: 34%; padding-bottom: 4px; }
-#notes { flex: 0 1 auto; max-height: 66%; padding: 8px 14px 14px; }
-#finds { display: grid; gap: 6px; margin: 9px 14px 0; padding: 0; list-style: none; }
-#finds li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; padding: 7px 11px 8px; border-radius: 12px; background: var(--shelf, var(--cloud)); }
-#finds li[data-rank='4'] { --shelf: var(--shelf-4); }
-#finds li[data-rank='3'] { --shelf: var(--shelf-3); }
-#finds li[data-rank='1'] { --shelf: var(--shelf-1); }
-#finds h3 { margin-inline-end: 4px; color: var(--soft); font: 700 14.5px/1.3 var(--ui); }
-#finds li[data-rank='4'] h3::before { content: '◆ '; color: var(--light); }
-#finds li[data-rank='3'] h3::before { content: '✦ '; color: var(--light); }
-#finds button { display: flex; align-items: baseline; gap: 5px; padding: 2px 9px 3px; border-radius: 8px; overflow-wrap: anywhere; }
-#finds b { font: 700 18px/1.25 var(--words); text-decoration: underline 2px var(--bough); text-underline-offset: 4px; }
-#finds button[aria-pressed='true'] { background: var(--mine); color: var(--on-bough); }
-#finds button[aria-pressed='true'] b { text-decoration: none; }
-#finds button:hover b { text-decoration-color: currentColor; }
-#finds .gap { width: 1.5em; height: .6em; background: color-mix(in oklab, var(--light) 70%, var(--cloud)); }
-#finds .new { animation: arrive .6s; }
+#held { flex: 0 1 auto; padding-bottom: 4px; }
+#notes { flex: 0 1 auto; padding: 8px 14px 14px; }
 #status { display: flex; align-items: center; padding: 10px 22px 0; line-height: 1.32; color: var(--soft); }
-:is(#status, #last-ask, .aside, #card-text) b { color: var(--ink); font: 700 1.06em/1 var(--words); }
+:is(#status, .aside, #card-text) b { color: var(--ink); font: 700 1.06em/1 var(--words); }
 #status:not(:has(> span:not(:empty))) { display: none; }
 #status .no { color: var(--fine); font: 700 1.1em/1 var(--ui); font-style: normal; margin-inline-end: 2px; }
 #status small { font-size: .92em; }
@@ -461,22 +396,31 @@ body:not([data-screen='intro']) #language { display: none; }
 .note h3 :is(i, span) { font: 500 17px/1.2 var(--ui); }
 .note h3 i { font-weight: 700; color: var(--bough); }
 .note h3 .rank { margin-inline-start: auto; font: 700 16px/1.2 var(--ui); color: var(--soft); }
-.miss h3 i { color: var(--fine); }
+#reply .miss h3 { background: color-mix(in oklab, var(--fine) 16%, var(--cloud)); color: var(--ink); }
+#reply .miss h3 i { color: var(--fine); }
+#reply .miss h3 span { margin-inline-start: auto; color: var(--soft); font-size: 16px; }
+/* The way a word came, with the languages it went through */
+.route { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 0; margin-top: 9px; padding-block: 0; list-style: none; color: var(--soft); font-size: 15.5px; line-height: 1.35; }
+.route:empty { display: none; }
+.route b { color: var(--ink); font: 500 1.08em/1.2 var(--words); }
+.route i { margin-inline: 6px; font-style: normal; }
 .note h3 .form { font: 500 .82em/1.2 var(--words); }
 .note[data-rank='3'] .rank::before { content: '✦'; margin-inline-end: 5px; color: var(--shine); }
 .note[data-rank='4'] .rank::before { content: '◆'; margin-inline-end: 5px; color: var(--shine); }
-.note .facts { margin-top: 6px; color: var(--soft); font-size: 14.5px; line-height: 1.3; }
-.note .text { margin-top: 7px; font: 17.5px/1.42 var(--words); text-wrap: pretty; }
+/* Since when a word has been known, and a few words from an old book that has it */
+.facts { margin-top: 8px; color: var(--soft); font-size: 15px; line-height: 1.4; text-wrap: pretty; }
+.facts q { color: var(--ink); font: var(--read) 1.08em/1.4 var(--words); quotes: '“' '”'; }
+[dir='rtl'] .facts q { quotes: '״' '״'; }
+.note .text { margin-top: 7px; font: var(--read) 17.5px/1.5 var(--words); text-wrap: pretty; }
 .gap { display: inline-block; width: 2.9em; height: .8em; margin-inline: 2px; border-radius: 99px; background: color-mix(in oklab, var(--bud) 42%, transparent); vertical-align: -.08em; }
 .note .aside { margin-top: 7px; color: var(--soft); font-size: 15px; line-height: 1.3; }
-.note .leafy { color: var(--leaf-text); font-weight: 700; }
 
 /* The clues have the bottom of the panel to themselves, in the gold of the leaves that paid for them. That's where those come down. */
 [data-theme='dark'] #clues { background: color-mix(in srgb, var(--light) 11%, var(--cloud)) !important; }
 #clues { margin: 9px 14px 0; padding: 11px 16px 13px; border-radius: 14px; background: color-mix(in oklab, var(--light) 20%, var(--cloud)); }
 #clues h3 { margin-bottom: 9px; color: var(--gem); font: 700 15.5px/1.25 var(--ui); }
 #root { margin-bottom: 9px; }
-#root { font: 18px/1.42 var(--words); text-wrap: pretty; }
+#root { font: var(--read) 17.5px/1.45 var(--words); text-wrap: pretty; }
 #clue-list { display: grid; gap: 9px; padding: 0; list-style: none; }
 #clue-list li { display: grid; grid-template-columns: 27px 1fr; gap: 9px; line-height: 1.36; }
 #clue-list svg { width: 27px; height: 27px; direction: ltr; fill: color-mix(in oklab, var(--light) 82%, var(--fine)); }
@@ -503,13 +447,15 @@ body:not([data-screen='intro']) #language { display: none; }
 #why { flex: none; max-width: 55%; color: var(--soft); font-size: 16px; text-decoration: underline; text-underline-offset: 3px; }
 #why:hover { color: var(--ink); }
 #card-word { font: 700 clamp(30px, 2.9vw, 40px)/1.14 var(--words); letter-spacing: calc(var(--tight) / 2); overflow-wrap: anywhere; }
-#card-gloss { font: var(--slant) 20px/1.35 var(--words); color: var(--soft); }
+#card-note { margin-bottom: 4px; color: var(--gem); font-weight: 700; font-size: 16px; }
+#card-gloss { font: var(--read) 19px/1.35 var(--words); color: var(--soft); }
 #more { display: none; }
-#card-text { margin-top: 10px; font: 19px/1.46 var(--words); text-wrap: pretty; }
+#card-text { margin-top: 10px; font: var(--read) 18px/1.52 var(--words); text-wrap: pretty; }
 :is(#card-gloss, #card-text):empty { display: none; }
 #trail { display: flex; flex-wrap: wrap; gap: 2px 0; margin-top: 14px; padding: 11px 0 0; border-top: 1px solid var(--line); list-style: none; line-height: 1.35; }
+#trail span { color: var(--soft); font-size: 15px; }
 #trail i { margin-inline: 5px 6px; color: var(--soft); font-style: normal; font-size: 15px; }
-#trail button { padding: 1px 0; font: 17px var(--words); text-decoration: underline 2px var(--bough); text-underline-offset: 4px; }
+#trail button { padding: 1px 0; font: var(--read) 17px var(--words); text-decoration: underline 2px var(--bough); text-underline-offset: 4px; }
 #trail button:hover { color: var(--bough); }
 #trail [aria-current] { font-weight: 700; }
 .foot { display: flex; justify-content: space-between; gap: 16px; margin-top: 11px; color: var(--soft); font-size: 15.5px; }
@@ -529,11 +475,9 @@ body:not([data-screen='intro']) #language { display: none; }
 .tier ul { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 15px; margin-top: 5px; padding: 0; list-style: none; }
 .tier button { padding: 1px 0 2px; border-radius: 8px; text-align: start; line-height: 1.25; }
 .tier b { font: 700 var(--size)/1.25 var(--words); text-decoration: underline 2px var(--bough); text-underline-offset: 4px; overflow-wrap: anywhere; }
-.tier button span { margin-inline-start: 3px; color: var(--soft); font-size: 14px; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
 .tier button:hover b { color: var(--bough); }
 .tier .mine { padding: 3px 10px 5px; background: var(--mine); color: var(--on-bough); }
 .tier .mine b, .tier .mine:hover b { color: var(--on-bough); text-decoration: none; }
-.tier .mine span { color: inherit; opacity: .85; }
 .tier .now { box-shadow: 0 0 0 2px var(--shelf), 0 0 0 5px var(--bough); }
 
 /* ---- Past days ---- */
@@ -594,7 +538,6 @@ body:not([data-screen='intro']) #language { display: none; }
 #words.alone .average { display: none; }
 .marks { display: flex; flex-wrap: wrap; max-width: 260px; gap: 5px; margin-top: 6px; }
 .marks i { width: 12px; height: 12px; border-radius: 0 75% 0 75%; background: var(--bough); }
-.marks .lost { background: none; box-shadow: inset 0 0 0 1.3px var(--bud); }
 .marks .late { background: none; box-shadow: inset 0 0 0 2.4px var(--bough); }
 .marks .gem { width: 11px; height: 11px; margin-inline: 1px; border-radius: 1px; background: var(--light); transform: rotate(45deg); }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 24px; margin-top: 32px; }
@@ -621,17 +564,17 @@ body:not([data-screen='intro']) #language { display: none; }
   #clues h3 { margin-bottom: 5px; }
   #root { margin-bottom: 6px; font-size: 16.5px; }
   #clue-list { gap: 6px; }
-  #finds { gap: 4px; margin-top: 7px; }
-  #finds li { padding-block: 4px 5px; }
+  #tray { min-height: 58px; padding: 6px; }
+  :is(#picks button, #on) { min-height: 46px; }
   #notes { padding-block: 6px 10px; }
   #reply .note h3 { padding-block: 5px 7px; font-size: 22px; }
-  .note .text { margin-top: 5px; font-size: 16.5px; line-height: 1.36; }
+  .note .text { margin-top: 5px; font-size: 17px; line-height: 1.42; }
 }
 
 /* Where there's little height, the card is short until they ask for more, so that the words under it can be seen. */
 @media (max-width: 860px), (max-height: 800px) {
   #card { position: relative; }
-  #card:not(.full) :is(#trail, .foot, #card-lang) { display: none; }
+  #card:not(.full) :is(.foot, #card-lang) { display: none; }
   #card:not(.full) #card-top { float: inline-end; margin-inline-start: 14px; }
   #card:not(.full) #why { max-width: none; }
   #card:not(.full) #more { display: block; position: relative; float: inline-end; height: 25px; margin-inline-start: 14px; color: var(--soft); font: 700 16px/25px var(--ui); text-decoration: underline; text-underline-offset: 3px; }
@@ -644,7 +587,7 @@ body:not([data-screen='intro']) #language { display: none; }
   .side { flex: none; height: 52%; margin: 0; border-radius: 20px 20px 0 0; background: color-mix(in srgb, var(--cloud) 74%, var(--sky)); }
   [data-screen='summary'] .side { height: 48%; } /* by now there's nothing to type */
   #panel { padding: 0 16px 14px; }
-  /* There's less height here, so the clues, the finds and the card scroll as one. */
+  /* There's less height here, so the clues and the card scroll as one. */
   #feed { overflow-y: auto; overscroll-behavior: contain; }
   #held, #notes { flex: none; max-height: none; overflow: visible; }
   #notes { padding: 8px 12px 12px; }
@@ -660,25 +603,25 @@ body:not([data-screen='intro']) #language { display: none; }
   #leaves { --tall: 54; }
   #form { gap: 8px; padding-block: 5px; padding-inline: 14px 5px; }
   #form .main { min-width: 92px; padding-inline: 16px; }
-  #last { padding: 12px 4px 4px; }
-  #last-ask { font-size: 18px; }
   .choices button { padding: 7px 18px 9px; font-size: 20px; }
+  #tray { min-height: 60px; padding: 5px; }
+  #picks { gap: 6px; }
+  #picks button { padding: 6px 8px 8px; font-size: 20px; }
 
   #status { padding: 6px 16px 0; font-size: 17px; }
   #reply .note h3 { padding: 5px 14px 7px; font-size: 22px; }
-  .note .text { margin-top: 5px; font-size: 19px; line-height: 1.34; }
+  .note .text { margin-top: 5px; font-size: 18px; line-height: 1.42; }
   #clues { margin: 7px 12px 0; padding: 8px 14px 10px; }
-  #finds { margin: 7px 12px 0; }
   #clues h3 { margin-bottom: 6px; }
-  .note :is(.facts, .aside) { font-size: 16.5px; }
-  #root { font-size: 19px; line-height: 1.34; }
-  #clue-list { gap: 7px; font-size: 19px; line-height: 1.32; }
+  .note :is(.facts, .aside, .route) { font-size: 16.5px; }
+  #root { font-size: 18px; line-height: 1.4; }
+  #clue-list { gap: 7px; font-size: 18px; line-height: 1.36; }
 
   #panel { padding-top: 13px; }
   #card { padding: 10px 16px 12px; }
   #card-word { font-size: 28px; }
   #card-gloss { font-size: 18px; }
-  #card-text { margin-top: 4px; font-size: 19px; line-height: 1.38; }
+  #card-text { margin-top: 4px; font-size: 18px; line-height: 1.44; }
   #card:not(.full) #card-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   #tiers { margin-top: 10px; }
   #onward { padding: 8px 16px 12px; }
@@ -746,21 +689,21 @@ body:not([data-screen='intro']) #language { display: none; }
   #left { display: flex; align-items: center; gap: 4px; margin-inline-end: 86px; font-size: 19px; }
   #left svg { fill: var(--leaf); }
   #left.few svg { fill: var(--light); }
-  #forms:not([hidden]) { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 0 16px; max-height: 50px; overflow: hidden; text-align: start; font: 18px/25px var(--words); }
+  #forms:not([hidden]) { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 0 16px; max-height: 50px; overflow: hidden; text-align: start; font: var(--read) 17px/25px var(--words); }
   #forms b { font-weight: 400; }
-  #forms i { color: var(--soft); font-style: var(--slant); }
+  #forms i { color: var(--soft); font-style: normal; }
   .side #skip { position: absolute; top: 0; inset-inline-end: 4px; min-width: 0; min-height: 44px; margin: 0; padding: 4px 10px; background: none; color: var(--fine); text-decoration: underline; text-underline-offset: 4px; }
   #status { grid-area: 2 / 1 / 3 / 3; padding: 7px 14px 0; font-size: 18px; }
   #feed { grid-area: 3 / 1 / 4 / 3; padding-bottom: 8px; }
   #trade { grid-area: 4 / 1; align-self: center; min-height: 48px; margin-inline-start: 8px; padding-inline: 10px 12px; border-radius: 12px; }
   #form { grid-area: 4 / 2; align-self: center; margin-inline: 8px; }
   #trade[hidden] ~ #leaves, #leaves { position: absolute; inset: 0 auto auto; inset-inline-end: 86px; width: 60px; height: 44px; visibility: hidden; } /* a leaf that falls still comes from up there */
-  #clues, #finds { margin-inline: 8px; }
+  #clues { margin-inline: 8px; }
   #clue-list { font-size: 20px; }
   #notes { padding-inline: 8px; }
   .note .text { font-size: 20px; }
   #desk.no #form { animation: no .3s; }
-  #world .names { opacity: 0; } /* the tree is all over the map here */
+  &[data-away] #world :is(.glow, .where, .trail) { visibility: hidden; } /* the tree is all over the map here */
   &[data-away] #play { opacity: 1; background: transparent; pointer-events: auto; }
   &[data-away] #play > :is(#task, #status, #feed), &[data-away] #skip { opacity: 0; }
   #play > :is(#task, #status, #feed), #skip { transition: opacity .45s; }

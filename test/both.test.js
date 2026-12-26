@@ -43,7 +43,7 @@ for (const { name, words, demo, lexicon, rules, trees } of [EN, HE]) {
         // Windmill counts as wind. A spelling found on both halves of a word counts for one of them.
         const id = n.base ?? n.id;
         assert.ok(r.targets.includes(id) || r.targets.some((x) => t.nodes[x].side !== n.side || t.nodes[x].keys.includes(n.keys[0])), `${t.word}: ${n.form}`);
-        const round = g.replay(t, [n.form]);
+        const round = g.remember(t, [n.form]);
         assert.equal(round.score, g.pointsFor(t, r.targets));
         assert.deepEqual(round.accepted.map((a) => a.guess), [n.form]);
       }
@@ -103,7 +103,7 @@ for (const { name, words, demo, lexicon, rules, trees } of [EN, HE]) {
     for (const t of trees) {
       assert.deepEqual(given(t, t.hint), [], `the hint for ${t.word}`);
       // The clues that make themselves say what a word means.
-      for (const { gloss, word } of g.replay(t, Array(g.LEAVES).fill('?')).clues) if (gloss) assert.deepEqual(given(t, gloss), [], `${t.word}: the clue for ${word}`);
+      for (const { gloss, word } of g.cluesFor(t)) if (gloss) assert.deepEqual(given(t, gloss), [], `${t.word}: the clue for ${word}`);
       // A twin's note says its own word, which is spelled like an answer.
       for (const d of t.decoys) assert.deepEqual(given(t, d.note).filter((w) => !d.keys.includes(g.normalize(w))), [], `${t.word}: the note for ${d.keys[0]}`);
       for (const d of t.decoys) assert.deepEqual(given(t, d.mean), [], `${t.word}: the meaning of ${d.keys[0]}`);
@@ -149,7 +149,7 @@ for (const { name, words, demo, lexicon, rules, trees } of [EN, HE]) {
         assert.equal(shown.has(id), !answer, `${t.word}: ${t.nodes[id].form}`);
         if (!answer) continue;
         gaps++;
-        assert.ok(g.replay(t, [t.nodes[id].form]).score > 0, `${t.word}: ${t.nodes[id].form} can still be found`);
+        assert.ok(g.remember(t, [t.nodes[id].form]).score > 0, `${t.word}: ${t.nodes[id].form} can still be found`);
       }
     }
     assert.ok(gaps);
@@ -168,7 +168,7 @@ for (const { name, words, demo, lexicon, rules, trees } of [EN, HE]) {
   each('a journey through an answer that isn’t found yet leaves it a gap', () => {
     let through = 0;
     for (const t of trees) for (const n of t.nodes.filter((x) => x.card && g.guessable(t, x))) {
-      const { found, shown, trips } = g.replay(t, [n.form]);
+      const { found, shown, trips } = g.remember(t, [n.form]);
       for (const id of trips.at(-1).all) {
         if (found.has(id) || !g.guessable(t, t.nodes[id])) { assert.ok(shown.has(id)); continue; }
         through++;
@@ -239,13 +239,13 @@ test('the editions say the same things, each in its own language', () => {
   const word = { textContent: 'x' };
   const affixes = [{ textContent: 'x-' }, { textContent: '-x' }];
   const lines = (text, some) => [1, 2, 11].flatMap((n) => [
-    ...Object.values(text).filter((v) => typeof v === 'string'), ...Object.values(text.act), ...text.opening, ...text.nothing, ...text.self, ...text.phrase,
+    ...Object.values(text).filter((v) => typeof v === 'string'), ...Object.values(text.act), ...text.opening, ...text.bonus, ...text.nothing, ...text.self, ...text.phrase,
     ...text.learn.flatMap(({ text: line, next, list }) => [line, next, ...(list ? [...list(true), ...list(false)] : [])]),
-    text.place(n, 3), text.treeOf(''), ...text.before(n), text.leaves(n), text.look(some),
+    text.place(n, 3), text.treeOf(''), ...text.before(n), text.leaves(n), text.look(some), text.letters({ first: some, long: n }), text.paid(n),
     text.elsewhere({ form: some, language: some, gloss: some }), text.elsewhere({ form: some, language: some, gloss: '' }),
     ...['near', 'repeatBuilt', 'foreign', 'corrected'].flatMap((key) => text[key](word, some)), ...affixes.flatMap((form) => [...text.affix(form), ...text.sharesAffix(some, form)]),
-    ...['repeat', 'shown', 'again', 'maybe', 'unknown', 'didYouMean', 'lastAsk', 'lastWrong'].flatMap((key) => text[key](word)),
-    text.away(n), text.half(some), text.full(3, n), text.full(5, n),
+    ...['repeat', 'shown', 'again', 'maybe', 'unknown', 'didYouMean', 'fits'].flatMap((key) => text[key](word)),
+    text.half(some),
     ...['OE', '1300s', '1864', '1300'].flatMap((date) => (text === EN.text ? text.since(EN.rules.dated(date).text) : [])),
     ...['T', 'M', 'B', 'N', '1893', 'c1900'].flatMap((date) => (text === HE.text ? text.since(HE.rules.dated(date).text) : [])),
     ...[1, 2, 3, 4].flatMap((rank) => [text.tier(rank), text.tier(rank, n)]),

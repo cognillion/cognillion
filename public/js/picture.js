@@ -1,7 +1,7 @@
 // Draws a player's result as a picture to send or keep: the score, and under it the tree of each word with the part of it that
 // they lit. There are no words on it, so that it spoils nothing for whoever sees it.
 
-import { GEM, bonusFor, tierOf, whole } from './game.js';
+import { whole } from './game.js';
 import { WIDTH as BROAD, HEIGHT as DEEP } from './atlas.js';
 import { LAND } from './land.js';
 import { generations } from './ages.js';
@@ -24,16 +24,14 @@ export function picture({ name, score, unit, beat, trees, address, rtl }) {
   const look = (property) => style.getPropertyValue(property).trim();
   const [ink, soft, words] = ['--ink', '--soft', '--words'].map(look);
 
-  // The colours of the page from top to bottom, and the land.
-  const sky = c.createLinearGradient(0, 0, 0, SIZE);
-  [0.3, 0.45, 0.6, 0.75, 0.9].forEach((at, i) => sky.addColorStop(at, look(`--age-${i}`)));
-  c.fillStyle = sky;
+  // The page, and the land.
+  c.fillStyle = look('--sky');
   c.fillRect(0, 0, SIZE, SIZE);
   c.save();
   const scale = SIZE / DEEP;
   c.translate(-(BROAD * scale - SIZE) * 0.3, 0);
   c.scale(scale, scale);
-  c.fillStyle = look('--land');
+  c.fillStyle = look('--map');
   c.fill(new Path2D(LAND), 'evenodd');
   c.restore();
 
@@ -87,9 +85,9 @@ function drawTree(c, { tree, round, look, box }) {
     branch(id, lit.has(id) ? 12 : 5);
   }
   for (const id of ids) if (!nodes[id].ghost && !lit.has(id)) dot(id, 3.4, look('--bud'));
-  for (const { targets, points, last } of round.accepted) {
-    const { id } = bonusFor(tree, targets);
-    if (last || tierOf(tree.rules, points) < GEM) {
+  for (const find of round.accepted) {
+    const { id } = find;
+    if (find !== round.bonus) {
       dot(id, 12, look('--bough'));
       continue;
     }

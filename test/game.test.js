@@ -41,12 +41,12 @@ test('a foreign word is shown as it sounds, with its own spelling beside it', ()
 
 test('a word already on the tree earns nothing', () => {
   const t = g.parse(TWO, rules)[0];
-  const after = g.replay(t, ['wind']);
+  const after = g.remember(t, ['wind']);
   const copied = forms(t, [...after.shown]).filter((form, i) => form && form !== 'window' && ![...after.found].some((id) => t.nodes[id].form === form) && ![...after.found].includes([...after.shown][i]));
   assert.ok(copied.includes('vindr'));
   for (const form of copied) {
     assert.equal(g.check(t, after.found, form, after.shown).type, 'shown', form);
-    assert.equal(g.replay(t, ['wind', form]).score, after.score, form);
+    assert.equal(g.remember(t, ['wind', form]).score, after.score, form);
   }
   assert.equal(g.check(t, after.found, 'wind', after.shown).type, 'repeat');
   assert.equal(g.check(t, after.found, 'ocular', after.shown).type, 'hit');
@@ -95,13 +95,13 @@ test('during a round a translation waits until it no longer gives an answer away
   const t = tree('eye');
   const start = new Set([t.start]);
   for (const n of t.nodes) assert.ok(!g.tells(t, start, g.translation(t, n, start)), n.form);
-  const after = g.replay(t, ['daisy']).shown;
+  const after = g.remember(t, ['daisy']).shown;
   const day = t.nodes.find((n) => n.form === 'dæġes ēage');
   assert.equal(g.translation(t, day, start), 'day’s eye');
   const water = tree('vodka');
   const uisce = water.nodes.find((n) => n.form === 'wæter');
   assert.equal(g.translation(water, uisce, new Set([water.start])), '');
-  assert.equal(g.translation(water, uisce, g.replay(water, ['water']).shown), 'water');
+  assert.equal(g.translation(water, uisce, g.remember(water, ['water']).shown), 'water');
   assert.ok(after.has(day.id));
 });
 
@@ -147,7 +147,7 @@ test('common prefixes and suffixes earn nothing, nor do words that only share on
     for (const guess of bare) assert.notEqual(check(word, guess).type, 'hit', `${word}: ${guess}`);
     for (const guess of sharers) {
       assert.ok(['affix', 'decoy'].includes(check(word, guess).type), `${word}: ${guess} ${check(word, guess).type}`);
-      assert.equal(g.replay(tree(word), [guess]).score, 0);
+      assert.equal(g.remember(tree(word), [guess]).score, 0);
     }
     for (const guess of relatives) assert.equal(check(word, guess).type, 'hit', `${word}: ${guess}`);
   }
@@ -159,7 +159,7 @@ test('a word built on another word counts as that one', () => {
   for (const [word, guesses] of Object.entries({
     nirvana: ['windmill', 'windbag'], vodka: ['watermelon', 'waterfall'], organ: ['homework', 'network'],
   })) for (const guess of guesses) {
-    const { score, accepted: [{ targets }] } = g.replay(tree(word), [guess]);
+    const { score, accepted: [{ targets }] } = g.remember(tree(word), [guess]);
     assert.equal(score, g.pointsFor(tree(word), targets));
   }
 });

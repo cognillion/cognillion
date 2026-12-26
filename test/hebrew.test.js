@@ -85,7 +85,7 @@ test('letters that sound alike are forgiven', () => {
 test('a verse on a card may spell its own word like another one', () => {
   const tree = HE.trees.find((t) => t.word === 'מגזר');
   const { id, card } = tree.nodes.find((n) => n.form === 'גזירה');
-  const { shown } = g.replay(tree, ['גזירה']);
+  const { shown } = g.remember(tree, ['גזירה']);
   assert.ok(g.veiled(tree, shown, card, id).join('').includes('גְּזֵרָה'));
   assert.ok(g.veiled(tree, shown, 'גזרה').includes(null)); // that one is still to be found
 });

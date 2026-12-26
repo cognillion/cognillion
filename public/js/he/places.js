@@ -2,6 +2,7 @@
 // ancestor, whose likely home was the Levant.
 
 export const PLACES = [
+  { at: [40, 48], language: 'הודו־אירופית' },
   { at: [36.8, 34], language: 'שורש שמי' },
   { at: [35.2, 31.6], language: 'עברית' },
   { at: [38.6, 36.6], language: 'ארמית' },
@@ -16,17 +17,25 @@ export const PLACES = [
   { at: [12.5, 41.9], language: 'לטינית של ימי הביניים' },
   { at: [32.9, 39.9], language: 'טורקית' },
   { at: [52.7, 30.6], language: 'פרסית' },
+  { at: [52.7, 30.6], language: 'פרסית עתיקה' },
+  { at: [66.5, 36.7], language: 'אווסטית' },
+  { at: [82, 25.6], language: 'סנסקריט' },
   { at: [31.2, 27.5], language: 'מצרית עתיקה' },
   { at: [11.2, 43.9], language: 'איטלקית' },
   { at: [2.4, 48.8], language: 'צרפתית' },
+  { at: [2.4, 48.8], language: 'צרפתית עתיקה' },
   { at: [-3.9, 40.4], language: 'ספרדית' },
   { at: [-9, 38.8], language: 'פורטוגזית' },
   { at: [-1.1, 52.3], language: 'אנגלית' },
+  { at: [-1.1, 52.3], language: 'אנגלית עתיקה' },
   { at: [4.9, 52.6], language: 'הולנדית' },
   { at: [11, 50.3], language: 'גרמנית' },
   { at: [9.4, 56], language: 'פרוטו־גרמאנית' },
   { at: [7.5, 60.8], language: 'נורדית עתיקה' },
   { at: [25.2, 54.8], language: 'יידיש' },
+  { at: [12.6, 55.7], language: 'דנית' },
   { at: [20, 50.1], language: 'פולנית' },
   { at: [37.6, 55.7], language: 'רוסית' },
+  { at: [20.5, 44.8], language: 'סרבית' },
+  { at: [19, 47.5], language: 'הונגרית' },
 ];
