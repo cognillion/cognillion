@@ -11,8 +11,14 @@ let out = null;
 let noise = null;
 let muted = localStorage.getItem('cognillion:muted') === '1';
 
-/** Browsers only allow sound after a click or key press, so call this from one. Without sound there's nothing to set up. */
+/** Browsers only allow sound after a click or key press, so call this from one. */
 export function wake() {
+  prepare();
+  if (ctx?.state === 'suspended') ctx.resume();
+}
+
+/** To set it up takes a moment, so do that while nothing moves. Without sound there's nothing to set up. */
+export function prepare() {
   if (muted) return;
   if (!ctx) {
     ctx = new AudioContext();
@@ -22,15 +28,15 @@ export function wake() {
     out = new GainNode(ctx, { gain: 0.8 });
     const limiter = ctx.createDynamicsCompressor();
     out.connect(limiter).connect(ctx.destination);
-    if (!matchMedia('(pointer: coarse)').matches) setTimeout(() => echo(limiter), 1500);
+    setTimeout(() => echo(limiter), 1500);
   }
-  if (ctx.state === 'suspended') ctx.resume();
 }
 
-/** A small room: fading noise used as a reverb. It's a lot of work, so it comes a little later, and not at all on a phone, whose speaker wouldn't show it. */
+/** A small room: fading noise used as a reverb. It's a lot of work, so it comes a little later, and on a phone, with its one small speaker, the room is smaller and has one channel. */
 function echo(limiter) {
-  const room = ctx.createBuffer(2, ctx.sampleRate * 1.8, ctx.sampleRate);
-  for (let c = 0; c < 2; c++) {
+  const phone = matchMedia('(pointer: coarse)').matches;
+  const room = ctx.createBuffer(phone ? 1 : 2, ctx.sampleRate * (phone ? 1.2 : 1.8), ctx.sampleRate);
+  for (let c = 0; c < room.numberOfChannels; c++) {
     const d = room.getChannelData(c);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
   }

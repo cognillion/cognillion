@@ -10,18 +10,15 @@ import { limb, line, pointAt } from './bough.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 // Nothing may flash: colours only ever change slowly, and only on the branch itself.
-// A journey is short, however long the way: nobody should have to wait for it.
-const STEP = 330; // milliseconds along one branch,
-const ROAD = 1050; // and all of them together at most
-const SETTLE = 300; // for the words to make room for others
-const PAUSE = 160; // at the root, before the light sets out
+const STEP = 1000; // milliseconds along one branch, and then
+const HOLD = 200; // this long on each word
 // A road already travelled goes faster each time, down to this share of the time.
-const QUICKEST = 0.3;
+const QUICKEST = 0.2;
 const haste = (uses) => Math.max(QUICKEST, 0.55 ** uses);
-const UNVEIL = 1300; // for the rest of the tree to show itself after a round
-const TRACE = 1300; // more or less, for the light to go to a word afterwards
+const UNVEIL = 3000; // for the rest of the tree to show itself after a round
+const TRACE = 6000; // more or less, for the light to go to a word far away afterwards
 const MOST_ZOOM = 4;
-const TEND = 600; // for the tree to close up after losing a branch, and to make room for another
+const TEND = 900; // for the tree to close up after losing a branch, and to make room for another
 const DROP = 1100; // for a branch that was cut to sink out of sight
 // A small tree is drawn larger, by as much as it can be with room to spare. If a tree is too tall for the screen, its rows become
 // as low as what's in them allows. If that isn't enough, its words are drawn smaller, and from some point on with nothing below them
@@ -51,8 +48,26 @@ const LARGE = { word: 20, start: 27, under: 14.5, bud: 7.5, gap: 24, twig: 15, f
 const SMALL = { word: 17, start: 21, under: 12.5, bud: 6.5, gap: 10, twig: 11, fair: 47, most: 92, double: 2, edge: 5, side: 9 };
 
 const SPARK = 'M0-9Q1.2-1.2 9 0Q1.2 1.2 0 9Q-1.2 1.2-9 0Q-1.2-1.2 0-9Z'; // a star with four points
+/** The glint on a rare find: a slanted band of light, painted once. A gradient that the page has to make up on the spot would hold everything up. */
+const glintOf = () => {
+  const c = Object.assign(document.createElement('canvas'), { width: 64, height: 32 }).getContext('2d', { willReadFrequently: true });
+  const band = c.createLinearGradient(5, 0, 59, 14);
+  for (const [at, alpha] of [[0, 0], [0.5, 0.85], [1, 0]]) band.addColorStop(at, `rgb(255 243 207 / ${alpha})`);
+  c.fillStyle = band;
+  c.fillRect(0, 0, 64, 32);
+  return c.canvas.toDataURL();
+};
+let glint = null;
+/** Have it ready before it's needed. The card of a word uses it too: see style.css. */
+export function prepareGlint() {
+  glint ??= glintOf();
+  document.documentElement.style.setProperty('--glint', `url(${glint})`);
+}
 const NOTHING = { half: 0, reach: 0 };
 const ONE_LINE = 88; // pixels: a language and a meaning that aren't any longer together stand on one line, also on a phone
+
+// Some phones show 120 pictures in a second. To draw the tree for each of them is twice the work, and nobody sees the difference.
+const LEAST = 9.5; // milliseconds between two drawings
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -200,7 +215,8 @@ export class TreeView {
     this.ids = new Set(); // the words that are on it by now
     this.items = new Map(); // id -> { g, half, reach, x, y, bough, line, from, to, ... }
     this.spare = new Map(); // the same for words that aren't on it, only to know how large they'd be
-    this.guests = []; // after the round: the words on it that the player didn't find, the one looked at last at the end,
+    this.stay = []; // after the round: words that have to be on it in any case,
+    this.guests = []; // the words on it that the player didn't find, the one looked at last at the end,
     this.finds = []; // those that they did,
     this.chosen = new Set(); // and which of them they asked for
     this.typed = new Map(); // id -> how the player spelled it
@@ -806,8 +822,11 @@ export class TreeView {
       if (this.dead || stale()) { resolve(); return; }
       if (!ms) { step(1); resolve(); return; }
       const t0 = performance.now();
+      let last = 0;
       const frame = (now) => {
         if (this.dead || stale()) { resolve(); return; }
+        if (now - last < LEAST) { requestAnimationFrame(frame); return; }
+        last = now;
         const t = clamp(((now - t0) * this.speed) / ms, 0, 1);
         step(ease(t));
         if (t < 1) requestAnimationFrame(frame);
@@ -849,12 +868,10 @@ export class TreeView {
    */
   async travel(trip, on = {}, pace = 1) {
     const { up, rise, down, all, targets, spelling } = trip;
+    const speed = (...edges) => pace * Math.max(...edges.map((id) => haste(this.uses.get(id) ?? 0)));
+    const pause = (up.length === 1 ? 600 : 1000) * pace * (this.met.has(up.at(-1)) ? 0.4 : 1);
     this.busy = true;
     const lit = [...rise, ...down.flat()];
-    // Every branch gets its share of the time.
-    const share = (...edges) => Math.max(...edges.map((id) => haste(this.uses.get(id) ?? 0)));
-    const long = STEP * [...rise.map((id) => share(id)), ...down.map((stage) => share(...stage))].reduce((a, b) => a + b, 0);
-    const step = STEP * pace * Math.min(1, ROAD / Math.max(1, long));
     // Once another round takes over, let this journey run out in silence.
     const tell = (event, ...details) => { if (!this.dead) on[event]?.(...details); };
     const cross = (nodes, toPast) => tell('cross', nodes, toPast);
@@ -867,22 +884,24 @@ export class TreeView {
       else if (!this.veil(this.tree.nodes[id])) this.expect(id, 'word');
     }
     for (const item of this.items.values()) if (item.state === 'word') this.write(item);
-    await this.glide(SETTLE, up[0]);
+    await this.glide(620, up[0]);
 
     const start = this.items.get(up[0]);
     const light = this.light({ x: start.X, y: start.Y - start.reach * this.k });
     this.reach(up[0]);
     rest(up[0]);
-    if (rise.length) await wait((PAUSE * pace) / this.speed);
+    await wait((HOLD * (rise.length ? speed(rise[0]) : pace)) / this.speed);
 
     for (let i = 1; i < up.length; i++) {
+      const quick = speed(rise[i - 1]);
       tell('branch', [rise[i - 1]]);
       this.kindle([rise[i - 1]]);
-      await this.ride([{ light, edge: rise[i - 1], rising: true }], step * share(rise[i - 1]), { cross, move });
+      await this.ride([{ light, edge: rise[i - 1], rising: true }], STEP * quick, { cross, move });
       const last = i === up.length - 1;
       this.reach(up[i]);
       if (last && down.length) tell('ancestor', up[i]);
       tell('word', [up[i]], last && down.length > 0);
+      if (!last) await wait((HOLD * quick) / this.speed);
     }
 
     let lights = new Map(); // node id -> the light that rests on it
@@ -892,7 +911,7 @@ export class TreeView {
       if (up.length === 1) tell('ancestor', top);
       this.ring(top);
       rest(top);
-      await wait((PAUSE * pace) / this.speed);
+      await wait(pause / this.speed);
       light.remove();
     } else {
       lights.set(up.at(-1), light); // the guess was an ancestor, or this is only the way up
@@ -901,23 +920,27 @@ export class TreeView {
     for (const stage of down) {
       const riders = stage.map((id) => ({ edge: id, rising: false, light: this.light(null) }));
       lights.forEach((l) => l.remove());
+      const quick = speed(...stage);
       tell('branch', stage);
       this.kindle(stage);
-      await this.ride(riders, step * share(...stage), { cross, move });
+      await this.ride(riders, STEP * quick, { cross, move });
       lights = new Map(riders.map((r) => [r.edge, r.light]));
       for (const id of stage) this.reach(id);
       tell('word', stage, false);
+      await wait((HOLD * quick) / this.speed);
     }
     this.wear(trip);
     tell('arrive', targets);
-    lights.forEach((l) => { l.classList.add('fade'); setTimeout(() => l.remove(), 500); });
+    lights.forEach((l) => l.classList.add('fade'));
+    await wait(500 / this.speed);
+    lights.forEach((l) => l.remove());
     if (!this.dead) await on.stay?.(); // the way stays lit for as long as this takes
     this.kindle(lit, false);
     this.busy = false;
-    if (!this.dead) await this.glide(SETTLE, targets.at(-1) ?? this.tree.start);
+    if (!this.dead) await this.glide(350, targets.at(-1) ?? this.tree.start);
   }
 
-  /** The branches of this journey stand out until it's over . */
+  /** The branches of this journey stand out until it's over (style.css: only in the dusk). */
   kindle(ids, on = true) {
     for (const id of ids) {
       const { bough } = this.items.get(id);
@@ -988,6 +1011,7 @@ export class TreeView {
       if (item.state === 'hidden' && !item.ghost) this.reveal(item);
       this.write(item);
     }
+    this.stay = stay;
     this.stock();
     this.finds = [...this.items.values()].filter(({ state }) => state === 'found').map(({ id }) => id);
     this.found = new Set(this.finds);
@@ -998,7 +1022,7 @@ export class TreeView {
     this.become();
     this.tended = this.free;
     if (this.beyond) this.focus = this.tree.trunk.at(-1);
-    await this.glide(ms ? TEND : 0);
+    await this.glide(ms ? 900 : 0);
     if (stale()) return;
 
     const { nodes } = this.tree;
@@ -1082,13 +1106,13 @@ export class TreeView {
       this.finish();
       return;
     }
-    const ms = clamp(TRACE / Math.max(1, legs.length), 180, 420);
+    const ms = clamp(TRACE / Math.max(1, legs.length), 550, 900);
     const first = this.items.get(up[0]);
     const light = this.light({ x: first.X, y: first.Y - first.reach * this.k });
     const { lang } = this.tree.nodes[up[0]];
     this.pulse(up[0]);
     move([{ from: lang, into: lang, t: 1 }]);
-    await wait(PAUSE);
+    await wait(500);
     for (const { edge, rising, to } of legs) {
       if (stale()) break;
       this.kindle([edge]);
@@ -1136,7 +1160,7 @@ export class TreeView {
 
   /** Measure all the words that may still come. */
   stock() {
-    for (const id of new Set([...whole(this.tree), ...this.typed.keys()])) {
+    for (const id of new Set([...whole(this.tree), ...this.typed.keys(), ...this.stay.flatMap((id) => lineage(this.tree, id))])) {
       if (this.items.has(id) || this.spare.has(id)) continue;
       const item = this.build(id, this.nursery);
       item.state = this.found?.has(id) ? 'found' : 'word';
@@ -1299,13 +1323,12 @@ export class TreeView {
     const gone = (el, animation) => animation.finished.then(() => el.remove(), () => el.remove());
     const gem = rank > 3;
     const defs = make('defs', {}, inner);
-    const paint = make('linearGradient', { id: 'glint', gradientTransform: 'rotate(18 .5 .5)' }, defs);
-    for (const [offset, name] of [[0, 'edge'], [0.5, 'middle'], [1, 'edge']]) make('stop', { offset, class: `glint-${name}` }, paint);
     make('rect', Object.fromEntries(['x', 'y', 'width', 'height', 'rx'].map((key) => [key, pill.getAttribute(key)])), make('clipPath', { id: 'glint-in' }, defs));
     const band = make('g', { 'clip-path': 'url(#glint-in)' }, inner);
     const wide = half * 1.1;
-    const glint = make('rect', { class: 'glint', x: -half - wide, y: -reach, width: wide, height: 2 * reach }, band);
-    const sweep = glint.animate([{ transform: 'none' }, { transform: `translateX(${2 * half + wide}px)` }], { duration: 1300, delay: 200, iterations: gem ? 2 : 1, easing: 'cubic-bezier(.4, 0, .4, 1)' });
+    prepareGlint();
+    const shine = make('image', { href: glint, preserveAspectRatio: 'none', x: -half - wide, y: -reach, width: wide, height: 2 * reach }, band);
+    const sweep = shine.animate([{ transform: 'none' }, { transform: `translateX(${2 * half + wide}px)` }], { duration: 1300, delay: 200, iterations: gem ? 2 : 1, easing: 'cubic-bezier(.4, 0, .4, 1)' });
     gone(band, sweep);
     gone(defs, sweep);
     const count = gem ? 12 : 7;

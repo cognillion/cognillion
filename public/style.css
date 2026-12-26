@@ -9,7 +9,8 @@
 /* The colours. Whatever has to be read stands out from what's behind it by 7 to 1 at least, small print by 4.5 to 1 (test/colours.test.js).
    Light: ink on paper, with the green of the tree and one gold. */
 :root {
-  --sky: #f3eee3; /* the page */
+  --sky: #f3eee3; /* the page, */
+  --age-0: #ece0c4; --age-1: #f0e8d5; --age-2: #f2eee3; --age-3: #eaeee6; --age-4: #dfe9e8; /* and behind the tree from the root down: from old parchment to clear sky */
   --cloud: #ffffff; /* cards on it */
   --ink: #17211e;
   --soft: #43504b;
@@ -41,6 +42,7 @@
 }
 /* Dark: a quiet night blue. The writing is a warm white, so that nothing glares in a dark room. */
 :root[data-theme='dark'] {
+  --age-0: #262341; --age-1: #1f2340; --age-2: #19223a; --age-3: #151f30; --age-4: #131b28;
   --sky: #131b28; --cloud: #202b3b; --ink: #f4f1e8; --soft: #c5ced8; --line: #44546b;
   --act: #edbf62; --on-act: #1b1608; --press: #f7d38a;
   --light: #edbf62; --fine: #f59d8e; --gem: #f0c878; --bar: #5f7f9d;
@@ -50,6 +52,24 @@
   --shelf-4: #4a3f25; --shelf-3: #373c3b; --shelf-1: #192331;
   --mine: #8dcdb7; --leaf: #97bd74; --on-bough: #0e1d19;
   color-scheme: dark;
+}
+/* Dusk: while the light is on its way, night falls on the page. Behind the tree a night sky fades in over the day (#sky), which is no work at
+   all. Only the colours of the tree and the top bar have to change bit by bit. */
+@property --cloud { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --soft { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --light { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --bough { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --twig { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --bud { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@property --halo { syntax: '<color>'; inherits: true; initial-value: #808080; }
+#stage { transition: --cloud 1.3s, --ink 1.3s, --soft 1.3s, --light 1.3s, --bough 1.3s, --twig 1.3s, --bud 1.3s, --halo 1.3s; transition-timing-function: cubic-bezier(.65, 0, .35, 1); }
+header { color: var(--ink); transition: --cloud 1.3s, --ink 1.3s, --soft 1.3s, --line 1.3s, --light 1.3s; transition-timing-function: cubic-bezier(.65, 0, .35, 1); }
+[data-dusk] :is(#stage, header) {
+  --sky: #0c1524; --cloud: #1c293b; --ink: #f4f1e8; --soft: #bccad6; --line: #3c5067;
+  --bough: #5c8677; --twig: #30465a; --bud: #6a8297; --halo: #0f1829; --light: #f0c36c;
+  transition-duration: .8s;
 }
 /* Hebrew has more even letters, which run into each other when set tight. */
 :root[lang='he'] {
@@ -149,27 +169,33 @@ body { --beside: clamp(372px, 32vw, 452px); }
 
 /* ---- The page behind the tree, the map, and the tree ---- */
 
-#sky { position: fixed; inset: 0; z-index: -1; background: var(--sky); pointer-events: none; }
-/* The map lies between the sky and the tree. It's faint, so that nothing competes with the words. */
-#map { position: fixed; inset: 0; z-index: -1; overflow: hidden; direction: ltr; pointer-events: none; opacity: 0; transition: opacity .3s; }
+#sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+#sky, #sky::after { background: linear-gradient(var(--age-0), var(--age-1) 22%, var(--age-2) 45%, var(--age-3) 70%, var(--age-4)); }
+#sky::after { content: ''; position: absolute; inset: 0; --age-0: #1a1932; --age-1: #161b30; --age-2: #111b2c; --age-3: #0e1828; --age-4: #0c1524; opacity: 0; transition: opacity 1.3s cubic-bezier(.65, 0, .35, 1); will-change: opacity; }
+[data-dusk] #sky::after { opacity: 1; transition-duration: .8s; }
+/* The map lies between the sky and the tree, and is never quite in focus. By day it's faint, so that nothing competes with the words. At night `near` fades in over `far`: see ground.js. */
+#map { position: fixed; inset: 0; z-index: -1; overflow: hidden; direction: ltr; pointer-events: none; opacity: 0; transition: opacity .8s; }
 :is([data-screen='play'], [data-screen='summary']) #map { opacity: 1; }
-#world > * { position: absolute; top: 0; left: 0; }
-#world .land { width: 100%; height: 100%; color: var(--map); }
-#world .trail { width: 100%; height: 100%; fill: none; stroke: var(--road); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 8; }
-#world .glow { width: 170px; height: 170px; margin: -85px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--road) 75%, transparent), color-mix(in srgb, var(--road) 30%, transparent) 45%, transparent); opacity: 0; transition: opacity .3s; will-change: transform, opacity; }
-#world .where { padding: 1px 10px 2px; border-radius: 99px; background: var(--cloud); color: var(--ink); font: 700 17px/1.4 var(--ui); white-space: nowrap; opacity: 0; transition: opacity .3s; will-change: transform, opacity; }
-/* The glow and the name are only for when the map can be seen by itself. Behind a tree they would be in the way. */
-html:not([data-away]) #world :is(.glow, .where, .trail) { visibility: hidden; }
-html:not([data-away]) [data-screen='summary'] #world :is(.glow, .trail) { visibility: visible; opacity: .5; }
+#world { position: absolute; top: 0; left: 0; transform-origin: 0 0; transition: transform 1.2s cubic-bezier(.6, 0, .3, 1); will-change: transform; }
+#world canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 1.2s; will-change: opacity; }
+#world .far { color: var(--map); }
+#world :is(.near, .light, .glow) { --road: #ff917f; }
+#world .near { color: rgb(168 200 232 / .2); }
+html:not([data-dusk]) #world :is(.near, .light), [data-dusk] #world .far { opacity: 0; }
+#world .glow { position: absolute; width: 200px; height: 200px; margin: -100px; background-size: 100% 100%; will-change: transform, opacity; }
+/* The name of the language that the light has reached, only where no tree is */
+.where { position: absolute; top: 0; left: 0; color: #f4f1e8; font: 700 21px/1.4 var(--ui); white-space: nowrap; text-shadow: 0 0 3px #0d1524, 0 0 3px #0d1524, 0 0 6px #0d1524; opacity: 0; will-change: transform, opacity; }
+html:not([data-away]) .where { visibility: hidden; }
 /* On a find the box steps aside, for the tree and the map to have the page to themselves: see stepAside() in main.js. */
-.side { transition: opacity .25s; }
-[data-away] #play { opacity: 0; pointer-events: none; }
+.side { transition: opacity .45s; }
+[data-away] #play { opacity: 0; pointer-events: none; transition-duration: .6s; }
 #panel { display: flex; flex-direction: column; }
 #panel > * { flex: none; }
 
-.bough { fill: var(--bough); transition: opacity .3s; }
+.bough { fill: var(--bough); transition: opacity .4s, fill .6s; }
 .limb { stroke: none; }
-.bough.lit { fill: var(--light); }
+[data-dusk] .bough.lit { fill: var(--light); }
+[data-dusk] .lit .limb { stroke: color-mix(in srgb, var(--light) 22%, transparent); stroke-width: 11px; paint-order: stroke; stroke-linejoin: round; }
 .bough.pale { fill: var(--twig); }
 
 .word, .under { paint-order: stroke; stroke: var(--halo); stroke-width: 4px; stroke-linejoin: round; }
@@ -188,9 +214,6 @@ html:not([data-away]) [data-screen='summary'] #world :is(.glow, .trail) { visibi
 .found .pill { fill: color-mix(in oklab, var(--bough) 13%, var(--cloud)); stroke: var(--bough); stroke-width: 1.8; }
 /* A rare find has a golden rim. When the light gets there, a glint goes over it and sparks light up around it: see shine() in view.js */
 .found:is([data-rank='3'], [data-rank='4']) .pill { stroke: var(--shine); stroke-width: 2.6; }
-.glint { fill: url(#glint); }
-.glint-edge { stop-color: #fff; stop-opacity: 0; }
-.glint-middle { stop-color: #fff3cf; stop-opacity: .85; }
 .spark { fill: var(--shine); }
 
 .inner { transform-box: fill-box; transform-origin: center; }
@@ -387,7 +410,7 @@ body:not([data-screen='intro']) #language { display: none; }
 #reply .note h3 { padding: 8px 16px 10px; background: var(--bough); color: var(--on-bough); }
 /* The same glint on the card, once. A hidden gem gets a second one. */
 #reply .note:is([data-rank='3'], [data-rank='4']) h3 { position: relative; overflow: hidden; box-shadow: inset 0 -3px 0 var(--shine); }
-#reply .note.new:is([data-rank='3'], [data-rank='4']) h3::after { content: ''; position: absolute; inset-block: 0; left: 0; width: 45%; background: linear-gradient(105deg, transparent 10%, rgb(255 243 207 / .6) 50%, transparent 90%); transform: translateX(-110%); animation: glint 1.5s .5s cubic-bezier(.4, 0, .4, 1); pointer-events: none; }
+#reply .note.new:is([data-rank='3'], [data-rank='4']) h3::after { content: ''; position: absolute; inset-block: 0; left: 0; width: 45%; background: var(--glint) 0 0 / 100% 100%; opacity: .7; transform: translateX(-110%); animation: glint 1.5s .5s cubic-bezier(.4, 0, .4, 1); pointer-events: none; }
 #reply .note.new[data-rank='4'] h3::after { animation-iteration-count: 2; }
 @keyframes glint { to { transform: translateX(340%); } }
 #reply .note h3 :is(i, span) { color: inherit; }
@@ -703,7 +726,7 @@ body:not([data-screen='intro']) #language { display: none; }
   #notes { padding-inline: 8px; }
   .note .text { font-size: 20px; }
   #desk.no #form { animation: no .3s; }
-  &[data-away] #world :is(.glow, .where, .trail) { visibility: hidden; } /* the tree is all over the map here */
+  .where { visibility: hidden; } /* the tree is all over the map here */
   &[data-away] #play { opacity: 1; background: transparent; pointer-events: auto; }
   &[data-away] #play > :is(#task, #status, #feed), &[data-away] #skip { opacity: 0; }
   #play > :is(#task, #status, #feed), #skip { transition: opacity .45s; }
