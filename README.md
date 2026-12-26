@@ -28,7 +28,7 @@ The house at the top of the page goes back to the title page, to change the lang
 waits where you left it.
 
 To try things out, use the playtest bar at the bottom of the page, which appears only on localhost. "Go" pretends that it's another
-day and starts its words afresh; words come back after the last of them, on day 74 in English and day 27 in Hebrew. "Fill past days" plays the days before that one at
+day and starts its words afresh; words come back after the last of them, on day 74 in English and day 24 in Hebrew. "Fill past days" plays the days before that one at
 random, and makes up twelve players for the day before, in the database on your computer only. A pretended day has records of its
 own, so your real ones stay as they are. "Real day", or reloading the page, goes back to today.
 
@@ -129,9 +129,10 @@ The rules are the same, with its own words, scores and rarities. What differs is
 
 - A word counts with "the" in front of it, in the plural and in the feminine, and in full or short
   spelling (כוחל, כחל). A common word that only looks like one of those gets a plain no.
-- A Hebrew root is easy to see in a word, so a native speaker would find its relatives at a glance. That's why every puzzle from day 11 on has
-  one that came back into Hebrew through Aramaic, Arabic or another Semitic language: בסטה is a cousin of פשיטה, and סולטן of שלטון. The
-  questions ask about those, and only about as many plain Hebrew relatives as it takes to make three.
+- A Hebrew root is easy to see in a word, so a native speaker would find its relatives at a glance. That's why every puzzle, or
+  one of its relatives, was borrowed from Aramaic or Arabic: בסטה is a cousin of פשיטה, and סולטן of שלטון. The questions ask about
+  those, and only about as many plain Hebrew relatives as it takes to make three. [docs/hebrew-words.md](docs/hebrew-words.md) lists
+  which words are in, which are out, and why.
 - A Hebrew root branches all at once, so its trees are broad rather than tall. A word earns its points in full from four steps on
   instead of six, and a hidden gem starts at 150 points.
 - For most Hebrew words nobody can name a year, only the first books that have them. So what stands under a word is the
@@ -229,7 +230,7 @@ Wrong guesses are saved, so you can see what players expected to count:
 
     npx wrangler d1 execute SCORES --remote --command "SELECT lang, misses FROM results"
 
-Words are used three a day, in order, and start over when they run out. Add new ones at the end only, so that every
+Words are used three a day, in order, and start over when they run out. Once people play, add new ones at the end only, so that every
 past day keeps its words. Hebrew trees that aren't puzzles are in `RESERVE`, at the end of `he/words.js`: they only tell where wrong answers come from. Keep the total a multiple of three; leftovers are never shown.
 
 ## Put it online, for free

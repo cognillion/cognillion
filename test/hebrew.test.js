@@ -64,14 +64,17 @@ test('most puzzles grow from a Semitic root', () => {
   assert.ok(semitic.length / puzzles.length > 0.8, `${semitic.length} of ${puzzles.length}`);
 });
 
-// A native speaker sees a Hebrew root in a word at a glance. What came back through Aramaic or Arabic is harder. The first ten days are from before this rule.
-test('every puzzle has a relative that came through another Semitic language, and few questions about plain Hebrew ones', () => {
+// A native speaker sees a Hebrew root in a word at a glance. What was borrowed from Aramaic or Arabic is harder.
+test('every puzzle, or a relative of it, was borrowed from Aramaic or Arabic, and few questions are about plain Hebrew words', () => {
   const way = (t, id) => g.lineage(t, id).slice(1, -1).map((x) => t.nodes[x].lang);
-  for (const t of puzzles.slice(10 * g.ROUNDS)) {
-    assert.ok(g.answers(t).some((id) => way(t, id).some((lang) => ['ארמית', 'ערבית', 'אכדית', 'אמהרית', 'אוגריתית', 'פונית'].includes(lang))), t.word);
+  for (const t of puzzles) {
+    assert.ok([t.start, ...g.answers(t)].some((id) => way(t, id).some((lang) => ['ארמית', 'ערבית'].includes(lang))), t.word);
     const questions = g.questionsFor(t);
-    const plain = questions.filter(({ id }) => way(t, id).every((lang) => lang === 'עברית'));
-    assert.ok(!plain.length || (questions.length === 3 && plain.length < 3), `${t.word}: ${plain.map(({ form }) => form)}`);
+    const isPlain = (id) => way(t, id).every((lang) => lang === 'עברית');
+    const plain = questions.filter(({ id }) => isPlain(id));
+    // Where only the word itself was borrowed, as with עובדה, there's nothing else to ask about
+    const most = g.answers(t).every((id) => isPlain(id) || t.trunk.includes(id)) ? 3 : 2;
+    assert.ok(!plain.length || (questions.length === 3 && plain.length <= most), `${t.word}: ${plain.map(({ form }) => form)}`);
   }
 });
 
