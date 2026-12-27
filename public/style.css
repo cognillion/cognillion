@@ -11,6 +11,7 @@
 :root {
   --sky: #f3eee3; /* the page, */
   --age-0: #ece0c4; --age-1: #f0e8d5; --age-2: #f2eee3; --age-3: #eaeee6; --age-4: #dfe9e8; /* and behind the tree from the root down: from old parchment to clear sky */
+  --era-0: #ecdcb6; --era-1: #f4ebd6; --era-2: #dde7cd; --era-3: #d3e6e0; --era-4: #c8dfea; /* on a computer, the ages of the world instead, the oldest first */
   --cloud: #ffffff; /* cards on it */
   --ink: #17211e;
   --soft: #43504b;
@@ -43,6 +44,7 @@
 /* Dark: a quiet night blue. The writing is a warm white, so that nothing glares in a dark room. */
 :root[data-theme='dark'] {
   --age-0: #262341; --age-1: #1f2340; --age-2: #19223a; --age-3: #151f30; --age-4: #131b28;
+  --era-0: #352c52; --era-1: #272b50; --era-2: #1c3344; --era-3: #182c45; --era-4: #111c2e;
   --sky: #131b28; --cloud: #202b3b; --ink: #f4f1e8; --soft: #c5ced8; --line: #44546b;
   --act: #edbf62; --on-act: #1b1608; --press: #f7d38a;
   --light: #edbf62; --fine: #f59d8e; --gem: #f0c878; --bar: #5f7f9d;
@@ -52,24 +54,6 @@
   --shelf-4: #4a3f25; --shelf-3: #373c3b; --shelf-1: #192331;
   --mine: #8dcdb7; --leaf: #97bd74; --on-bough: #0e1d19;
   color-scheme: dark;
-}
-/* Dusk: while the light is on its way, night falls on the page. Behind the tree a night sky fades in over the day (#sky), which is no work at
-   all. Only the colours of the tree and the top bar have to change bit by bit. */
-@property --cloud { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --ink { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --soft { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --line { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --light { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --bough { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --twig { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --bud { syntax: '<color>'; inherits: true; initial-value: #808080; }
-@property --halo { syntax: '<color>'; inherits: true; initial-value: #808080; }
-#stage { transition: --cloud 1.3s, --ink 1.3s, --soft 1.3s, --light 1.3s, --bough 1.3s, --twig 1.3s, --bud 1.3s, --halo 1.3s; transition-timing-function: cubic-bezier(.65, 0, .35, 1); }
-header { color: var(--ink); transition: --cloud 1.3s, --ink 1.3s, --soft 1.3s, --line 1.3s, --light 1.3s; transition-timing-function: cubic-bezier(.65, 0, .35, 1); }
-[data-dusk] :is(#stage, header) {
-  --sky: #0c1524; --cloud: #1c293b; --ink: #f4f1e8; --soft: #bccad6; --line: #3c5067;
-  --bough: #5c8677; --twig: #30465a; --bud: #6a8297; --halo: #0f1829; --light: #f0c36c;
-  transition-duration: .8s;
 }
 /* Hebrew has more even letters, which run into each other when set tight. */
 :root[lang='he'] {
@@ -111,7 +95,7 @@ h2:focus-visible { outline: none; }
 }
 .main:hover { background: var(--press); }
 .main:active { transform: translateY(1px); }
-.quiet { padding: 6px 2px; color: var(--soft); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.quiet { padding: 6px 2px; color: var(--soft); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 4px; }
 .quiet:hover { color: var(--ink); text-decoration-color: currentColor; }
 
 /* ---- Top bar ---- */
@@ -140,7 +124,7 @@ header > * { grid-row: 1; }
 #theme .sun, [data-theme='dark'] #theme .moon { display: none; }
 [data-theme='dark'] #theme .sun { display: block; }
 #pips { display: flex; gap: 8px; padding: 0; list-style: none; }
-#pips li { width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--line); }
+#pips li { width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--soft) 60%, transparent); }
 #pips .done { background: var(--ink); box-shadow: none; }
 #pips .now { background: var(--light); box-shadow: none; }
 .score { text-align: end; font-variant-numeric: lining-nums tabular-nums; }
@@ -169,33 +153,35 @@ body { --beside: clamp(372px, 32vw, 452px); }
 
 /* ---- The page behind the tree, the map, and the tree ---- */
 
-#sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-#sky, #sky::after { background: linear-gradient(var(--age-0), var(--age-1) 22%, var(--age-2) 45%, var(--age-3) 70%, var(--age-4)); }
-#sky::after { content: ''; position: absolute; inset: 0; --age-0: #1a1932; --age-1: #161b30; --age-2: #111b2c; --age-3: #0e1828; --age-4: #0c1524; opacity: 0; transition: opacity 1.3s cubic-bezier(.65, 0, .35, 1); will-change: opacity; }
-[data-dusk] #sky::after { opacity: 1; transition-duration: .8s; }
-/* The map lies between the sky and the tree, and is never quite in focus. By day it's faint, so that nothing competes with the words. At night `near` fades in over `far`: see ground.js. */
+#sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+#sky { background: linear-gradient(var(--age-0), var(--age-1) 22%, var(--age-2) 45%, var(--age-3) 70%, var(--age-4)); }
+/* The ages of the world, on a computer: each lies on the older ones, and its upper edge is soft. They're only ever moved: see drawAges() in view.js. */
+.era { position: absolute; inset: 0 0 auto; height: calc(100% + 90px); background: linear-gradient(transparent, color-mix(in srgb, var(--own) 14%, transparent) 22px, color-mix(in srgb, var(--own) 50%, transparent) 45px, color-mix(in srgb, var(--own) 86%, transparent) 68px, var(--own) 90px); will-change: transform; animation: seen .9s; }
+@keyframes seen { from { opacity: 0; } }
+.era[data-age='0'] { --own: var(--era-0); }
+.era[data-age='1'] { --own: var(--era-1); }
+.era[data-age='2'] { --own: var(--era-2); }
+.era[data-age='3'] { --own: var(--era-3); }
+.era[data-age='4'] { --own: var(--era-4); }
+.age { direction: ltr; font: 500 14px var(--ui); fill: var(--soft); paint-order: stroke; stroke: var(--halo); stroke-width: 3px; stroke-linejoin: round; text-anchor: end; pointer-events: none; animation: seen .8s; transition: opacity .3s; }
+[dir='rtl'] .age { direction: rtl; text-anchor: end; }
+.age-name { font-weight: 700; font-size: 15px; }
+.age.away { opacity: 0; }
+/* The page is paper: a fine grain, and faint clouds in it. One small picture, painted once. */
+#sky::after { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .24 0 0 0 0 .12 .9 0 0 0 -.36'/%3E%3C/filter%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .12 .3 0 0 0 -.12'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23c)'/%3E%3Crect width='420' height='420' filter='url(%23g)'/%3E%3C/svg%3E"); opacity: .5; }
+/* The map lies between the sky and the tree. It's faint and never quite in focus, so that nothing competes with the words: see ground.js. */
 #map { position: fixed; inset: 0; z-index: -1; overflow: hidden; direction: ltr; pointer-events: none; opacity: 0; transition: opacity .8s; }
 :is([data-screen='play'], [data-screen='summary']) #map { opacity: 1; }
-#world { position: absolute; top: 0; left: 0; transform-origin: 0 0; transition: transform 1.2s cubic-bezier(.6, 0, .3, 1); will-change: transform; }
-#world canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 1.2s; will-change: opacity; }
-#world .far { color: var(--map); }
-#world :is(.near, .light, .glow) { --road: #ff917f; }
-#world .near { color: rgb(168 200 232 / .2); }
-html:not([data-dusk]) #world :is(.near, .light), [data-dusk] #world .far { opacity: 0; }
-#world .glow { position: absolute; width: 200px; height: 200px; margin: -100px; background-size: 100% 100%; will-change: transform, opacity; }
-/* The name of the language that the light has reached, only where no tree is */
-.where { position: absolute; top: 0; left: 0; color: #f4f1e8; font: 700 21px/1.4 var(--ui); white-space: nowrap; text-shadow: 0 0 3px #0d1524, 0 0 3px #0d1524, 0 0 6px #0d1524; opacity: 0; will-change: transform, opacity; }
-html:not([data-away]) .where { visibility: hidden; }
-/* On a find the box steps aside, for the tree and the map to have the page to themselves: see stepAside() in main.js. */
-.side { transition: opacity .45s; }
-[data-away] #play { opacity: 0; pointer-events: none; transition-duration: .6s; }
+#world { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+#world canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--map); }
 #panel { display: flex; flex-direction: column; }
 #panel > * { flex: none; }
 
 .bough { fill: var(--bough); transition: opacity .4s, fill .6s; }
 .limb { stroke: none; }
-[data-dusk] .bough.lit { fill: var(--light); }
-[data-dusk] .lit .limb { stroke: color-mix(in srgb, var(--light) 22%, transparent); stroke-width: 11px; paint-order: stroke; stroke-linejoin: round; }
+/* While the light is on its way, the branches of that journey are gold. */
+.bough.lit { fill: var(--light); }
+.lit .limb { stroke: color-mix(in srgb, var(--light) 22%, transparent); stroke-width: 11px; paint-order: stroke; stroke-linejoin: round; }
 .bough.pale { fill: var(--twig); }
 
 .word, .under { paint-order: stroke; stroke: var(--halo); stroke-width: 4px; stroke-linejoin: round; }
@@ -272,6 +258,9 @@ body:not([data-screen='intro']) #language { display: none; }
   #room { margin-bottom: 22px; }
   [data-screen='learn'] main:has(#tips:not([hidden])) .dock { grid-area: 1 / 1 / 2 / 3; place-self: center; max-width: 1080px; }
   [data-screen='learn'] main #tips { grid-template-columns: 1fr 1fr; max-width: none; }
+}
+@media (min-width: 861px) and (hover: hover) and (pointer: fine) {
+  [data-screen='intro'] #map { opacity: 1; }
 }
 
 /* ---- How to play ---- */
@@ -374,6 +363,7 @@ body:not([data-screen='intro']) #language { display: none; }
 #picks button { flex: 1 1 auto; min-height: 50px; padding: 6px 12px 8px; border-radius: 9px; background: color-mix(in oklab, var(--light) 13%, var(--cloud)); font-size: 21px; }
 #picks button:hover { box-shadow: inset 0 0 0 2px var(--ink); }
 #picks button:disabled { box-shadow: inset 0 0 0 1.5px var(--line); }
+#picks .right:disabled { background: var(--bough); box-shadow: none; }
 #on { width: 100%; min-height: 50px; animation: arrive .3s; }
 
 #form { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding-block: 7px; padding-inline: 16px 7px; border-radius: 14px; background: var(--cloud); box-shadow: inset 0 0 0 1px var(--line); }
@@ -726,10 +716,6 @@ body:not([data-screen='intro']) #language { display: none; }
   #notes { padding-inline: 8px; }
   .note .text { font-size: 20px; }
   #desk.no #form { animation: no .3s; }
-  .where { visibility: hidden; } /* the tree is all over the map here */
-  &[data-away] #play { opacity: 1; background: transparent; pointer-events: auto; }
-  &[data-away] #play > :is(#task, #status, #feed), &[data-away] #skip { opacity: 0; }
-  #play > :is(#task, #status, #feed), #skip { transition: opacity .45s; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

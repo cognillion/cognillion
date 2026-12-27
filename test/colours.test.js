@@ -19,16 +19,8 @@ const mixed = (a, b, share) => a.map((c, i) => c * share + b[i] * (1 - share));
 const bright = ([r, g, b]) => [r, g, b].map((c) => c / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
 const contrast = (a, b) => { const [x, y] = [bright(a), bright(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-const ages = [0, 1, 2, 3, 4].map((i) => `age-${i}`); // the sky behind the tree, from top to bottom
-
-// At night the tree has colours of its own, on a sky of its own.
-const night = { ...dark, ...colours(block('[data-dusk] :is(#stage, header) {')), ...colours(block('#sky::after {')) };
-for (const [ink, least] of [['ink', 7], ['soft', 5.5], ['light', 4.5], ['bough', 3]]) {
-  for (const on of ages) test(`night: ${ink} on ${on} stands out ${least} to 1`, () => {
-    const is = contrast(read(night[ink]), read(night[on]));
-    assert.ok(is >= least, is.toFixed(2));
-  });
-}
+// The page behind the tree from top to bottom, and the ages of the world on a computer, each as it is and with land on it
+const ages = ['age', 'era'].flatMap((what) => [0, 1, 2, 3, 4].map((i) => `${what}-${i}`));
 
 for (const [name, set] of [['light', light], ['dark', dark]]) {
   const c = Object.fromEntries(Object.entries(set).map(([key, value]) => [key, read(value)]));
@@ -38,6 +30,7 @@ for (const [name, set] of [['light', light], ['dark', dark]]) {
     pick: mixed(c.light, c.cloud, 0.13),
     gems: c['shelf-4'], rare: c['shelf-3'], usual: c['shelf-1'],
   };
+  for (const on of ages) grounds[`${on} land`] = over(c.map, c[on]);
   const check = (ink, on, least) => test(`${name}: ${ink} on ${on} stands out ${least} to 1`, () => {
     const is = contrast(c[ink], grounds[on] ?? c[on]);
     assert.ok(is >= least, is.toFixed(2));

@@ -23,8 +23,14 @@ for (const [family, names] of Object.entries(FAMILIES)) {
   for (const name of names.split(', ')) languages.set(name, { family, root: name === 'שורש שמי' });
 }
 
-// The ages of the world, by number: 0 before writing, 1 the days of the Bible until about 200 BC, 2 the Mishnah and the Talmud until 600, 3 the
-// Middle Ages until 1800, and 4 since.
+// The ages of the world, the oldest first, with their years.
+const AGES = [
+  { name: 'לפני הכתב', years: 'עד 3000 לפנה״ס בערך' },
+  { name: 'ימי התנ״ך', years: 'עד 200 לפנה״ס בערך' },
+  { name: 'ימי המשנה והתלמוד', years: '200 לפנה״ס עד 600' },
+  { name: 'ימי הביניים', years: '600 עד 1800' },
+  { name: 'העת החדשה', years: 'מ־1800 ועד היום' },
+];
 // Which of them each language is from, and roughly when people spoke it. One that isn't listed is still spoken.
 const SPOKEN = new Map(Object.entries({
   'שורש שמי': [0, ''], 'הודו־אירופית': [0, '4500–2500 לפנה״ס'],
@@ -34,7 +40,7 @@ const SPOKEN = new Map(Object.entries({
   לטינית: [2, '700 לפנה״ס עד 500'], 'לטינית עממית': [2, 'עד 700 בערך'],
   'אנגלית עתיקה': [3, '450–1100'], ערבית: [3, 'מ־500 בערך'], 'לטינית של ימי הביניים': [3, '600–1500'], 'נורדית עתיקה': [3, '700–1350'], 'צרפתית עתיקה': [3, '850–1350'],
 }).map(([name, [age, years]]) => [name, { age, years }]));
-const STILL = { age: 4, years: '' };
+const STILL = { age: AGES.length - 1, years: '' };
 
 const dates = readDates(DATES);
 // For most words nobody can name a year, only the first books that have them: on the card, under the word on the tree, and the same on a phone.
@@ -129,11 +135,14 @@ export const RULES = {
   loose,
   sounds,
   prefixes: new Set(), // none of Hebrew's is also a word in its own right
+  ages: AGES,
   spoken: (language) => SPOKEN.get(language) ?? STILL,
   questions: QUESTIONS,
   dates,
   dated,
   oldest: 1, // the first of the ages that had any Hebrew
+  /** What to call an age, by the languages on the tree that are from it. Without a word of the Bible it isn't the Bible's. */
+  ageName: (age, there) => (age === 1 && !there.includes('עברית') ? { ...AGES[1], name: 'העולם העתיק' } : AGES[age]),
   apart: () => undefined, // not measured in Hebrew
   fullName,
   /** On the drawing, where room is short. The card has the name in full. */

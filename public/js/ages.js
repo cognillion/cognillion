@@ -74,3 +74,30 @@ export function generations(tree, ids) {
   };
   return new Map([...ids].map((id) => [id, place(id)]));
 }
+
+/**
+ * The same where every word stands in its own age, the oldest at the top: { rows, ages }. Each age that has any of these words is as many
+ * rows high as its longest line of them: { age, name, years, from, to }.
+ */
+export function strips(tree, ids) {
+  const { nodes, rules, join } = tree;
+  const ages = agesOf(tree);
+  const within = new Map(); // how many words of its own age stand above it
+  const place = (id) => {
+    if (!within.has(id)) {
+      const above = (id === join?.child || id === join?.ghost ? [nodes[join.child].parent, join.parent] : [nodes[id].parent]).filter((p) => p >= 0 && ages[p] === ages[id]);
+      within.set(id, above.length ? Math.max(...above.map(place)) + 1 : 0);
+    }
+    return within.get(id);
+  };
+  const heights = new Map(); // the ages from the oldest on, and how many rows each has
+  for (const id of [...ids].sort((a, b) => ages[a] - ages[b])) heights.set(ages[id], Math.max(heights.get(ages[id]) ?? 0, place(id) + 1));
+  let from = 0;
+  const all = [...heights].map(([age, high]) => {
+    const there = [...ids].filter((id) => ages[id] === age).map((id) => nodes[id].lang);
+    from += high;
+    return { age, ...rules.ageName(age, there), from: from - high, to: from - 1 };
+  });
+  const starts = new Map(all.map((one) => [one.age, one.from]));
+  return { rows: new Map([...ids].map((id) => [id, starts.get(ages[id]) + place(id)])), ages: all };
+}

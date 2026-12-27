@@ -5,7 +5,7 @@
 
 import { descent, lineage, spine, whole, written } from './game.js';
 import { invite, makeRoom, standing, stepBack } from './prune.js';
-import { dateOf, generations } from './ages.js';
+import { dateOf, generations, strips } from './ages.js';
 import { limb, line, pointAt } from './bough.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -32,6 +32,11 @@ const COMFORT = { wide: { scale: 1, most: 8 }, narrow: { scale: 0.92, most: 6 } 
 const SPREAD = 1.7; // how far apart a small family may stand
 const TWIG = 5; // half the room that a branch needs between two words
 const NARROW = 600; // pixels: a phone
+/** On a computer the ages of the world lie behind the tree, and every word stands in its own. A phone or a tablet has no room to spare for that. */
+export const roomy = matchMedia('(min-width: 861px) and (hover: hover) and (pointer: fine)');
+// In pixels: the margin for the names of the ages, on the far side from the panel, how far a name is from the edge, how high one is with
+// its years, the room that an age has beside its words, and over how many the colour of one goes over into the next: see .era in style.css.
+const AGE = { margin: 138, edge: 22, name: 38, room: 14, soft: 90 };
 // How thick a branch is, in pixels: where it ends at a last word, how much more for the others that hang from it and for each step
 // that they are away, and at most for having been travelled again and again, as in an old tree. In a crowd they are thinner.
 const FADE_UNDER = 72; // over how many pixels the enlarged tree thins out under the top bar
@@ -205,13 +210,14 @@ function stretch(places, width) {
 
 export class TreeView {
   /**
-   * `room` is the element that marks the part of the drawing where the tree may stand. `translate(node)` gives the few words to
+   * `room` is the element that marks the part of the drawing where the tree may stand. `sky` is the one behind it all that takes on the
+   * colours of the ages, where there's room for them. `translate(node)` gives the few words to
    * put under a foreign one, and `say(node)` how it sounds, unless that has to wait. `veil(node)` is true for a word that has to stay a bud for now. `labels` names the player's own
    * language too, where a word is in it. The puzzle word is `loud` times as large as usual. With `keep` the tree is as large as the player left it last time.
    * `rank(id)` is how rare a word is that the player found, from 1 to 4, or 0.
    */
-  constructor(svg, tree, { room = svg, translate = () => '', say = () => '', veil = () => false, labels = false, keep = false, loud = 1, rank = () => 0 } = {}) {
-    Object.assign(this, { svg, tree, room, translate, say, veil, labels, keep, loud, rank });
+  constructor(svg, tree, { room = svg, sky = null, translate = () => '', say = () => '', veil = () => false, labels = false, keep = false, loud = 1, rank = () => 0 } = {}) {
+    Object.assign(this, { svg, tree, room, sky, translate, say, veil, labels, keep, loud, rank });
     this.ids = new Set(); // the words that are on it by now
     this.items = new Map(); // id -> { g, half, reach, x, y, bough, line, from, to, ... }
     this.spare = new Map(); // the same for words that aren't on it, only to know how large they'd be
@@ -235,11 +241,14 @@ export class TreeView {
     svg.classList.remove('dim', 'open');
     this.boughs = make('g', {}, svg); // the ones the player has been along on top
     this.falling = make('g', {}, svg); // branches that were cut
+    this.names = make('g', {}, svg); // of the ages
     this.lights = make('g', {}, svg); // under the words, so that they stay readable
     this.words = make('g', {}, svg);
     this.sparks = make('g', {}, svg);
     this.nursery = make('g', { class: 'nursery', 'aria-hidden': true }, svg); // the spare ones, out of sight
 
+    this.edges = new Map(); // age -> where it begins, from the top of the tree
+    this.labelled = new Map(); // age -> its name on the drawing
     this.size = this.measure().size;
     for (const id of new Set([tree.start, ...spine(tree)])) this.add(id); // the ones above it wait for the light, but have their room
     this.settle();
@@ -424,11 +433,14 @@ export class TreeView {
     const frame = this.svg.getBoundingClientRect();
     const { left, top, width, height } = this.room.getBoundingClientRect();
     const size = width >= NARROW ? LARGE : SMALL;
+    const margin = this.sky && roomy.matches ? AGE.margin : 0;
+    const { rtl } = this.tree.rules;
     return {
-      size, W: frame.width, H: frame.height,
-      l: left - frame.left + size.side,
+      size, margin, W: frame.width, H: frame.height, top: frame.top,
+      far: left - frame.left + (rtl ? AGE.edge : width - AGE.edge), // where the names of the ages stand
+      l: left - frame.left + size.side + (rtl ? margin : 0),
       t: top - frame.top,
-      w: Math.max(40, width - 2 * size.side),
+      w: Math.max(40, width - 2 * size.side - margin),
       h: Math.max(40, height),
     };
   }
@@ -437,9 +449,9 @@ export class TreeView {
    * How the tree stands with its words at this scale and in this `mode`, `full`, `named` or `bare` (see trim()):
    * how far to the right each word is, on which line, how many of the player's own language still have no room (`tight`), and
    * of the player's finds (`lost`), and how high the tree is if no row that can do with less is higher than `level`.
-   * A crowded row has two lines, any other one.
+   * A crowded row has two lines, any other one. `ages` are the ones that the rows are in, if they are to be seen.
    */
-  shape(ids, rows, free, scale, mode, knots) {
+  shape(ids, rows, ages, free, scale, mode, knots) {
     const { tree } = this;
     const items = { get: (id) => this.items.get(id) ?? this.spare.get(id) };
     const knot = (id) => knots && this.isStep(id, ids);
@@ -507,26 +519,34 @@ export class TreeView {
       if (knots && [...rows].every(([id, at]) => at !== row || items.get(id).ghost || knot(id))) lines[first[row]].share *= 0.55;
     }
     // The room above the tree and below it, and what each line takes up
-    const heights = (level) => lines.map(({ tall, share, slant }) => Math.max(tall + (size.twig + slant) * scale, level * share));
+    const heights = (level) => {
+      const all = lines.map(({ tall, share, slant }) => Math.max(tall + (size.twig + slant) * scale, level * share));
+      for (const { from, to } of ages) { // an age is high enough for its name
+        const [a, b] = [first[from], first[to + 1] ?? lines.length];
+        const more = Math.max(AGE.room * scale, AGE.name - all.slice(a, b).reduce((sum, h) => sum + h, 0));
+        for (let i = a; i < b; i++) all[i] += more / (b - a);
+      }
+      return all;
+    };
     const high = (level) => 2 * size.edge + heights(level).reduce((a, b) => a + b, 0);
     return { scale, mode, knots, tight, lost, dense, x, tips, across, lines, first, line, heights, high };
   }
 
-  /** How a tree of these words would stand, as large as it can be: which row each is in, and its shape(). */
+  /** How a tree of these words would stand, as large as it can be: which row each is in, in which ages, and its shape(). */
   arrange(ids, free) {
-    const rows = generations(this.tree, ids);
+    const { rows, ages } = free.margin ? strips(this.tree, ids) : { rows: generations(this.tree, ids), ages: [] };
     let shape = null;
     // When the whole tree is there and it's a crowd, the steps between two words are only knots. That leaves room for the others.
     const sizes = !this.open ? SIZES : SIZES.flatMap(([scale, mode]) => (scale > 1 ? [[scale, mode, false]] : mode !== 'full' ? [[scale, mode, true]] : [[scale, mode, false], [scale, mode, true]]));
     for (const [scale, mode, knots = false] of sizes) {
-      const next = this.shape(ids, rows, free, scale, mode, knots);
+      const next = this.shape(ids, rows, ages, free, scale, mode, knots);
       next.fits = next.high(0) <= free.h;
       if (this.open && !knots && next.dense) continue;
       if (scale > 1 && (next.dense || next.high(free.size.fair * scale * 1.08) > free.h)) continue; // only with room to spare
       if (!shape?.fits || (next.fits && (next.lost < shape.lost || (next.tight < shape.tight && scale >= EASY)))) shape = next;
       if (shape.fits && !shape.lost && (!shape.tight || scale <= EASY)) break;
     }
-    return { rows, shape };
+    return { rows, ages, shape };
   }
 
   /** Measure the room, and the words again if they have to be of another size now. */
@@ -544,7 +564,7 @@ export class TreeView {
     const free = this.survey();
     const { size } = free;
     const { items, tree } = this;
-    const { rows, shape } = this.arrange(this.ids, free);
+    const { rows, ages, shape } = this.arrange(this.ids, free);
     // All rows are equally high, as far as what's in them allows it.
     let [level, more] = [0, size.most * shape.scale];
     if (shape.high(more) <= free.h) level = more;
@@ -554,8 +574,10 @@ export class TreeView {
     }
     const squeeze = Math.min(1, free.h / shape.high(level));
     const middles = [];
+    const tops = [];
     let y = size.edge * squeeze;
     for (const tall of shape.heights(level)) {
+      tops.push(y);
       middles.push(y + (tall * squeeze) / 2);
       y += tall * squeeze;
     }
@@ -584,6 +606,8 @@ export class TreeView {
       };
     }
     Object.assign(this, { free, rows, high: y, scale, girth, knots: shape.knots });
+    this.ages = new Map(ages.map(({ age, from }) => [age, tops[first[from]]]));
+    this.name(ages);
   }
 
   /** Is this word of another language only a step on the way to one other word? The way up from the puzzle word doesn't count. */
@@ -681,6 +705,7 @@ export class TreeView {
     for (const item of this.items.values()) Object.assign(item, item.aim);
     this.camera = this.bound(this.items.get(this.focus).aim);
     this.drawn = this.scale;
+    this.edges = this.ages;
     this.glides++;
     this.declutter();
     this.drape();
@@ -693,19 +718,24 @@ export class TreeView {
     const mine = ++this.glides;
     const MOVES = ['x', 'y', 'bend', 'wide', 'thin'];
     const before = new Map([...this.items].map(([id, item]) => [id, Object.fromEntries(MOVES.map((key) => [key, item[key]]))]));
-    const { drawn } = this;
+    const { drawn, edges } = this;
     this.plan();
     this.declutter();
     this.drape();
     const { scale } = this;
     const camera = this.bound(this.items.get(focus).aim);
     const follow = this.follower(camera);
+    // An age that is new opens up above the next one, and one that nothing is left of closes there.
+    const { ages, free, high } = this;
+    const beginning = (all, age) => all.get(age) ?? Math.min(...[...all].filter(([other]) => other > age).map(([, y]) => y), Math.max(high, free.H) + AGE.soft);
+    const moves = [...new Set([...edges.keys(), ...ages.keys()])].sort((a, b) => a - b).map((age) => [age, beginning(edges, age), beginning(ages, age)]);
     await this.tween(calm.matches ? 0 : ms, easeInOut, (t) => {
       for (const [id, item] of this.items) {
         const from = before.get(id);
         for (const key of MOVES) item[key] = from?.[key] === undefined ? item.aim[key] : mix(from[key], item.aim[key], t);
       }
       this.drawn = mix(drawn, scale, t);
+      this.edges = t < 1 ? new Map(moves.map(([age, from, to]) => [age, mix(from, to, t)])) : ages;
       follow(t);
       this.draw();
     }, () => this.dead || mine !== this.glides);
@@ -801,6 +831,54 @@ export class TreeView {
       item.line = line(a, b, clamp(Y(item.bend), Math.min(a.y + 10, b.y), Math.max(a.y, b.y)));
       this.grow(item);
     }
+    this.drawAges(Y);
+  }
+
+  /** The names of these ages, with their years. An age may have another name once there are words of other languages in it. */
+  name(ages) {
+    for (const [age, { text }] of this.labelled) {
+      if (ages.some((one) => one.age === age)) continue;
+      text.remove();
+      this.labelled.delete(age);
+    }
+    for (const { age, name, years } of ages) {
+      if (this.labelled.get(age)?.name === name) continue;
+      this.labelled.get(age)?.text.remove();
+      const text = make('text', { class: 'age' }, this.names);
+      make('tspan', { class: 'age-name' }, text).textContent = name;
+      make('tspan', { x: 0, dy: 18 }, text).textContent = years;
+      this.labelled.set(age, { name, text });
+    }
+  }
+
+  /**
+   * Each age has a colour of its own behind the tree, the older the warmer. Each lies on the older ones and reaches down to the foot of the
+   * page, so that nothing has to be painted when they move.
+   */
+  drawAges(Y) {
+    const { sky, free, edges, labelled } = this;
+    if (!sky) return;
+    for (const strip of [...sky.children]) if (!edges.has(Number(strip.dataset.age))) strip.remove();
+    const all = [...edges];
+    all.forEach(([age, y], i) => {
+      let strip = sky.querySelector(`[data-age='${age}']`);
+      if (!strip) {
+        strip = Object.assign(document.createElement('div'), { className: 'era' });
+        strip.dataset.age = age;
+        sky.insertBefore(strip, [...sky.children].find((other) => Number(other.dataset.age) > age) ?? null);
+      }
+      const top = i ? Y(y) : -free.top;
+      const at = `translateY(${(free.top + top - (i ? AGE.soft / 2 : AGE.soft)).toFixed(1)}px)`;
+      if (strip.style.transform !== at) strip.style.transform = at;
+      const label = labelled.get(age);
+      if (!label) return;
+      // The name stands in the middle of what there is to see of its age, unless that's too little, or an enlarged tree is in its way.
+      const [from, to] = [Math.max(i ? top : 0, free.t), Math.min(all[i + 1] ? Y(all[i + 1][1]) : free.H, free.t + free.h)];
+      const middle = (from + to) / 2;
+      const taken = this.beyond && [...this.items.values()].some(({ X, Y: down, half, reach }) => Math.abs(X - free.far) < AGE.margin + half * this.k && Math.abs(down - middle) < AGE.name / 2 + reach * this.k);
+      label.text.setAttribute('transform', `translate(${free.far.toFixed(1)} ${(middle - 4).toFixed(1)})`);
+      label.text.classList.toggle('away', taken || to - from < AGE.name - 4);
+    });
   }
 
   /** Draw as much of a branch as has grown. */
@@ -863,8 +941,7 @@ export class TreeView {
   /**
    * Play one journey: a pause at the root, then down to the target(s). (In a word made of two, first up to the common ancestor.)
    * Branches that earlier journeys have been along go by faster. `pace` below 1 is faster too. `on` gets a callback per event:
-   * branch(ids), cross(nodes, toPast), word(ids, isTop), ancestor(id), arrive(ids), and on every frame move(legs): the languages
-   * that each light is between, and how far it has come. At the end it waits for stay() before the light goes out.
+   * branch(ids), cross(nodes, toPast), word(ids, isTop), ancestor(id), arrive(ids). At the end it waits for stay() before the light goes out.
    */
   async travel(trip, on = {}, pace = 1) {
     const { up, rise, down, all, targets, spelling } = trip;
@@ -875,8 +952,6 @@ export class TreeView {
     // Once another round takes over, let this journey run out in silence.
     const tell = (event, ...details) => { if (!this.dead) on[event]?.(...details); };
     const cross = (nodes, toPast) => tell('cross', nodes, toPast);
-    const move = (legs) => tell('move', legs);
-    const rest = (id) => { const { lang } = this.tree.nodes[id]; move([{ from: lang, into: lang, t: 1 }]); };
     // Room for every word on the way before the light sets out. What a word means may have been held back until now.
     for (const id of all) if (!this.items.has(id)) this.add(id);
     for (const id of all) {
@@ -889,14 +964,13 @@ export class TreeView {
     const start = this.items.get(up[0]);
     const light = this.light({ x: start.X, y: start.Y - start.reach * this.k });
     this.reach(up[0]);
-    rest(up[0]);
     await wait((HOLD * (rise.length ? speed(rise[0]) : pace)) / this.speed);
 
     for (let i = 1; i < up.length; i++) {
       const quick = speed(rise[i - 1]);
       tell('branch', [rise[i - 1]]);
       this.kindle([rise[i - 1]]);
-      await this.ride([{ light, edge: rise[i - 1], rising: true }], STEP * quick, { cross, move });
+      await this.ride([{ light, edge: rise[i - 1], rising: true }], STEP * quick, { cross });
       const last = i === up.length - 1;
       this.reach(up[i]);
       if (last && down.length) tell('ancestor', up[i]);
@@ -910,7 +984,6 @@ export class TreeView {
       const top = up.at(-1);
       if (up.length === 1) tell('ancestor', top);
       this.ring(top);
-      rest(top);
       await wait(pause / this.speed);
       light.remove();
     } else {
@@ -923,7 +996,7 @@ export class TreeView {
       const quick = speed(...stage);
       tell('branch', stage);
       this.kindle(stage);
-      await this.ride(riders, STEP * quick, { cross, move });
+      await this.ride(riders, STEP * quick, { cross });
       lights = new Map(riders.map((r) => [r.edge, r.light]));
       for (const id of stage) this.reach(id);
       tell('word', stage, false);
@@ -940,7 +1013,7 @@ export class TreeView {
     if (!this.dead) await this.glide(350, targets.at(-1) ?? this.tree.start);
   }
 
-  /** The branches of this journey stand out until it's over (style.css: only in the dusk). */
+  /** The branches of this journey stand out until it's over. */
   kindle(ids, on = true) {
     for (const id of ids) {
       const { bough } = this.items.get(id);
@@ -962,7 +1035,7 @@ export class TreeView {
    * Move one or more lights along their branches together. A branch that isn't there yet grows along with the light.
    * Halfway along, it may cross into another language.
    */
-  async ride(riders, ms, { cross, move, stale } = {}) {
+  async ride(riders, ms, { cross, stale } = {}) {
     const { nodes } = this.tree;
     for (const r of riders) {
       r.item = this.items.get(r.edge);
@@ -981,7 +1054,6 @@ export class TreeView {
         light.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
         lead ??= p;
       }
-      move?.(riders.map(({ from, into }) => ({ from: from.lang, into: into.lang, t })));
       if (t >= 0.5 && !crossed) {
         crossed = true;
         const over = riders.filter((r) => r.from.lang !== r.into.lang);
@@ -1079,7 +1151,7 @@ export class TreeView {
    * Light the way from the root down to this one, and let the rest of the tree step back. If it isn't on the tree, it grows there now,
    * and others may have to make room first. `move` is as in travel().
    */
-  async trace(id, { step = () => {}, move = () => {} } = {}) {
+  async trace(id, { step = () => {} } = {}) {
     const run = ++this.run;
     const stale = () => this.dead || this.run !== run;
     this.finish();
@@ -1100,23 +1172,19 @@ export class TreeView {
     if (stale()) return;
     this.svg.classList.add('dim');
     const legs = [...rise.map((edge, i) => ({ edge, rising: true, to: up[i + 1] })), ...down.flat().map((edge) => ({ edge, rising: false, to: edge }))];
-    if (calm.matches) { // nothing moves, but the map has the whole way
-      const { nodes } = this.tree;
-      for (const { edge } of legs) move([{ from: nodes[nodes[edge].parent].lang, into: nodes[edge].lang, t: 1 }]);
+    if (calm.matches) { // nothing moves
       this.finish();
       return;
     }
     const ms = clamp(TRACE / Math.max(1, legs.length), 550, 900);
     const first = this.items.get(up[0]);
     const light = this.light({ x: first.X, y: first.Y - first.reach * this.k });
-    const { lang } = this.tree.nodes[up[0]];
     this.pulse(up[0]);
-    move([{ from: lang, into: lang, t: 1 }]);
     await wait(500);
     for (const { edge, rising, to } of legs) {
       if (stale()) break;
       this.kindle([edge]);
-      await this.ride([{ light, edge, rising }], ms, { stale, move });
+      await this.ride([{ light, edge, rising }], ms, { stale });
       if (stale()) break;
       if (fresh.has(to)) this.reach(to);
       step(to);

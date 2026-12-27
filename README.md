@@ -77,9 +77,12 @@ own, so your real ones stay as they are. "Real day", or reloading the page, goes
 - **A wrong answer shakes the tree**, and a leaf breaks off, turns to gold as it sways down, and in the bonus comes to rest as a new
   clue. If there's none left to give, it flutters down across the page as a real one would: `public/js/flight.js` works out how the air
   carries it. If the device is set to reduce motion, nothing shakes or falls.
-- **The tree has the page.** The root is at the top, and every word one row below the one it came from, as large as there's room for. Nothing is
+- **The tree has the page.** The root is at the top, and every word below the one it came from, as large as there's room for. Nothing is
   drawn between the words but the branches. Under each English word stands the year or the century it's first known from. Dictionaries
   differ on many of those, so they're a good idea of a word's age and no more.
+- **On a computer the ages of the world lie behind the tree**, the oldest at the top, each in a colour of its own and with its name and years at the
+  side. Every word stands in its own age, so a word from the Bible is higher up than one from the Middle Ages, even if both came straight
+  from the root. A phone or a tablet has no room to spare for that: there every word is one row below the one it came from.
 - **The panel stands where reading starts:** left of the tree in languages written from left to right, and right of it in the others.
   From the top: the question, what the leaves grow on, the three words or the box to type in, and the card of the latest find, or the clues.
 - **Every word says how old it is.** Its card tells since when it's known, and for many of them has a few words from an old book: a verse of
@@ -92,17 +95,11 @@ own, so your real ones stay as they are. "Real day", or reloading the page, goes
   Pressing the old forms puts the keyboard away. After a round the card is short until **More** is pressed, so that the words under it can be seen.
 - **The tree has one color.** Where in the world a word comes from is told by the map.
 - **The map lies behind the tree, faint and a little out of focus.** From the start of a round it's faintly colored, in a red that nothing on
-  the tree has, where the words of the whole family come from. That's a clue, without any names.
-- **On a find the panel fades away**, and the map moves into the space it leaves, comes closer into focus and lights up as the branch
-  grows. Then the panel is back, with the word's story. A key, or a press where the panel stood, brings it back at once, and with reduced
-  motion it never leaves.
+  the tree has, where the words of the whole family come from. That's a clue for whoever pays attention, without any names. It keeps still.
 - **A rare find shines.** All finds have the same colors, but over a rare word goes a glint of light, on the tree and on its card, while
   small sparks light up around it, and it keeps a golden rim. A hidden gem has more of both.
-- **The light always goes the way history did:** from the root down to the word, never back. While it does, dusk falls on the page,
-  the branches of that journey turn gold, and a soft wave goes over the map with it, from the place of each word to the place of the
-  next. The warmth it leaves behind stays, so that at the end the whole way the word came is traced on the map, and the night lasts a
-  moment longer for it. The names of the languages go with the wave while the panel is away. The same light goes when a word is
-  pressed after the round.
+- **The light always goes the way history did:** from the root down to the word, never back, and the branches of that journey turn gold.
+  The same light goes when a word is pressed after the round.
 - **Foreign words are written as they sound**: *okw-* for *h₃ekʷ-, *autopsia* for αὐτοψία. The real spelling is on the word's
   card. You can hear a relative without knowing any Greek.
 - **Two fingers enlarge the tree** on a touch screen, up to four times. The mouse wheel does it on a computer.

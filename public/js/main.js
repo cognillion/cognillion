@@ -9,7 +9,7 @@ import {
 } from './game.js';
 import { judge, noteOn } from './judge.js';
 import { dateOf, generations } from './ages.js';
-import { TreeView, make, prepareGlint } from './view.js';
+import { TreeView, make, prepareGlint, roomy } from './view.js';
 import { Ground } from './ground.js';
 import { kindOn } from './leaves.js';
 import { Radish } from './radish.js';
@@ -29,7 +29,7 @@ const SCREENS = ['intro', 'learn', 'play', 'summary', 'results', 'days'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const OPENING = 0.8; // how long the light takes to come down to the puzzle word at the start of a round, next to a find
-const LINGER = 1200; // how long the night stays once the light has arrived, to look at the way it took, on the tree and on the map
+const LINGER = 500; // how long there's only the tree to look at once the light has arrived, before the card is there
 const touch = matchMedia('(pointer: coarse)').matches; // no keyboard until they ask for it
 const HURRY = 2.5; // how much faster everything goes while another guess is waiting its turn
 
@@ -143,19 +143,16 @@ const keep = (name) => `cognillion:${test.day ? 'test:' : ''}${lang === 'en' ? '
 
 function show(screen) {
   document.body.dataset.screen = screen;
-  comeBack();
   for (const s of SCREENS) $(s).hidden = s !== screen;
   choose.run++;
-  dusk(false, 0);
   const bare = ['results', 'days'].includes(screen); // a page to scroll through, with no tree on it
   for (const id of ['stage', 'room']) $(id).style.display = bare ? 'none' : '';
   $('whole').hidden = true;
-  map?.clear();
+  if (bare) $('sky').replaceChildren();
 }
 
-// ---- The map, and the box that makes way for it ----
+// ---- The map ----
 
-const away = { trip: null, cut: null }; // the journey that the box has made way for, and what ends the wait after it
 const langs = (tree, ids) => [...ids].map((id) => tree.nodes[id]).filter((n) => !n.ghost).map((n) => n.lang);
 
 let mapped = null; // the tree whose family is on it: after the round, not always that of the round
@@ -165,48 +162,16 @@ function drawMap(tree) {
   mapped = tree;
   map.heat(langs(tree, whole(tree)));
   frame();
+  $('world').animate([{ opacity: 0 }, { opacity: 1 }], 900);
 }
 
-/** The part of the map to look at. It lies behind the tree, or, while the box is away, where that was: there it's in nobody's way. */
+/** The part of the map to look at lies behind the tree. */
 function frame() {
   const tree = mapped;
-  if (!tree || !['play', 'summary'].includes(document.body.dataset.screen)) return;
-  if (away.trip) map.look(langs(tree, away.trip.all), $('play').getBoundingClientRect(), 0.8, 1.35);
-  else map.look(langs(tree, whole(tree)), $('room').getBoundingClientRect(), 1.05, 1.5);
+  if (!tree || !['play', 'summary', ...(roomy.matches ? ['intro'] : [])].includes(document.body.dataset.screen)) return;
+  map.look(langs(tree, whole(tree)), $('room').getBoundingClientRect(), 1.05, 1.5);
 }
 new ResizeObserver(frame).observe($('room'));
-
-/** The box fades while the light is on its way to a find. It doesn't for somebody who is typing already. */
-function stepAside(trip) {
-  if (calm.matches || game.queue.length || $('guess').value) return;
-  away.trip = trip;
-  document.documentElement.dataset.away = '';
-  frame();
-}
-
-/** It's back at once when it's needed: on the first key, or on a press where it stood, which does nothing else. */
-function comeBack() {
-  away.cut?.();
-  if (!away.trip) return;
-  away.trip = null;
-  delete document.documentElement.dataset.away;
-  frame();
-}
-document.addEventListener('keydown', (e) => {
-  if (!e.repeat && !['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) comeBack();
-});
-$('guess').addEventListener('input', comeBack); // not every keyboard on a screen tells its keys
-document.addEventListener('pointerdown', ({ clientX: x, clientY: y }) => {
-  const { left, right, top, bottom } = $('play').getBoundingClientRect();
-  if (x >= left && x <= right && y >= top && y <= bottom) comeBack();
-}, true);
-
-/** A moment to enjoy it, unless the player has something else in mind. */
-async function savour(ms) {
-  if (game?.queue.length) return;
-  await Promise.race([wait(ms), new Promise((done) => { away.cut = done; })]);
-  away.cut = null;
-}
 
 /** How rare the word is that somebody found, from 1 to 4. */
 const rankOf = (tree, { targets }) => tierOf(RULES, pointsFor(tree, targets));
@@ -220,7 +185,7 @@ function rankAt(tree, id) {
 /** A new drawing of a tree, in place of the one before. */
 function draw(tree, options = {}) {
   view?.destroy();
-  view = new TreeView($('stage'), tree, { room: $('room'), rank: (id) => rankAt(tree, id), ...options });
+  view = new TreeView($('stage'), tree, { room: $('room'), sky: $('sky'), rank: (id) => rankAt(tree, id), ...options });
   $('stage').setAttribute('aria-label', T.treeOf(tree.word));
 }
 
@@ -228,7 +193,7 @@ function clear() {
   fall.clear();
   view?.destroy();
   view = null;
-  $('stage').replaceChildren();
+  for (const id of ['stage', 'sky']) $(id).replaceChildren();
 }
 
 /** A word in bold. It keeps its own direction, whichever way the line around it runs. */
@@ -762,7 +727,6 @@ function along(tree, on = {}) {
     ancestor: on.ancestor,
     arrive: on.arrive,
     stay: on.stay,
-    move: on.move,
   };
 }
 
@@ -770,10 +734,7 @@ function along(tree, on = {}) {
 async function begin() {
   const tree = game.trees[game.round];
   const drawing = view;
-  dusk(true);
-  map.clear();
-  for (const trip of origins(tree)) await drawing.travel(trip, along(tree, { move: (legs) => map.wave(legs) }), OPENING);
-  dusk(false, LINGER);
+  for (const trip of origins(tree)) await drawing.travel(trip, along(tree), OPENING);
   if (view === drawing) drain(); // something may have been typed meanwhile
 }
 
@@ -910,7 +871,6 @@ $('trade').addEventListener('click', async () => {
 /** A button that was pressed while the light is on its way waits for it, and for the guesses before it. False if the round has moved on by then. */
 async function settled(button) {
   const [mine, i, { phase }] = [game, game.round, game.now];
-  comeBack();
   button.inert = true;
   while (game === mine && mine.now.phase === phase && (view.busy || mine.draining || mine.queue.length)) {
     view.speed = HURRY;
@@ -969,55 +929,32 @@ async function find(result) {
 }
 
 /**
- * Night falls while the light is on its way, so that it can be followed both on the tree and on the map behind it.
- * It ends `after` a moment, unless the next journey has set out by then.
- */
-function dusk(on, after = 350) {
-  clearTimeout(dusk.timer);
-  if (on) document.documentElement.dataset.dusk = '';
-  else dusk.timer = setTimeout(() => { delete document.documentElement.dataset.dusk; }, after);
-}
-
-/**
- * Send the light to a find, and fill its place once it's there. Meanwhile the box makes way. The branch and the map stay lit for a
- * moment, and only then it's back, with what there is to read, and with whatever the leaves have to say to it.
+ * Send the light to a find, and fill its place once it's there. The branch stays lit for a moment, and only then there's something to
+ * read, with whatever the leaves have to say to it.
  */
 async function go(made, { branch, word, arrive }, pace = 1) {
   const mine = game;
   const tree = game.trees[game.round];
   const trip = game.now.trips.at(-1);
-  dusk(true);
-  map.clear();
-  stepAside(trip);
   const drawing = view;
   await drawing.travel(trip, along(tree, {
     branch,
     word,
-    move: (legs) => map.wave(legs),
     ancestor(id) {
       if (id !== tree.start) sound.ancestor();
     },
-    arrive() {
-      arrive();
-      map.glow(tree.nodes[made.id].lang);
-    },
+    arrive,
     async stay() {
-      const hidden = Boolean(away.trip);
-      await savour(hidden ? LINGER : 500);
+      if (!mine.queue.length) await wait(LINGER);
       if (game !== mine || drawing.dead) return;
-      comeBack();
-      dusk(false, mine.queue.length ? 350 : hidden ? 0 : LINGER - 500);
       say();
       drawClues(); // before the card, which is brought into sight: see turnTo()
       if (game.reading) wayOn();
       showCard(made);
-      if (hidden) await savour(350); // it has to be seen again first
-      if (game !== mine || drawing.dead) return;
       if (made === mine.now.bonus) plant.cheer();
       else drawLeaves(true);
     },
   }), pace);
-  if (mine.queue.length || view?.dead) dusk(false);
   const { now } = mine;
   if (!now?.bonus || made !== now.bonus) return;
   await payLeaves(mine);
@@ -1177,11 +1114,8 @@ function choose(id) {
   $('whole').hidden = false;
   openCard(id);
   $('card').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  const mine = ++choose.run;
-  if (!calm.matches) dusk(true);
-  map.clear();
-  view.trace(id, { step: (to) => sound.word(step++ % 10, [tree.nodes[to].family], 0.35), move: (legs) => map.wave(legs) })
-    .then(() => { if (mine === choose.run) dusk(false, LINGER); });
+  choose.run++;
+  view.trace(id, { step: (to) => sound.word(step++ % 10, [tree.nodes[to].family], 0.35) });
   seatButton(id);
 }
 
@@ -1202,10 +1136,8 @@ function putBack() {
   if (back.card !== back.tree.start) openCard(back.tree.start);
   if (back.chosen === null) return;
   back.chosen = null;
-  map.clear();
   choose.run++;
   $('whole').hidden = true;
-  dusk(false, 0);
   view.untrace();
 }
 
@@ -1643,6 +1575,7 @@ async function demo() {
   const mine = ++showing;
   const tree = DEMO;
   draw(tree, { translate: (n) => translation(tree, n), say: (n) => pronunciation(tree, n), labels: true, loud: 1.45 });
+  if (roomy.matches) drawMap(tree); // on a phone the title is only the tree
   const drawing = view;
   await wait(900);
   for (const trip of origins(tree)) {

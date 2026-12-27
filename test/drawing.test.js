@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import * as g from '../public/js/game.js';
 import { limb, line, pointAt } from '../public/js/bough.js';
 import { Flight } from '../public/js/flight.js';
-import { agesOf, dateOf, generations } from '../public/js/ages.js';
+import { agesOf, dateOf, generations, strips } from '../public/js/ages.js';
 import { project, WIDTH, HEIGHT } from '../public/js/atlas.js';
 import { PLACES as ENGLISH_PLACES } from '../public/js/en/places.js';
 import { PLACES as HEBREW_PLACES } from '../public/js/he/places.js';
@@ -17,8 +17,7 @@ const { layout } = await import('../public/js/view.js');
 const AGES = [0, 1, 2, 3, 4];
 
 /** Do any two words of this drawing touch? Each is as wide as its letters, more or less. */
-function touching(tree, ids, crowdEverything = false) {
-  const rows = generations(tree, ids);
+function touching(tree, ids, crowdEverything = false, rows = generations(tree, ids)) {
   const half = (id) => 6 + tree.nodes[id].form.length * 5;
   const crowded = new Set(crowdEverything ? rows.values() : []);
   const { x, lower } = layout(tree, ids, { rows, half, gap: 10, crowded });
@@ -82,8 +81,27 @@ for (const [{ name, trees, demo, learn, rules }, places] of [[EN, ENGLISH_PLACES
     }
   });
 
+  each('the ages follow one another, and each word stands in its own, below the one it came from', () => {
+    for (const { name: age, years } of rules.ages) assert.ok(age && /\d{3}/.test(years), age);
+    for (const t of all) {
+      const ids = g.whole(t);
+      const { rows, ages } = strips(t, ids);
+      ages.forEach((one, i) => {
+        assert.ok(one.name && one.years, t.word);
+        assert.equal(one.from, i ? ages[i - 1].to + 1 : 0, t.word);
+        assert.ok(one.to >= one.from && (!i || one.age > ages[i - 1].age), t.word);
+      });
+      for (const id of ids) {
+        const { parent, form } = t.nodes[id];
+        const { from, to } = ages.find((one) => one.age === agesOf(t)[id]);
+        assert.ok(rows.get(id) >= from && rows.get(id) <= to, `${t.word}: ${form}`);
+        if (parent >= 0) assert.ok(rows.get(id) > rows.get(parent), `${t.word}: ${form}`);
+      }
+    }
+  });
+
   each('no two words are in the same place', () => {
-    for (const t of all) for (const crowded of [false, true]) assert.equal(touching(t, g.whole(t), crowded), null);
+    for (const t of all) for (const crowded of [false, true]) for (const rows of [generations, (...one) => strips(...one).rows]) assert.equal(touching(t, g.whole(t), crowded, rows(t, g.whole(t))), null);
   });
 
   each('every color has a place on the map', () => {
