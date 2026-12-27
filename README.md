@@ -28,7 +28,7 @@ The house at the top of the page goes back to the title page, to change the lang
 waits where you left it.
 
 To try things out, use the playtest bar at the bottom of the page, which appears only on localhost. "Go" pretends that it's another
-day and starts its words afresh; words come back after the last of them, on day 74 in English and day 24 in Hebrew. "Fill past days" plays the days before that one at
+day and starts its words afresh; words come back after the last of them, on day 74 in English and day 25 in Hebrew. "Fill past days" plays the days before that one at
 random, and makes up twelve players for the day before, in the database on your computer only. A pretended day has records of its
 own, so your real ones stay as they are. "Real day", or reloading the page, goes back to today.
 
