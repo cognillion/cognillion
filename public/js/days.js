@@ -8,10 +8,11 @@ import { ROUNDS, firstDay, isOld } from './game.js';
  * day, so there's never more than one record for a word.
  *
  * `played` holds the best game of each word: { [word]: { day, score, moves } }. `begun` has the days that were
- * started and not finished, by number.
+ * started and not finished, by number. `ahead` lists the days still to come too, for testing.
  */
-export function days(day, trees, played, begun = {}) {
-  const open = Math.min(day, Math.floor(trees.length / ROUNDS));
+export function days(day, trees, played, begun = {}, ahead = false) {
+  const sets = Math.floor(trees.length / ROUNDS);
+  const open = ahead ? sets : Math.min(day, sets);
   return Array.from({ length: Math.max(0, open) }, (_, i) => {
     const own = trees.slice(i * ROUNDS, (i + 1) * ROUNDS);
     return {

@@ -37,6 +37,8 @@ const HURRY = 2.5; // how much faster everything goes while another guess is wai
 const PLAYTEST = ['localhost', '127.0.0.1'].includes(location.hostname);
 const test = { day: null, player: null }; // playtesting: another day than today, with past days and a player of its own
 const thisDay = () => test.day ?? localDay();
+// While the game is being tested, the list of days has every day with all its words. Set to false before people play.
+const TESTING = true;
 
 let game = null;
 let view = null; // the drawing of the tree
@@ -1520,9 +1522,10 @@ function pastDays(at = null) {
 }
 
 function drawDays(saved) {
-  const all = allDays();
+  const all = days(thisDay(), WORDS, recall(PLAYED), recall(BEGUN), TESTING);
   $('played').textContent = T.played(all.flatMap(({ best }) => best).filter(Boolean).length, all.length * ROUNDS, WORDS.length);
-  $('list').replaceChildren(...all.sort((a, b) => b.today - a.today || b.day - a.day).map((one) => drawDay(one, saved)));
+  const order = TESTING ? all : all.sort((a, b) => b.today - a.today || b.day - a.day);
+  $('list').replaceChildren(...order.map((one) => drawDay(one, saved)));
 }
 
 /** One day: its number, the words the player knows from it, what they got for them, and what can be done with it. */
@@ -1530,7 +1533,8 @@ function drawDay(one, saved) {
   const { day, today, trees, best, begun } = one;
   const complete = best.every(Boolean);
   const words = el('span', 'day-words', ...trees.flatMap((tree, i) => (best[i]
-    ? [Object.assign(press('', () => look(one, i), tree.word), { dir: 'auto', title: T.wordScore(tree.word, best[i].score) })] : [])));
+    ? [Object.assign(press('', () => look(one, i), tree.word), { dir: 'auto', title: T.wordScore(tree.word, best[i].score) })]
+    : TESTING ? [Object.assign(el('span', 'unseen', tree.word), { dir: 'auto' })] : [])));
   if (!words.childElementCount) words.append(el('span', 'fine', T.unplayed));
   const what = today ? (saved?.over ? 'result' : saved ? 'goOn' : 'play') : begun ? 'goOn' : complete ? 'again' : 'play';
   const act = press(`act ${what === 'play' || what === 'goOn' ? 'plain' : 'quiet'}`, () => {

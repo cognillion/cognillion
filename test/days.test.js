@@ -8,6 +8,10 @@ const trees = Array.from({ length: 12 }, (_, i) => ({ word: `w${i}` })); // four
 const game = (day, score, moves = []) => ({ day, score, moves });
 const played = (...days) => Object.fromEntries(days.flatMap((d) => trees.slice((d - 1) * 3, d * 3).map((t) => [t.word, game(d, 10)])));
 
+test('for testing, the days still to come are listed too', () => {
+  assert.deepEqual(days(2, trees, {}, {}, true).map((p) => [p.day, p.today]), [[1, false], [2, true], [3, false], [4, false]]);
+});
+
 test('only days that have come are listed, and each word is there once', () => {
   assert.deepEqual(days(0, trees, {}), []);
   assert.deepEqual(days(2, trees, {}).map((p) => [p.day, p.today, p.trees.map((t) => t.word).join()]), [[1, false, 'w0,w1,w2'], [2, true, 'w3,w4,w5']]);
