@@ -214,7 +214,7 @@ const press = (className, onclick, ...parts) => Object.assign(el('button', class
 // ---- Saving ----
 // Everything is kept on this device. Closing the page doesn't lose a game or restart it.
 
-const RULES_NOW = 13; // goes up with every change of the scoring rules, so that no game goes on under other rules than it began with
+const RULES_NOW = 14; // goes up with every change of the scoring rules, so that no game goes on under other rules than it began with
 const SAVE = `game:${RULES_NOW}`; // today's game
 const BEGUN = `begun:${RULES_NOW}`; // days played later that were left halfway
 const PLAYED = 'played'; // the player's best game of each word
