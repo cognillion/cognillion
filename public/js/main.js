@@ -4,8 +4,8 @@
 // Everything it says comes from the text.js of the language being played, in en/ or he/.
 
 import {
-  parse, replay, outcome, isOld, questionsFor, lineage, journey, origins, answers, alike, pointsFor, tierOf, guessable, veiled, meaning, translation, rootRead,
-  pronunciation, written, whole, firstDay, localDay, applyCrowd, nodeKey, normalize, ROUNDS, GEM, LEAF_POINTS, BRANCH_POINTS, WORD_POINTS,
+  parse, replay, outcome, isOld, questionsFor, lineage, journey, origins, answers, alike, pointsFor, tierOf, guessable, veiled, cardOf, meaning, translation, rootRead,
+  pronunciation, written, whole, firstDay, localDay, applyCrowd, nodeKey, normalize, ROUNDS, GEM, LEAF_POINTS, REVEAL_POINTS, BRANCH_POINTS, WORD_POINTS,
 } from './game.js';
 import { judge, noteOn } from './judge.js';
 import { dateOf, generations } from './ages.js';
@@ -607,14 +607,15 @@ function drawWaiting() {
  * drawing keeps the root's meaning back, since it would give an answer away. Without that line, a clue names the root itself.
  */
 function drawClues() {
-  const { clues, found, leaves, more, shown, phase } = game.now;
+  const { clues, found, given, leaves, more, shown, phase } = game.now;
   const tree = game.trees[game.round];
   const bonus = !game.reading && phase !== 'ask'; // before that there are none
   const lead = !bonus || rootRead(tree, shown) ? '' : tidy(tree.lead);
   $('root').textContent = lead;
   $('root').hidden = !lead;
-  const open = bonus ? clues.filter(({ id }) => !found.has(id)) : [];
-  $('clues').hidden = !lead && !open.length;
+  const open = bonus ? clues.filter(({ id }) => !found.has(id) && !given.has(id)) : [];
+  const had = bonus ? [...new Set([...given].filter(([id]) => !found.has(id)).map(([, word]) => word))] : []; // uncovered on a card
+  $('clues').hidden = !lead && !open.length && !had.length;
   const there = new Map([...$('clue-list').children].map((li) => [li.dataset.word, li]));
   $('clue-list').replaceChildren(...open.map((clue) => {
     const name = clue.letters ? `${clue.word}…` : clue.word;
@@ -622,9 +623,16 @@ function drawClues() {
     li.lastChild.textContent = clue.letters ? T.letters(clue.letters) : tidy(clue.text ? (lead ? clue.text : T.ofRoot(clue.text)) : T.look(clue.gloss));
     li.dataset.word = name;
     return li;
-  }).reverse());
+  }).reverse(), ...had.map((word) => el('li', 'given', leafMark(), el('p', '', ...T.given(press('', () => fillIn(word), tidy(word)))))));
   $('trade').hidden = !bonus || !more || leaves < 2;
   drawForms();
+}
+
+/** A word that was uncovered goes into the box when it's pressed. Sending it is up to the player. */
+function fillIn(word) {
+  if (!game?.playing || game.now.phase !== 'play') return;
+  $('guess').value = word;
+  if (!touch) $('guess').focus({ preventScroll: true });
 }
 
 /** The leaf in front of a clue. It lies as one that has fallen there does: see fall.js. */
@@ -643,7 +651,7 @@ function noteOnFind(tree, made) {
     // Another form of the word on the tree stands beside it: the one that was typed comes first, as it does there.
     el('h3', '', el('i', '', '✓'), ...(same ? [bold(n.form)] : [bold(guess), el('span', 'form', `/ ${n.form}`)]), ...(rank ? [el('span', 'rank', T.tier(rank))] : [])));
   note.dataset.rank = rank;
-  if (n.card) note.append(cardText(tree, n));
+  if (n.card) note.append(cardText(tree, n, made));
   else if (origin(tree, n)) note.append(filling((p) => p.replaceChildren(origin(tree, n, game.now.shown))));
   const first = firstUse(tree, id, game.now.shown);
   if (first.length) note.append(el('p', 'facts', ...first));
@@ -692,10 +700,37 @@ function whyNot({ note, from }) {
 }
 
 /**
- * What a card says while the round is on: with a gap for every word that is still to be found. It's written when the card is put up,
- * so the gaps are filled with whatever has turned up by then.
+ * What a card says while the round is on. It's written when the card is put up, with whatever has turned up by then. A word that is still
+ * to be found is kept back. It's a clue that can be pressed, and says what that costs, unless one of the next questions is about it.
  */
-const cardText = (tree, n) => filling((p) => p.replaceChildren(...veiled(tree, game.now.shown, n.card, n.id).map((piece) => (piece === null ? Object.assign(el('i', 'gap'), { role: 'img', ariaLabel: T.empty }) : tidy(piece)))));
+const cardText = (tree, n, find) => filling((p) => p.replaceChildren(...cardOf(tree, game.now, n.id).map((piece) => {
+  if (typeof piece === 'string') return tidy(piece);
+  if (piece.given) return el('mark', '', tidy(piece.text));
+  if (piece.soon) return Object.assign(el('span', 'gap'), { textContent: T.soon });
+  const price = Object.assign(el('b', '', `−${REVEAL_POINTS}`), { dir: 'ltr' });
+  const button = press('gap', () => uncover(button, piece.word, find), T.page.trade, ' ', price);
+  button.ariaLabel = T.uncover(REVEAL_POINTS);
+  return button;
+})));
+
+/** The player pays to see a word that the card keeps back. They can use it in the bonus, though it isn't tripled there. */
+async function uncover(button, word, find) {
+  if (!game?.playing || game.now.phase === 'over') return;
+  sound.wake();
+  if (!await settled(button) || !button.isConnected) return;
+  const { before, now } = move('?', word);
+  if (now.given.size === before.given.size) return;
+  addPoints(now.points - before.points);
+  sound.clue();
+  const tree = game.trees[game.round];
+  const text = cardText(tree, tree.nodes[find.id], find);
+  const note = button.closest('.note');
+  button.closest('.text').replaceWith(text);
+  note.classList.toggle('open', Boolean(note.querySelector('.gap')));
+  drawClues();
+  say(...T.uncovered(bold([...now.given.values()].at(-1))));
+  if (game.reading) $('on').focus({ preventScroll: true });
+}
 
 /** A paragraph of a card, written by `write`. */
 function filling(write) {
@@ -1207,7 +1242,7 @@ function drawResult(averages = null) {
 /** How it went, in order: a mark for every question, right at once or not, and one for the bonus if they got it. */
 function marks(tree, moves) {
   const { accepted, bonus } = outcome(tree, moves);
-  return accepted.map((find) => el('i', find === bonus ? 'gem' : find.asked ? 'late' : 'hit'));
+  return accepted.map((find) => el('i', find === bonus && !find.given ? 'gem' : find.asked || find.given ? 'late' : 'hit'));
 }
 
 /** Today's game goes to the scoreboard. One of an earlier day is only held up against that day's scores. */

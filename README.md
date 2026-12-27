@@ -51,7 +51,10 @@ own, so your real ones stay as they are. "Real day", or reloading the page, goes
   of the other trees, the game says which root it comes from.
 - **The same help for everyone.** The root, its language and its meaning are on the tree from the start. Where the meaning would give an answer
   away, a line about the root comes along with the first clue. No clue, note or translation gives
-  away an answer. Where the card of a find names a word that's still to be found, there's a gap until it is.
+  away an answer. Where the card of a find names a word that's still to be found, it's kept back.
+- **A word that a card keeps back is a clue.** It says Clue and what it costs: 20 points. Pressing it shows the word, which can then be typed in the
+  bonus, for what it's worth once rather than three times. It waits among the clues until then. If one of the next questions is about the word, it says
+  "soon" and can't be pressed.
 - **Rarity times distance.** In the bonus a word is worth 10 to 200 points by how rare it is. That shrinks to a quarter for a word one step from the
   puzzle word (*escapism* for *escape*), and counts in full from six steps on. A word with a card of its own is worth 50 more, and every
   step on the way there 3. All of that is then taken three times.

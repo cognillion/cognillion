@@ -9,6 +9,7 @@ export const PICK_POINTS = [50, 20, 10]; // for the right one of three: at once,
 export const BONUS = 3; // what the word of the bonus is worth is multiplied by this
 export const LEAVES = 5; // how many wrong answers there are leaves for
 export const LEAF_POINTS = 20; // for every leaf left at the end
+export const REVEAL_POINTS = 20; // what it costs to uncover a word that a card keeps back
 // What a word is worth. The journey itself earns a little. The word earns most: by rarity, times how many steps away it is.
 export const BRANCH_POINTS = 1;
 export const WORD_POINTS = 2;
@@ -448,15 +449,18 @@ export function tells(tree, shown, text) {
 
 const MOST_GAPS = 3;
 
+/** A card as it can be read during the round: a list of stretches of text, with null for each word that is kept back. See gaps(). */
+export const veiled = (tree, shown, text, own = null) => gaps(tree, shown, text, own).map((piece) => (typeof piece === 'string' ? piece : null));
+
 /**
- * A card as it can be read during the round: a list of stretches of text, with null for each word that would give away
- * an answer that isn't on the drawing yet. One with too many of those stops early, at the end of a sentence.
+ * What a card says during the round: a list of stretches of text, and for each word that would give away an answer that isn't on the
+ * drawing yet, { text, word, targets }: how it's written there, the part of that which is the answer, and which answers it is. One with too many of those stops early, at the end of a sentence.
  * What can be read off the drawing in another language is no secret: French "puis né" may stand beside puisné.
  * Nor is a word that's there already, however it's written: with "and" written onto it, or in the short spelling of a verse that
  * has vowel points. `own` is the word whose card it is: a verse there means that word, even if the short spelling is also
  * that of another one.
  */
-export function veiled(tree, shown, text, own = null) {
+function gaps(tree, shown, text, own) {
   const { within, loose } = tree.rules;
   const like = (key, id) => tree.nodes[id].keys.some((form) => loose(form) === loose(key) && (isPartOf(form, key) || isPartOf(key, form)));
   const there = (word) => {
@@ -468,26 +472,42 @@ export function veiled(tree, shown, text, own = null) {
   };
   const legible = new Set([...shown].flatMap((id) => [...tree.nodes[id].keys, normalize(tree.nodes[id].said)]));
   const gives = (word, before = '', after = '') => {
-    if ([word, before + word, word + after].some((w) => legible.has(normalize(w)))) return false;
+    if ([word, before + word, word + after].some((w) => legible.has(normalize(w)))) return null;
     const { type } = check(tree, shown, word);
-    if (['repeat', 'shown', 'self'].includes(type) || there(word)) return false;
-    return type === 'hit' || tree.rules.within(word).slice(1).some((part) => check(tree, shown, part).type === 'hit');
+    if (['repeat', 'shown', 'self'].includes(type) || there(word)) return null;
+    for (const part of [word, ...tree.rules.within(word).slice(1)]) {
+      const { type: kind, targets } = check(tree, shown, part);
+      if (kind === 'hit') return { text: word, word: part, targets };
+    }
+    return null;
   };
   const out = [];
-  let gaps = 0;
+  let count = 0;
   for (const sentence of text.split(/(?<=[.!?…]["”״’)]*\s)/)) {
-    const pieces = sentence.split(/([\p{L}\p{M}]+)/u).map((piece, i, all) => (i % 2 && gives(piece, all[i - 2], all[i + 2]) ? null : piece));
-    const more = pieces.filter((piece) => piece === null).length;
-    if (out.length && gaps + more > MOST_GAPS) { out.push('…'); break; }
-    gaps += more;
+    const pieces = sentence.split(/([\p{L}\p{M}]+)/u).map((piece, i, all) => ((i % 2 && gives(piece, all[i - 2], all[i + 2])) || piece));
+    const more = pieces.filter((piece) => typeof piece !== 'string').length;
+    if (out.length && count + more > MOST_GAPS) { out.push('…'); break; }
+    count += more;
     out.push(...pieces);
   }
   return out.reduce((all, piece) => {
-    if (piece !== null && typeof all.at(-1) === 'string') all.push(all.pop() + piece);
+    if (typeof piece === 'string' && typeof all.at(-1) === 'string') all.push(all.pop() + piece);
     else if (piece !== '') all.push(piece);
     return all;
   }, []);
 }
+
+/**
+ * The card of a find as it stands now. Of the words that are kept back, the ones the player paid for are { text, given: true }, and those
+ * that a question will still ask about { text, soon: true }: they turn up by themselves. Any other can be uncovered with the move "?" + word.
+ */
+export function cardOf(tree, round, id) {
+  return gaps(tree, round.shown, tree.nodes[id].card, id).map((piece) => (typeof piece === 'string' ? piece
+    : { ...piece, given: piece.targets.every((x) => round.given.has(x)), soon: isAhead(tree, round, piece.targets) }));
+}
+
+/** Will a question of this round still ask about one of these words? */
+const isAhead = (tree, round, targets) => questionsFor(tree).slice(round.question).some(({ ids }) => ids.some((id) => targets.includes(id)));
 
 const TRANSLATION = 20; // letters; a longer one is cut at a comma
 
@@ -694,6 +714,7 @@ function untouched(tree) {
     trips: origins(tree), // everything that was lit, in order
     accepted: [], // the words found: { guess, id, targets, points }, and `asked` with how many wrong ones came before it, if it was a question
     wrong: [],
+    given: new Map(), // the words uncovered on a card, for a price: id -> how it's spelled on the tree
     clues: [], // the ones that are open: { text, gloss or letters, word, id, ids, others }, with the `others` that fit it but aren't family
     points: 0,
   };
@@ -718,6 +739,8 @@ function light(tree, round, { guess, targets, id = bonusFor(tree, targets).id, p
  *   !banana   a wrong guess. It costs a leaf, and gives a clue for it. With the last leaf the round ends
  *   ?         a leaf given up for a clue
  *   >         enough. The leaves that are left pay all the same
+ * And at any time after the first right answer:
+ *   ?mouse    a word that a card keeps back is uncovered. It costs some points, and in the bonus that word isn't tripled
  * What a wrong guess is, is for the page to say (see judge.js). The server only counts them.
  */
 export function replay(tree, moves) {
@@ -736,6 +759,15 @@ export function replay(tree, moves) {
   for (const move of moves) {
     const phase = phaseOf(round);
     if (phase === 'over') break;
+    if (move[0] === '?' && move.length > 1) {
+      const word = move.slice(1);
+      const { type, targets } = check(tree, new Set([...round.found, ...round.given.keys()]), word, round.shown);
+      if (!round.accepted.length || type !== 'hit' || isAhead(tree, round, targets)) continue;
+      const { form } = tree.nodes[bonusFor(tree, targets).id];
+      targets.forEach((id) => round.given.set(id, form));
+      round.points = Math.max(0, round.points - REVEAL_POINTS);
+      continue;
+    }
     if (phase === 'ask') {
       if (move[0] !== '=') continue;
       const { id, ids, form, wrong } = questions[round.question];
@@ -763,7 +795,8 @@ export function replay(tree, moves) {
     } else {
       const { type, targets } = check(tree, round.found, move, round.shown);
       if (type !== 'hit') continue;
-      light(tree, round, { guess: move, targets, points: BONUS * pointsFor(tree, targets) });
+      const given = targets.some((id) => round.given.has(id)); // then they didn't think of it themselves
+      light(tree, round, { guess: move, targets, points: (given ? 1 : BONUS) * pointsFor(tree, targets), ...(given && { given }) });
       round.bonus = round.accepted.at(-1);
     }
   }
@@ -794,11 +827,11 @@ export const isOld = (moves) => moves.length > 0 && !moves[0].startsWith('=');
 export const outcome = (tree, moves) => (isOld(moves) ? remember : replay)(tree, moves);
 
 /** The clue that would open next, if there is one. When there are no others left, it says how the word of the first one starts and how long it is. */
-function nextClue(tree, { found, clues }) {
-  const next = cluesFor(tree).find(({ id }) => !found.has(id) && !clues.some((open) => open.id === id));
+function nextClue(tree, { found, clues, given }) {
+  const next = cluesFor(tree).find(({ id }) => !found.has(id) && !given.has(id) && !clues.some((open) => open.id === id));
   if (next || !clues.length || clues.some(({ letters }) => letters)) return next;
   const { id, ids, word, others } = clues[0];
-  return found.has(id) ? undefined : { letters: { first: [...word][0], long: [...word.replace(/[^\p{L}]/gu, '')].length }, id, ids, word, others };
+  return found.has(id) || given.has(id) ? undefined : { letters: { first: [...word][0], long: [...word.replace(/[^\p{L}]/gu, '')].length }, id, ids, word, others };
 }
 
 function help(tree, round) {

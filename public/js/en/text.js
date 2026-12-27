@@ -88,10 +88,11 @@ export const TEXT = {
     {
       text: 'That’s the whole game. A few things to know:',
       list: (touch) => [
-        'You get a few questions about each word, with three words to choose from. The right one is worth 50 points, and less after a wrong try.',
-        'Then comes the bonus: think of one more word from the same root, and type it. It’s worth three times the points, and the rarer it is, the more.',
+        'Each question has three words. The right one is worth 50 points, and less after a wrong try.',
+        'Then comes the bonus: type one more word from the same root, for three times the points. Rare words are worth more.',
         'You have five leaves. A wrong answer costs one. In the bonus it turns into a clue. Each leaf you keep is worth 20 points.',
-        'The tree is your best clue. The foreign words on it are spelled the way they sound: say them aloud, and listen for an echo.',
+        'Clue on a card uncovers a word for the bonus, for 20 points.',
+        'The tree is your best clue. Its foreign words are spelled as they sound: say them aloud, and listen for an echo.',
         touch ? 'Is it too small to read? Spread two fingers on the tree to enlarge it.' : 'Is it too small to read? Turn the mouse wheel over the tree to enlarge it.',
       ],
       next: 'Play',
@@ -109,7 +110,11 @@ export const TEXT = {
   toBonus: 'On to the bonus',
   before: (score) => [`You’ve met this word before and earned ${points(score)}. Can you do better?`],
   leaves: (n) => `${leaves(n)} left`,
-  empty: 'still to be found',
+  // A word that a card keeps back, as it's still to be found
+  soon: 'soon',
+  uncover: (cost) => `Clue: show this word for ${points(cost)}`,
+  uncovered: (word) => [word, ' comes from the same root. You can type it in the bonus, but it won’t be tripled.'],
+  given: (word) => ['From a card: ', word],
   paid: (earned) => `Your leaves earned you ${points(earned)}.`,
   // The clues
   ofRoot: (clue) => clue.replace(/^It’s /, 'The root is ').replace(/^It /, 'The root ').replace(/^Its /, 'The root’s '),

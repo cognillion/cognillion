@@ -180,6 +180,34 @@ for (const { name, trees, rules, text: T } of [EN, HE]) {
     assert.ok(gaps > trees.length, 'nothing was hidden at all');
   });
 
+  each('a word that a card keeps back can be uncovered for some points, and typed in the bonus, where it isn’t tripled', () => {
+    let [used, soon] = [0, 0];
+    for (const t of trees) {
+      const moves = [];
+      for (const { id, form } of g.questionsFor(t)) {
+        moves.push(`=${form}`);
+        const before = g.replay(t, moves);
+        assert.deepEqual(g.cardOf(t, before, id).map((p) => (typeof p === 'string' ? p : null)), g.veiled(t, before.shown, t.nodes[id].card, id));
+        for (const piece of g.cardOf(t, before, id).filter((p) => typeof p !== 'string')) {
+          const after = g.replay(t, [...moves, `?${piece.word}`]);
+          if (piece.soon) { soon++; assert.deepEqual(after, before, `${t.word}: ${piece.word}`); continue; }
+          assert.deepEqual([before.score - after.score, after.leaves, after.question], [g.REVEAL_POINTS, before.leaves, before.question], `${t.word}: ${piece.word}`);
+          assert.ok(g.cardOf(t, after, id).some((p) => p.given && p.text === piece.text), `${t.word}: ${piece.word}`);
+          assert.deepEqual(g.replay(t, [...moves, `?${piece.word}`, `?${piece.word}`]), after, 'paid for once');
+          const rest = g.questionsFor(t).slice(before.question).map((q) => `=${q.form}`);
+          const bonus = g.replay(t, [...moves, `?${piece.word}`, ...rest]);
+          assert.ok(!bonus.clues.some((c) => c.id !== undefined && bonus.given.has(c.id)) || !rest.length, `${t.word}: a clue for a word they have`);
+          for (const word of [piece.word, ...after.given.values()]) assert.equal(judge(t, bonus, word, { trees }).type, 'hit', `${t.word}: ${word}`);
+          const over = g.replay(t, [...moves, `?${piece.word}`, ...rest, piece.word]);
+          assert.deepEqual([over.phase, over.bonus.given, over.bonus.points], ['over', true, g.pointsFor(t, over.bonus.targets)], `${t.word}: ${piece.word}`);
+          used++;
+        }
+      }
+      assert.deepEqual(g.replay(t, ['?anything', `?${words(t)[0]}`]), g.replay(t, []), 'nothing to uncover before there is a card');
+    }
+    assert.ok(used > trees.length / 3 && soon);
+  });
+
   each('a false friend’s note makes sense when the round is over', () => {
     for (const t of trees) for (const d of t.decoys.filter((x) => x.friend)) {
       assert.ok(d.word && d.told, `${t.word}: ${d.keys[0]}`);

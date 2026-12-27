@@ -108,8 +108,8 @@ async function averagesOf(lang, day, again, env) {
   return row && [row.word1, row.word2, row.word3].map((sum) => Math.round(sum / row.players));
 }
 
-/** What a player thought of by themselves. One that was picked out of three says nothing about how rare it is. */
-const own = ({ bonus }) => (bonus ? [bonus] : []);
+/** What a player thought of by themselves. One that was picked out of three, or uncovered on a card, says nothing about how rare it is. */
+const own = ({ bonus }) => (bonus && !bonus.given ? [bonus] : []);
 
 /** The rarest thing a player found, the one worth the most: { word, node, points }. Null if they found nothing. */
 function rarestOf(trees, rounds) {
