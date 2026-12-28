@@ -314,14 +314,12 @@ body:not([data-screen='intro']) #language { display: none; }
 #leaves .stem { fill: none; stroke: var(--bough); stroke-width: 2.75; }
 #leaves.low .stem.last, #leaves.low .leaf .blade { stroke: var(--gem); }
 #leaves .crown { fill: var(--bough); }
-#leaves :is(.root, .root-edge, .root-twig) { fill: none; stroke-dasharray: 1 1; }
-#leaves .root-edge { stroke: #9d5633; stroke-width: 3.8; }
-#leaves .root { stroke: #eab46d; stroke-width: 2.1; }
-#leaves .root-twig { stroke: #ab6844; stroke-width: 1.8; }
-#leaves g:first-child > .root-edge { stroke-width: 6; }
-#leaves g:first-child > .root { stroke-width: 3.6; }
-#leaves .mark-edge { fill: #965032; }
-#leaves .mark { fill: #ffe4a1; }
+#leaves :is(.hairs, .light, .rings) { fill: none; }
+#leaves .hairs { stroke: #a9683f; stroke-width: 1.2; }
+#leaves .rim { fill: none; stroke: #8f5231; stroke-width: 2.6; }
+#leaves .flesh { fill: #edbd80; }
+#leaves .rings { stroke: #b97a4b; stroke-width: 1; }
+#leaves .light { stroke: #ffe6b8; stroke-width: 1.3; }
 #leaves .soil { fill: #754833; }
 #leaves .turf { fill: none; stroke: #bf845a; stroke-width: 2.3; }
 #leaves .cracks { fill: none; stroke: #ffd29a; stroke-width: 2.2; }
