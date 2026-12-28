@@ -27,7 +27,7 @@ const SCREENS = ['intro', 'learn', 'play', 'summary', 'results', 'days'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const OPENING = 0.8; // how long the light takes to come down to the puzzle word at the start of a round, next to a find
-const GIVES = 450; // how long there's only the root that came out to look at, before the light sets out
+const GIVES = 750; // how long there's only the root that came out to look at, before the light sets out
 const LINGER = 500; // how long there's only the tree to look at once the light has arrived, before the card is there
 const touch = matchMedia('(pointer: coarse)').matches; // no keyboard until they ask for it
 const HURRY = 2.5; // how much faster everything goes while another guess is waiting its turn
@@ -501,6 +501,7 @@ async function pick(word) {
   for (const one of $('picks').children) one.disabled = true;
   $('reply').replaceChildren();
   drawLeaves(true); // the root gives
+  sound.pop();
   await go(made, {
     arrive() {
       sound.arrive(2);

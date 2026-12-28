@@ -7,8 +7,9 @@ import { clamp, make, mix } from './view.js';
 import { Leaves, calm } from './leaves.js';
 
 const [WIDE, HIGH, TALL, MIDDLE, GROUND] = [270, 50, 98, 134, 44]; // the drawing, how high it gets, and where the hole is
-const HEIGHT = [43, 36, 30, 25, 20, -9]; // of the seedling after each fifth of the way
-const STANDS = 0; // where it comes to rest once it's free, on the tips of its roots
+const HEIGHT = [43, 23, 16, 10, 5, 0]; // of the seedling after each fifth of the way. In the end it stands on the tips of its roots
+const PEAK = [-8, -23]; // how high it's yanked before it snaps back, and how high the last time
+const HANG = [0.34, 0.5]; // seconds until it does
 const LAST = HEIGHT.length - 1;
 const TUG = 1.75; // seconds of pulling, before something gives
 const HELD = 0.3; // how long the glove has a leaf that came off
@@ -27,6 +28,8 @@ const { sin, cos, abs, PI } = Math;
 const share = (x) => clamp(x, 0, 1);
 const ease = (x) => share(x) ** 2 * (3 - 2 * share(x));
 const pulse = (x) => sin(PI * share(x));
+const burst = (x) => 1 - (1 - share(x)) ** 3; // fast, and then slower
+const snap = (t, swing, calms) => (t > 0 ? 1 - cos(t * swing) * Math.exp(-t * calms) : 0); // like a rubber band that's let go: from 0 past 1, and back to it
 const f = (v) => v.toFixed(2);
 const path = (parent, name, d) => make('path', { class: name, d }, parent);
 const many = (n, one) => Array.from({ length: n }, (_, i) => one(i));
@@ -147,7 +150,7 @@ export class Seedling extends Leaves {
     this.count = leaves;
     const stage = Math.min(LAST, Math.round((gems.length / places) * LAST)); // some rounds have fewer questions
     if (fresh && !calm.matches) {
-      if (this.act?.kind === 'tug') this.give('pull', stage === LAST ? 1.7 : 0.95, { from: this.stage, to: stage });
+      if (this.act?.kind === 'tug') this.give('pull', stage === LAST ? 2.2 : 1.7, { from: this.stage, to: stage });
     } else if (hurt && !calm.matches) {
       if (!this.act) this.start({ kind: 'recoil', lasts: 0.65 }); // it was cut off
     } else if (stage !== this.stage || !fresh) this.start(null);
@@ -212,24 +215,27 @@ export class Seedling extends Leaves {
     const strain = first + second;
     const wiggle = strain * sin(t * 27);
     const pull = lost ? ease(age / 0.15) : 0;
-    const grip = pinch * (1 - ease((age - (lost ? HELD : 0.34)) / 0.2));
+    const hang = HANG[Number(finish)];
+    const grip = pinch * (1 - ease((age - (lost ? HELD : right ? hang - 0.07 : 0.34)) / (right ? 0.1 : 0.2)));
     const bunch = grip * (1 - pull);
-    const exit = ease((age - (lost ? HELD + 0.1 : 0.45)) / 0.32);
+    const exit = ease((age - (lost ? HELD + 0.1 : right ? hang + 0.08 : 0.45)) / 0.32);
 
-    const rise = right ? ease(age / 0.4) : 0;
-    const rest = (stage) => (stage === LAST ? STANDS : HEIGHT[stage]);
-    const spring = right ? 5 * sin(age * 16) * (1 - share(age / 0.51)) ** 2 : 0;
+    // It shoots up in the glove, hangs there with its roots dangling, slips out, and bounces to where it stays.
+    const up = right ? burst(age / 0.2) : 0;
+    const down = right ? snap(age - hang, 13, 5.5) : 0;
+    const high = mix(HEIGHT[from], PEAK[Number(finish)], up);
+    const stretch = 1 + 0.2 * strain + (right ? 0.34 * pulse(age / 0.3) - 0.3 * pulse((age - hang - 0.09) / 0.24) + 0.12 * pulse((age - hang - 0.33) / 0.22) : 0);
     const hop = kind === 'cheer' ? 13 * abs(sin(t * 6.2)) * (1 - share(t / 1.5)) : spared ? 9 * pulse((age - 0.1) / 0.5) : 0;
     const lean = kind === 'cheer' ? 8 * sin(t * 9) * (1 - share(t / 1.5)) : 0;
-    const settle = finish ? ease((age - 0.8) / 0.45) * (STANDS - HEIGHT[LAST]) : 0; // it was held up in the air
     const x = MIDDLE + 3 * (second - first) + wiggle;
-    const y = mix(rest(from), right ? HEIGHT[to] : rest(to), rise) + settle - strain * 4 - spring - hop;
+    const y = Math.min(HEIGHT[0], mix(high, HEIGHT[to], down)) - strain * 5 - hop;
 
-    const wide = (stage) => (stage === LAST ? 1.18 : 0.32 + 0.09 * stage);
-    const spread = mix(wide(from), wide(to), right ? ease(age / 0.58) : 0);
+    const wide = (stage) => (stage === LAST ? 1.18 : 0.6 + 0.11 * stage);
+    const spread = mix(wide(from), wide(to), right ? burst(age / 0.25) : 0) * (right ? 1 - 0.38 * pulse(age / 0.32) + 0.24 * pulse((age - hang - 0.06) / 0.3) : 1); // drawn in as it shoots up, flung out as it lands
     put(this.root, x, y, lean);
+    this.root.setAttribute('transform', `translate(${f(x)} ${f(y)}) rotate(${f(lean + (right ? 9 * sin(age * 15) * (1 - share(age / (hang + 0.4))) : 0))}) scale(1 ${stretch.toFixed(3)})`);
     this.roots.forEach(({ spread: g, parts, mark, at }, i) => {
-      const out = i < from ? 1 : i < to && right ? ease(age / 0.44) : 0;
+      const out = i < from ? 1 : i < to && right ? burst(age / 0.24) : 0;
       g.style.display = out || !i ? '' : 'none';
       g.setAttribute('transform', `scale(${spread.toFixed(3)} 1)`);
       const drawn = i ? out : 1; // the first is always there
@@ -240,7 +246,8 @@ export class Seedling extends Leaves {
       put(mark, spread * at[0], at[1], 0, 1, out);
     });
 
-    const [near, top] = [f(43 - 7 * strain), f(GROUND - 5 * strain)];
+    const kick = right ? 4 * sin(age * 21) * (1 - share(age / 0.75)) ** 2 : 0; // the ground shakes after it
+    const [near, top] = [f(43 - 8 * strain + kick), f(GROUND - 6 * strain + kick)];
     if (this.bulge !== top) {
       this.bulge = top;
       const surface = `M2 48Q16 43 39 44H109Q121 ${near} 134 ${top}Q147 ${near} 159 44H230Q254 43 268 48`;
@@ -250,7 +257,7 @@ export class Seedling extends Leaves {
     put(this.cracks, 0, 0, 0, 1, strain);
 
     const wrist = x + 42 * pull;
-    const hold = y - 13 - 8 * strain - 20 * pull;
+    const hold = (right ? high - strain * 5 : y) - 13 - 8 * strain - 20 * pull;
     const tilt = -9 * first + 8 * second + 16 * pull;
     for (const g of [this.back, this.front]) put(g, wrist, hold - 45 * (1 - reach) - 37 * exit, tilt, 1, reach * (1 - exit));
     if (reach && exit < 1) {
@@ -279,9 +286,10 @@ export class Seedling extends Leaves {
       }
       const d = i - (n - 1) / 2;
       const since = age - i * 0.047;
-      const sway = act && since > 0 ? sin(since * (lost ? 20 : 14)) * (1 - share(since / 0.61)) * (lost || kind === 'recoil' ? 25 : 14) : 0;
-      const [lx, ly] = [d * 16 * (1 - 0.77 * bunch) + lean * 0.3, -12 + 2 * abs(d) - bunch * (9 + strain * 7)];
-      const turn = d * 29 * (1 - 0.46 * bunch) + wiggle * 2 + sway + lean;
+      const sway = act && since > 0 ? sin(since * (lost ? 20 : 14)) * (1 - share(since / 0.61)) * (lost || kind === 'recoil' ? 25 : right ? 0 : 14) : 0;
+      const flap = right ? -(1 - snap(age - hang, 15, 4.5)) * (age > hang ? 1 : 0) : 0; // blown up as it drops, and then they flap
+      const [lx, ly] = [d * 16 * (1 - 0.77 * bunch) * (1 + 0.3 * flap) + lean * 0.3, -12 + 2 * abs(d) + 5 * flap - bunch * (9 + strain * 7)];
+      const turn = d * 29 * (1 - 0.46 * bunch) * (1 + 0.55 * flap) + wiggle * 2 + sway + lean;
       stem.setAttribute('d', `M${f(x)} ${f(y)}q${f(lx * 0.38 + sway * 0.11)} ${f(ly * 0.76)} ${f(lx)} ${f(ly)}`);
       put(place, x + lx, y + ly, turn);
       spot.angle = turn - 90;
@@ -290,17 +298,17 @@ export class Seedling extends Leaves {
     this.crown.setAttribute('cy', f(y));
 
     // Earth flies, and what came out glints.
-    const rip = ease(age / 0.36);
-    put(this.ring, x, GROUND, 0, 0.9 + 3.2 * rip, right ? 0.92 * (1 - rip) : 0);
+    const rip = burst(age / 0.5);
+    put(this.ring, x, GROUND, 0, 0.9 + 5 * rip, right ? 0.95 * (1 - rip) : 0);
     this.crumbs.forEach((crumb, i) => {
-      const time = right && i < (finish ? 15 : 7) ? share((age - i * 0.009) / (0.55 + 0.045 * (i % 4))) : 0;
-      put(crumb, x + (i % 2 ? -1 : 1) * (8 + (18 + i * 2.7) * time), GROUND - (11 + (i % 5) * 5) * 4 * time * (1 - time), i * 89 + time * 150, 1 - time * 0.53, time < 1 ? pulse(time) : 0);
+      const time = right ? share((age - i * 0.009) / (0.6 + 0.06 * (i % 4))) : 0;
+      put(crumb, x + (i % 2 ? -1 : 1) * (7 + (20 + i * 3.4) * time), GROUND - (20 + (i % 5) * 9) * 4 * time * (1 - time), i * 89 + time * 150, 1.35 - time * 0.7, time < 1 ? pulse(time) : 0);
     });
     const [glint, ...glints] = this.glints;
-    const shimmer = right ? pulse((age - 0.19) / 0.38) : 0;
+    const shimmer = right ? pulse((age - 0.12) / 0.5) : 0;
     const [mx, my] = ROOTS[Math.max(0, to - 1)][2];
-    put(glint, x + spread * mx, Math.min(42, y + my), 0, shimmer * 1.07, shimmer);
-    const party = finish ? age - 0.38 : spared || kind === 'cheer' ? age : -1;
+    put(glint, x + spread * mx, Math.min(42, y + my * stretch), 0, shimmer * 1.5, shimmer);
+    const party = finish ? age - 0.3 : spared || kind === 'cheer' ? age : -1;
     glints.forEach((one, i) => { const s = pulse((party - i * 0.06) / 0.87); put(one, 45 + 29 * i, 5 + 8 * cos(i * 2), 0, s, s); });
     put(this.whisk, wrist - 15, hold + 1, -12, 1, lost ? pulse(age / 0.32) : 0);
   }

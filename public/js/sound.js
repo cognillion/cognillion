@@ -190,6 +190,24 @@ export function clue() {
   [9, 12].forEach((n, i) => VOICES.hellenic(note(n), i * 0.12, 0.08));
 }
 
+/** The root comes out of the ground: a soft, round pop, and it wobbles. */
+export function pop() {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  [[0, 150, 520, 0.2, 0.13], [0.36, 330, 210, 0.07, 0.16], [0.6, 290, 220, 0.035, 0.14]].forEach(([at, from, to, gain, long]) => {
+    const osc = new OscillatorNode(ctx, { type: 'sine', frequency: from });
+    osc.frequency.setValueAtTime(from, t + at);
+    osc.frequency.exponentialRampToValueAtTime(to, t + at + long * 0.6);
+    const env = new GainNode(ctx, { gain: 0 });
+    env.gain.setValueAtTime(0, t + at);
+    env.gain.linearRampToValueAtTime(gain, t + at + 0.008);
+    env.gain.exponentialRampToValueAtTime(0.001, t + at + long);
+    osc.connect(env).connect(out);
+    osc.start(t + at);
+    osc.stop(t + at + long + 0.02);
+  });
+}
+
 /** Points are paid for a clue: two soft steps down, and then the light comes on. */
 export function pay() {
   if (!ctx) return;
