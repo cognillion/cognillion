@@ -10,7 +10,7 @@ const [WIDE, HIGH, TALL, MIDDLE, GROUND] = [270, 50, 98, 134, 44]; // the drawin
 const HEIGHT = [43, 36, 30, 25, 20, -9]; // of the seedling after each fifth of the way
 const STANDS = 0; // where it comes to rest once it's free, on the tips of its roots
 const LAST = HEIGHT.length - 1;
-const TUG = 1.16; // seconds of pulling, before something gives
+const TUG = 1.75; // seconds of pulling, before something gives
 const HELD = 0.3; // how long the glove has a leaf that came off
 const FRAME = 14; // ms: no more than some sixty drawings a second
 
@@ -207,7 +207,7 @@ export class Seedling extends Leaves {
       reach = ease(t / 0.28);
       pinch = ease((t - 0.22) / 0.25);
       first = 0.8 * pulse((t - 0.39) / 0.37);
-      second = ease((t - 0.77) / 0.22) * (0.84 + 0.16 * cos((t - 0.99) * 5)) * (1 - ease(age / 0.13));
+      second = ease((t - 0.77) / 0.22) * (0.84 + 0.16 * cos((t - 0.99) * 8)) * (1 - ease(age / 0.13));
     }
     const strain = first + second;
     const wiggle = strain * sin(t * 27);
