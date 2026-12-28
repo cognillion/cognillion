@@ -190,6 +190,13 @@ export function clue() {
   [9, 12].forEach((n, i) => VOICES.hellenic(note(n), i * 0.12, 0.08));
 }
 
+/** Points are paid for a clue: two soft steps down, and then the light comes on. */
+export function pay() {
+  if (!ctx) return;
+  [[7, 0], [4, 0.15]].forEach(([n, at]) => tone(note(n), { at, gain: 0.09, attack: 0.01, decay: 0.45, type: 'triangle' }));
+  [9, 12].forEach((n, i) => VOICES.hellenic(note(n), 0.42 + i * 0.12, 0.08));
+}
+
 /** A leaf grows back. */
 export function grow(at = 0.55) {
   if (!ctx) return;

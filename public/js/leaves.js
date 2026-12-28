@@ -1,20 +1,16 @@
 // The player's five leaves, on the edge of the box with the words to choose from. A wrong answer makes one come off (see fall.js). What
-// they grow on changes from day to day, and every question that's answered does it some good: on odd days it's a radish that's pulled
-// out of the ground (radish.js), on even days a branch with a nest of owls (owls.js).
+// they grow on is in seedling.js, and every question that's answered does it some good.
 
 import { LEAVES } from './game.js';
 
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
-export const kindOn = (day) => (day % 2 ? 'radish' : 'owls');
 
-/** What the two have in common. Each has `spots`, one for every leaf, the last to go first: { leaf, angle, size }. */
+/** The part that's about the leaves. What they grow on has `spots`, one for every leaf, the last to go first: { leaf, angle, size }. */
 export class Leaves {
-  constructor(svg, kind) {
+  constructor(svg) {
     this.svg = svg;
-    this.kind = kind;
     this.finds = 0;
     svg.replaceChildren();
-    svg.setAttribute('class', kind);
     this.sizer = new ResizeObserver(() => this.lay());
   }
 

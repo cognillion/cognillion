@@ -11,9 +11,7 @@ import { judge, noteOn } from './judge.js';
 import { dateOf, generations } from './ages.js';
 import { TreeView, make, prepareGlint, roomy } from './view.js';
 import { Ground } from './ground.js';
-import { kindOn } from './leaves.js';
-import { Radish } from './radish.js';
-import { Owls } from './owls.js';
+import { Seedling } from './seedling.js';
 import { clip, clippers } from './clip.js';
 import { Fall, LIES } from './fall.js';
 import { LEAF } from './bough.js';
@@ -43,7 +41,7 @@ const TESTING = true;
 let game = null;
 let view = null; // the drawing of the tree
 let showing = 0; // goes up with each title animation or lesson, so that an older one knows to stop
-let plant = null; // what the player's leaves grow on today: see leaves.js
+let plant = null; // what the player's leaves grow on: see seedling.js
 clippers(make('g', { transform: 'rotate(-28)' }, $('shears')));
 const fall = new Fall($('fall'));
 let map = null; // the one behind the tree, in the language of the edition
@@ -421,10 +419,7 @@ function startRound() {
     const one = game.now.accepted.find((find) => find.targets.includes(id) || find.id === id);
     if (one) readAbout(one);
   };
-  if (plant?.kind !== kindOn(game.day)) {
-    plant?.destroy();
-    plant = new { radish: Radish, owls: Owls }[kindOn(game.day)]($('leaves'));
-  }
+  plant ??= new Seedling($('leaves'));
   drawLeaves();
   if (moves.length) view.restore(now.trips);
   ask();
@@ -532,8 +527,8 @@ function say(...parts) {
  * The leaves the player has left. One that goes turns into the clue that it paid for, `clue`, and lands there. The others fall
  * across the page, past the tree.
  */
-function drawLeaves(moving = false, clue = null) {
-  const { leaves, places, accepted } = game.now;
+function drawLeaves(moving = false, clue = null, leaves = game.now.leaves) {
+  const { places, accepted } = game.now;
   const answered = accepted.filter(({ asked }) => asked !== undefined).map(() => false);
   const room = $('room').getBoundingClientRect();
   const panel = $('play').getBoundingClientRect();
@@ -709,11 +704,33 @@ const cardText = (tree, n, find) => filling((p) => p.replaceChildren(...cardOf(t
   if (typeof piece === 'string') return tidy(piece);
   if (piece.given) return el('mark', '', tidy(piece.text));
   if (piece.soon) return Object.assign(el('span', 'gap'), { textContent: T.soon });
-  const price = Object.assign(el('b', '', `−${REVEAL_POINTS}`), { dir: 'ltr' });
+  const price = el('b', '', ...cost(REVEAL_POINTS));
   const button = press('gap', () => uncover(button, piece.word, find), T.page.trade, ' ', price);
   button.ariaLabel = T.uncover(REVEAL_POINTS);
   return button;
 })));
+
+/** "−20 points", with the minus in front of the number in Hebrew too. */
+const cost = (points) => [Object.assign(el('span', '', `−${T.number(points)}`), { dir: 'ltr' }), ' ', T.page.unit];
+
+/** What was paid: it sinks and fades under the word that it bought, the way that points rise from the tree, and the score ducks. */
+function sink(points, { left, right, top, bottom }) {
+  const label = el('p', 'paid', ...cost(points));
+  label.ariaHidden = 'true'; // the button has said it
+  document.body.append(label);
+  const half = label.offsetWidth / 2 + 8;
+  const high = label.offsetHeight;
+  const below = bottom + 3 + high + 8 <= innerHeight; // at the bottom of a phone there's only room above the word
+  Object.assign(label.style, { left: `${Math.min(Math.max((left + right) / 2, half), innerWidth - half)}px`, top: `${below ? bottom + 3 : top - high - 11}px` });
+  const at = (y, scale = 1) => (calm.matches ? 'translate(-50%, 0)' : `translate(-50%, ${y}px) scale(${scale})`);
+  label.animate(
+    [{ opacity: 0, transform: at(-14, 1.25) }, { opacity: 1, transform: at(0), offset: 0.16 }, { opacity: 1, transform: at(8), offset: 0.6 }, { opacity: 0, transform: at(34, 0.9) }],
+    { duration: 1700, easing: 'ease-in-out', fill: 'both' },
+  ).finished.then(() => label.remove(), () => label.remove());
+  const red = getComputedStyle(label).backgroundColor;
+  const down = calm.matches ? 'none' : 'translateY(5px)';
+  $('score').animate([{ color: red, transform: 'none' }, { color: red, transform: down, offset: 0.2 }, { color: red, transform: 'none', offset: 0.5 }, {}], { duration: 1300, easing: 'ease-out' });
+}
 
 /** The player pays to see a word that the card keeps back. They can use it in the bonus, though it isn't tripled there. */
 async function uncover(button, word, find) {
@@ -722,15 +739,19 @@ async function uncover(button, word, find) {
   if (!await settled(button) || !button.isConnected) return;
   const { before, now } = move('?', word);
   if (now.given.size === before.given.size) return;
-  addPoints(now.points - before.points);
-  sound.clue();
+  const paid = before.points - now.points; // less than the price if they hadn't that much
+  addPoints(-paid);
+  sound.pay();
   const tree = game.trees[game.round];
   const text = cardText(tree, tree.nodes[find.id], find);
   const note = button.closest('.note');
+  const places = (p) => [...p.querySelectorAll('.gap, mark')];
+  const at = places(button.closest('.text')).indexOf(button);
   button.closest('.text').replaceWith(text);
   note.classList.toggle('open', Boolean(note.querySelector('.gap')));
   drawClues();
   say(...T.uncovered(bold([...now.given.values()].at(-1))));
+  if (paid) sink(paid, (places(text)[at] ?? text).getBoundingClientRect()); // now that everything has its place
   if (game.reading) $('on').focus({ preventScroll: true });
 }
 
@@ -875,14 +896,18 @@ function rattle() {
   if (!calm.matches) $('play').animate([0, -9, 8, -6, 4, -2, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 480, easing: 'ease-out' });
 }
 
-async function loseLeaf(before) {
+/** The glove pulls a leaf off, unless the clippers have `cut` it already. */
+async function loseLeaf(before, cut = false) {
   const mine = game;
-  const { phase, clues } = game.now;
+  const { round } = mine;
+  const { phase, clues, leaves } = game.now;
   drawClues();
   const clue = phase !== 'ask' && clues.length > before.clues.length ? $('clue-list').firstElementChild : null; // the leaf turns into this one
   clue?.classList.add('coming');
   if (phase !== 'ask') turnTo('clues');
-  drawLeaves(true, clue);
+  if (!cut) await plant.slip(leaves);
+  if (game !== mine || mine.round !== round || !mine.playing) return;
+  drawLeaves(true, clue, leaves);
   sound.fall();
   if (phase !== 'over') return;
   await wait(1900); // time to see what became of the guess
@@ -901,7 +926,7 @@ $('trade').addEventListener('click', async () => {
   $('trade').disabled = true;
   await clip(plant.stalk(before.leaves), RULES.rtl);
   $('trade').disabled = false;
-  loseLeaf(before);
+  loseLeaf(before, true);
   if (!touch || typing()) $('guess').focus({ preventScroll: true });
 });
 

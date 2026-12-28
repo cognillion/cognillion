@@ -128,7 +128,7 @@ header > * { grid-row: 1; }
 #pips .done { background: var(--ink); box-shadow: none; }
 #pips .now { background: var(--light); box-shadow: none; }
 .score { text-align: end; font-variant-numeric: lining-nums tabular-nums; }
-#score { font-weight: 700; font-size: 22px; }
+#score { display: inline-block; font-weight: 700; font-size: 22px; }
 .unit { color: var(--soft); }
 :is([data-screen='results'], [data-screen='learn'], [data-screen='days']) header > :is(#pips, .score) { visibility: hidden; }
 
@@ -288,7 +288,7 @@ body:not([data-screen='intro']) #language { display: none; }
 #task h2 b { display: block; color: var(--ink); font: 700 clamp(32px, 3vw, 42px)/1.14 var(--words); letter-spacing: calc(var(--tight) / 2); overflow-wrap: anywhere; }
 /* What the leaves grow on stands on the upper edge of the box for guesses: see leaves.js */
 #desk { position: relative; margin: 4px 14px 0; }
-#branch { position: relative; display: flex; align-items: flex-end; height: 66px; padding-bottom: 7px; }
+#branch { position: relative; display: flex; align-items: flex-end; height: 78px; padding-bottom: 7px; }
 #leaves { position: absolute; inset-inline: 0; bottom: 0; width: 100%; height: 100%; overflow: visible; direction: ltr; pointer-events: none; }
 #trade { display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 3px 14px 4px 11px; border-radius: 99px; background: color-mix(in oklab, var(--light) 16%, var(--cloud)); box-shadow: inset 0 0 0 1.5px var(--light); color: var(--ink); font: 700 16px/1.2 var(--ui); }
 #trade[hidden] { display: none; }
@@ -301,52 +301,42 @@ body:not([data-screen='intro']) #language { display: none; }
 :is(#shears, .clip) .pin { fill: var(--cloud); }
 .clip { position: fixed; z-index: 4; width: 80px; height: 80px; overflow: visible; color: var(--ink); pointer-events: none; }
 [dir='rtl'] #leaves { transform: scaleX(-1); }
-#leaves { --tall: 72; } /* how high a radish may get, in pixels */
+#leaves { --tall: 98; } /* how high the seedling may get, in pixels */
 #leaves .gone { opacity: 0; }
 #leaves .leaf { color: var(--leaf); transition: color 1s; }
 #leaves.low .leaf { color: var(--light); }
 #leaves .blade { fill: currentColor; }
-#leaves .stub { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
-#leaves .jewel { fill: var(--shine); stroke: var(--gem); stroke-width: 1; }
-/* Odd days: a radish. The edge of the box is the ground it's in. */
-.radish { --skin: #f6ead6; --blush: #cf8490; --edge: #a8807a; --mark: #3a2a26; color: var(--leaf); }
-[data-theme='dark'] .radish { --skin: #e6d8c2; --blush: #b96f7d; --edge: #7c5a5c; }
-.radish .plant { transition: transform .7s cubic-bezier(.3, 1.6, .5, 1); }
-.skin-top { stop-color: var(--blush); }
-.skin-end { stop-color: var(--skin); }
-.radish .skin { fill: url(#skin); stroke: var(--edge); stroke-width: 1.4; }
-.radish .line { fill: none; stroke: var(--mark); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.radish .eye { fill: var(--mark); }
-.radish .crumb { fill: var(--soft); }
-/* Even days: a nest of owls, in Codex's colours */
-.owls { --wood: #426458; --willow: #764f34; --reed: #b88450; --straw: #e4b87f; --shell: #faf6e7; --fleck: #77978e; --coat: #235965; --wing: #378087; --cream: #fff4d9; --mark: #173e44; --bill: #dda147; stroke-linecap: round; stroke-linejoin: round; }
-[data-theme='dark'] .owls { --wood: #91b8a6; --willow: #a37453; --reed: #d6a269; --straw: #f3ce92; --shell: #dbe6e6; --fleck: #6d8f8c; --coat: #42798b; --wing: #66a7ae; --cream: #fff0ce; --mark: #163442; --bill: #f4bb64; }
-.owls :is(.perch, .reed, .straw, .willow, .nest-back, .down, .smile, .vein, .rays) { fill: none; }
-.owls .perch { stroke: var(--wood); stroke-width: 4.2; }
-.owls .nub { fill: var(--wood); }
-.owls .nub-heart { fill: var(--straw); }
-.owls .lit { fill: color-mix(in oklab, currentColor 62%, #eef3a4); }
-.owls .vein { stroke: #fffbe1; stroke-width: .85; }
-.owls .rays { stroke: var(--light); stroke-width: 1.7; opacity: 0; transition: opacity 1s; }
-.owls.low .rays { opacity: 1; }
-.owls .nest-back { stroke: var(--willow); stroke-width: 7; }
-.owls .nest { fill: var(--willow); }
-.owls .reed { stroke: var(--reed); stroke-width: 3.4; }
-.owls :is(.straw, .willow) { stroke-width: 1.8; }
-.owls .straw { stroke: var(--straw); }
-.owls .willow { stroke: var(--willow); }
-.owls .seat { transition: transform .6s cubic-bezier(.3, 1.3, .5, 1); }
-.owls .shell { fill: var(--shell); stroke: var(--fleck); stroke-width: 1.5; }
-.owls .fleck { fill: var(--fleck); }
-.owls .coat { fill: var(--coat); stroke: var(--cloud); stroke-width: .7; }
-.owls .cream { fill: var(--cream); }
-.owls .wing { fill: var(--wing); }
-.owls .bill { fill: var(--bill); }
-.owls .down { stroke: var(--reed); stroke-width: 1.1; }
-.owls .eye { fill: var(--mark); }
-.owls .smile { stroke: var(--mark); stroke-width: 1.8; opacity: 0; }
-.owls .glad .smile { opacity: 1; }
-.owls .glad .awake { opacity: 0; }
+/* The seedling and the glove, in Codex's colours */
+#leaves { --edge: #583524; --hide: #f2af48; --cloth: #17665b; stroke-linecap: round; stroke-linejoin: round; }
+#leaves .leaf .blade { stroke: var(--bough); stroke-width: 1.4; }
+#leaves .shade { fill: color-mix(in oklab, currentColor 62%, #0d3b27); }
+#leaves .vein { fill: none; stroke: #fff1c7; stroke-width: 1.25; }
+#leaves .stem { fill: none; stroke: var(--bough); stroke-width: 2.75; }
+#leaves.low .stem.last, #leaves.low .leaf .blade { stroke: var(--gem); }
+#leaves .crown { fill: var(--bough); }
+#leaves :is(.root, .root-edge, .root-twig) { fill: none; stroke-dasharray: 1 1; }
+#leaves .root-edge { stroke: #9d5633; stroke-width: 3.8; }
+#leaves .root { stroke: #eab46d; stroke-width: 2.1; }
+#leaves .root-twig { stroke: #ab6844; stroke-width: 1.8; }
+#leaves g:first-child > .root-edge { stroke-width: 6; }
+#leaves g:first-child > .root { stroke-width: 3.6; }
+#leaves .mark-edge { fill: #965032; }
+#leaves .mark { fill: #ffe4a1; }
+#leaves .soil { fill: #754833; }
+#leaves .turf { fill: none; stroke: #bf845a; stroke-width: 2.3; }
+#leaves .cracks { fill: none; stroke: #ffd29a; stroke-width: 2.2; }
+#leaves .crumb { fill: #e1a46e; stroke: #75472c; stroke-width: .55; }
+#leaves .crumb.dark { fill: #975530; }
+#leaves .ripple { fill: none; stroke: #ecc27a; stroke-width: 1; }
+#leaves .glint { fill: var(--shine); stroke: var(--gem); stroke-width: .8; }
+#leaves .whisk { fill: none; stroke: var(--light); stroke-width: 2.4; }
+#leaves .hide { fill: var(--hide); stroke: var(--edge); stroke-width: 1.6; }
+#leaves .pad { fill: #b66a34; }
+#leaves .gleam { fill: none; stroke: #ffe4a9; stroke-width: 1.6; }
+#leaves .cloth { fill: var(--cloth); }
+#leaves .cuff { fill: var(--cloth); stroke: #224e43; stroke-width: 1.7; }
+#leaves .sleeve { fill: #315b6d; stroke: var(--edge); stroke-width: 1.4; }
+#leaves .knit { fill: none; stroke: #7acbab; stroke-width: 1.4; }
 
 /* One that has broken off turns from green to gold on its way down */
 #fall { position: fixed; inset: 0; z-index: 3; width: 100%; height: 100%; direction: ltr; pointer-events: none; }
@@ -448,6 +438,7 @@ button.gap::after { content: ''; position: absolute; inset: -5px -2px; } /* easi
 button.gap b { font-weight: 500; }
 button.gap:hover { background: var(--light); }
 [data-theme='dark'] button.gap { background: var(--light); color: var(--cloud); }
+.paid { position: fixed; z-index: 4; padding: 2px 13px 3px; border-radius: 99px; background: var(--fine); color: var(--cloud); font: 700 18px/1.4 var(--ui); font-variant-numeric: lining-nums; white-space: nowrap; pointer-events: none; }
 .note mark { padding: 0 .25em; border-radius: 5px; background: color-mix(in oklab, var(--light) 34%, var(--cloud)); color: inherit; font-weight: 700; }
 #clue-list button { padding: 1px 12px 3px; border-radius: 99px; background: var(--ink); color: var(--cloud); font: 700 18px/1.3 var(--words); }
 #clue-list button:hover { background: var(--press); }
@@ -575,8 +566,8 @@ button.gap:hover { background: var(--light); }
   #task { padding: 9px 22px 0; }
   #task h2 b { display: inline; margin-inline-start: 5px; font-size: 28px; }
   #desk { margin-top: 0; }
-  #branch { height: 52px; padding-bottom: 5px; }
-  #leaves { --tall: 56; }
+  #branch { height: 64px; padding-bottom: 5px; }
+  #leaves { --tall: 82; }
   #form { padding-block: 4px; }
   #guess { font-size: 21px; }
   #skip { margin-block-start: 6px; }
@@ -620,8 +611,8 @@ button.gap:hover { background: var(--light); }
   #task h2 b { display: inline; margin-inline-start: 3px; font-size: 25px; }
   #desk { position: static; margin: 0 12px; }
   .side #skip { position: absolute; top: 5px; inset-inline-end: 8px; min-width: 0; min-height: 44px; margin: 0; padding: 4px 10px; background: none; color: var(--fine); text-decoration: underline; text-underline-offset: 4px; }
-  #branch { height: 50px; padding-bottom: 5px; }
-  #leaves { --tall: 54; }
+  #branch { height: 62px; padding-bottom: 5px; }
+  #leaves { --tall: 76; }
   #form { gap: 8px; padding-block: 5px; padding-inline: 14px 5px; }
   #form .main { min-width: 92px; padding-inline: 16px; }
   .choices button { padding: 7px 18px 9px; font-size: 20px; }
@@ -679,8 +670,8 @@ button.gap:hover { background: var(--light); }
   #task h2 b { font-size: 23px; }
   #desk { margin-block: 2px 0; }
   #skip { margin-block-start: 4px; }
-  #branch { height: 45px; }
-  #leaves { --tall: 48; }
+  #branch { height: 46px; }
+  #leaves { --tall: 50; }
   #form { padding-block: 3px; }
   #reply .note h3 { padding-block: 2px 4px; font-size: 19px; }
   #reply .facts { display: none; }
