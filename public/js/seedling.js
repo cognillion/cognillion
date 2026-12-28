@@ -1,5 +1,6 @@
-// A stubborn seedling, with the player's leaves on it. For every right answer a gardener's glove comes down, takes it by the leaves and
-// pulls: more of the root comes out of the ground, and with the last one it's free. For a wrong answer a leaf comes off in the glove.
+// A stubborn seedling, with the player's leaves on it. For every answer a gardener's glove comes down, takes it by the leaves and pulls,
+// and until something gives nobody can tell what it will be. For a right one more of the root comes out of the ground, and with the last
+// it's free. For a wrong one a leaf comes off in the glove.
 // After Codex's drawing (drafts/guess-ideas/animation-round.html). The parts are made once, and only moved after that.
 
 import { clamp, make, mix } from './view.js';
@@ -9,9 +10,8 @@ const [WIDE, HIGH, TALL, MIDDLE, GROUND] = [270, 50, 98, 134, 44]; // the drawin
 const HEIGHT = [43, 36, 30, 25, 20, -9]; // of the seedling after each fifth of the way
 const STANDS = 0; // where it comes to rest once it's free, on the tips of its roots
 const LAST = HEIGHT.length - 1;
-const TUG = 1.16; // seconds of pulling at least, before it gives
-const SLIP = 0.6; // and before a leaf comes off
-const HELD = 0.3; // how long the glove has that leaf
+const TUG = 1.16; // seconds of pulling, before something gives
+const HELD = 0.3; // how long the glove has a leaf that came off
 const FRAME = 14; // ms: no more than some sixty drawings a second
 
 const ROOTS = [ // each with its twigs, and a mark on it
@@ -114,16 +114,28 @@ export class Seedling extends Leaves {
 
   // ---- What happens ----
 
-  /** A right guess, and the light has set out: the glove takes hold, and pulls until the light is there. */
-  sway() {
-    if (calm.matches) return;
-    this.start(this.stage < LAST ? { kind: 'pull', from: this.stage, to: this.stage } : { kind: 'stir', lasts: 0.7 });
+  /** An answer is in: the glove takes hold and pulls, the same way whatever the answer. Resolves when something is about to give: then comes set(), slip() or spare(), at once. */
+  tug() {
+    if (calm.matches || getComputedStyle(this.svg).visibility === 'hidden') return Promise.resolve();
+    return new Promise((loose) => { this.start({ kind: 'tug', loose, due: TUG, lasts: TUG + 0.5 }); });
   }
 
-  /** A wrong answer: the glove takes hold, and slips. Resolves when it lets go of the leaf that came off, which leaves `left` of them. */
+  /** What the tug has come to. It goes on from where the glove is now. */
+  give(kind, lasts, more = {}) {
+    const free = this.age();
+    this.act = { since: this.act.since, kind, free, lasts: free + lasts, ...more };
+    return free;
+  }
+
+  /** It was wrong, and a leaf comes off. Resolves when the glove lets go of it, which leaves `left` of them. */
   slip(left) {
-    if (calm.matches || getComputedStyle(this.svg).visibility === 'hidden') return Promise.resolve();
-    return new Promise((loose) => { this.start({ kind: 'slip', left, loose, free: SLIP, lasts: SLIP + 0.75 }); });
+    if (this.act?.kind !== 'tug') return Promise.resolve();
+    return new Promise((loose) => { this.give('slip', 0.75, { left, loose, due: this.age() + HELD }); });
+  }
+
+  /** The bonus was right, with the root out already: the glove lets go, and every leaf is still there. */
+  spare() {
+    if (this.act?.kind === 'tug') this.give('spare', 1.3);
   }
 
   /** The bonus has been found: it dances. */
@@ -135,11 +147,7 @@ export class Seedling extends Leaves {
     this.count = leaves;
     const stage = Math.min(LAST, Math.round((gems.length / places) * LAST)); // some rounds have fewer questions
     if (fresh && !calm.matches) {
-      if (this.act?.kind !== 'pull') this.start({ kind: 'pull', from: this.stage });
-      const { act } = this;
-      act.to = stage;
-      act.free = Math.max(TUG, this.age());
-      act.lasts = act.free + (stage === LAST ? 1.7 : 0.95);
+      if (this.act?.kind === 'tug') this.give('pull', stage === LAST ? 1.7 : 0.95, { from: this.stage, to: stage });
     } else if (hurt && !calm.matches) {
       if (!this.act) this.start({ kind: 'recoil', lasts: 0.65 }); // it was cut off
     } else if (stage !== this.stage || !fresh) this.start(null);
@@ -160,7 +168,7 @@ export class Seedling extends Leaves {
         last = now;
         const { act: is } = this;
         const age = this.age();
-        if (is.loose && age >= is.free + HELD) {
+        if (is.loose && age >= is.due) {
           is.loose();
           is.loose = null;
         }
@@ -186,24 +194,20 @@ export class Seedling extends Leaves {
     const { act } = this;
     const kind = act?.kind;
     const t = act ? this.age() : 0;
-    const age = kind === 'recoil' || kind === 'stir' || kind === 'cheer' ? t : act?.free === undefined ? -1 : t - act.free; // since it gave
-    const [right, lost] = [kind === 'pull' && age >= 0, kind === 'slip' && age >= 0];
-    const held = kind === 'slip' ? act.left : -1; // the leaf that comes off
-    const from = kind === 'pull' ? act.from : this.stage;
-    const to = kind === 'pull' ? act.to : this.stage;
+    const age = kind === 'recoil' || kind === 'cheer' ? t : act?.free === undefined ? -1 : t - act.free; // since it gave
+    const [right, lost, spared] = [kind === 'pull', kind === 'slip', kind === 'spare'];
+    const held = lost ? act.left : -1; // the leaf that comes off
+    const from = right ? act.from : this.stage;
+    const to = right ? act.to : this.stage;
     const finish = right && to === LAST;
 
-    // The glove: how far it's down, how tight it is, and how hard it pulls, twice for a root and once for a leaf
+    // The glove: how far it's down, how tight it is, and how hard it pulls, twice
     let [reach, pinch, first, second] = [0, 0, 0, 0];
-    if (kind === 'pull') {
+    if (kind === 'tug' || right || lost || spared) {
       reach = ease(t / 0.28);
       pinch = ease((t - 0.22) / 0.25);
       first = 0.8 * pulse((t - 0.39) / 0.37);
       second = ease((t - 0.77) / 0.22) * (0.84 + 0.16 * cos((t - 0.99) * 5)) * (1 - ease(age / 0.13));
-    } else if (kind === 'slip') {
-      reach = ease(t / 0.22);
-      pinch = ease((t - 0.16) / 0.18);
-      second = ease((t - 0.34) / 0.2) * (1 - ease(age / 0.13));
     }
     const strain = first + second;
     const wiggle = strain * sin(t * 27);
@@ -215,11 +219,11 @@ export class Seedling extends Leaves {
     const rise = right ? ease(age / 0.4) : 0;
     const rest = (stage) => (stage === LAST ? STANDS : HEIGHT[stage]);
     const spring = right ? 5 * sin(age * 16) * (1 - share(age / 0.51)) ** 2 : 0;
-    const hop = kind === 'cheer' ? 13 * abs(sin(t * 6.2)) * (1 - share(t / 1.5)) : kind === 'stir' ? 4 * pulse(t / 0.7) : 0;
-    const lean = kind === 'cheer' ? 8 * sin(t * 9) * (1 - share(t / 1.5)) : kind === 'stir' ? 4 * sin(t * 18) * pulse(t / 0.7) : 0;
+    const hop = kind === 'cheer' ? 13 * abs(sin(t * 6.2)) * (1 - share(t / 1.5)) : spared ? 9 * pulse((age - 0.1) / 0.5) : 0;
+    const lean = kind === 'cheer' ? 8 * sin(t * 9) * (1 - share(t / 1.5)) : 0;
     const settle = finish ? ease((age - 0.8) / 0.45) * (STANDS - HEIGHT[LAST]) : 0; // it was held up in the air
     const x = MIDDLE + 3 * (second - first) + wiggle;
-    const y = mix(rest(from), kind === 'pull' ? HEIGHT[to] : rest(to), rise) + settle - strain * 4 - spring - hop;
+    const y = mix(rest(from), right ? HEIGHT[to] : rest(to), rise) + settle - strain * 4 - spring - hop;
 
     const wide = (stage) => (stage === LAST ? 1.18 : 0.32 + 0.09 * stage);
     const spread = mix(wide(from), wide(to), right ? ease(age / 0.58) : 0);
@@ -259,7 +263,7 @@ export class Seedling extends Leaves {
     }
 
     // The leaves stand in a fan, which closes in the glove, and closes up where one is gone.
-    const n = kind === 'slip' ? act.left + 1 - pull : this.count + (kind === 'recoil' ? 1 - ease(t / 0.3) : 0);
+    const n = lost ? act.left + 1 - pull : this.count + (kind === 'recoil' ? 1 - ease(t / 0.3) : 0);
     this.spots.forEach((spot, i) => {
       const { stem, place, leaf } = spot;
       const gone = leaf.classList.contains('gone');
@@ -275,7 +279,7 @@ export class Seedling extends Leaves {
       }
       const d = i - (n - 1) / 2;
       const since = age - i * 0.047;
-      const sway = act && since > 0 ? sin(since * (lost ? 20 : 14)) * (1 - share(since / 0.61)) * (right || kind === 'cheer' ? 14 : kind === 'stir' ? 6 : 25) : 0;
+      const sway = act && since > 0 ? sin(since * (lost ? 20 : 14)) * (1 - share(since / 0.61)) * (lost || kind === 'recoil' ? 25 : 14) : 0;
       const [lx, ly] = [d * 16 * (1 - 0.77 * bunch) + lean * 0.3, -12 + 2 * abs(d) - bunch * (9 + strain * 7)];
       const turn = d * 29 * (1 - 0.46 * bunch) + wiggle * 2 + sway + lean;
       stem.setAttribute('d', `M${f(x)} ${f(y)}q${f(lx * 0.38 + sway * 0.11)} ${f(ly * 0.76)} ${f(lx)} ${f(ly)}`);
@@ -296,7 +300,7 @@ export class Seedling extends Leaves {
     const shimmer = right ? pulse((age - 0.19) / 0.38) : 0;
     const [mx, my] = ROOTS[Math.max(0, to - 1)][2];
     put(glint, x + spread * mx, Math.min(42, y + my), 0, shimmer * 1.07, shimmer);
-    const party = finish ? age - 0.38 : kind === 'cheer' ? age : -1;
+    const party = finish ? age - 0.38 : spared || kind === 'cheer' ? age : -1;
     glints.forEach((one, i) => { const s = pulse((party - i * 0.06) / 0.87); put(one, 45 + 29 * i, 5 + 8 * cos(i * 2), 0, s, s); });
     put(this.whisk, wrist - 15, hold + 1, -12, 1, lost ? pulse(age / 0.32) : 0);
   }

@@ -27,6 +27,7 @@ const SCREENS = ['intro', 'learn', 'play', 'summary', 'results', 'days'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const OPENING = 0.8; // how long the light takes to come down to the puzzle word at the start of a round, next to a find
+const GIVES = 450; // how long there's only the root that came out to look at, before the light sets out
 const LINGER = 500; // how long there's only the tree to look at once the light has arrived, before the card is there
 const touch = matchMedia('(pointer: coarse)').matches; // no keyboard until they ask for it
 const HURRY = 2.5; // how much faster everything goes while another guess is waiting its turn
@@ -392,6 +393,8 @@ function startRound() {
     now,
     queue: [],
     offer: null, // a word the player may have meant
+    choosing: false, // whether a tap on one of the three words waits for the light to arrive
+    pulling: false, // whether the glove is at it, and nobody knows yet whether the answer was right
     reading: false, // whether the last question has been answered, and the next one waits until the player has read the card
     shownScore: totalScore(),
     playing: true,
@@ -464,15 +467,24 @@ function ask() {
 
 /** The player has chosen one of the three. */
 async function pick(word) {
-  const open = () => game?.playing && game.now.phase === 'ask' && !game.reading;
+  const open = () => game?.playing && game.now.phase === 'ask' && !game.reading && !game.pulling;
   if (!open()) return;
   sound.wake();
-  if (!await settled($('picks')) || !open()) return; // by then a second tap may come too late
+  if (game.choosing) return; // one tap is waiting already, and it's the first that counts
+  const mine = game;
+  mine.choosing = true;
+  const ready = await settled($('picks'));
+  mine.choosing = false;
+  if (!ready || !open()) return;
   const tree = game.trees[game.round];
   const { form } = questionsFor(tree)[game.now.question];
   const button = [...$('picks').children].find((one) => one.textContent === word);
   if (!button || button.disabled) return;
   say();
+  button.classList.add('chosen');
+  const told = await suspense();
+  button.classList.remove('chosen');
+  if (!told) return;
   if (word !== form) {
     const { before } = move('=!', word);
     button.disabled = true;
@@ -488,7 +500,7 @@ async function pick(word) {
   button.classList.add('right');
   for (const one of $('picks').children) one.disabled = true;
   $('reply').replaceChildren();
-  plant.sway();
+  drawLeaves(true); // the root gives
   await go(made, {
     arrive() {
       sound.arrive(2);
@@ -496,6 +508,16 @@ async function pick(word) {
       addPoints(made.points);
     },
   });
+}
+
+/** The glove pulls, and until it's over nothing on the page tells whether the answer was right. False if the round has moved on by then. */
+async function suspense() {
+  const mine = game;
+  const { round } = mine;
+  mine.pulling = true;
+  await plant.tug();
+  mine.pulling = false;
+  return game === mine && mine.round === round && mine.playing;
 }
 
 /** Where the three words were is now the way on. */
@@ -846,8 +868,13 @@ async function answer(typed) {
   if (game !== mine || game.now.phase !== 'play') return;
   const result = judge(tree, game.now, typed, { trees });
   game.offer = null;
+  const hit = result.type === 'hit';
+  if (hit || (result.costs && result.type !== 'offer')) {
+    say(bold(typed.trim()));
+    if (!await suspense()) return;
+  }
   if (result.type === 'offer') offer(result.meant);
-  else if (result.type === 'hit') await find(result);
+  else if (hit) await find(result);
   else if (result.costs) miss(result);
   else brushOff(tree, result);
 }
@@ -930,11 +957,11 @@ $('trade').addEventListener('click', async () => {
   if (!touch || typing()) $('guess').focus({ preventScroll: true });
 });
 
-/** A button that was pressed while the light is on its way waits for it, and for the guesses before it. False if the round has moved on by then. */
+/** A button that was pressed while the glove pulls or the light is on its way waits for that, and for the guesses before it. False if the round has moved on by then. */
 async function settled(button) {
   const [mine, i, { phase }] = [game, game.round, game.now];
   button.inert = true;
-  while (game === mine && mine.now.phase === phase && (view.busy || mine.draining || mine.queue.length)) {
+  while (game === mine && mine.now.phase === phase && (view.busy || mine.pulling || mine.draining || mine.queue.length)) {
     view.speed = HURRY;
     await wait(40);
   }
@@ -961,7 +988,7 @@ async function find(result) {
   const { tree, before, now } = move('', result.text);
   const made = now.accepted.at(-1);
   if (now.accepted.length === before.accepted.length) return; // can't be, but then nothing is lost
-  plant.sway();
+  plant.spare();
   const { id } = made;
   const rank = rankOf(tree, made);
   const old = new Set(view.ids); // what was there already earns nothing on the way, and all that's left is given at the end
@@ -999,6 +1026,10 @@ async function go(made, { branch, word, arrive }, pace = 1) {
   const tree = game.trees[game.round];
   const trip = game.now.trips.at(-1);
   const drawing = view;
+  mine.pulling = true;
+  if (!calm.matches) await wait(GIVES);
+  mine.pulling = false;
+  if (game !== mine || drawing.dead) return;
   await drawing.travel(trip, along(tree, {
     branch,
     word,
@@ -1014,7 +1045,6 @@ async function go(made, { branch, word, arrive }, pace = 1) {
       if (game.reading) wayOn();
       showCard(made);
       if (made === mine.now.bonus) plant.cheer();
-      else drawLeaves(true);
     },
   }), pace);
   const { now } = mine;

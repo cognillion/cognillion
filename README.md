@@ -42,8 +42,9 @@ own, so your real ones stay as they are. "Real day", or reloading the page, goes
   clue is there from the start. The first right word ends the round.
 - **Five leaves.** A wrong answer costs one, and in the bonus it turns into the next clue. The last clue tells the first letter and how long the word
   is. Everyone gets a try at the bonus, with one leaf at least. Whoever would rather have a clue than a leaf presses Clue.
-  The leaves grow on a **seedling** that's stuck in the ground. For every right answer a gardener's glove pulls more of its root out, and with the
-  last one it's free. For a wrong one a leaf comes off in the glove. The drawing is Codex's.
+  The leaves grow on a **seedling** that's stuck in the ground. For every answer a gardener's glove takes hold and pulls, and only when something
+  gives does the player know: for a right one more of the root comes out, and with the last it's free, and for a wrong one a leaf comes off in the glove. The
+  tree, the colors and the sounds wait for that. The drawing is Codex's.
 - **Give up.** One press ends the bonus. Nothing falls or buzzes: the whole tree shows itself, and what was found still counts.
 - **What costs nothing** in the bonus: repeats, misspellings, words that nobody has heard of, single letters, more than one word at a time, a word that fits a clue
   but isn't the one it's about, and one that may well
