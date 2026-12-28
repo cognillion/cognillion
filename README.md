@@ -42,8 +42,8 @@ own, so your real ones stay as they are. "Real day", or reloading the page, goes
   clue is there from the start. The first right word ends the round.
 - **Five leaves.** A wrong answer costs one, and in the bonus it turns into the next clue. The last clue tells the first letter and how long the word
   is. Everyone gets a try at the bonus, with one leaf at least. Whoever would rather have a clue than a leaf presses Clue.
-  What the leaves grow on changes from day to day, and every right answer does it some good. On odd days it's a **radish** stuck in
-  the ground, and the leaves are what it's pulled by. On even days it's a branch with a **nest of owls**, after a design by Codex, where every right answer hatches an egg.
+  The leaves grow on a **seedling** that's stuck in the ground. For every right answer a gardener's glove pulls more of its root out, and with the
+  last one it's free. For a wrong one a leaf comes off in the glove. The drawing is Codex's.
 - **Give up.** One press ends the bonus. Nothing falls or buzzes: the whole tree shows itself, and what was found still counts.
 - **What costs nothing** in the bonus: repeats, misspellings, words that nobody has heard of, single letters, more than one word at a time, a word that fits a clue
   but isn't the one it's about, and one that may well
@@ -279,8 +279,8 @@ other service, account or key.
 | `public/js/prune.js` | Which words stand on the tree after a round, and which make room for another |
 | `public/js/ages.js` | Works out how old each word is, and which row of the drawing it stands in |
 | `public/js/ground.js`, `atlas.js`, `land.js` | The map behind the tree, with the heat of the places the words come from. The outlines were made with `tools/build_map.mjs` |
-| `public/js/leaves.js` | The player's five leaves, and which of the two they grow on today |
-| `public/js/radish.js`, `owls.js` | The radish of odd days, and the nest of owls of even ones |
+| `public/js/leaves.js` | The player's five leaves |
+| `public/js/seedling.js` | The seedling that the leaves grow on, and the glove that pulls it |
 | `public/js/fall.js`, `flight.js` | The leaves that fall across the page, and how the air carries them |
 | `public/js/picture.js` | The picture of a result, for sharing |
 | `public/js/sound.js` | Makes the sounds |

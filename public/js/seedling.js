@@ -1,0 +1,303 @@
+// A stubborn seedling, with the player's leaves on it. For every right answer a gardener's glove comes down, takes it by the leaves and
+// pulls: more of the root comes out of the ground, and with the last one it's free. For a wrong answer a leaf comes off in the glove.
+// After Codex's drawing (drafts/guess-ideas/animation-round.html). The parts are made once, and only moved after that.
+
+import { clamp, make, mix } from './view.js';
+import { Leaves, calm } from './leaves.js';
+
+const [WIDE, HIGH, TALL, MIDDLE, GROUND] = [270, 50, 98, 134, 44]; // the drawing, how high it gets, and where the hole is
+const HEIGHT = [43, 36, 30, 25, 20, -9]; // of the seedling after each fifth of the way
+const STANDS = 0; // where it comes to rest once it's free, on the tips of its roots
+const LAST = HEIGHT.length - 1;
+const TUG = 1.16; // seconds of pulling at least, before it gives
+const SLIP = 0.6; // and before a leaf comes off
+const HELD = 0.3; // how long the glove has that leaf
+const FRAME = 14; // ms: no more than some sixty drawings a second
+
+const ROOTS = [ // each with its twigs, and a mark on it
+  ['M0 0C-3 8 7 14 1 26S2 37 1 44', 'M1 32Q-6 32-10 38M2 31q7 3 9 9', [0, 6]],
+  ['M0 8C-8 10-17 9-26 16S-43 22-54 21', 'M-27 16q-6-7-13-7M-40 21q-8 7-16 6', [-13, 11]],
+  ['M2 15C12 13 29 10 36 14S50 23 59 20', 'M29 12q5-7 12-6M43 16q9-3 17 0', [13, 15]],
+  ['M0 23C-11 21-20 24-27 31S-48 34-56 39', 'M-26 30q-3-7-10-9M-41 35q-8-2-13 0', [-14, 23]],
+  ['M2 27C16 27 30 29 37 37S51 39 56 44', 'M34 34q6-5 12-4M42 39q1 7 6 9', [27, 31]],
+];
+const SPARK = 'M0-6Q2-1 6 0Q2 1 0 6Q-2 1-6 0Q-2-1 0-6Z';
+
+const { sin, cos, abs, PI } = Math;
+const share = (x) => clamp(x, 0, 1);
+const ease = (x) => share(x) ** 2 * (3 - 2 * share(x));
+const pulse = (x) => sin(PI * share(x));
+const f = (v) => v.toFixed(2);
+const path = (parent, name, d) => make('path', { class: name, d }, parent);
+const many = (n, one) => Array.from({ length: n }, (_, i) => one(i));
+
+/** Put a part in its place. One that can't be seen isn't drawn at all. */
+function put(g, x, y, turn = 0, size = 1, seen = 1) {
+  const hidden = seen < 0.01 || size < 0.01;
+  g.style.display = hidden ? 'none' : '';
+  if (hidden) return;
+  g.setAttribute('transform', `translate(${f(x)} ${f(y)}) rotate(${f(turn)}) scale(${size.toFixed(3)})`);
+  g.setAttribute('opacity', f(share(seen)));
+}
+
+export class Seedling extends Leaves {
+  constructor(svg) {
+    super(svg);
+    this.all = make('g', {}, svg);
+    const below = make('svg', { y: -60, width: WIDE, height: 108, viewBox: `0 -60 ${WIDE} 108`, overflow: 'hidden' }, this.all);
+    this.root = make('g', {}, below);
+    this.roots = ROOTS.map(([d, twigs, at]) => {
+      const spread = make('g', {}, this.root);
+      const parts = [['root-edge', d], ['root', d], ['root-twig', twigs]].map(([name, line]) => {
+        const one = path(spread, name, line);
+        one.setAttribute('pathLength', 1);
+        return one;
+      });
+      const mark = make('g', {}, this.root);
+      make('circle', { class: 'mark-edge', r: 4.3 }, mark);
+      make('circle', { class: 'mark', r: 2.8 }, mark);
+      return { spread, parts, mark, at };
+    });
+    this.soil = path(this.all, 'soil', '');
+    this.turf = path(this.all, 'turf', '');
+    this.back = make('g', {}, this.all);
+    this.cracks = path(make('g', {}, this.all), 'cracks', 'M117 45l-4 2m38-2l5 2');
+    this.spots = many(5, () => {
+      const stem = path(this.all, 'stem', '');
+      const place = make('g', {}, this.all);
+      const leaf = make('g', { class: 'leaf' }, place);
+      path(leaf, 'blade', 'M0 0C-9-4-9-13 0-20C9-13 9-4 0 0Z');
+      path(leaf, 'shade', 'M0 0C-9-4-9-13 0-20Q-2-8 0 0');
+      path(leaf, 'vein', 'M0-1V-15M0-7l-4-4M0-10l3-3');
+      return { stem, place, leaf, angle: -90, size: 20 / 19 };
+    });
+    this.spots[0].stem.classList.add('last');
+    this.crown = make('ellipse', { class: 'crown', rx: 5, ry: 3 }, this.all);
+    this.front = make('g', {}, this.all);
+    this.glove();
+    this.ring = make('ellipse', { class: 'ripple', rx: 10, ry: 3.4 }, this.all);
+    this.crumbs = many(15, (i) => path(this.all, i % 3 ? 'crumb' : 'crumb dark', 'M-2.9-1.2L1-2.5 3.2 0 1.8 2.1-2.4 1.5Z'));
+    this.glints = many(8, () => path(this.all, 'glint', SPARK));
+    this.whisk = path(this.all, 'whisk', 'M-15-5l-9 0m13 4l-13 5m15-1l-6 7');
+    Object.assign(this, { stage: 0, count: 5, act: null });
+    this.begin();
+  }
+
+  /** The palm goes behind the leaves, and the fingers fold over them. */
+  glove() {
+    path(this.back, 'hide', 'M-15-22L-19-8Q-23 5-10 8H13Q23 4 18-10L15-22Z');
+    path(this.back, 'cloth', 'M-14-20L-17-12Q0-7 16-13L14-20Z');
+    path(this.back, 'sleeve', 'M-14-38H15L14-23H-13Z');
+    path(this.back, 'cuff', 'M-18-30Q0-28 18-30L16-20Q0-18-16-20Z');
+    path(this.back, 'knit', many(8, (i) => `M${f(-13 + i * 3.7)}-28v6`).join(''));
+    this.fingers = many(4, () => {
+      const finger = make('g', {}, this.front);
+      path(finger, 'hide', 'M-4-7Q0-11 4-7V7Q0 12-4 7Z');
+      path(finger, 'pad', 'M-3 3Q0 1 3 3V6Q0 10-3 6Z');
+      return finger;
+    });
+    this.thumb = make('g', {}, this.front);
+    path(this.thumb, 'hide', 'M-1-6Q7-6 6 2Q4 10-8 12Q-16 12-16 6Q-17 2-9 2L-5-2Z');
+    path(this.thumb, 'gleam', 'M-11 6l4-2');
+  }
+
+  lay() {
+    const [wide, high] = [this.svg.clientWidth, this.svg.clientHeight];
+    if (!wide) return;
+    this.svg.setAttribute('viewBox', `0 0 ${wide} ${high}`);
+    const style = getComputedStyle(this.svg);
+    const room = parseFloat(style.getPropertyValue('--clue')) || 112; // the button for a clue is there
+    this.k = Math.max(0.2, Math.min((parseFloat(style.getPropertyValue('--tall')) || TALL) / TALL, (wide - room) / WIDE));
+    this.all.setAttribute('transform', `translate(${f(wide - WIDE * this.k)} ${f(high - HIGH * this.k)}) scale(${this.k.toFixed(3)})`);
+    this.draw();
+  }
+
+  // ---- What happens ----
+
+  /** A right guess, and the light has set out: the glove takes hold, and pulls until the light is there. */
+  sway() {
+    if (calm.matches) return;
+    this.start(this.stage < LAST ? { kind: 'pull', from: this.stage, to: this.stage } : { kind: 'stir', lasts: 0.7 });
+  }
+
+  /** A wrong answer: the glove takes hold, and slips. Resolves when it lets go of the leaf that came off, which leaves `left` of them. */
+  slip(left) {
+    if (calm.matches || getComputedStyle(this.svg).visibility === 'hidden') return Promise.resolve();
+    return new Promise((loose) => { this.start({ kind: 'slip', left, loose, free: SLIP, lasts: SLIP + 0.75 }); });
+  }
+
+  /** The bonus has been found: it dances. */
+  cheer() {
+    if (!calm.matches) this.start({ kind: 'cheer', lasts: 1.6 });
+  }
+
+  show({ leaves, gems, places, fresh, hurt }) {
+    this.count = leaves;
+    const stage = Math.min(LAST, Math.round((gems.length / places) * LAST)); // some rounds have fewer questions
+    if (fresh && !calm.matches) {
+      if (this.act?.kind !== 'pull') this.start({ kind: 'pull', from: this.stage });
+      const { act } = this;
+      act.to = stage;
+      act.free = Math.max(TUG, this.age());
+      act.lasts = act.free + (stage === LAST ? 1.7 : 0.95);
+    } else if (hurt && !calm.matches) {
+      if (!this.act) this.start({ kind: 'recoil', lasts: 0.65 }); // it was cut off
+    } else if (stage !== this.stage || !fresh) this.start(null);
+    this.stage = stage;
+    this.draw();
+  }
+
+  /** Only one thing happens at a time. A leaf that the glove still has comes loose right away. */
+  start(act) {
+    const { act: was } = this;
+    this.act = act && { ...act, since: performance.now() };
+    was?.loose?.();
+    if (!act || this.running) return;
+    this.running = true;
+    let last = 0;
+    const frame = (now) => {
+      if (this.act && now - last >= FRAME) {
+        last = now;
+        const { act: is } = this;
+        const age = this.age();
+        if (is.loose && age >= is.free + HELD) {
+          is.loose();
+          is.loose = null;
+        }
+        if (age >= is.lasts) this.act = null;
+        this.draw();
+      }
+      this.running = Boolean(this.act);
+      if (this.running) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  age() { return Math.max(0, (performance.now() - this.act.since) / 1000); }
+
+  destroy() {
+    this.start(null);
+    super.destroy();
+  }
+
+  // ---- The drawing ----
+
+  draw() {
+    const { act } = this;
+    const kind = act?.kind;
+    const t = act ? this.age() : 0;
+    const age = kind === 'recoil' || kind === 'stir' || kind === 'cheer' ? t : act?.free === undefined ? -1 : t - act.free; // since it gave
+    const [right, lost] = [kind === 'pull' && age >= 0, kind === 'slip' && age >= 0];
+    const held = kind === 'slip' ? act.left : -1; // the leaf that comes off
+    const from = kind === 'pull' ? act.from : this.stage;
+    const to = kind === 'pull' ? act.to : this.stage;
+    const finish = right && to === LAST;
+
+    // The glove: how far it's down, how tight it is, and how hard it pulls, twice for a root and once for a leaf
+    let [reach, pinch, first, second] = [0, 0, 0, 0];
+    if (kind === 'pull') {
+      reach = ease(t / 0.28);
+      pinch = ease((t - 0.22) / 0.25);
+      first = 0.8 * pulse((t - 0.39) / 0.37);
+      second = ease((t - 0.77) / 0.22) * (0.84 + 0.16 * cos((t - 0.99) * 5)) * (1 - ease(age / 0.13));
+    } else if (kind === 'slip') {
+      reach = ease(t / 0.22);
+      pinch = ease((t - 0.16) / 0.18);
+      second = ease((t - 0.34) / 0.2) * (1 - ease(age / 0.13));
+    }
+    const strain = first + second;
+    const wiggle = strain * sin(t * 27);
+    const pull = lost ? ease(age / 0.15) : 0;
+    const grip = pinch * (1 - ease((age - (lost ? HELD : 0.34)) / 0.2));
+    const bunch = grip * (1 - pull);
+    const exit = ease((age - (lost ? HELD + 0.1 : 0.45)) / 0.32);
+
+    const rise = right ? ease(age / 0.4) : 0;
+    const rest = (stage) => (stage === LAST ? STANDS : HEIGHT[stage]);
+    const spring = right ? 5 * sin(age * 16) * (1 - share(age / 0.51)) ** 2 : 0;
+    const hop = kind === 'cheer' ? 13 * abs(sin(t * 6.2)) * (1 - share(t / 1.5)) : kind === 'stir' ? 4 * pulse(t / 0.7) : 0;
+    const lean = kind === 'cheer' ? 8 * sin(t * 9) * (1 - share(t / 1.5)) : kind === 'stir' ? 4 * sin(t * 18) * pulse(t / 0.7) : 0;
+    const settle = finish ? ease((age - 0.8) / 0.45) * (STANDS - HEIGHT[LAST]) : 0; // it was held up in the air
+    const x = MIDDLE + 3 * (second - first) + wiggle;
+    const y = mix(rest(from), kind === 'pull' ? HEIGHT[to] : rest(to), rise) + settle - strain * 4 - spring - hop;
+
+    const wide = (stage) => (stage === LAST ? 1.18 : 0.32 + 0.09 * stage);
+    const spread = mix(wide(from), wide(to), right ? ease(age / 0.58) : 0);
+    put(this.root, x, y, lean);
+    this.roots.forEach(({ spread: g, parts, mark, at }, i) => {
+      const out = i < from ? 1 : i < to && right ? ease(age / 0.44) : 0;
+      g.style.display = out || !i ? '' : 'none';
+      g.setAttribute('transform', `scale(${spread.toFixed(3)} 1)`);
+      const drawn = i ? out : 1; // the first is always there
+      [drawn, drawn, ease((out - 0.3) / 0.7)].forEach((part, n) => {
+        parts[n].style.strokeDashoffset = f(1 - part);
+        parts[n].style.visibility = part ? '' : 'hidden'; // its round end would still show
+      });
+      put(mark, spread * at[0], at[1], 0, 1, out);
+    });
+
+    const [near, top] = [f(43 - 7 * strain), f(GROUND - 5 * strain)];
+    if (this.bulge !== top) {
+      this.bulge = top;
+      const surface = `M2 48Q16 43 39 44H109Q121 ${near} 134 ${top}Q147 ${near} 159 44H230Q254 43 268 48`;
+      this.soil.setAttribute('d', `${surface}V50H2Z`);
+      this.turf.setAttribute('d', surface);
+    }
+    put(this.cracks, 0, 0, 0, 1, strain);
+
+    const wrist = x + 42 * pull;
+    const hold = y - 13 - 8 * strain - 20 * pull;
+    const tilt = -9 * first + 8 * second + 16 * pull;
+    for (const g of [this.back, this.front]) put(g, wrist, hold - 45 * (1 - reach) - 37 * exit, tilt, 1, reach * (1 - exit));
+    if (reach && exit < 1) {
+      const open = 1 - grip;
+      this.fingers.forEach((finger, i) => {
+        const d = i - 1.5;
+        put(finger, d * (8.4 + open * 4), 1 + 1.3 * abs(d), -d * 18 * open);
+      });
+      put(this.thumb, 16 + open * 7, -2, -open * 66);
+    }
+
+    // The leaves stand in a fan, which closes in the glove, and closes up where one is gone.
+    const n = kind === 'slip' ? act.left + 1 - pull : this.count + (kind === 'recoil' ? 1 - ease(t / 0.3) : 0);
+    this.spots.forEach((spot, i) => {
+      const { stem, place, leaf } = spot;
+      const gone = leaf.classList.contains('gone');
+      stem.style.display = gone ? 'none' : '';
+      if (gone) return;
+      if (lost && i === held) {
+        const [sx, sy, turn, long] = [wrist + 7 * pull, hold + 4 * pull, mix(26, 118, pull), mix(8, 18, pull)];
+        const [dx, dy] = [sin((turn * PI) / 180) * long, -cos((turn * PI) / 180) * long];
+        stem.setAttribute('d', `M${f(sx)} ${f(sy)}l${f(dx)} ${f(dy)}`);
+        put(place, sx + dx, sy + dy, turn);
+        spot.angle = turn - 90;
+        return;
+      }
+      const d = i - (n - 1) / 2;
+      const since = age - i * 0.047;
+      const sway = act && since > 0 ? sin(since * (lost ? 20 : 14)) * (1 - share(since / 0.61)) * (right || kind === 'cheer' ? 14 : kind === 'stir' ? 6 : 25) : 0;
+      const [lx, ly] = [d * 16 * (1 - 0.77 * bunch) + lean * 0.3, -12 + 2 * abs(d) - bunch * (9 + strain * 7)];
+      const turn = d * 29 * (1 - 0.46 * bunch) + wiggle * 2 + sway + lean;
+      stem.setAttribute('d', `M${f(x)} ${f(y)}q${f(lx * 0.38 + sway * 0.11)} ${f(ly * 0.76)} ${f(lx)} ${f(ly)}`);
+      put(place, x + lx, y + ly, turn);
+      spot.angle = turn - 90;
+    });
+    this.crown.setAttribute('cx', f(x));
+    this.crown.setAttribute('cy', f(y));
+
+    // Earth flies, and what came out glints.
+    const rip = ease(age / 0.36);
+    put(this.ring, x, GROUND, 0, 0.9 + 3.2 * rip, right ? 0.92 * (1 - rip) : 0);
+    this.crumbs.forEach((crumb, i) => {
+      const time = right && i < (finish ? 15 : 7) ? share((age - i * 0.009) / (0.55 + 0.045 * (i % 4))) : 0;
+      put(crumb, x + (i % 2 ? -1 : 1) * (8 + (18 + i * 2.7) * time), GROUND - (11 + (i % 5) * 5) * 4 * time * (1 - time), i * 89 + time * 150, 1 - time * 0.53, time < 1 ? pulse(time) : 0);
+    });
+    const [glint, ...glints] = this.glints;
+    const shimmer = right ? pulse((age - 0.19) / 0.38) : 0;
+    const [mx, my] = ROOTS[Math.max(0, to - 1)][2];
+    put(glint, x + spread * mx, Math.min(42, y + my), 0, shimmer * 1.07, shimmer);
+    const party = finish ? age - 0.38 : kind === 'cheer' ? age : -1;
+    glints.forEach((one, i) => { const s = pulse((party - i * 0.06) / 0.87); put(one, 45 + 29 * i, 5 + 8 * cos(i * 2), 0, s, s); });
+    put(this.whisk, wrist - 15, hold + 1, -12, 1, lost ? pulse(age / 0.32) : 0);
+  }
+}
