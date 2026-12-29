@@ -17,7 +17,7 @@ function madeUp(tree) {
     if (round.phase === 'ask') {
       const { form, wrong } = questionsFor(tree)[round.question];
       const [other] = shuffle(wrong.filter((word) => !round.tried.includes(word)));
-      moves.push(other && Math.random() > skill ? `=!${other}` : `=${form}`);
+      moves.push(other && Math.random() > skill ? `=!${other}` : `=${form}@${Math.floor(3 + 30 * Math.random() ** 1.5)}`);
     } else if (known.length && Math.random() < skill) moves.push(known.pop());
     else moves.push(Math.random() < 0.3 ? '>' : traps.length ? `!${traps.pop()}` : '?');
   }

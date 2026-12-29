@@ -5,7 +5,7 @@
 
 import {
   parse, replay, outcome, isOld, isHard, questionsFor, lineage, journey, origins, answers, alike, pointsFor, tierOf, guessable, veiled, cardOf, meaning, translation, rootRead,
-  pronunciation, written, whole, firstDay, localDay, applyCrowd, nodeKey, normalize, ROUNDS, GEM, LEAF_POINTS, REVEAL_POINTS, BRANCH_POINTS, WORD_POINTS,
+  pronunciation, written, whole, firstDay, localDay, applyCrowd, nodeKey, normalize, ROUNDS, GEM, LEAF_POINTS, REVEAL_POINTS, BRANCH_POINTS, WORD_POINTS, SPEED_POINTS, GRACE, pickPoints,
 } from './game.js';
 import { judge, noteOn } from './judge.js';
 import { dateOf, generations } from './ages.js';
@@ -28,7 +28,6 @@ const SCREENS = ['intro', 'learn', 'play', 'summary', 'results', 'days'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const OPENING = 0.8; // how long the light takes to come down to the puzzle word at the start of a round, next to a find
-const TIME = 30; // seconds for each choice
 const SEEN = 1050; // how long there's only the torn leaf to look at, before what was wrong is there to read
 const READ = 1800; // how long there is to see why the last wrong word is wrong, before the right one shows itself
 const GIVES = 750; // how long there's only the root that came out to look at, before the light sets out
@@ -236,6 +235,7 @@ const allHard = () => game.moves.every(isHard);
 const RULES_NOW = 14; // goes up with every change of the scoring rules, so that no game goes on under other rules than it began with
 const SAVE = `game:${RULES_NOW}`; // today's game
 const BEGUN = `begun:${RULES_NOW}`; // days played later that were left halfway
+const CLOCK = 'clock'; // how much of its time the question had when it was left
 const PLAYED = 'played'; // the player's best game of each word
 
 /** Something kept on the device under this language's own name, or `otherwise` if there's nothing there. */
@@ -457,7 +457,7 @@ function ask() {
   const { phase, question, tried, hard } = game.now;
   const asking = phase === 'ask';
   Object.assign(game, { reading: false, about: null });
-  clock.left = TIME;
+  clock.spent = spentBefore();
   drawClock();
   $('play').dataset.step = asking ? 'ask' : 'bonus';
   $('ask').textContent = asking ? T.ask : hard ? T.askHard : T.askBonus;
@@ -489,7 +489,7 @@ function ask() {
 const idle = () => game.now.phase === 'ask' || Boolean(game.now.hard && !game.now.accepted.length && !game.now.clues.length);
 
 /** The player has chosen one of the three. */
-async function pick(word, late = false) {
+async function pick(word) {
   const open = () => game?.playing && game.now.phase === 'ask' && !game.reading && !game.pulling;
   if (!open()) return;
   sound.wake();
@@ -503,8 +503,8 @@ async function pick(word, late = false) {
   const { form } = questionsFor(tree)[game.now.question];
   const button = [...$('picks').children].find((one) => one.textContent === word);
   if (!button || button.disabled) return;
-  say(...(late ? [T.timeUp] : []));
-  if (!late) button.classList.add('chosen');
+  say();
+  button.classList.add('chosen');
   const told = await suspense();
   button.classList.remove('chosen');
   if (!told) return;
@@ -513,7 +513,6 @@ async function pick(word, late = false) {
     button.disabled = true;
     rattle();
     loseLeaf(before);
-    clock.left = TIME;
     drawClock();
     const over = !wrongLeft().length;
     if (over) game.pulling = true; // there's nothing left to choose
@@ -544,7 +543,7 @@ async function giveAway(moment = 0) {
 
 /** The right one of the three: the root gives, and the light sets out. */
 async function right(button, form) {
-  const { now } = move('=', form);
+  const { now } = move('=', game.now.tried.length ? form : `${form}@${Math.floor(clock.spent)}`);
   const made = now.accepted.at(-1);
   game.reading = true;
   drawClock();
@@ -562,25 +561,34 @@ async function right(button, form) {
 }
 
 // ---- The clock ----
-// There's half a minute for every choice. When it's over a wrong word goes, and a leaf with it, as if the player had chosen it: so a round
-// is written down in the same way. With only the right word left there's nothing to hurry for. The clock stands still while the
-// page is out of sight, while the light or the glove is at work, and while the player is reading about a word of the tree.
+// A quick answer earns more: see pickPoints() in game.js. What the right one is worth stands beside the word, and goes down with the seconds
+// to what a slow answer earns. There it stops, and nothing is lost. After a wrong answer there's no hurry any more. The clock stands still
+// while the page is out of sight, while the light or the glove is at work, and while the player is reading about a word of the tree.
 
-const clock = { left: TIME, last: 0 };
+const clock = { spent: 0, last: 0 }; // seconds
 
 /** The wrong words that nobody has chosen yet. */
 const wrongLeft = () => questionsFor(game.trees[game.round])[game.now.question].wrong.filter((word) => !game.now.tried.includes(word));
-const timed = () => Boolean(game?.playing && game.now.phase === 'ask' && !game.reading && wrongLeft().length);
+const timed = () => Boolean(game?.playing && game.now.phase === 'ask' && !game.reading && !game.now.tried.length);
+
+/** Which question it is. Its time is kept on the device, so that leaving and coming back doesn't start it again. */
+const question = () => `${game.day} ${game.round} ${game.moves[game.round].length}`;
+function spentBefore() {
+  const { of, spent } = recall(CLOCK);
+  return timed() && of === question() ? spent : 0;
+}
 
 function drawClock() {
   const on = timed();
   $('clock').hidden = !on;
   if (!on) return;
-  const seconds = Math.ceil(clock.left);
-  $('clock').lastChild.textContent = T.number(seconds);
-  $('clock').querySelector('.time').style.strokeDashoffset = 1 - seconds / TIME;
-  $('clock').classList.toggle('late', seconds <= 10);
-  $('clock').classList.toggle('last', seconds <= 5);
+  const worth = pickPoints(0, Math.floor(clock.spent));
+  const extra = (worth - pickPoints(0)) / SPEED_POINTS;
+  $('clock').lastChild.textContent = `+${T.number(worth)}`;
+  $('clock').setAttribute('aria-label', T.worth(worth));
+  $('clock').querySelector('.time').style.strokeDashoffset = 1 - extra;
+  $('clock').classList.toggle('late', extra <= 0.4);
+  $('clock').classList.toggle('spent', !extra);
   $('clock').classList.toggle('still', game.about !== null);
 }
 
@@ -589,10 +597,12 @@ setInterval(() => {
   const passed = Math.min(1, (now - clock.last) / 1000); // a computer that was asleep hasn't been thinking
   clock.last = now;
   if (document.hidden || document.body.dataset.screen !== 'play' || !timed() || !view || view.busy || game.pulling || game.choosing || game.about !== null || $('settings').open) return;
-  const before = Math.ceil(clock.left);
-  clock.left = Math.max(0, clock.left - passed);
-  if (Math.ceil(clock.left) !== before) drawClock();
-  if (!clock.left) pick(wrongLeft()[0], true);
+  if (clock.spent >= GRACE + SPEED_POINTS) return;
+  const before = Math.floor(clock.spent);
+  clock.spent += passed;
+  if (Math.floor(clock.spent) === before) return;
+  drawClock();
+  store(CLOCK, { of: question(), spent: clock.spent });
 }, 200);
 
 /** The glove pulls, and until it's over nothing on the page tells whether the answer was right. False if the round has moved on by then. */
@@ -1779,7 +1789,7 @@ function wayBack() {
   const { screen } = document.body.dataset;
   if (screen === 'intro') return () => goHome();
   if (screen === 'days') return () => pastDays();
-  const [left, seconds] = [game, timed() ? clock.left : TIME];
+  const left = game;
   const [looked, card, chosen] = [left.trees.indexOf(back.tree), back.card, back.chosen];
   return () => {
     clear();
@@ -1789,11 +1799,7 @@ function wayBack() {
       lookBack(looked);
       if (chosen !== null) choose(chosen);
       else if (card !== back.card) openCard(card);
-    } else {
-      startRound();
-      clock.left = seconds;
-      drawClock();
-    }
+    } else startRound();
   };
 }
 

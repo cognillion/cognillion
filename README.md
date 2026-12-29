@@ -37,10 +37,12 @@ own, so your real ones stay as they are. "Real day", or reloading the page, goes
 ## Rules
 
 - **Three to five questions.** Each shows three words, and one of them is family. The others are false friends, or come from the root of another
-  tree. The right one is worth 50 points at once, 20 after one wrong answer and 10 after two. The questions are the same for everyone, and go
+  tree. The right one is worth 50 to 75 points at once, 20 after one wrong answer and 10 after two. The questions are the same for everyone, and go
   from the easier relatives to the most surprising ones. After each there's a card, with the way to go on right above it. After two wrong answers nothing is left to choose, so the right one shows itself.
-- **Half a minute for each choice.** When it's over, that counts as a wrong answer: a leaf goes, one of the wrong words is crossed out, and the clock starts
-  again. It stands still while the page is out of sight and while the player reads about a word of the tree, and there's none in the bonus.
+- **Quick answers earn more.** On the first try the right word is worth 75 points for five seconds, which is time to read the three words, and then
+  a point less every second, down to 50. There it stops: being slow costs nothing. What it's worth now stands beside the word. After a wrong answer
+  there's no clock, and none in the bonus. It stands still while the page is out of sight and while the player reads about a word of the tree, and
+  leaving doesn't start it again.
 - **What a wrong answer is instead.** A wrong word is told apart from the family right away: where it comes from, or why it only looks like it.
 - **The bonus.** The last thing in a round is the only one that is typed: any other relative of the word, for three times what it's worth. The first
   clue is there from the start. The first right word ends the round.
@@ -310,7 +312,7 @@ other service, account or key.
 | `drafts/` | Things that were tried and aren't in the game |
 
 The server works out each score from the moves, so a made-up score is refused. The answers
-are still in the page, so someone determined could look them up.
+are still in the page, so someone determined could look them up, and how long an answer took is what the page says.
 
 ## Licences
 

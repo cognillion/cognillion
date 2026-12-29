@@ -323,21 +323,21 @@ body:not([data-screen='intro']) #language { display: none; }
 #ask { flex: 0 0 100%; color: var(--soft); font: 500 17px/1.25 var(--ui); }
 [data-step='ask'] #prompt::after { content: '?'; color: var(--soft); font-weight: 400; margin-inline-start: .06em; }
 #task h2 b { color: var(--ink); font: 700 clamp(32px, 3vw, 42px)/1.14 var(--words); letter-spacing: calc(var(--tight) / 2); overflow-wrap: anywhere; }
-#branch { display: flex; align-items: center; gap: 12px; margin-inline-start: auto; height: 42px; }
+#branch { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; height: 42px; }
 #leaves { flex: none; width: 132px; height: 40px; overflow: visible; direction: ltr; pointer-events: none; }
 #desk { position: relative; display: flex; flex-wrap: wrap; align-items: center; margin: 4px 14px 0; }
 :is(#tray, #form) { flex: 0 0 100%; }
 #trade { order: 1; margin-top: 9px; display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 3px 14px 4px 11px; border-radius: 99px; background: color-mix(in oklab, var(--light) 16%, var(--cloud)); box-shadow: inset 0 0 0 1.5px var(--light); color: var(--ink); font: 700 16px/1.2 var(--ui); }
 #trade[hidden] { display: none; }
-#clock { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--ink); font: 700 20px/1 var(--ui); font-variant-numeric: lining-nums tabular-nums; }
+#clock { display: flex; align-items: center; gap: 5px; margin: 0; color: var(--ink); font: 700 18px/1 var(--ui); font-variant-numeric: lining-nums tabular-nums; }
 #clock[hidden] { display: none; }
-#clock b { min-width: 1.15em; }
-#clock svg { width: 26px; height: 26px; transform: rotate(-90deg); }
+#clock b { direction: ltr; }
+#clock svg { width: 22px; height: 22px; transform: rotate(-90deg); }
 #clock circle { fill: none; stroke: var(--line); stroke-width: 3.5; }
 #clock .time { stroke: var(--leaf); stroke-dasharray: 1 1; stroke-linecap: round; transition: stroke-dashoffset .4s, stroke .6s; }
 #clock.late .time { stroke: var(--light); }
-#clock.last .time { stroke: var(--fine); }
-#clock.last b { color: var(--fine); }
+#clock.spent .time { opacity: 0; } /* or else a dot would be left */
+#clock.spent b { color: var(--soft); }
 #trade:hover { box-shadow: inset 0 0 0 2px var(--ink); }
 #trade:disabled { opacity: .55; cursor: default; }
 #shears { width: 26px; height: 19px; direction: ltr; overflow: visible; }
@@ -697,7 +697,7 @@ button.gap:hover { background: var(--light); }
   #task h2 b { font-size: 25px; }
   #branch { height: 34px; }
   #leaves { width: 109px; height: 33px; }
-  #clock svg { width: 23px; height: 23px; }
+  #clock svg { width: 19px; height: 19px; }
   #desk { position: static; flex-wrap: nowrap; gap: 8px; margin: 0 12px; }
   #tray { flex: 1; }
   #form { flex: 1; min-width: 0; order: 2; }

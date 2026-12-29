@@ -6,6 +6,10 @@ export const ROUNDS = 3;
 // A round asks a few questions, each with three words to choose from. After them comes the bonus: one more relative that the player thinks
 // of without any help, which is worth a lot.
 export const PICK_POINTS = [50, 20, 10]; // for the right one of three: at once, after a wrong one, or when it's the only one left
+// Being quick earns more, and being slow costs nothing: there's this much on top for the right one at once. It stays whole as long as it
+// takes to read the three words, and then a point goes every second.
+export const SPEED_POINTS = 25;
+export const GRACE = 5; // seconds
 export const BONUS = 3; // what the word of the bonus is worth is multiplied by this
 export const LEAVES = 5; // how many wrong answers there are leaves for
 export const LEAF_POINTS = 20; // for every leaf left at the end
@@ -707,6 +711,9 @@ export function questionsFor(tree) {
   return asked.get(tree);
 }
 
+/** What the right one of three is worth after so many wrong ones, and so many whole seconds. Without a time it's worth what a slow answer is. */
+export const pickPoints = (tried, seconds = Infinity) => PICK_POINTS[tried] + (tried ? 0 : Math.min(SPEED_POINTS, Math.max(0, SPEED_POINTS + GRACE - seconds)));
+
 /** A round before anything has happened: the word, and the way it came. */
 function untouched(tree) {
   const found = new Set();
@@ -734,7 +741,8 @@ function light(tree, round, { guess, targets, id = bonusFor(tree, targets).id, p
 
 /**
  * A round, move by move, from scratch. These are the moves, in the order they were made. While there are questions:
- *   =mouse    the right one of three
+ *   =mouse@7  the right one of three, and after how many seconds. That's only there if it was the first one chosen, and a game from before
+ *             the time counted has none
  *   =!moose   a wrong one, which costs a leaf, if there is one
  * And after them, in the bonus:
  *   mouse     a right answer, which ends the round
@@ -777,7 +785,8 @@ export function replay(tree, moves) {
     if (phase === 'ask') {
       if (move[0] !== '=') continue;
       const { id, ids, form, wrong } = questions[round.question];
-      const same = (word) => normalize(word) === normalize(move.slice(1));
+      const [, said, seconds] = /^=(.*?)(?:@(\d{1,4}))?$/s.exec(move);
+      const same = (word) => normalize(word) === normalize(said);
       if (move[1] === '!') {
         const chosen = wrong.find((word) => same(word) && !round.tried.includes(word));
         if (!chosen) continue;
@@ -785,7 +794,7 @@ export function replay(tree, moves) {
         round.wrong.push(chosen);
         lose();
       } else if (same(form)) {
-        light(tree, round, { guess: form, id, targets: ids.filter((x) => !round.found.has(x)), points: PICK_POINTS[round.tried.length], asked: round.tried.length });
+        light(tree, round, { guess: form, id, targets: ids.filter((x) => !round.found.has(x)), points: pickPoints(round.tried.length, seconds && Number(seconds)), asked: round.tried.length });
         round.question++;
         round.tried = [];
         if (round.question < round.places) continue;

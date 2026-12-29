@@ -53,6 +53,20 @@ for (const { name, trees, rules, text: T } of [EN, HE]) {
     }
   });
 
+  each('a quick answer earns more, a slow one loses nothing, and after a wrong one the time is of no account', () => {
+    const [full, slow] = [g.PICK_POINTS[0] + g.SPEED_POINTS, g.PICK_POINTS[0]];
+    assert.deepEqual([0, g.GRACE, g.GRACE + 1, g.GRACE + g.SPEED_POINTS - 1, g.GRACE + g.SPEED_POINTS, 9999].map((s) => g.pickPoints(0, s)), [full, full, full - 1, slow + 1, slow, slow]);
+    for (const t of trees) {
+      const [{ form, wrong: [a, b] }] = g.questionsFor(t);
+      const score = (...moves) => g.replay(t, moves).score;
+      assert.deepEqual([score(`=${form}@0`), score(`=${form}@12`), score(`=${form}@9999`), score(`=${form}`)], [full, full - 12 + g.GRACE, slow, slow], t.word);
+      assert.equal(score(`=!${a}`, `=${form}@0`), g.PICK_POINTS[1], t.word);
+      assert.equal(score(`=!${a}`, `=!${b}`, `=${form}@0`), g.PICK_POINTS[2], t.word);
+      for (const odd of ['@', '@-5', '@1.5', '@x', '@99999']) assert.ok(score(`=${form}${odd}`) <= slow, `${t.word}: ${odd}`);
+      assert.deepEqual([...g.replay(t, [`=${form}@3`]).found], [...g.replay(t, [`=${form}`]).found]);
+    }
+  });
+
   each('the questions: one of three is family, each word is asked about once, and there is something to say about all of them', () => {
     const inside = (a, b) => a.length > 2 && b.includes(a);
     let same = 0;

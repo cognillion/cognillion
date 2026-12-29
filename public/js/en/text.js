@@ -98,9 +98,9 @@ export const TEXT = {
           'You play in hard mode: there’s nothing to choose from. Type up to five words from the same root. Rare words are worth more.',
           'You have five leaves. A wrong guess costs one, and turns it into a clue. Find all five words, and each leaf you keep is worth 20 points.',
         ] : [
-          'Each question has three words. The right one is worth 50 points, and less after a wrong try.',
+          'Each question has three words. A quick right answer is worth 75 points, a slow one 50, and less after a wrong try.',
           'Then comes the bonus: type one more word from the same root, for three times the points. Rare words are worth more.',
-          'You have five leaves. A wrong answer costs one, and so does taking longer than 30 seconds to choose. In the bonus it turns into a clue. Each leaf you keep is worth 20 points.',
+          'You have five leaves. A wrong answer costs one. In the bonus it turns into a clue. Each leaf you keep is worth 20 points.',
           'Clue on a card uncovers a word for the bonus, for 20 points.',
         ]),
         'The tree is your best clue. Its foreign words are spelled as they sound: say them aloud, and listen for an echo.',
@@ -141,7 +141,7 @@ export const TEXT = {
 
   // What becomes of a guess. A wrong one:
   elsewhere: ({ form, language, gloss }) => `It comes from ${language} ${form}${gloss ? `, ${gloss}` : ''}.`,
-  timeUp: 'Time’s up. One wrong word is crossed out.',
+  worth: (n) => `The right one is worth ${points(n)} now`,
   notKin: 'another root',
   // One that costs nothing:
   near: (word, start) => [word, ' is built on ', start, ' itself. Look farther up the tree, for words that went their own way.'],
