@@ -355,12 +355,18 @@ body:not([data-screen='intro']) #language { display: none; }
 :is(#leaves, #scene) .leaf .blade { fill: currentColor; stroke: var(--bough); stroke-width: 1.4; }
 :is(#leaves, #scene) .vein { fill: none; stroke: #fff1c7; stroke-width: 1.25; }
 :is(#leaves, #scene).low .leaf .blade, #scene.low .stem.last { stroke: var(--gem); }
-/* The root that tells how the round stands: what's still in the ground is only an outline */
-#leaves .rest { fill: color-mix(in srgb, #8f5231 16%, transparent); stroke: color-mix(in srgb, #a9683f 75%, var(--soft)); stroke-width: 1.3; stroke-dasharray: 2.5 3; }
-#leaves .part { opacity: 0; transform-box: fill-box; transform-origin: center; }
-#leaves .part.on { opacity: 1; }
-#leaves .flesh { fill: #e9a552; stroke: #8f5231; stroke-width: 1.6; }
-#leaves .hairs { fill: none; stroke: #a9683f; stroke-width: 1.5; }
+/* The twig that tells how the round stands: a bud for every question, and a blossom for every right answer */
+#leaves { --wood: #8f5231; }
+[data-theme='dark'] #leaves { --wood: #b97a4b; }
+#leaves .twig { transform-origin: 38px 20px; }
+#leaves :is(.wood, .stalks) { fill: none; stroke: var(--wood); stroke-width: 2.6; }
+#leaves .stalks { stroke-width: 1.7; }
+#leaves .shut { fill: color-mix(in srgb, #c98a4f 32%, var(--cloud)); stroke: var(--wood); stroke-width: 1.3; transition: transform .5s, fill .5s; }
+#leaves .next .shut { fill: color-mix(in srgb, #f2b84b 45%, var(--cloud)); transform: scale(1.2); }
+#leaves .petal { fill: #f7bd4f; stroke: #96531f; stroke-width: .9; }
+#leaves .heart { fill: #96341f; }
+#leaves .halo { fill: none; stroke: var(--shine); stroke-width: 2.5; opacity: 0; }
+#leaves .out .shut, #leaves .bloom:not(.out) :is(.petal, .heart) { opacity: 0; }
 .comet { fill: var(--shine); filter: drop-shadow(0 0 5px var(--shine)); }
 /* The seedling and the glove, in Codex's colours, in a picture of its own that lies where the card comes later */
 #scene { --edge: #583524; --hide: #f2af48; --cloth: #17665b; position: absolute; z-index: 1; top: 10px; left: 14px; width: calc(100% - 28px); height: calc(100% - 24px); max-height: 430px; border-radius: 14px; background: linear-gradient(color-mix(in oklab, #8fc3d6 26%, var(--cloud)), color-mix(in oklab, #f3d79a 34%, var(--cloud)) 75%); direction: ltr; overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }

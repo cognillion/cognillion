@@ -49,7 +49,7 @@ own, so your real ones stay as they are. "Real day", or reloading the page, goes
   The leaves grow on a **seedling** that's stuck in the ground. For every answer a gardener's glove takes hold and pulls, and only when something
   gives does the player know: for a right one more of the root comes out, and with the last it's free, and for a wrong one a leaf comes off in the glove. The
   tree, the colors and the sounds wait for that. The drawing is Codex's. All of this happens large, in the space below the answers, as long as there's
-  nothing to read there. How far the root is out is always to be seen beside the word: a small root on its side, which fills piece by piece.
+  nothing to read there. How the round stands is always to be seen beside the word: a twig with a bud for every question, which opens into a blossom with every right answer.
 - **Give up.** One press ends the bonus. Nothing falls or buzzes: the whole tree shows itself, and what was found still counts.
 - **Hard mode.** A switch among the settings. There's nothing to choose from then, and no clock: the player types every word, up to five from
   each root. Each is worth what it's worth by its rarity and distance, once. A wrong guess costs a leaf and brings a clue, but the first clue has to
@@ -103,7 +103,7 @@ own, so your real ones stay as they are. "Real day", or reloading the page, goes
   side. Every word stands in its own age, so a word from the Bible is higher up than one from the Middle Ages, even if both came straight
   from the root. A phone or a tablet has no room to spare for that: there every word is one row below the one it came from.
 - **The panel stands where reading starts:** left of the tree in languages written from left to right, and right of it in the others.
-  From the top: the question, with the clock and the small root beside the word, the three words or the box to type in, and below them the seedling, the card of the latest find, or the clues.
+  From the top: the question, with the clock and the small twig beside the word, the three words or the box to type in, and below them the seedling, the card of the latest find, or the clues.
 - **Every word says how old it is.** Its card tells since when it's known, and for many of them has a few words from an old book: a verse of
   the Bible, a line of the Mishnah or the Talmud, or one of Chaucer, Malory, Shakespeare or Pepys. In Hebrew that is the first book that
   has the word; in English it's an early use and seldom the very first, so the year stands beside it.
@@ -297,7 +297,7 @@ other service, account or key.
 | `public/js/ground.js`, `atlas.js`, `land.js` | The map behind the tree, with the heat of the places the words come from. The outlines were made with `tools/build_map.mjs` |
 | `public/js/leaves.js` | The player's five leaves, wherever they grow |
 | `public/js/seedling.js` | The large scene below the answers: the seedling in the ground, and the glove that pulls it |
-| `public/js/gauge.js` | The small root beside the word, which shows how the round stands |
+| `public/js/gauge.js` | The small twig beside the word, whose blossoms show how the round stands |
 | `public/js/fall.js`, `flight.js` | The leaves that fall across the page, and how the air carries them |
 | `public/js/picture.js` | The picture of a result, for sharing |
 | `public/js/sound.js` | Makes the sounds |

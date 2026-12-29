@@ -3,7 +3,7 @@
 // can tell what it will be. For a right one another side root whips out of the ground, while the main root stays in it and stretches like
 // rubber, and with the last one that comes out too, and the seedling blooms. For a wrong one a leaf comes off in the glove.
 // After Codex's drawing (drafts/guess-ideas/animation-round.html). The parts are made once, and only moved after that. When nothing
-// happens nothing is drawn. How the round stands can always be seen on the little root beside the word: see gauge.js.
+// happens nothing is drawn. How the round stands can always be seen on the little twig beside the word: see gauge.js.
 
 import { clamp, make, mix } from './view.js';
 import { Leaves, calm } from './leaves.js';
@@ -129,7 +129,7 @@ export class Seedling extends Leaves {
     this.draw();
   }
 
-  /** Where a spark sets out for the little root, on the page: where the new root has come out. */
+  /** Where a spark sets out for the little twig, on the page: where the new root has come out. */
   spot() {
     const { left, top } = this.svg.getBoundingClientRect();
     return { x: left + this.wide / 2, y: top + (GROUND - 12 - this.top) * this.k };
