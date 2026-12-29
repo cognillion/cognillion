@@ -1,7 +1,7 @@
 // A stubborn seedling, with the player's leaves on it, in the space under the three words: a cut through the ground, so that its roots
 // can be seen in there. For every answer a gardener's glove comes down, takes it by the leaves and pulls, and until something gives nobody
 // can tell what it will be. For a right one another side root whips out of the ground, while the main root stays in it and stretches like
-// rubber, and with the last one that comes out too, and the seedling blooms. For a wrong one a leaf comes off in the glove.
+// rubber, and with the last one that comes out too, and a bud shows itself. It opens for the word of the bonus. For a wrong one a leaf comes off in the glove.
 // After Codex's drawing (drafts/guess-ideas/animation-round.html). The parts are made once, and only moved after that. When nothing
 // happens nothing is drawn. How the round stands can always be seen on the little twig beside the word: see gauge.js.
 
@@ -19,6 +19,9 @@ const POP = [0.13, 0.1]; // and until the new root is out
 const LAST = HEIGHT.length - 1;
 const TUG = 1.75; // seconds of pulling, before something gives
 const HELD = 0.3; // how long the glove has a leaf that came off
+const TALL = 41; // how high the bud stands above the ground
+const UNFOLDS = 0.95; // seconds until every petal of the blossom is there
+const PETALS = [[9, 7.6, 4.3, 7.4], [7, 4.3, 3, 4.8]]; // the outer ones and the inner ones: how many, how far out, and half of how wide and long
 const FRAME = 14; // ms: no more than some sixty drawings a second
 
 const ROOTS = [ // the side roots, each with a bend of its own (in shares of how far it reaches and droops), and where it forks
@@ -74,10 +77,7 @@ export class Seedling extends Leaves {
     this.blades = path(world, 'grass', '');
     this.cracks = path(world, 'cracks', '');
     this.back = make('g', {}, world);
-    this.flower = make('g', {}, world);
-    path(this.flower, 'stem', 'M0 0Q-3 13 0 27');
-    for (let i = 0; i < 7; i++) make('ellipse', { class: 'petal', cy: -6.4, rx: 3.4, ry: 5.6, transform: `rotate(${(i * 360) / 7})` }, this.flower);
-    make('circle', { class: 'heart', r: 3.6 }, this.flower);
+    this.stalk = path(world, 'stem', '');
     this.spots = many(5, () => {
       const stem = path(world, 'stem', '');
       const place = make('g', {}, world);
@@ -89,14 +89,15 @@ export class Seedling extends Leaves {
     });
     this.spots[0].stem.classList.add('last');
     this.crown = make('ellipse', { class: 'crown', rx: 5.4, ry: 3 }, world);
+    this.blossom();
     this.front = make('g', {}, world);
     this.glove();
     this.ripples = many(2, () => make('ellipse', { class: 'ripple', rx: 10, ry: 3 }, world));
     this.crumbs = many(26, (i) => path(world, i % 3 ? 'crumb' : 'crumb dark', 'M-2.9-1.2L1-2.5 3.2 0 1.8 2.1-2.4 1.5Z'));
-    this.petals = many(16, (i) => path(world, `confetti c${i % 3}`, i % 2 ? 'M0-3.4Q3 0 0 3.4Q-3 0 0-3.4Z' : 'M-2-2.4H2V2.4H-2Z'));
+    this.confetti = many(16, (i) => path(world, `confetti c${i % 3}`, i % 2 ? 'M0-3.4Q3 0 0 3.4Q-3 0 0-3.4Z' : 'M-2-2.4H2V2.4H-2Z'));
     this.glints = many(9, () => path(world, 'glint', SPARK));
     this.whisk = path(world, 'whisk', 'M-15-5l-9 0m13 4l-13 5m15-1l-6 7');
-    Object.assign(this, { stage: 0, count: 5, act: null, wide: 0, high: 0 });
+    Object.assign(this, { stage: 0, count: 5, won: false, act: null, wide: 0, high: 0 });
     this.begin();
   }
 
@@ -119,6 +120,24 @@ export class Seedling extends Leaves {
     this.thumb = make('g', {}, this.front);
     path(this.thumb, 'hide', 'M-1-6Q7-6 6 2Q4 10-8 12Q-16 12-16 6Q-17 2-9 2L-5-2Z');
     path(this.thumb, 'gleam', 'M-11 6l4-2');
+  }
+
+  /** The bud, and what's in it: two rings of petals, in front of the leaves. */
+  blossom() {
+    this.flower = make('g', {}, this.world);
+    this.bud = make('g', {}, this.flower);
+    path(this.bud, 'petal', 'M0 5C-6.5 3-6-5 0-11C6-5 6.5 3 0 5Z');
+    path(this.bud, 'fold', 'M0-10Q-3.4-3-.6 4M0-10Q3-5 2.4 1');
+    path(this.bud, 'sepal', 'M0 6.4C-7.5 5-7-1-4.8-4.4Q-3.4 0 0 1.4Q3.4 0 4.8-4.4C7-1 7.5 5 0 6.4Z');
+    this.petals = PETALS.flatMap(([n, out, rx, ry], ring) => many(n, (i) => {
+      const petal = make('g', {}, this.flower);
+      make('ellipse', { class: ring ? 'petal inner' : 'petal', cy: -out, rx, ry }, petal);
+      if (!ring) path(petal, 'fold', `M0-5V${f(-out - 2)}`);
+      return { petal, turn: ((i + ring / 2) * 360) / n, wait: (ring ? 0.3 : 0) + (i / n) * 0.35 };
+    }));
+    this.heart = make('g', {}, this.flower);
+    make('circle', { class: 'heart', r: 3.6 }, this.heart);
+    path(this.heart, 'pollen', many(6, (i) => `M${f(2.1 * cos(i * PI / 3))} ${f(2.1 * sin(i * PI / 3))}h.01`).join(''));
   }
 
   lay() {
@@ -156,13 +175,16 @@ export class Seedling extends Leaves {
     return new Promise((loose) => { this.give('slip', 1.3, { left, loose, due: this.age() + HELD }); });
   }
 
-  /** The bonus was right, with the root out already: the glove lets go, every leaf is still there, and then it dances. */
+  /** The bonus was right, with the root out already: the glove lets go, every leaf is still there, and then it dances, and the bud opens. */
   spare() {
+    this.won = true;
     if (this.act?.kind === 'tug') this.give('spare', 0.9);
+    else this.draw();
   }
 
-  show({ leaves, gems, places, fresh, hurt }) {
+  show({ leaves, gems, places, won, fresh, hurt }) {
     this.count = leaves;
+    this.won = won;
     const stage = Math.min(LAST, Math.round((gems.length / places) * LAST)); // some rounds have fewer questions
     if (fresh && !calm.matches) {
       if (this.act?.kind === 'tug') this.give('pull', stage === LAST ? 3.2 : 1.9, { from: this.stage, to: stage });
@@ -382,14 +404,27 @@ export class Seedling extends Leaves {
     const shimmer = right ? pulse((age - 0.12) / 0.6) : 0;
     put(glint, hole, finish ? 22 : Math.min(34, y + 14), age * 60, shimmer * 2.1, shimmer);
     glints.forEach((one, i) => { const s = pulse((party - i * 0.11) / 0.9); put(one, x + 58 * cos(i * 0.81 + 3.2), y - 18 + 34 * sin(i * 2.3), party * 40, s * 1.25, s); });
-    this.petals.forEach((petal, i) => {
+    this.confetti.forEach((petal, i) => {
       const time = party - 0.1 - (i % 4) * 0.05;
       const [vx, vy] = [(((i * 29) % 16) / 15 - 0.5) * 150, 90 + ((i * 41) % 13) * 6];
       const slow = 1 - Math.exp(-time * 1.9);
       put(petal, x + vx * slow + 5 * sin(time * 6 + i), y - 16 - vy * slow * 0.55 + 24 * time * time, i * 47 + time * 190, 1.1, time > 0 ? 1 - share((time - 1.3) / 0.7) : 0);
     });
-    const bloom = this.stage < LAST ? 0 : finish ? snap(age - 0.85, 11, 5) : 1;
-    put(this.flower, x + lean * 0.5 - (strain * wiggle) / 2, y - 27 * share(bloom) - 2 + 12 * bunch, lean * 1.5 + wiggle * 2 + 8 * flap, Math.max(0, bloom) * (1 - 0.35 * bunch), 1);
+    // The bud comes up when the root is out, and hides in the glove. It bursts open when the word of the bonus is right.
+    const grown = this.stage < LAST ? 0 : Math.max(0, finish ? snap(age - 0.85, 11, 5) : 1);
+    const opened = !this.won || spared || kind === 'tug' ? 0 : kind === 'cheer' ? t - 0.1 : finish ? age - 1.5 : UNFOLDS * 2; // for how many seconds
+    const tall = TALL * Math.min(1.08, grown) * (1 - 0.62 * bunch) + 5 * flap;
+    const nod = lean * 0.5 + (bunch ? 0 : 3 * sin(age * 7) * (1 - share(age / 1.2)) * Number(age > 0));
+    const [hx, hy] = [x + nod * 0.5 + wiggle * 0.5, y - tall];
+    this.stalk.setAttribute('d', grown ? `M${f(x)} ${f(y)}Q${f(x - 3)} ${f(y - tall * 0.5)} ${f(hx)} ${f(hy + 4)}` : 'M0 0');
+    const bursting = pulse(opened / 0.34);
+    put(this.flower, hx, hy, nod * 1.5 + wiggle * 2, grown * (1 - 0.6 * bunch) * (1 + 0.22 * bursting));
+    put(this.bud, 0, 0, 0, 1, 1 - share(opened / 0.16));
+    for (const { petal, turn, wait } of this.petals) {
+      const size = Math.max(0, snap(opened - wait, 13, 6.5));
+      put(petal, 0, 0, turn - 70 * (1 - share(size)), size);
+    }
+    put(this.heart, 0, 0, 0, Math.max(0, snap(opened - 0.05, 12, 6)));
     put(this.whisk, wrist - 15, hold + 1, -12, 1, lost ? pulse(age / 0.32) : 0);
 
     // A worm lives there. It minds the pulling, and dives when something gives.

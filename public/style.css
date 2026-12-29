@@ -398,8 +398,12 @@ body:not([data-screen='intro']) #language { display: none; }
 #scene .rays { fill: var(--shine); opacity: .38; }
 #scene .ripple { fill: none; stroke: #ffe2a6; stroke-width: 1; }
 #scene .glint { fill: var(--shine); stroke: var(--gem); stroke-width: .5; }
-#scene .petal { fill: #fff4ea; stroke: #d98a74; stroke-width: .8; }
-#scene .heart { fill: #f2af48; stroke: #a9661d; stroke-width: .8; }
+#scene .petal { fill: #f5ad3a; stroke: #96531f; stroke-width: 1.1; }
+#scene .petal.inner { fill: #ffd879; }
+#scene .fold { fill: none; stroke: #c9771f; stroke-width: 1; }
+#scene .sepal { fill: var(--leaf); stroke: var(--bough); stroke-width: 1.2; }
+#scene .heart { fill: #96341f; stroke: #6d2212; stroke-width: .8; }
+#scene .pollen { fill: none; stroke: #ffe4a9; stroke-width: 1.3; }
 #scene .confetti { fill: #f3b3a2; }
 #scene .confetti.c1 { fill: var(--shine); }
 #scene .confetti.c2 { fill: #8fc3a0; }
@@ -440,7 +444,12 @@ body:not([data-screen='intro']) #language { display: none; }
 #form:focus-within { box-shadow: inset 0 0 0 2px var(--ink); }
 #guess { width: 100%; min-width: 0; padding: 6px 0; border: 0; outline: 0; background: none; color: inherit; font: var(--read) 23px var(--words); }
 #guess::placeholder { color: var(--soft); opacity: .75; }
-#play:has(#leaves.low) #form { box-shadow: inset 0 0 0 2.5px var(--light); } /* the last leaf */
+/* The bonus is won: its word stays in the box, on the green of a right answer */
+.won #form { position: relative; background: var(--bough); box-shadow: none; transition: background .3s; }
+.won #guess { color: var(--on-bough); font-weight: 700; }
+.won #form::after { content: '✓'; position: absolute; inset-inline-end: 18px; color: var(--on-bough); font: 700 22px/1 var(--ui); }
+.won :is(#form .main, #trade, .side #skip, #skip) { visibility: hidden; }
+#play:not(.won):has(#leaves.low) #form { box-shadow: inset 0 0 0 2.5px var(--light); } /* the last leaf */
 /* Right under it: what else there is to do. Seeing the words ends the round, so that button is quiet, and far from the one for guessing. */
 #desk.no { animation: no .3s; }
 @keyframes no { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
@@ -705,6 +714,7 @@ button.gap:hover { background: var(--light); }
   .side #skip { position: absolute; top: 2px; inset-inline-end: 8px; min-width: 0; min-height: 44px; margin: 0; padding: 4px 10px; background: none; color: var(--fine); text-decoration: underline; text-underline-offset: 4px; }
   #form { gap: 8px; padding-block: 5px; padding-inline: 14px 5px; }
   #form .main { min-width: 92px; padding-inline: 16px; }
+  .won #trade { display: none; }
   .choices button { padding: 7px 18px 9px; font-size: 20px; }
   #tray { min-height: 60px; padding: 5px; }
   #picks { gap: 6px; }

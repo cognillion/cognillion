@@ -44,10 +44,10 @@ export class Leaves {
   }
 
   /**
-   * How the round stands: this many `leaves` are left, and `gems` has an entry for every question that's answered, out of `places`. With `moving`, whatever is new comes about before the player's eyes. Gives back the
+   * How the round stands: this many `leaves` are left, and `gems` has an entry for every question that's answered, out of `places`. It's `won` once there's nothing left to find. With `moving`, whatever is new comes about before the player's eyes. Gives back the
    * leaves that broke off, as in where(), the outermost first.
    */
-  set({ leaves, gems, places }, moving = false) {
+  set({ leaves, gems, places, won = false }, moving = false) {
     const lost = [];
     this.svg.classList.toggle('low', leaves === 1);
     this.spots.slice(0, LEAVES).forEach((one, i) => {
@@ -60,7 +60,7 @@ export class Leaves {
     });
     const fresh = gems.length > this.finds;
     this.finds = gems.length;
-    this.show({ leaves, gems, places, fresh: moving && fresh, hurt: moving && lost.length > 0 });
+    this.show({ leaves, gems, places, won, fresh: moving && fresh, hurt: moving && lost.length > 0 });
     return lost.reverse();
   }
 }

@@ -50,7 +50,7 @@ own, so your real ones stay as they are. "Real day", or reloading the page, goes
   is. Everyone gets a try at the bonus, with one leaf at least. Whoever would rather have a clue than a leaf presses Clue.
   The leaves grow on a **seedling** that's stuck in the ground. For every answer a gardener's glove takes hold and pulls, and only when something
   gives does the player know: for a right one more of the root comes out, and with the last it's free, and for a wrong one a leaf comes off in the glove. The
-  tree, the colors and the sounds wait for that. The drawing is Codex's. All of this happens large, in the space below the answers, as long as there's
+  tree, the colors and the sounds wait for that. With the root free there's a bud above the leaves, which opens into a blossom when the bonus is right. The drawing is Codex's. All of this happens large, in the space below the answers, as long as there's
   nothing to read there. How the round stands is always to be seen beside the word: a twig with a bud for every question, which opens into a blossom with every right answer.
 - **Give up.** One press ends the bonus. Nothing falls or buzzes: the whole tree shows itself, and what was found still counts.
 - **Hard mode.** A switch among the settings. There's nothing to choose from then, and no clock: the player types every word, up to five from

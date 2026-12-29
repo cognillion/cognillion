@@ -460,6 +460,7 @@ function ask() {
   clock.spent = spentBefore();
   drawClock();
   $('play').dataset.step = asking ? 'ask' : 'bonus';
+  won();
   $('ask').textContent = asking ? T.ask : hard ? T.askHard : T.askBonus;
   $('tray').hidden = !asking;
   $('picks').hidden = false;
@@ -650,12 +651,12 @@ function say(...parts) {
  * across the page, past the tree.
  */
 function drawLeaves(moving = false, clue = null, leaves = game.now.leaves) {
-  const { places, accepted, hard } = game.now;
+  const { places, accepted, hard, bonus, full } = game.now;
   const answered = accepted.filter(({ asked }) => hard || asked !== undefined).map(() => false);
   const room = $('room').getBoundingClientRect();
   const panel = $('play').getBoundingClientRect();
   const beside = panel.top < room.bottom - 1; // or else the panel is below the tree, and the leaf starts from down there
-  const large = plant.set({ leaves, places, gems: answered }, moving);
+  const large = plant.set({ leaves, places, gems: answered, won: Boolean(bonus || full) }, moving);
   const acting = $('feed').classList.contains('acting');
   if (acting) gauge.from = plant.spot();
   const small = gauge.set({ leaves, places, gems: answered }, moving);
@@ -905,6 +906,7 @@ function whyNot({ note, from }) {
 const cardText = (tree, n, find) => filling((p) => p.replaceChildren(...cardOf(tree, game.now, n.id).map((piece) => {
   if (typeof piece === 'string') return tidy(piece);
   if (piece.given) return el('mark', '', tidy(piece.text));
+  if (game.now.phase === 'over') return tidy(piece.text); // nothing is kept back any more
   if (piece.soon || game.now.hard) return Object.assign(el('span', 'gap'), { textContent: piece.soon ? T.soon : '?' });
   const price = el('b', '', ...cost(REVEAL_POINTS));
   const button = press('gap', () => uncover(button, piece.word, find), T.page.trade, ' ', price);
@@ -1166,6 +1168,14 @@ $('skip').addEventListener('click', async () => {
   if (game === mine) endRound();
 });
 
+/** There's nothing left to type: the word that did it stands in the box, and the buttons are gone. */
+function won(word = null) {
+  $('play').classList.toggle('won', word !== null);
+  $('guess').readOnly = word !== null;
+  $('guess').value = word ?? '';
+  if (word !== null) $('guess').blur();
+}
+
 /** Family! The light goes there, and then its place is filled. */
 async function find(result) {
   const { tree, before, now } = move('', result.text);
@@ -1174,7 +1184,12 @@ async function find(result) {
   if (now.hard) { // one more of the roots comes out
     drawLeaves(true);
     sound.pop();
-  } else plant.spare();
+  } else {
+    plant.spare();
+    sound.pop();
+    gauge.dance();
+  }
+  if (now.phase === 'over') won(made.guess);
   const { id } = made;
   const rank = rankOf(tree, made);
   const shine = now.hard ? rank : GEM; // the bonus always shines
