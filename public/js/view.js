@@ -21,14 +21,17 @@ const MOST_ZOOM = 4;
 const TEND = 900; // for the tree to close up after losing a branch, and to make room for another
 const DROP = 1100; // for a branch that was cut to sink out of sight
 // A small tree is drawn larger, by as much as it can be with room to spare. If a tree is too tall for the screen, its rows become
-// as low as what's in them allows. If that isn't enough, its words are drawn smaller, and from some point on with nothing below them
-// but the language that a foreign word is in, and in the end without that. They also get smaller where they run into each other,
-// but no smaller than EASY, unless that hides something the player has found.
-const SIZES = [...[1.6, 1.45, 1.3, 1.15, 1, 0.92].map((k) => [k, 'full']), ...[1, 0.92, 0.84].map((k) => [k, 'named']), ...[0.92, 0.84, 0.76, 0.7].map((k) => [k, 'bare'])];
-const EASY = 0.84;
+// as low as what's in them allows. If that isn't enough, its words are drawn smaller, but no smaller than is easy to read, which is
+// `least`, in LARGE and SMALL below. From there on there's less on it, rather than the same in small print. Words of other languages that
+// are only a step on the way to one other word fold up into knots on their branch, or what's below the words goes: whatever takes the
+// least from the player. The way to the word that the card is about never folds up, and pressing a knot unfolds it: see mark(). Only a
+// tree that has no room even so gets smaller words, in the end without their languages.
+const SIZES = [1.6, 1.45, 1.3, 1.15, 1, 0.95, 0.92, 0.84];
+const LAST = [[0.97, 'named'], [0.94, 'bare'], [0.88, 'bare'], [0.8, 'bare'], [0.74, 'bare']]; // shares of `least`
+const LESS = { full: 0, named: 0.6, bare: 4 }; // what goes with the lines under a word, next to stepWorth()
 // After the round a tree is comfortable while its words are at least this large, all with their second line, none of them higher and
 // lower by turns, and no more relatives on it than this. What the player found may stand closer, as long as it can be read.
-const COMFORT = { wide: { scale: 1, most: 8 }, narrow: { scale: 0.92, most: 6 } };
+const COMFORT = { wide: { scale: 1, most: 8 }, narrow: { scale: 0.95, most: 6 } };
 const SPREAD = 1.7; // how far apart a small family may stand
 const TWIG = 5; // half the room that a branch needs between two words
 const NARROW = 600; // pixels: a phone
@@ -43,14 +46,16 @@ const FADE_UNDER = 72; // over how many pixels the enlarged tree thins out under
 const WIDTH = { tip: 4.4, more: 1.9, step: 1.2, worn: 3 };
 const STUB = 0.36; // no branch is thicker than this share of its length
 const SLANT = 8; // pixels more between two rows for a branch that goes to the side
+const FINGER = 20; // pixels that a finger may miss a word by
+const FRAME = 5; // pixels between a word and the frame around the one that the card is about
 const CLEAR = 3; // pixels between a branch and the writing above or below it
 const ROOM = [58, 30]; // pixels across for each last word, and between two rows: with less than that it's a crowd
 
 // How large things are, in pixels: words, the second line under them, buds, the gap between two words, what there is to see of a
 // branch between two rows, from what height of a row on there's nothing to save and how high it can be at most, how much higher
 // a crowded one is, and the room above and below the tree, and beside it.
-const LARGE = { word: 20, start: 27, under: 14.5, bud: 7.5, gap: 24, twig: 15, fair: 54, most: 124, double: 1.75, edge: 10, side: 26 };
-const SMALL = { word: 17, start: 21, under: 12.5, bud: 6.5, gap: 10, twig: 11, fair: 47, most: 92, double: 2, edge: 5, side: 9 };
+const LARGE = { word: 20, start: 27, under: 14.5, bud: 7.5, gap: 24, twig: 15, fair: 54, most: 124, double: 1.75, edge: 10, side: 26, least: 0.84 };
+const SMALL = { word: 17, start: 21, under: 12.8, bud: 6.5, gap: 10, twig: 11, fair: 47, most: 92, double: 2, edge: 5, side: 9, least: 0.95 }; // 16 and 12 pixels: what a phone writes its own texts in
 
 const SPARK = 'M0-9Q1.2-1.2 9 0Q1.2 1.2 0 9Q-1.2 1.2-9 0Q-1.2-1.2 0-9Z'; // a star with four points
 /** The glint on a rare find: a slanted band of light, painted once. A gradient that the page has to make up on the spot would hold everything up. */
@@ -225,6 +230,8 @@ export class TreeView {
     this.guests = []; // the words on it that the player didn't find, the one looked at last at the end,
     this.finds = []; // those that they did,
     this.chosen = new Set(); // and which of them they asked for
+    this.marked = null; // the word that the card on the page is about,
+    this.near = null; // and all those on the way to it, or to where the light is going
     this.typed = new Map(); // id -> how the player spelled it
     this.uses = new Map(); // branch -> how many journeys have gone along it
     this.met = new Set(); // the words where one has turned around
@@ -295,6 +302,7 @@ export class TreeView {
     g.classList.add(id === start ? 'start' : 'unborn');
     if (n.reconstructed) g.classList.add('reconstructed');
     g.classList.add(n.ghost ? 'ghost' : n.lang === rules.language ? 'own' : 'foreign');
+    g.classList.toggle('marked', id === this.marked);
     const inner = make('g', { class: 'inner' }, g);
     const item = {
       id, g, inner,
@@ -305,6 +313,7 @@ export class TreeView {
       sizes: {}, as: '', half: 0, reach: 0, // how far it reaches to either side, and up and down: see trim()
       from: 0, to: 0, // how much of its branch has grown
     };
+    item.frame = make('rect', { class: 'frame' }, item.label);
     item.pill = make('rect', { class: 'pill' }, item.label);
     item.word = make('text', { class: 'word' }, item.label);
     item.under = make('text', { class: 'under' }, item.label);
@@ -401,6 +410,7 @@ export class TreeView {
     item.word.setAttribute('y', at[0].toFixed(1));
     if (as !== 'bare') item.under.setAttribute('y', at[1].toFixed(1)); // it fades out where it is
     for (const [k, v] of Object.entries({ x: -half, y: -reach, width: 2 * half, height: 2 * reach, rx: round })) item.pill.setAttribute(k, v.toFixed(1));
+    for (const [k, v] of Object.entries({ x: -half - FRAME, y: -reach - FRAME, width: 2 * (half + FRAME), height: 2 * (reach + FRAME), rx: (round || 5) + FRAME })) item.frame.setAttribute(k, v.toFixed(1));
   }
 
   /** What this word will be once the light is there. Until then it takes up the room, but can't be seen. */
@@ -448,13 +458,13 @@ export class TreeView {
   /**
    * How the tree stands with its words at this scale and in this `mode`, `full`, `named` or `bare` (see trim()):
    * how far to the right each word is, on which line, how many of the player's own language still have no room (`tight`), and
-   * of the player's finds (`lost`), and how high the tree is if no row that can do with less is higher than `level`.
+   * of the player's finds (`lost`), with the words of `folds` as knots, and how high the tree is if no row that can do with less is higher than `level`.
    * A crowded row has two lines, any other one. `ages` are the ones that the rows are in, if they are to be seen.
    */
-  shape(ids, rows, ages, free, scale, mode, knots) {
+  shape(ids, rows, ages, free, scale, mode, folds) {
     const { tree } = this;
     const items = { get: (id) => this.items.get(id) ?? this.spare.get(id) };
-    const knot = (id) => knots && this.isStep(id, ids);
+    const knot = (id) => folds.has(id);
     const { size } = free;
     // Where words touch, the words of their row stand higher and lower by turns. If that isn't enough, those of other languages
     // make room: first their second line, and then they have to do with the room that's left.
@@ -464,12 +474,14 @@ export class TreeView {
     let tight;
     let lost;
     let dense = false; // did anything have to give way?
+    let mute = false; // and even the languages?
     for (const least of [3, 3, 3, 2, 1, 0]) {
       const wide = (id) => {
         const item = items.get(id);
         return scale * item.sizes[knot(id) ? 'dot' : item.own || least > 2 || mode === 'bare' ? mode : least > 1 ? 'named' : 'bare'].half;
       };
       const half = (id) => (items.get(id).own || least ? wide(id) : Math.min(wide(id), scale * size.bud));
+      mute = least < 2 && mode !== 'bare';
       placed = layout(tree, ids, { rows, half, gap: size.gap * scale, crowded });
       across = stretch([...placed.x].map(([id, at]) => ({ x: at, half: wide(id) })), free.w);
       const last = new Map(); // line -> how far to the right its words reach, those of the player's own language, and the finds
@@ -516,7 +528,7 @@ export class TreeView {
       if (!item.ghost) lines[line(id)].tall = Math.max(lines[line(id)].tall, 2 * scale * item.sizes[knot(id) ? 'dot' : mode].reach);
     }
     for (let row = 0; row < first.length; row++) { // one with nothing but knots in it can be low
-      if (knots && [...rows].every(([id, at]) => at !== row || items.get(id).ghost || knot(id))) lines[first[row]].share *= 0.55;
+      if (folds.size && [...rows].every(([id, at]) => at !== row || items.get(id).ghost || knot(id))) lines[first[row]].share *= 0.55;
     }
     // The room above the tree and below it, and what each line takes up
     const heights = (level) => {
@@ -529,23 +541,51 @@ export class TreeView {
       return all;
     };
     const high = (level) => 2 * size.edge + heights(level).reduce((a, b) => a + b, 0);
-    return { scale, mode, knots, tight, lost, dense, x, tips, across, lines, first, line, heights, high };
+    return { scale, mode, folds, tight, lost, dense, mute, x, tips, across, lines, first, line, heights, high };
   }
 
-  /** How a tree of these words would stand, as large as it can be: which row each is in, in which ages, and its shape(). */
-  arrange(ids, free) {
+  /** What the player loses if this step folds up: its meaning, unless it only says again what the word above it means, a new language, and that somebody really wrote it. */
+  stepWorth(id) {
+    const { nodes } = this.tree;
+    const n = nodes[id];
+    const [here, above] = [this.translate(n), this.translate(nodes[n.parent])];
+    const news = here && !here.split(', ').every((part) => above.includes(part));
+    return 1 + (news ? 1.5 : 0) + (n.lang === nodes[n.parent].lang ? 0 : 0.7) + (n.reconstructed ? 0 : 0.5);
+  }
+
+  /** Some ways to fold up steps, from none to all: those that say the least first, or whole rows, which makes the tree lower. What is `gone` with them, and how many words are `left` with something under them. */
+  folds(ids, rows) {
+    const steps = [...ids].filter((id) => this.isStep(id, ids)).map((id) => ({ id, row: rows.get(id), worth: this.stepWorth(id) })).sort((a, b) => a.worth - b.worth || b.row - a.row);
+    const { nodes, rules } = this.tree;
+    const foreign = [...ids].filter((id) => !nodes[id].ghost && nodes[id].lang !== rules.language).length;
+    const sum = (some) => some.reduce((n, { worth }) => n + worth, 0);
+    const bare = [...new Set(steps.map(({ row }) => row))].filter((row) => [...rows].every(([id, at]) => at !== row || nodes[id].ghost || steps.some((step) => step.id === id)))
+      .map((row) => steps.filter((step) => step.row === row)).sort((a, b) => sum(a) - sum(b));
+    const all = [[], ...[0.2, 0.4, 0.6, 0.8, 1].map((share) => steps.slice(0, Math.ceil(share * steps.length))), ...bare.map((_, i) => bare.slice(0, i + 1).flat())];
+    return [...new Map(all.map((some) => [some.map(({ id }) => id).sort((a, b) => a - b).join(), some])).values()]
+      .map((some) => ({ folds: new Set(some.map(({ id }) => id)), gone: sum(some), left: foreign - some.length }));
+  }
+
+  /** How a tree of these words would stand, as large as it can be: which row each is in, in which ages, and its shape(). With `plain`, only as long as nothing has to go for it. */
+  arrange(ids, free, plain = false) {
     const { rows, ages } = free.margin ? strips(this.tree, ids) : { rows: generations(this.tree, ids), ages: [] };
+    const { least } = free.size;
+    const none = new Set();
     let shape = null;
-    // When the whole tree is there and it's a crowd, the steps between two words are only knots. That leaves room for the others.
-    const sizes = !this.open ? SIZES : SIZES.flatMap(([scale, mode]) => (scale > 1 ? [[scale, mode, false]] : mode !== 'full' ? [[scale, mode, true]] : [[scale, mode, false], [scale, mode, true]]));
-    for (const [scale, mode, knots = false] of sizes) {
-      const next = this.shape(ids, rows, ages, free, scale, mode, knots);
+    /** Take this one if it's better than what there was. True if nothing better can come. */
+    const consider = (scale, mode, folds, whole = false) => {
+      const next = this.shape(ids, rows, ages, free, scale, mode, folds);
       next.fits = next.high(0) <= free.h;
-      if (this.open && !knots && next.dense) continue;
-      if (scale > 1 && (next.dense || next.high(free.size.fair * scale * 1.08) > free.h)) continue; // only with room to spare
-      if (!shape?.fits || (next.fits && (next.lost < shape.lost || (next.tight < shape.tight && scale >= EASY)))) shape = next;
-      if (shape.fits && !shape.lost && (!shape.tight || scale <= EASY)) break;
-    }
+      if (this.open && whole && next.dense) return false;
+      if (scale > 1 && (next.dense || next.high(free.size.fair * scale * 1.08) > free.h)) return false; // only with room to spare
+      if (!shape?.fits || (next.fits && (next.lost < shape.lost || ((next.tight < shape.tight || (next.tight === shape.tight && next.mute < shape.mute)) && scale >= least)))) shape = next;
+      return shape.fits && !shape.lost && !shape.tight && !shape.mute;
+    };
+    if (SIZES.some((scale) => scale >= least && consider(scale, 'full', none, true)) || plain) return { rows, ages, shape };
+    const ways = this.folds(ids, rows).flatMap(({ folds, gone, left }) => Object.entries(LESS).map(([mode, less]) => ({ mode, folds, cost: gone + less * left }))).sort((a, b) => a.cost - b.cost);
+    if (ways.some(({ mode, folds, cost }) => cost && consider(least, mode, folds))) return { rows, ages, shape };
+    const { folds } = ways.reduce((a, b) => (b.folds.size > a.folds.size ? b : a));
+    for (const [share, mode] of LAST) if (consider(least * share, mode, folds) || (shape.fits && !shape.lost)) break;
     return { rows, ages, shape };
   }
 
@@ -605,7 +645,7 @@ export class TreeView {
         wide: goesOn ? thick(parent) : thick(id) + 1.5 * girth,
       };
     }
-    Object.assign(this, { free, rows, high: y, scale, girth, knots: shape.knots });
+    Object.assign(this, { free, rows, high: y, scale, girth, folded: shape.folds });
     this.ages = new Map(ages.map(({ age, from }) => [age, tops[first[from]]]));
     this.name(ages);
   }
@@ -613,7 +653,7 @@ export class TreeView {
   /** Is this word of another language only a step on the way to one other word? The way up from the puzzle word doesn't count. */
   isStep(id, ids = this.ids) {
     const { nodes, trunks, rules } = this.tree;
-    return nodes[id].lang !== rules.language && !this.way?.has(id) && nodes[id].parent >= 0 && !trunks.some((trunk) => trunk.includes(id))
+    return nodes[id].lang !== rules.language && !this.way?.has(id) && !this.near?.has(id) && nodes[id].parent >= 0 && !trunks.some((trunk) => trunk.includes(id))
       && nodes[id].kids.filter((kid) => ids.has(kid)).length === 1;
   }
 
@@ -770,7 +810,7 @@ export class TreeView {
     for (const item of readable.sort((a, b) => rank(b) - rank(a))) {
       const box = boxOf(item, item.sizes.bare);
       const room = item.state === 'found' ? [8 * k, 6 * k] : [1, 2]; // the frames of the player's own finds may touch, but they shouldn't disappear
-      const fits = !(this.knots && this.isStep(item.id)) && inside(box, 5) && shown.every((other) => apart(box, other.box, ...room));
+      const fits = !this.folded.has(item.id) && inside(box, 5) && shown.every((other) => apart(box, other.box, ...room));
       item.g.classList.toggle('tucked', !fits);
       if (fits) {
         shown.push({ item, box });
@@ -948,6 +988,7 @@ export class TreeView {
     const speed = (...edges) => pace * Math.max(...edges.map((id) => haste(this.uses.get(id) ?? 0)));
     const pause = (up.length === 1 ? 600 : 1000) * pace * (this.met.has(up.at(-1)) ? 0.4 : 1);
     this.busy = true;
+    this.near = new Set(all); // nothing on the way is folded up
     const lit = [...rise, ...down.flat()];
     // Once another round takes over, let this journey run out in silence.
     const tell = (event, ...details) => { if (!this.dead) on[event]?.(...details); };
@@ -1246,20 +1287,20 @@ export class TreeView {
     const count = (ids) => [...ids].filter((id) => id !== start && !nodes[id].ghost && nodes[id].lang === rules.language).length;
     const limit = Math.max(most, count(standing(this.tree, this.finds)) + 2); // two of the others, even if the player has found more than that
     const known = new Map();
-    const at = (ids) => {
-      const key = [...ids].sort((a, b) => a - b).join();
-      if (!known.has(key)) known.set(key, this.arrange(ids, free));
+    const at = (ids, plain = false) => {
+      const key = [plain, ...[...ids].sort((a, b) => a - b)].join();
+      if (!known.has(key)) known.set(key, this.arrange(ids, free, plain));
       return known.get(key).shape;
     };
     return {
       fits: (ids) => {
         if (count(ids) > limit) return false;
-        const shape = at(ids);
-        return shape.fits && shape.mode === 'full' && !shape.knots && !shape.dense && shape.scale >= scale;
+        const shape = at(ids, true);
+        return shape?.fits && shape.mode === 'full' && !shape.folds.size && !shape.dense && shape.scale >= scale;
       },
       reads: (ids) => {
         const shape = at(ids);
-        return shape.fits && !shape.lost && !shape.tight && shape.scale >= EASY;
+        return shape.fits && !shape.lost && !shape.tight && shape.scale >= free.size.least;
       },
       moved: (ids) => {
         const { x, across } = at(ids);
@@ -1356,6 +1397,15 @@ export class TreeView {
   }
 
   // ---- Small things ----
+
+  /** Put a frame around the word that the card on the page is about, or around none. It stays there while the tree changes. */
+  mark(id = null) {
+    const again = id === this.marked;
+    this.marked = id;
+    this.near = id === null ? null : new Set(lineage(this.tree, id));
+    for (const item of this.items.values()) item.g.classList.toggle('marked', item.id === id);
+    if (!again && !this.open && !this.busy) this.glide(400, this.items.has(id) ? id : this.focus); // some words fold up, and others unfold
+  }
 
   /** Show where a word that has just been typed already is. */
   point(ids) {
@@ -1484,8 +1534,7 @@ export class TreeView {
     };
     this.svg.addEventListener('pointerup', (e) => {
       if (grab && !grab.moved) {
-        const word = document.elementFromPoint(e.clientX, e.clientY)?.closest('.node');
-        this.onTap?.(word ? Number(word.dataset.id) : null);
+        this.onTap?.(this.under({ x: e.clientX, y: e.clientY }));
       }
       lift(e);
     }, { signal });
@@ -1496,6 +1545,29 @@ export class TreeView {
       this.enlarge(this.zoom * Math.exp(-clamp(e.deltaY * (e.deltaMode ? 30 : 1), -120, 120) * (e.ctrlKey ? 0.01 : 0.002)), at, at);
       hold();
     }, { signal, passive: false });
+  }
+
+  /** The word at this point of the page, or the nearest one if it's only just missed: a knot is small, and a finger isn't. Null if there's none. */
+  under({ x, y }) {
+    const { left, top } = this.svg.getBoundingClientRect();
+    const near = [...this.items.values()].filter((item) => !item.ghost && !item.g.classList.contains('unborn')).map(({ id, X, Y, half, reach }) => {
+      const [aside, off] = [Math.max(0, Math.abs(x - left - X) - half * this.k), Math.max(0, Math.abs(y - top - Y) - reach * this.k)];
+      return { id, far: Math.hypot(aside, off) };
+    }).sort((a, b) => a.far - b.far)[0];
+    return near && near.far < FINGER ? near.id : null;
+  }
+
+  /** Show that a word can be pressed, as if somebody did, one after the other. `stale()` once it's understood. */
+  async invitePress(ids, stale) {
+    for (const id of ids) {
+      if (this.dead || stale()) return;
+      this.pulse(id);
+      this.ring(id);
+      await wait(260);
+      if (this.dead || stale()) return;
+      this.ring(id);
+      await wait(900);
+    }
   }
 
   /** Enlarge the tree, so that what was at `from` on the screen is now at `to`. */

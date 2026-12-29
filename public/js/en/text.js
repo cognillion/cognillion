@@ -13,6 +13,8 @@ const leaves = (n) => plural(n, 'leaf', 'leaves');
 const TIERS = { 4: ['Hidden gem', 'Hidden gems'], 3: ['Rare', 'Rare'], 2: ['Uncommon', 'Uncommon'], 1: ['Familiar', 'Familiar'] };
 const tier = (rank, n = 1) => TIERS[rank][n === 1 ? 0 : 1];
 
+const inHard = (hard) => (hard ? ' in hard mode' : '');
+
 export const TEXT = {
   number,
 
@@ -41,6 +43,10 @@ export const TEXT = {
     home: 'Home',
     dark: 'Dark mode',
     sound: 'Sound',
+    settings: 'Settings',
+    volume: 'Volume',
+    hardMode: 'Hard mode',
+    hardText: 'No words to choose from: think of them yourself and type them, up to five from each root. There’s no clock.',
     credit: 'Free and open source. Word families from <a href="https://en.wiktionary.org">Wiktionary</a> via <a href="https://github.com/droher/etymology-db">etymology-db</a>, and word frequencies from <a href="https://github.com/rspeer/wordfreq">wordfreq</a>, both adapted under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>.',
     pips: 'Words played',
     trail: 'How it came about',
@@ -87,13 +93,18 @@ export const TEXT = {
     },
     {
       text: 'That’s the whole game. A few things to know:',
-      list: (touch) => [
-        'Each question has three words. The right one is worth 50 points, and less after a wrong try.',
-        'Then comes the bonus: type one more word from the same root, for three times the points. Rare words are worth more.',
-        'You have five leaves. A wrong answer costs one. In the bonus it turns into a clue. Each leaf you keep is worth 20 points.',
-        'Clue on a card uncovers a word for the bonus, for 20 points.',
+      list: (touch, hard) => [
+        ...(hard ? [
+          'You play in hard mode: there’s nothing to choose from. Type up to five words from the same root. Rare words are worth more.',
+          'You have five leaves. A wrong guess costs one, and turns it into a clue. Find all five words, and each leaf you keep is worth 20 points.',
+        ] : [
+          'Each question has three words. The right one is worth 50 points, and less after a wrong try.',
+          'Then comes the bonus: type one more word from the same root, for three times the points. Rare words are worth more.',
+          'You have five leaves. A wrong answer costs one, and so does taking longer than 30 seconds to choose. In the bonus it turns into a clue. Each leaf you keep is worth 20 points.',
+          'Clue on a card uncovers a word for the bonus, for 20 points.',
+        ]),
         'The tree is your best clue. Its foreign words are spelled as they sound: say them aloud, and listen for an echo.',
-        touch ? 'Is it too small to read? Spread two fingers on the tree to enlarge it.' : 'Is it too small to read? Turn the mouse wheel over the tree to enlarge it.',
+        touch ? 'Press any word or dot on the tree, at any time, to read about it. Two fingers enlarge the tree.' : 'Press any word or dot on the tree, at any time, to read about it. The mouse wheel enlarges the tree.',
       ],
       next: 'Play',
     },
@@ -104,7 +115,13 @@ export const TEXT = {
   treeOf: (word) => `Word tree for ${word}`,
   ask: 'Which of these comes from the same root as', // the word follows, and a question mark
   askBonus: 'Bonus: type one more word from the same root as',
+  askHard: 'Type a word from the same root as',
   opening: ['The old words on the tree are your clue.'],
+  openingHard: (n) => [`Find up to ${{ 3: 'three', 4: 'four', 5: 'five' }[n] ?? number(n)}. The old words on the tree are your clue.`],
+  hardRule: ['A wrong guess costs a leaf, and brings a clue.'],
+  hardLater: 'You’ve already begun this word, so the change starts with the next one.',
+  pressAny: 'Press any of them to read about it.', // until somebody has done so
+  restLater: 'There’s more to say, but it would give an answer away. Press the word again after the round.',
   bonus: ['It’s worth three times the points. A wrong guess costs a leaf, and brings another clue.'],
   onward: 'Next question',
   toBonus: 'On to the bonus',
@@ -117,12 +134,14 @@ export const TEXT = {
   given: (word) => ['From a card: ', word],
   paid: (earned) => `Your leaves earned you ${points(earned)}.`,
   // The clues
+  clues: 'Clues',
   ofRoot: (clue) => clue.replace(/^It’s /, 'The root is ').replace(/^It /, 'The root ').replace(/^Its /, 'The root’s '),
   look: (gloss) => `Look for a word that first meant “${gloss}”.`,
   letters: ({ first, long }) => `The word of the first clue starts with ${first.toUpperCase()} and has ${long} letters.`,
 
   // What becomes of a guess. A wrong one:
   elsewhere: ({ form, language, gloss }) => `It comes from ${language} ${form}${gloss ? `, ${gloss}` : ''}.`,
+  timeUp: 'Time’s up. One wrong word is crossed out.',
   notKin: 'another root',
   // One that costs nothing:
   near: (word, start) => [word, ' is built on ', start, ' itself. Look farther up the tree, for words that went their own way.'],
@@ -154,6 +173,8 @@ export const TEXT = {
   last: 'See your result',
   back: 'Back to your result',
   backToDays: 'Back to past days',
+  backToGame: 'Back to the game',
+  close: 'Close', // "How to play"
   tier,
   cousins: 'Also in the family',
   chip: (form, mine) => `${form}${mine ? ', found by you' : ''}`,
@@ -167,8 +188,8 @@ export const TEXT = {
   dictionary: (word) => `https://en.wiktionary.org/w/index.php?search=${encodeURIComponent(word)}`,
 
   // The end
-  issue: (day) => `Cognillion no. ${day}`,
-  later: (day) => `Cognillion no. ${day}, played later`,
+  issue: (day, hard) => `Cognillion no. ${day}${hard ? ', hard mode' : ''}`,
+  later: (day, hard) => `Cognillion no. ${day}, ${hard ? 'hard mode, ' : ''}played later`,
   unranked: 'This score isn’t in the ranking, which closed when the day was over.',
   tomorrow: (fresh) => (fresh ? 'Three new words at midnight.' : 'Tomorrow’s three words have been here before. If you played them, you can try to beat your old score.'),
   /** How this game compares with the player's best for the same words. */
@@ -179,12 +200,13 @@ export const TEXT = {
   noWords: 'We couldn’t fetch the words. Check your connection and press again.',
   offline: 'Couldn’t reach the scoreboard. Your result is saved on this device.',
   // `again`: the player knew some of the words, and is compared only with others who did.
-  first: (again) => (again ? 'You’re the first today to play these words again.' : 'You’re the first to finish today. Check back later to see how you compare.'),
+  // `hard`: all three words were played in hard mode, and so were those of everyone in the comparison.
+  first: (again, hard) => (again ? `You’re the first today to play these words again${inHard(hard)}.` : `You’re the first to finish today${inHard(hard)}. Check back later to see how you compare.`),
   // On a day played later
-  nobody: 'There are no scores from that day to compare with.',
+  nobody: (hard) => `There are no scores from that day to compare with${inHard(hard)}.`,
   /** `again`: they are compared only with others who had met some of these words before. */
-  standing: ({ place, players, today, again }) => (!today ? `You would have come ${nth(place)} of ${number(players)} that day.`
-    : again ? `You’re ${nth(place)} of the ${number(players)} today who had met these words before.` : `You’re ${nth(place)} of ${number(players)} today.`),
+  standing: ({ place, players, today, again, hard }) => (!today ? `You would have come ${nth(place)} of ${number(players)}${inHard(hard)} that day.`
+    : again ? `You’re ${nth(place)} of the ${number(players)} today${inHard(hard)} who had met these words before.` : `You’re ${nth(place)} of ${number(players)} today${inHard(hard)}.`),
   ahead: ({ share, best, average, today }) => `${share ? `Ahead of ${share}%. ` : ''}${today ? 'Best so far' : 'Best that day'}: ${number(best)}. Average: ${number(average)}.`,
   chart: (today) => (today ? 'Everyone’s scores today' : 'Everyone’s scores that day'),
   bar: (from, to, players, mine, later) => `${number(from)} to ${number(to)} points: ${plural(players, 'player')}${!mine ? '' : later ? '. Yours falls here' : ', including you'}`,
@@ -211,8 +233,8 @@ export const TEXT = {
   saved: 'Saved',
   notSaved: 'Couldn’t make the picture',
   /** `rounds` has a line of pictures for each word: how every question went. */
-  share: ({ day, score, beat, rounds }) => [
-    `Cognillion no. ${day}: ${points(score)}`,
+  share: ({ day, score, beat, rounds, hard }) => [
+    `${TEXT.issue(day, hard)}: ${points(score)}`,
     beat === null ? '' : `Beat ${beat}% of players`,
     ...rounds,
   ],

@@ -1,5 +1,5 @@
-// The player's five leaves, on the edge of the box with the words to choose from. A wrong answer makes one come off (see fall.js). What
-// they grow on is in seedling.js, and every question that's answered does it some good.
+// The player's five leaves. A wrong answer makes one come off (see fall.js). They're there twice: small, on the root beside the word that
+// tells how the round stands (gauge.js), and large, on the seedling that the glove pulls (seedling.js).
 
 import { LEAVES } from './game.js';
 

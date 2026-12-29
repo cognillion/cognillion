@@ -102,25 +102,26 @@ h2:focus-visible { outline: none; }
 
 header {
   display: grid;
-  grid-template-columns: 1fr auto 1fr auto auto;
+  grid-template-columns: 1fr auto 1fr auto auto auto auto;
   align-items: center;
   gap: 20px;
   padding: 12px 24px;
 }
 /* Each has its own column, so that none of them moves when another is hidden */
-#home { grid-column: 1; } #pips { grid-column: 2; } .score { grid-column: 3; } #theme { grid-column: 4; } #sound { grid-column: 5; }
+#home { grid-column: 1; } #pips { grid-column: 2; } .score { grid-column: 3; } #help { grid-column: 4; } #theme { grid-column: 5; } #sound { grid-column: 6; } #gear { grid-column: 7; }
 header > * { grid-row: 1; }
 .name { font: 700 22px/1 var(--words); }
 #home { display: flex; align-items: center; gap: 9px; justify-self: start; min-height: 40px; padding: 4px 6px; margin-inline-start: -6px; border-radius: 8px; }
 #home svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #home:hover { background: var(--cloud); }
-:is(#theme, #sound) { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--soft); }
-#theme { margin-inline-end: -14px; }
-#sound { margin-inline-end: -8px; }
+:is(#help, #theme, #sound, #gear, #settle) { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--soft); }
+:is(#help, #theme, #sound) { margin-inline-end: -14px; }
+#gear { margin-inline-end: -8px; }
 [dir='rtl'] #sound svg { transform: scaleX(-1); }
-:is(#theme, #sound):hover { background: var(--cloud); color: var(--ink); }
+@media (hover: hover) { :is(#help, #theme, #sound, #gear):hover { background: var(--cloud); color: var(--ink); } }
 #sound[aria-pressed='true'] .mute, #sound[aria-pressed='false'] .loud { display: none; }
-:is(#theme, #sound) svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:is(#help, #theme, #sound, #gear, #settle) svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+body:not([data-screen='learn']) #help .close, [data-screen='learn'] #help .ask { display: none; }
 #theme .sun, [data-theme='dark'] #theme .moon { display: none; }
 [data-theme='dark'] #theme .sun { display: block; }
 #pips { display: flex; gap: 8px; padding: 0; list-style: none; }
@@ -131,6 +132,33 @@ header > * { grid-row: 1; }
 #score { display: inline-block; font-weight: 700; font-size: 22px; }
 .unit { color: var(--soft); }
 :is([data-screen='results'], [data-screen='learn'], [data-screen='days']) header > :is(#pips, .score) { visibility: hidden; }
+
+/* ---- The settings ---- */
+
+#settings {
+  width: min(430px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 14px 22px 20px; overflow: auto;
+  border: 0; border-radius: 18px; background: var(--cloud); color: var(--ink); box-shadow: 0 18px 60px rgb(0 0 0 / .32);
+}
+#settings::backdrop { background: rgb(12 18 20 / .45); }
+#settings[open] { animation: settings .2s ease-out; }
+@keyframes settings { from { opacity: 0; transform: translateY(-8px); } }
+#settings .top { display: flex; align-items: center; justify-content: space-between; margin-inline-end: -9px; }
+#settings h2 { font: 700 25px/1.2 var(--words); }
+.setting { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 16px; padding-block: 12px; border-top: 1px solid var(--line); font: 700 18px/1.35 var(--ui); }
+label.setting { cursor: pointer; }
+.setting small { grid-column: 1; color: var(--soft); font: 500 16px/1.4 var(--ui); }
+#hard-later { color: var(--gem); }
+#hard-later:empty { display: none; }
+#level { color: var(--soft); font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
+#volume { grid-column: 1 / 3; width: 100%; height: 44px; margin: 0; accent-color: var(--act); cursor: pointer; }
+.setting [role='switch'] {
+  appearance: none; position: relative; grid-column: 2; grid-row: 1; width: 54px; height: 32px; margin: 0; border-radius: 99px; background: var(--cloud);
+  box-shadow: inset 0 0 0 2px var(--soft); cursor: pointer; transition: background .16s;
+}
+.setting [role='switch']::before { content: ''; position: absolute; top: 7px; inset-inline-start: 7px; width: 18px; height: 18px; border-radius: 50%; background: var(--soft); transition: inset-inline-start .16s, background .16s; }
+.setting [role='switch']:checked { background: var(--act); box-shadow: none; }
+.setting [role='switch']:checked::before { inset-inline-start: 29px; background: var(--on-act); }
+.setting :focus-visible { border-radius: 99px; }
 
 /* ---- Layout ---- */
 /* The tree is drawn on the whole page below the top bar (#stage). #room marks the part of it that nothing else stands on. */
@@ -201,6 +229,12 @@ body { --beside: clamp(372px, 32vw, 452px); }
 /* A rare find has a golden rim. When the light gets there, a glint goes over it and sparks light up around it: see shine() in view.js */
 .found:is([data-rank='3'], [data-rank='4']) .pill { stroke: var(--shine); stroke-width: 2.6; }
 .spark { fill: var(--shine); }
+/* The word that the card is about: a frame around it, and in a round it's as green as the top of the card. */
+.frame { fill: none; stroke: var(--light); stroke-width: 3; opacity: 0; transition: opacity .35s; }
+.marked .frame { opacity: 1; }
+.marked.found .pill { fill: var(--bough); }
+.marked.found :is(.word, .date, .lang) { fill: var(--on-bough); }
+.marked.tucked .bud { stroke: var(--light); stroke-width: 4; }
 
 .inner { transform-box: fill-box; transform-origin: center; }
 .label, .bud { transition: opacity .6s; }
@@ -219,7 +253,8 @@ body { --beside: clamp(372px, 32vw, 452px); }
 .open .missed :is(.word, .under) { stroke: none; }
 .open .found .pill { fill: var(--mine); }
 .open .found :is(.word, .date, .lang) { fill: var(--on-bough); }
-.open .node { cursor: pointer; }
+:is([data-screen='play'], [data-screen='summary']) .node:not(.unborn) { cursor: pointer; }
+@media (hover: hover) { :is([data-screen='play'], [data-screen='summary']) .node:not(.unborn, .hidden):hover .word { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } }
 .dim .node:not(.way) { opacity: .16; }
 .dim .node { transition: opacity .35s; }
 .dim .bough:not(.way) { opacity: .14; }
@@ -280,18 +315,29 @@ body:not([data-screen='intro']) #language { display: none; }
 
 /* ---- A round: the question, the leaves, and the three words to choose from ---- */
 
-#task { padding: 16px 22px 4px; }
+/* The question over the whole width, and below it the word, with how the round stands at the other end of its line */
+#task { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; padding: 16px 22px 10px; }
+#task:focus { outline: none; }
 :is(#left, #forms) { display: none; } /* see .typing */
-#task h2 { color: var(--soft); font: 500 17px/1.25 var(--ui); }
-#task h2:focus { outline: none; }
+#task h2 { display: contents; }
+#ask { flex: 0 0 100%; color: var(--soft); font: 500 17px/1.25 var(--ui); }
 [data-step='ask'] #prompt::after { content: '?'; color: var(--soft); font-weight: 400; margin-inline-start: .06em; }
-#task h2 b { display: block; color: var(--ink); font: 700 clamp(32px, 3vw, 42px)/1.14 var(--words); letter-spacing: calc(var(--tight) / 2); overflow-wrap: anywhere; }
-/* What the leaves grow on stands on the upper edge of the box for guesses: see leaves.js */
-#desk { position: relative; margin: 4px 14px 0; }
-#branch { position: relative; display: flex; align-items: flex-end; height: 78px; padding-bottom: 7px; }
-#leaves { position: absolute; inset-inline: 0; bottom: 0; width: 100%; height: 100%; overflow: visible; direction: ltr; pointer-events: none; }
-#trade { display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 3px 14px 4px 11px; border-radius: 99px; background: color-mix(in oklab, var(--light) 16%, var(--cloud)); box-shadow: inset 0 0 0 1.5px var(--light); color: var(--ink); font: 700 16px/1.2 var(--ui); }
+#task h2 b { color: var(--ink); font: 700 clamp(32px, 3vw, 42px)/1.14 var(--words); letter-spacing: calc(var(--tight) / 2); overflow-wrap: anywhere; }
+#branch { display: flex; align-items: center; gap: 12px; margin-inline-start: auto; height: 42px; }
+#leaves { flex: none; width: 132px; height: 40px; overflow: visible; direction: ltr; pointer-events: none; }
+#desk { position: relative; display: flex; flex-wrap: wrap; align-items: center; margin: 4px 14px 0; }
+:is(#tray, #form) { flex: 0 0 100%; }
+#trade { order: 1; margin-top: 9px; display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 3px 14px 4px 11px; border-radius: 99px; background: color-mix(in oklab, var(--light) 16%, var(--cloud)); box-shadow: inset 0 0 0 1.5px var(--light); color: var(--ink); font: 700 16px/1.2 var(--ui); }
 #trade[hidden] { display: none; }
+#clock { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--ink); font: 700 20px/1 var(--ui); font-variant-numeric: lining-nums tabular-nums; }
+#clock[hidden] { display: none; }
+#clock b { min-width: 1.15em; }
+#clock svg { width: 26px; height: 26px; transform: rotate(-90deg); }
+#clock circle { fill: none; stroke: var(--line); stroke-width: 3.5; }
+#clock .time { stroke: var(--leaf); stroke-dasharray: 1 1; stroke-linecap: round; transition: stroke-dashoffset .4s, stroke .6s; }
+#clock.late .time { stroke: var(--light); }
+#clock.last .time { stroke: var(--fine); }
+#clock.last b { color: var(--fine); }
 #trade:hover { box-shadow: inset 0 0 0 2px var(--ink); }
 #trade:disabled { opacity: .55; cursor: default; }
 #shears { width: 26px; height: 19px; direction: ltr; overflow: visible; }
@@ -301,40 +347,68 @@ body:not([data-screen='intro']) #language { display: none; }
 :is(#shears, .clip) .pin { fill: var(--cloud); }
 .clip { position: fixed; z-index: 4; width: 80px; height: 80px; overflow: visible; color: var(--ink); pointer-events: none; }
 [dir='rtl'] #leaves { transform: scaleX(-1); }
-#leaves { --tall: 98; } /* how high the seedling may get, in pixels */
-#leaves .gone { opacity: 0; }
-#leaves .leaf { color: var(--leaf); transition: color 1s; }
-#leaves.low .leaf { color: var(--light); }
-#leaves .blade { fill: currentColor; }
-/* The seedling and the glove, in Codex's colours */
-#leaves { --edge: #583524; --hide: #f2af48; --cloth: #17665b; stroke-linecap: round; stroke-linejoin: round; }
-#leaves .leaf .blade { stroke: var(--bough); stroke-width: 1.4; }
-#leaves .shade { fill: color-mix(in oklab, currentColor 62%, #0d3b27); }
-#leaves .vein { fill: none; stroke: #fff1c7; stroke-width: 1.25; }
-#leaves .stem { fill: none; stroke: var(--bough); stroke-width: 2.75; }
-#leaves.low .stem.last, #leaves.low .leaf .blade { stroke: var(--gem); }
-#leaves .crown { fill: var(--bough); }
-#leaves :is(.hairs, .light, .rings) { fill: none; }
-#leaves .hairs { stroke: #a9683f; stroke-width: 1.2; }
-#leaves .rim { fill: none; stroke: #8f5231; stroke-width: 2.6; }
-#leaves .flesh { fill: #edbd80; }
-#leaves .rings { stroke: #b97a4b; stroke-width: 1; }
-#leaves .light { stroke: #ffe6b8; stroke-width: 1.3; }
-#leaves .soil { fill: #754833; }
-#leaves .turf { fill: none; stroke: #bf845a; stroke-width: 2.3; }
-#leaves .cracks { fill: none; stroke: #ffd29a; stroke-width: 2.2; }
-#leaves .crumb { fill: #e1a46e; stroke: #75472c; stroke-width: .55; }
-#leaves .crumb.dark { fill: #975530; }
-#leaves .ripple { fill: none; stroke: #ecc27a; stroke-width: 1; }
-#leaves .glint { fill: var(--shine); stroke: var(--gem); stroke-width: .8; }
-#leaves .whisk { fill: none; stroke: var(--light); stroke-width: 2.4; }
-#leaves .hide { fill: var(--hide); stroke: var(--edge); stroke-width: 1.6; }
-#leaves .pad { fill: #b66a34; }
-#leaves .gleam { fill: none; stroke: #ffe4a9; stroke-width: 1.6; }
-#leaves .cloth { fill: var(--cloth); }
-#leaves .cuff { fill: var(--cloth); stroke: #224e43; stroke-width: 1.7; }
-#leaves .sleeve { fill: #315b6d; stroke: var(--edge); stroke-width: 1.4; }
-#leaves .knit { fill: none; stroke: #7acbab; stroke-width: 1.4; }
+/* The leaves, small and large. They turn to gold when there's only one left. */
+:is(#leaves, #scene) { stroke-linecap: round; stroke-linejoin: round; }
+:is(#leaves, #scene) .gone { opacity: 0; }
+:is(#leaves, #scene) .leaf { color: var(--leaf); transition: color 1s, opacity .3s; }
+:is(#leaves, #scene).low .leaf { color: var(--light); }
+:is(#leaves, #scene) .leaf .blade { fill: currentColor; stroke: var(--bough); stroke-width: 1.4; }
+:is(#leaves, #scene) .vein { fill: none; stroke: #fff1c7; stroke-width: 1.25; }
+:is(#leaves, #scene).low .leaf .blade, #scene.low .stem.last { stroke: var(--gem); }
+/* The root that tells how the round stands: what's still in the ground is only an outline */
+#leaves .rest { fill: color-mix(in srgb, #8f5231 16%, transparent); stroke: color-mix(in srgb, #a9683f 75%, var(--soft)); stroke-width: 1.3; stroke-dasharray: 2.5 3; }
+#leaves .part { opacity: 0; transform-box: fill-box; transform-origin: center; }
+#leaves .part.on { opacity: 1; }
+#leaves .flesh { fill: #e9a552; stroke: #8f5231; stroke-width: 1.6; }
+#leaves .hairs { fill: none; stroke: #a9683f; stroke-width: 1.5; }
+.comet { fill: var(--shine); filter: drop-shadow(0 0 5px var(--shine)); }
+/* The seedling and the glove, in Codex's colours, in a picture of its own that lies where the card comes later */
+#scene { --edge: #583524; --hide: #f2af48; --cloth: #17665b; position: absolute; z-index: 1; top: 10px; left: 14px; width: calc(100% - 28px); height: calc(100% - 24px); max-height: 430px; border-radius: 14px; background: linear-gradient(color-mix(in oklab, #8fc3d6 26%, var(--cloud)), color-mix(in oklab, #f3d79a 34%, var(--cloud)) 75%); direction: ltr; overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+.acting #scene { opacity: 1; visibility: visible; }
+.acting > :is(#held, #notes) { visibility: hidden; }
+#feed.acting { overflow: hidden; }
+#scene .shade { fill: color-mix(in oklab, currentColor 62%, #0d3b27); }
+#scene .stem { fill: none; stroke: var(--bough); stroke-width: 2.75; }
+#scene .crown { fill: var(--bough); }
+#scene :is(.hairs, .light, .rings) { fill: none; }
+#scene .hairs { stroke: #c08a5a; stroke-width: 1.2; }
+#scene .rim { fill: none; stroke: #7a4326; stroke-width: 2.6; }
+#scene .flesh { fill: #f0c288; }
+#scene .rings { stroke: #b97a4b; stroke-width: 1; }
+#scene .light { stroke: #ffe9c2; stroke-width: 1.3; }
+#scene .soil { fill: #7d4f38; }
+#scene .deep { fill: #663d2b; }
+#scene .deeper { fill: #523021; }
+#scene .stone { fill: #a37b60; stroke: #5a3626; stroke-width: 1; opacity: .75; }
+#scene .letter { font: 700 15px var(--words); text-anchor: middle; fill: #d9ab7c; opacity: .4; }
+#scene .hollow { fill: none; stroke: #45271a; stroke-width: 7; opacity: .6; }
+#scene .worm { fill: none; stroke: #e59a86; stroke-width: 4.4; }
+#scene .turf { fill: none; stroke: #6f9a4a; stroke-width: 3.4; }
+#scene .grass { fill: none; stroke: #6f9a4a; stroke-width: 1.7; }
+#scene .cracks { fill: none; stroke: #33190d; stroke-width: 1.8; }
+#scene .crumb { fill: #a8663f; stroke: #5a3120; stroke-width: .55; }
+#scene .crumb.dark { fill: #6b3d27; }
+#scene .puff { fill: #d9b48c; }
+#scene .rays { fill: var(--shine); opacity: .38; }
+#scene .ripple { fill: none; stroke: #ffe2a6; stroke-width: 1; }
+#scene .glint { fill: var(--shine); stroke: var(--gem); stroke-width: .5; }
+#scene .petal { fill: #fff4ea; stroke: #d98a74; stroke-width: .8; }
+#scene .heart { fill: #f2af48; stroke: #a9661d; stroke-width: .8; }
+#scene .confetti { fill: #f3b3a2; }
+#scene .confetti.c1 { fill: var(--shine); }
+#scene .confetti.c2 { fill: #8fc3a0; }
+#scene .whisk { fill: none; stroke: var(--light); stroke-width: 2.4; }
+#scene .hide { fill: var(--hide); stroke: var(--edge); stroke-width: 1.6; }
+#scene .pad { fill: #b66a34; }
+#scene .gleam { fill: none; stroke: #ffe4a9; stroke-width: 1.6; }
+#scene .cloth { fill: var(--cloth); }
+#scene .cuff { fill: var(--cloth); stroke: #224e43; stroke-width: 1.7; }
+#scene .sleeve { fill: #315b6d; stroke: var(--edge); stroke-width: 1.4; }
+#scene .knit { fill: none; stroke: #7acbab; stroke-width: 1.4; }
+[data-theme='dark'] #scene { background: linear-gradient(#1b2a45, #3a3a5c 60%, #6a4f5c); }
+[data-theme='dark'] #scene :is(.soil) { fill: #66402e; }
+[data-theme='dark'] #scene .deep { fill: #513022; }
+[data-theme='dark'] #scene .deeper { fill: #402519; }
 
 /* One that has broken off turns from green to gold on its way down */
 #fall { position: fixed; inset: 0; z-index: 3; width: 100%; height: 100%; direction: ltr; pointer-events: none; }
@@ -360,14 +434,14 @@ body:not([data-screen='intro']) #language { display: none; }
 #form:focus-within { box-shadow: inset 0 0 0 2px var(--ink); }
 #guess { width: 100%; min-width: 0; padding: 6px 0; border: 0; outline: 0; background: none; color: inherit; font: var(--read) 23px var(--words); }
 #guess::placeholder { color: var(--soft); opacity: .75; }
-#desk:has(#leaves.low) #form { box-shadow: inset 0 0 0 2.5px var(--light); } /* the last leaf */
+#play:has(#leaves.low) #form { box-shadow: inset 0 0 0 2.5px var(--light); } /* the last leaf */
 /* Right under it: what else there is to do. Seeing the words ends the round, so that button is quiet, and far from the one for guessing. */
 #desk.no { animation: no .3s; }
 @keyframes no { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 /* The latest find is at the top, right under the word, then the clues, and the box to type in at the bottom, where nothing moves it. */
 /* Giving up stands under the button for guessing and is just as large, in the red of a wrong guess */
 :is(#form .main, #skip) { min-width: 116px; }
-#skip { display: block; margin-block-start: 9px; margin-inline: auto 7px; background: var(--fine); white-space: nowrap; }
+#skip { order: 2; margin-block-start: 9px; margin-inline: auto 7px; background: var(--fine); white-space: nowrap; }
 #skip:hover { background: color-mix(in oklab, var(--fine) 82%, var(--ink)); }
 #skip:disabled { opacity: .5; cursor: default; }
 /* Under the box: a line that comes and goes, then the clues of the bonus, or the card of the last answer */
@@ -416,6 +490,12 @@ body:not([data-screen='intro']) #language { display: none; }
 [dir='rtl'] .facts q { quotes: '״' '״'; }
 .note .text { margin-top: 7px; font: var(--read) 17.5px/1.5 var(--words); text-wrap: pretty; }
 .gap { display: inline-block; margin-inline: 2px; padding: 0 .75em; border-radius: 99px; background: color-mix(in oklab, var(--bud) 42%, transparent); color: var(--soft); font: 500 14px/1.55 var(--ui); white-space: nowrap; }
+/* A word that was looked up: neither right nor wrong */
+#reply .old h3 { background: color-mix(in oklab, var(--light) 20%, var(--cloud)); color: var(--ink); }
+.note h3 .means { font: var(--read) .8em/1.2 var(--words); }
+.note .whose { padding-top: 7px; color: var(--soft); font-size: 16px; line-height: 1.3; }
+.old .whose + .text { margin-top: 4px; }
+#clock.still { opacity: .5; }
 .note .aside { margin-top: 7px; color: var(--soft); font-size: 15px; line-height: 1.3; }
 
 /* The clues have the bottom of the panel to themselves, in the gold of the leaves that paid for them. That's where those come down. */
@@ -563,14 +643,12 @@ button.gap:hover { background: var(--light); }
 
 /* A laptop's screen isn't high: everything in the panel is set a little closer, so that the card has its place */
 @media (max-height: 800px) {
-  #task { padding: 9px 22px 0; }
-  #task h2 b { display: inline; margin-inline-start: 5px; font-size: 28px; }
+  #task { padding: 9px 22px 6px; }
+  #task h2 b { font-size: 30px; }
   #desk { margin-top: 0; }
-  #branch { height: 64px; padding-bottom: 5px; }
-  #leaves { --tall: 82; }
   #form { padding-block: 4px; }
   #guess { font-size: 21px; }
-  #skip { margin-block-start: 6px; }
+  :is(#trade, #skip) { margin-block-start: 6px; }
   #status { padding-top: 6px; }
   #clues { margin-top: 7px; padding-block: 7px 9px; font-size: 17px; }
   #clues h3 { margin-bottom: 5px; }
@@ -596,23 +674,29 @@ button.gap:hover { background: var(--light); }
 /* On a phone or a tablet held upright, the panel is below the tree */
 @media (max-width: 860px) and (min-height: 561px), (max-width: 599px) {
   :is([data-screen='play'], [data-screen='summary']) main { display: flex; }
-  .side { flex: none; height: 52%; margin: 0; border-radius: 20px 20px 0 0; background: color-mix(in srgb, var(--cloud) 74%, var(--sky)); }
-  [data-screen='summary'] .side { height: 48%; } /* by now there's nothing to type */
+  .side { flex: none; height: 46%; margin: 0; border-radius: 20px 20px 0 0; background: color-mix(in srgb, var(--cloud) 74%, var(--sky)); }
+  #play[data-step='bonus'] { height: 50%; } /* there are clues to read as well */
+  [data-screen='summary'] .side { height: 47%; }
   #panel { padding: 0 16px 14px; }
   /* There's less height here, so the clues and the card scroll as one. */
   #feed { overflow-y: auto; overscroll-behavior: contain; }
   #held, #notes { flex: none; max-height: none; overflow: visible; }
   #notes { padding: 8px 12px 12px; }
-  #whole { position: absolute; inset-inline: 0; bottom: 48%; width: fit-content; margin: 0 auto 10px; padding: 6px 15px 7px; font-size: 16px; }
+  #whole { position: absolute; inset-inline: 0; bottom: 47%; width: fit-content; margin: 0 auto 10px; padding: 6px 15px 7px; font-size: 16px; }
 
   /* Giving up is up beside the word, far from the thumb, and quiet. */
-  #task { display: flex; align-items: center; min-height: 46px; padding: 5px 16px 0; padding-inline-end: 110px; }
-  #task h2 { font-size: 16px; line-height: 1.15; }
-  #task h2 b { display: inline; margin-inline-start: 3px; font-size: 25px; }
-  #desk { position: static; margin: 0 12px; }
-  .side #skip { position: absolute; top: 5px; inset-inline-end: 8px; min-width: 0; min-height: 44px; margin: 0; padding: 4px 10px; background: none; color: var(--fine); text-decoration: underline; text-underline-offset: 4px; }
-  #branch { height: 62px; padding-bottom: 5px; }
-  #leaves { --tall: 76; }
+  #task { padding: 9px 16px 3px; }
+  #ask { font-size: 16px; line-height: 1.15; }
+  [data-step='bonus'] #ask { min-height: 31px; padding-inline-end: 84px; } /* room for giving up, above the root, even if the question is one line */
+  #task h2 b { font-size: 25px; }
+  #branch { height: 34px; }
+  #leaves { width: 109px; height: 33px; }
+  #clock svg { width: 23px; height: 23px; }
+  #desk { position: static; flex-wrap: nowrap; gap: 8px; margin: 0 12px; }
+  #tray { flex: 1; }
+  #form { flex: 1; min-width: 0; order: 2; }
+  #trade { margin: 0; min-height: 48px; padding-inline: 9px 11px; border-radius: 12px; }
+  .side #skip { position: absolute; top: 2px; inset-inline-end: 8px; min-width: 0; min-height: 44px; margin: 0; padding: 4px 10px; background: none; color: var(--fine); text-decoration: underline; text-underline-offset: 4px; }
   #form { gap: 8px; padding-block: 5px; padding-inline: 14px 5px; }
   #form .main { min-width: 92px; padding-inline: 16px; }
   .choices button { padding: 7px 18px 9px; font-size: 20px; }
@@ -639,10 +723,10 @@ button.gap:hover { background: var(--light); }
   #onward { padding: 8px 16px 12px; }
 }
 @media (max-width: 600px) {
-  header { gap: 12px; padding: 8px 16px; grid-template-columns: auto auto 1fr auto auto; }
+  header { gap: 12px; padding: 8px 16px; grid-template-columns: auto auto 1fr auto auto auto auto; }
   header .name { display: none; }
   .unit { display: none; }
-  :is(#theme, #sound) { margin-inline-end: -8px; }
+  :is(#help, #theme, #sound, #gear) { margin-inline-end: -8px; }
   .dock { padding: 0 16px 16px; }
   #playtest { inset-block: 56px auto; }
   #intro { padding: 10px 16px 14px; }
@@ -651,14 +735,21 @@ button.gap:hover { background: var(--light); }
   #start { flex-basis: 100%; }
   .begin { justify-content: space-between; }
   .begin .quiet { min-height: 44px; }
-  #learn { padding-bottom: 20px; }
+  #learn { padding-bottom: 20px; overflow-y: auto; }
   #lesson { padding: 6px 0 14px; font-size: 19px; }
-  #tips { gap: 6px; margin-bottom: 14px; font-size: 17px; }
-  #tips li { padding: 7px 13px 8px; }
+  #tips { gap: 5px; margin-bottom: 12px; font-size: 17px; }
+  #tips li { padding: 6px 13px 7px; line-height: 1.28; }
   #list li { grid-template-columns: 1fr auto; }
   #list .day-words { grid-column: 1; grid-row: 2; }
   #list .day-score { grid-column: 2; grid-row: 1; }
   #list .act { grid-column: 2; grid-row: 2; }
+}
+@media (max-width: 411px) {
+  #theme { display: none; } /* there's no room for four of them. This one is among the settings too */
+}
+@media (max-width: 374px) {
+  header { gap: 10px; }
+  .switch button { min-width: 0; padding-inline: 7px; }
 }
 /* `low` is set in main.js. :where() leaves the weight of these rules as it is. */
 :where(.low) {
@@ -666,12 +757,10 @@ button.gap:hover { background: var(--light); }
   header { padding-block: 2px; }
   .dock { padding-bottom: 6px; }
   #task { padding-block: 5px 0; }
-  #task h2 > span { display: none; }
+  #ask { display: none; }
   #task h2 b { font-size: 23px; }
   #desk { margin-block: 2px 0; }
-  #skip { margin-block-start: 4px; }
-  #branch { height: 46px; }
-  #leaves { --tall: 50; }
+  :is(#trade, #skip) { margin-block-start: 4px; }
   #form { padding-block: 3px; }
   #reply .note h3 { padding-block: 2px 4px; font-size: 19px; }
   #reply .facts { display: none; }
@@ -694,10 +783,9 @@ button.gap:hover { background: var(--light); }
   [data-screen='play'] header { display: none; }
   [data-screen='play'] #room { grid-area: auto; position: absolute; inset: 0 0 var(--box); }
   #play:not([hidden]) { grid-area: auto; margin: 0; position: absolute; inset: 0; z-index: 1; display: grid; height: auto; grid-template: auto auto minmax(0, 1fr) var(--box) / auto minmax(0, 1fr); border-radius: 0; background: color-mix(in srgb, var(--cloud) 80%, var(--sky)); transition: background .45s; }
-  #desk, #branch { display: contents; }
+  #desk { display: contents; }
   #task { grid-area: 1 / 1 / 2 / 3; flex-wrap: wrap; gap: 0 14px; min-height: 0; padding: 0 14px 5px; border-bottom: 1px solid var(--line); }
-  #task h2 { flex: 1; min-height: 44px; font-size: 25px; line-height: 44px; }
-  #task h2 b { margin: 0; }
+  #task h2 b { flex: 1; font-size: 25px; line-height: 44px; }
   #left { display: flex; align-items: center; gap: 4px; margin-inline-end: 86px; font-size: 19px; }
   #left svg { fill: var(--leaf); }
   #left.few svg { fill: var(--light); }
@@ -709,7 +797,7 @@ button.gap:hover { background: var(--light); }
   #feed { grid-area: 3 / 1 / 4 / 3; padding-bottom: 8px; }
   #trade { grid-area: 4 / 1; align-self: center; min-height: 48px; margin-inline-start: 8px; padding-inline: 10px 12px; border-radius: 12px; }
   #form { grid-area: 4 / 2; align-self: center; margin-inline: 8px; }
-  #trade[hidden] ~ #leaves, #leaves { position: absolute; inset: 0 auto auto; inset-inline-end: 86px; width: 60px; height: 44px; visibility: hidden; } /* a leaf that falls still comes from up there */
+  #branch { position: absolute; top: 5px; inset-inline-end: 96px; width: 60px; height: 34px; overflow: hidden; visibility: hidden; } /* a leaf that falls still comes from up there */
   #clues { margin-inline: 8px; }
   #clue-list { font-size: 20px; }
   #notes { padding-inline: 8px; }

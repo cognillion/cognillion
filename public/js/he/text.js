@@ -17,6 +17,8 @@ const tier = (rank, n = 1) => TIERS[rank][n === 1 ? 0 : 1];
 /** Out of only a few players, the numbers would say nothing. */
 const crowdOf = (n, among) => (among < 5 ? '' : n === 1 ? `רק שחקן אחד מתוך ${number(among)} מצא אותה.` : `${players(n)} מתוך ${number(among)} מצאו אותה.`);
 
+const inHard = (hard) => (hard ? ' במצב קשה' : '');
+
 export const TEXT = {
   number,
 
@@ -44,6 +46,10 @@ export const TEXT = {
     home: 'למסך הפתיחה',
     dark: 'מצב כהה',
     sound: 'צליל',
+    settings: 'הגדרות',
+    volume: 'עוצמת הצליל',
+    hardMode: 'מצב קשה',
+    hardText: 'בלי מילים לבחירה: חושבים לבד על מילים וכותבים אותן, עד חמש מכל שורש. אין שעון.',
     credit: 'חינמי, בקוד פתוח. מקורות המילים נבדקו במילון האטימולוגי של <a href="https://www.sefaria.org/Klein_Dictionary">ארנסט קליין</a>, בוויקימילון <a href="https://he.wiktionary.org">העברי</a> <a href="https://en.wiktionary.org">והאנגלי</a> ובבלוג <a href="https://www.balashon.com"><bdi>Balashon</bdi></a>. שכיחות המילים לפי <a href="https://github.com/rspeer/wordfreq"><bdi>wordfreq</bdi></a>, בעיבוד וברישיון <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.he"><bdi>CC BY-SA</bdi></a>.',
     pips: 'המילים ששיחקתם',
     trail: 'הדרך שמחברת ביניהן',
@@ -89,13 +95,18 @@ export const TEXT = {
     },
     {
       text: 'זה כל המשחק. ועוד כמה דברים שטוב לדעת:',
-      list: (touch) => [
-        'על כל מילה יש כמה שאלות, ובכל שאלה בוחרים אחת משלוש מילים. תשובה נכונה שווה 50 נקודות, ואחרי טעות פחות.',
-        'ואז מגיע הבונוס: חשבו על עוד מילה אחת מאותו שורש וכתבו אותה. היא שווה פי שלושה, וככל שהיא נדירה יותר, תקבלו יותר.',
-        'יש לכם חמישה עלים. טעות עולה עלה אחד, ובבונוס העלה הופך לרמז. כל עלה שנשאר שווה 20 נקודות.',
-        '״רמז״ על כרטיס מגלה מילה לבונוס, תמורת 20 נקודות.',
+      list: (touch, hard) => [
+        ...(hard ? [
+          'אתם משחקים במצב קשה: אין ממה לבחור. כתבו עד חמש מילים מאותו שורש. ככל שמילה נדירה יותר, תקבלו יותר.',
+          'יש לכם חמישה עלים. ניחוש שגוי עולה עלה, והעלה הופך לרמז. מצאתם את כל החמש? כל עלה שנשאר שווה 20 נקודות.',
+        ] : [
+          'על כל מילה יש כמה שאלות, ובכל שאלה בוחרים אחת משלוש מילים. תשובה נכונה שווה 50 נקודות, ואחרי טעות פחות.',
+          'ואז מגיע הבונוס: חשבו על עוד מילה אחת מאותו שורש וכתבו אותה. היא שווה פי שלושה, וככל שהיא נדירה יותר, תקבלו יותר.',
+          'יש לכם חמישה עלים. טעות עולה עלה אחד, וגם בחירה שנמשכת יותר מ־30 שניות. בבונוס העלה הופך לרמז. כל עלה שנשאר שווה 20 נקודות.',
+          '״רמז״ על כרטיס מגלה מילה לבונוס, תמורת 20 נקודות.',
+        ]),
         'העץ הוא הרמז הכי טוב. מילים משפות אחרות כתובות עליו כמו שהן נשמעות: אמרו אותן בקול, ואולי תשמעו הד.',
-        touch ? 'קטן מדי? פתחו שתי אצבעות על העץ, והוא יגדל.' : 'קטן מדי? סובבו את גלגל העכבר מעל העץ, והוא יגדל.',
+        touch ? 'לחיצה על כל מילה או נקודה בעץ, בכל רגע, תספר עליה. שתי אצבעות מגדילות את העץ.' : 'לחיצה על כל מילה או נקודה בעץ, בכל רגע, תספר עליה. גלגל העכבר מגדיל את העץ.',
       ],
       next: 'לשחק',
     },
@@ -105,7 +116,13 @@ export const TEXT = {
   treeOf: (word) => `עץ המילים של ${word}`,
   ask: 'איזו מהן צמחה מאותו שורש כמו',
   askBonus: 'בונוס: כתבו עוד מילה מאותו שורש כמו',
+  askHard: 'כתבו מילה מאותו שורש כמו',
+  openingHard: (n) => [`חפשו עד ${{ 3: 'שלוש', 4: 'ארבע', 5: 'חמש' }[n] ?? number(n)} מילים. האותיות של השורש שעל העץ הן הרמז שלכם.`],
+  hardRule: ['ניחוש שגוי עולה עלה, ומביא רמז.'],
+  hardLater: 'כבר התחלתם את המילה הזאת, ולכן השינוי יתחיל במילה הבאה.',
   opening: ['הקשיבו לאותיות של השורש שעל העץ: הן הרמז שלכם.'],
+  pressAny: 'לחצו על כל מילה בעץ כדי לקרוא עליה.',
+  restLater: 'יש עוד מה לומר עליה, אבל זה יגלה תשובה. לחצו עליה שוב בסוף הסיבוב.',
   bonus: ['היא שווה פי שלוש נקודות. ניחוש שגוי עולה עלה, ומביא עוד רמז.'],
   onward: 'לשאלה הבאה',
   toBonus: 'לבונוס',
@@ -116,11 +133,13 @@ export const TEXT = {
   uncovered: (word) => [word, ' היא מאותו שורש. אפשר לכתוב אותה בבונוס, אבל בלי הכפלה.'],
   given: (word) => ['מתוך כרטיס: ', word],
   paid: (earned) => `העלים שלכם הוסיפו ${points(earned)}.`,
+  clues: 'רמזים',
   ofRoot: (clue) => clue.replace(/^ממנו /, '').replace(/^הוא /, 'השורש '),
   look: (gloss) => `חפשו מילה שפירושה: ${gloss}.`,
   letters: ({ first, long }) => `המילה מהרמז הראשון מתחילה באות ${first}׳, ויש בה ${long} אותיות.`,
 
   elsewhere: ({ form, language, gloss }) => (language === 'שורש שמי' ? `היא באה משורש אחר, ${form}${gloss ? `: ${gloss}` : ''}.` : `היא באה ממקום אחר: ${language}, ${form}${gloss ? `, ${gloss}` : ''}.`),
+  timeUp: 'נגמר הזמן. מילה שגויה אחת נמחקה.',
   notKin: 'שורש אחר',
   near: (word, start) => [word, ' נבנתה ישר מתוך ', start, '. חפשו גבוה יותר על העץ, מילים שהלכו לדרך משלהן.'],
   affix: (form) => [form, ' היא רק סיומת או תחילית נפוצה. נסו מילה שלמה.'],
@@ -153,6 +172,8 @@ export const TEXT = {
   last: 'לתוצאה שלכם',
   back: 'חזרה לתוצאה',
   backToDays: 'חזרה לימים הקודמים',
+  backToGame: 'חזרה למשחק',
+  close: 'סגירה', // "How to play"
   tier,
   cousins: 'גם הן מן המשפחה',
   chip: (form, mine) => `${form}${mine ? ', אתם מצאתם' : ''}`,
@@ -169,8 +190,8 @@ export const TEXT = {
     ? `https://milog.co.il/${encodeURIComponent(word.normalize('NFD').replace(/\p{M}/gu, ''))}`
     : `https://en.wiktionary.org/w/index.php?search=${encodeURIComponent(word)}`),
 
-  issue: (day) => `קוגניליון מס׳ ${day}`,
-  later: (day) => `קוגניליון מס׳ ${day}, השלמה`,
+  issue: (day, hard) => `קוגניליון מס׳ ${day}${hard ? ', מצב קשה' : ''}`,
+  later: (day, hard) => `קוגניליון מס׳ ${day}, ${hard ? 'מצב קשה, ' : ''}השלמה`,
   unranked: 'התוצאה הזאת לא נכנסת לדירוג, שנסגר בסוף אותו יום.',
   tomorrow: (fresh) => (fresh ? 'שלוש מילים חדשות בחצות.' : 'המילים של מחר כבר היו כאן. אם שיחקתם בהן, תוכלו לנסות לשבור את השיא שלכם.'),
   rematch: ({ now, was }) => (now > was ? `שברתם את השיא שלכם במילים האלה, ${points(was)}, בהפרש של ${number(now - was)}.`
@@ -179,10 +200,10 @@ export const TEXT = {
   comparing: 'משווים תוצאות…',
   noWords: 'לא הצלחנו להביא את המילים. בדקו את החיבור לרשת ונסו שוב.',
   offline: 'לא הצלחנו להגיע ללוח התוצאות. התוצאה שלכם שמורה במכשיר הזה.',
-  first: (again) => (again ? 'אתם הראשונים היום ששיחקו במילים האלה שוב.' : 'אתם הראשונים שסיימו היום. חזרו מאוחר יותר כדי לראות איפה אתם עומדים.'),
-  nobody: 'אין תוצאות מאותו יום להשוות אליהן.',
-  standing: ({ place, players: n, today, again }) => (!today ? `באותו יום הייתם במקום ${number(place)} מתוך ${number(n)}.`
-    : again ? `אתם במקום ${number(place)} מתוך ${number(n)} שכבר הכירו את המילים.` : `אתם במקום ${number(place)} מתוך ${number(n)} היום.`),
+  first: (again, hard) => (again ? `אתם הראשונים היום ששיחקו במילים האלה שוב${inHard(hard)}.` : `אתם הראשונים שסיימו היום${inHard(hard)}. חזרו מאוחר יותר כדי לראות איפה אתם עומדים.`),
+  nobody: (hard) => `אין תוצאות מאותו יום להשוות אליהן${inHard(hard)}.`,
+  standing: ({ place, players: n, today, again, hard }) => (!today ? `באותו יום הייתם במקום ${number(place)} מתוך ${number(n)}${inHard(hard)}.`
+    : again ? `אתם במקום ${number(place)} מתוך ${number(n)} שכבר הכירו את המילים${hard ? ', במצב קשה' : ''}.` : `אתם במקום ${number(place)} מתוך ${number(n)} היום${inHard(hard)}.`),
   ahead: ({ share, best, average, today }) => `${share ? `לפני ${share}% מהשחקנים. ` : ''}${today ? 'השיא עד כה' : 'השיא באותו יום'}: ${number(best)}. ממוצע: ${number(average)}.`,
   chart: (today) => (today ? 'התוצאות של כולם היום' : 'התוצאות של כולם באותו יום'),
   bar: (from, to, n, mine, later) => `${number(from)} עד ${number(to)} נקודות: ${players(n)}${!mine ? '' : later ? '. כאן הייתם אתם' : ', ואתם ביניהם'}`,
@@ -206,8 +227,8 @@ export const TEXT = {
   sendPicture: 'לשתף כתמונה',
   saved: 'נשמר',
   notSaved: 'לא הצלחנו ליצור את התמונה',
-  share: ({ day, score, beat, rounds }) => [
-    `קוגניליון מס׳ ${day}: ${points(score)}`,
+  share: ({ day, score, beat, rounds, hard }) => [
+    `${TEXT.issue(day, hard)}: ${points(score)}`,
     beat === null ? '' : `עקפתי ${beat}% מהשחקנים`,
     ...rounds.map((line) => `\u200f${line}`), // nothing but pictures on these lines, so say that they start on the right
   ],

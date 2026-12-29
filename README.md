@@ -7,7 +7,7 @@ A daily game of word origins, in English and in Hebrew. You get three words, one
 way down the family tree, from the ancient root to that word, with a card about how it got there. Then comes the bonus: think of
 one more relative yourself, for three times the points. A wrong answer costs a leaf, and you have five.
 
-New to it? **How to play** on the title page is a short lesson that starts with the mouse in your *muscle*.
+New to it? **How to play** on the title page, or the question mark at the top of any page, is a short lesson that starts with the mouse in your *muscle*.
 
 When a word is over, the rest of its tree shows itself, beside a list of the answers with the rarest on top. Choose any word, on the tree or in the list, to see its branch and read about it.
 
@@ -24,6 +24,8 @@ If it asks whether to apply a migration, answer yes: that sets up the test datab
 The title page has a button for each language. The first visit takes the first of the game's languages in
 the browser's list of preferred languages (English if neither is there), and after that the game remembers. `/?lang=he` and `/?lang=en` open one directly.
 
+The gear at the top of the page has the settings: how loud the game is, hard mode, and light or dark. On a narrow phone light and dark are only there.
+
 The house at the top of the page goes back to the title page, to change the language for instance. The game
 waits where you left it.
 
@@ -36,7 +38,9 @@ own, so your real ones stay as they are. "Real day", or reloading the page, goes
 
 - **Three to five questions.** Each shows three words, and one of them is family. The others are false friends, or come from the root of another
   tree. The right one is worth 50 points at once, 20 after one wrong answer and 10 after two. The questions are the same for everyone, and go
-  from the easier relatives to the most surprising ones. After each there's a card, with the way to go on right above it.
+  from the easier relatives to the most surprising ones. After each there's a card, with the way to go on right above it. After two wrong answers nothing is left to choose, so the right one shows itself.
+- **Half a minute for each choice.** When it's over, that counts as a wrong answer: a leaf goes, one of the wrong words is crossed out, and the clock starts
+  again. It stands still while the page is out of sight and while the player reads about a word of the tree, and there's none in the bonus.
 - **What a wrong answer is instead.** A wrong word is told apart from the family right away: where it comes from, or why it only looks like it.
 - **The bonus.** The last thing in a round is the only one that is typed: any other relative of the word, for three times what it's worth. The first
   clue is there from the start. The first right word ends the round.
@@ -44,9 +48,15 @@ own, so your real ones stay as they are. "Real day", or reloading the page, goes
   is. Everyone gets a try at the bonus, with one leaf at least. Whoever would rather have a clue than a leaf presses Clue.
   The leaves grow on a **seedling** that's stuck in the ground. For every answer a gardener's glove takes hold and pulls, and only when something
   gives does the player know: for a right one more of the root comes out, and with the last it's free, and for a wrong one a leaf comes off in the glove. The
-  tree, the colors and the sounds wait for that. The drawing is Codex's.
+  tree, the colors and the sounds wait for that. The drawing is Codex's. All of this happens large, in the space below the answers, as long as there's
+  nothing to read there. How far the root is out is always to be seen beside the word: a small root on its side, which fills piece by piece.
 - **Give up.** One press ends the bonus. Nothing falls or buzzes: the whole tree shows itself, and what was found still counts.
-- **What costs nothing** in the bonus: repeats, misspellings, words that nobody has heard of, single letters, more than one word at a time, a word that fits a clue
+- **Hard mode.** A switch among the settings. There's nothing to choose from then, and no clock: the player types every word, up to five from
+  each root. Each is worth what it's worth by its rarity and distance, once. A wrong guess costs a leaf and brings a clue, but the first clue has to
+  be paid for too, and a word that a card keeps back is only a gap. The leaves that are left are worth points if all five were found. A word that has been
+  begun goes on as it is, and the change starts with the next one. Whoever plays all three words that way is compared only with others who did, and the
+  result says so.
+- **What costs nothing** in the bonus, and in hard mode: repeats, misspellings, words that nobody has heard of, single letters, more than one word at a time, a word that fits a clue
   but isn't the one it's about, and one that may well
   be family but isn't on the tree. The game says what the matter is. Only a real word from another family costs a leaf, and if it's on one
   of the other trees, the game says which root it comes from.
@@ -84,11 +94,16 @@ own, so your real ones stay as they are. "Real day", or reloading the page, goes
 - **The tree has the page.** The root is at the top, and every word below the one it came from, as large as there's room for. Nothing is
   drawn between the words but the branches. Under each English word stands the year or the century it's first known from. Dictionaries
   differ on many of those, so they're a good idea of a word's age and no more.
+- **The card and the tree belong together.** The word that the card is about has a frame around it on the tree, during a round and after it.
+- **Any word can be pressed at any time**, dots too, to read about it. During a round its card keeps back what would give an answer away, and says so.
+  Pressing the word again puts the card away. Until somebody has done it once, rings on the tree show that it can be done.
+- **Words on a phone don't get smaller than 16 pixels**, except on a few of the most crowded trees. Rather than shrink, a tree folds up: the old words
+  that tell the least become dots on their branch, never those on the way to the word that's being read about. Pressing a dot unfolds it.
 - **On a computer the ages of the world lie behind the tree**, the oldest at the top, each in a colour of its own and with its name and years at the
   side. Every word stands in its own age, so a word from the Bible is higher up than one from the Middle Ages, even if both came straight
   from the root. A phone or a tablet has no room to spare for that: there every word is one row below the one it came from.
 - **The panel stands where reading starts:** left of the tree in languages written from left to right, and right of it in the others.
-  From the top: the question, what the leaves grow on, the three words or the box to type in, and the card of the latest find, or the clues.
+  From the top: the question, with the clock and the small root beside the word, the three words or the box to type in, and below them the seedling, the card of the latest find, or the clues.
 - **Every word says how old it is.** Its card tells since when it's known, and for many of them has a few words from an old book: a verse of
   the Bible, a line of the Mishnah or the Talmud, or one of Chaucer, Malory, Shakespeare or Pepys. In Hebrew that is the first book that
   has the word; in English it's an early use and seldom the very first, so the year stands beside it.
@@ -280,8 +295,9 @@ other service, account or key.
 | `public/js/prune.js` | Which words stand on the tree after a round, and which make room for another |
 | `public/js/ages.js` | Works out how old each word is, and which row of the drawing it stands in |
 | `public/js/ground.js`, `atlas.js`, `land.js` | The map behind the tree, with the heat of the places the words come from. The outlines were made with `tools/build_map.mjs` |
-| `public/js/leaves.js` | The player's five leaves |
-| `public/js/seedling.js` | The seedling that the leaves grow on, and the glove that pulls it |
+| `public/js/leaves.js` | The player's five leaves, wherever they grow |
+| `public/js/seedling.js` | The large scene below the answers: the seedling in the ground, and the glove that pulls it |
+| `public/js/gauge.js` | The small root beside the word, which shows how the round stands |
 | `public/js/fall.js`, `flight.js` | The leaves that fall across the page, and how the air carries them |
 | `public/js/picture.js` | The picture of a result, for sharing |
 | `public/js/sound.js` | Makes the sounds |

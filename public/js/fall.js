@@ -6,7 +6,7 @@ import { LEAF } from './bough.js';
 import { Flight } from './flight.js';
 import { make, clamp, mix } from './view.js';
 
-const LARGE = 2.5; // how large they get, compared to the ones by the guess box
+const LARGE = 2.1; // how large they get, whatever the size of the plant they come from
 const EASE = 0.87; // a little slower than they really would
 export const LIES = -35; // how a leaf lies that has come down on its clue, in degrees
 const LANDING = 2.7; // seconds it takes to get there
@@ -108,7 +108,7 @@ export class Fall {
     if (one.down) y = one.floor;
     const tilt = one.down ? mix(one.flat.tilt, one.flat.to, soft(one.down)) : flight.tilt;
     const face = Math.cos(flight.roll);
-    const size = mix(one.size, one.size * LARGE, soft(age / 1.2));
+    const size = mix(one.size, LARGE, soft(age / 1.2));
     // It's never seen quite from the edge, and lying on the ground it's flatter.
     const open = Math.sign(face) * mix(0.34 + 0.66 * Math.abs(face), 0.5, soft(one.down)) * mix(1, 0.9, soft(age));
     g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((tilt * 180) / Math.PI).toFixed(1)}) scale(${size.toFixed(3)} ${(size * (age > 0 ? open : 1)).toFixed(3)})`);

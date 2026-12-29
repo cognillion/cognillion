@@ -1,12 +1,16 @@
-// A stubborn seedling, with the player's leaves on it. For every answer a gardener's glove comes down, takes it by the leaves and pulls,
-// and until something gives nobody can tell what it will be. For a right one another side root whips out of the ground, while the main root
-// stays in it and stretches like rubber, and with the last one that comes out too. For a wrong one a leaf comes off in the glove.
-// After Codex's drawing (drafts/guess-ideas/animation-round.html). The parts are made once, and only moved after that.
+// A stubborn seedling, with the player's leaves on it, in the space under the three words: a cut through the ground, so that its roots
+// can be seen in there. For every answer a gardener's glove comes down, takes it by the leaves and pulls, and until something gives nobody
+// can tell what it will be. For a right one another side root whips out of the ground, while the main root stays in it and stretches like
+// rubber, and with the last one that comes out too, and the seedling blooms. For a wrong one a leaf comes off in the glove.
+// After Codex's drawing (drafts/guess-ideas/animation-round.html). The parts are made once, and only moved after that. When nothing
+// happens nothing is drawn. How the round stands can always be seen on the little root beside the word: see gauge.js.
 
 import { clamp, make, mix } from './view.js';
 import { Leaves, calm } from './leaves.js';
 
-const [WIDE, HIGH, TALL, MIDDLE, GROUND] = [270, 50, 98, 134, 44]; // the drawing, how high it gets, and where the hole is
+const [MIDDLE, GROUND] = [134, 44]; // where the hole is, in units of the drawing
+const [HIGH, WIDE] = [112, 170]; // how much of the drawing is to be seen at least
+const LARGEST = 2.4; // pixels for each unit
 const HEIGHT = [43, 29, 22, 15, 9, 0]; // of the seedling after each fifth of the way. In the end it stands on the tip of its root
 const LONG = 46; // the main root, when nothing pulls it
 const YANK = 23; // how far above its new place it's pulled before it snaps back
@@ -23,6 +27,9 @@ const ROOTS = [ // the side roots, each with a bend of its own (in shares of how
   { side: -1, down: 21, reach: 35, droop: 18, bend: [[0.45, -0.05], [0.72, 0.35], [1, 1.05]], fork: [5, 10, 8] },
   { side: 1, down: 25, reach: 36, droop: 13, bend: [[0.26, 0.25], [0.55, 1.3], [1, 0.8]], fork: [7, 9, -5] },
 ];
+const GRAVITY = 420; // units for each second, for the earth that flies
+const SOIL = [[-44, 20, 7, 4], [-20, 40, 4, 3], [26, 60, 8, 4.5], [70, 24, 5, 3], [92, 50, 9, 5], [168, 58, 6, 3.6], [196, 22, 8, 4.6], [214, 47, 4, 2.6], [250, 32, 9, 5], [292, 54, 6, 3.4], [118, 74, 7, 3.6], [152, 88, 9, 4.4], [60, 86, 6, 3.2], [228, 80, 7, 4]]; // the stones in the ground: where, how deep, and how large
+const LETTERS = [['α', 40, 42, -14], ['ש', 232, 62, 11], ['ᚱ', 84, 76, 9], ['ω', 188, 78, -8], ['א', 6, 70, 16], ['þ', 262, 88, -12]]; // and old letters, where words come from
 const SPARK = 'M0-6Q2-1 6 0Q2 1 0 6Q-2 1-6 0Q-2-1 0-6Z';
 
 const { sin, cos, abs, PI } = Math;
@@ -44,20 +51,36 @@ function put(g, x, y, turn = 0, size = 1, seen = 1) {
   g.setAttribute('opacity', f(share(seen)));
 }
 
+/** A side root as it lies in the ground, before it's pulled out: its bends in units of the drawing. */
+const buried = ({ side, down, reach, droop, bend }) => bend.map(([along, part]) => [MIDDLE + side * reach * along * 0.92, Math.max(GROUND + 5, HEIGHT[0] + down + part * droop * 0.7 + along * 7)]);
+
 export class Seedling extends Leaves {
   constructor(svg) {
     super(svg);
-    this.all = make('g', {}, svg);
-    const below = make('svg', { y: -60, width: WIDE, height: 108, viewBox: `0 -60 ${WIDE} 108`, overflow: 'hidden' }, this.all);
-    this.root = make('g', {}, below);
+    this.world = make('g', {}, svg);
+    const { world } = this;
+    this.rays = path(make('g', {}, world), 'rays', many(14, (i) => { const [a, b] = [(i / 14) * 2 * PI, ((i + 0.42) / 14) * 2 * PI]; return `M0 0L${f(230 * cos(a))} ${f(230 * sin(a))}L${f(230 * cos(b))} ${f(230 * sin(b))}Z`; }).join(''));
+    this.puffs = many(7, () => make('circle', { class: 'puff', r: 10 }, world));
+    this.soil = path(world, 'soil', '');
+    path(world, 'deep', 'M-300 82Q-240 74-180 80T-60 78T60 83T180 77T300 82T420 78T570 81V400H-300Z');
+    path(world, 'deeper', 'M-300 118Q-220 110-140 117T20 113T180 119T340 112T570 116V400H-300Z');
+    for (const [x, deep, rx, ry] of SOIL) make('ellipse', { class: 'stone', cx: x, cy: GROUND + deep, rx, ry }, world);
+    for (const [letter, x, deep, turn] of LETTERS) make('text', { class: 'letter', transform: `translate(${x} ${GROUND + deep}) rotate(${turn})` }, world).textContent = letter;
+    path(world, 'hollow', `M134 44C137.4 58 129.4 74 136.5 89${ROOTS.map((root) => { const [b, c, d] = buried(root); return `M${MIDDLE} ${HEIGHT[0] + root.down}C${b.join(' ')} ${c.join(' ')} ${d.join(' ')}`; }).join('')}`);
+    this.worm = path(world, 'worm', '');
+    this.root = make('g', {}, world);
     [this.hairs, this.rim, this.flesh, this.rings, this.light] = ['hairs', 'rim', 'flesh', 'rings', 'light'].map((name) => path(this.root, name, ''));
-    this.soil = path(this.all, 'soil', '');
-    this.turf = path(this.all, 'turf', '');
-    this.back = make('g', {}, this.all);
-    this.cracks = path(make('g', {}, this.all), 'cracks', 'M117 45l-4 2m38-2l5 2');
+    this.turf = path(world, 'turf', '');
+    this.blades = path(world, 'grass', '');
+    this.cracks = path(world, 'cracks', '');
+    this.back = make('g', {}, world);
+    this.flower = make('g', {}, world);
+    path(this.flower, 'stem', 'M0 0Q-3 13 0 27');
+    for (let i = 0; i < 7; i++) make('ellipse', { class: 'petal', cy: -6.4, rx: 3.4, ry: 5.6, transform: `rotate(${(i * 360) / 7})` }, this.flower);
+    make('circle', { class: 'heart', r: 3.6 }, this.flower);
     this.spots = many(5, () => {
-      const stem = path(this.all, 'stem', '');
-      const place = make('g', {}, this.all);
+      const stem = path(world, 'stem', '');
+      const place = make('g', {}, world);
       const leaf = make('g', { class: 'leaf' }, place);
       path(leaf, 'blade', 'M0 0C-9-4-9-13 0-20C9-13 9-4 0 0Z');
       path(leaf, 'shade', 'M0 0C-9-4-9-13 0-20Q-2-8 0 0');
@@ -65,16 +88,20 @@ export class Seedling extends Leaves {
       return { stem, place, leaf, angle: -90, size: 20 / 19 };
     });
     this.spots[0].stem.classList.add('last');
-    this.crown = make('ellipse', { class: 'crown', rx: 5.4, ry: 3 }, this.all);
-    this.front = make('g', {}, this.all);
+    this.crown = make('ellipse', { class: 'crown', rx: 5.4, ry: 3 }, world);
+    this.front = make('g', {}, world);
     this.glove();
-    this.ring = make('ellipse', { class: 'ripple', rx: 10, ry: 3.4 }, this.all);
-    this.crumbs = many(15, (i) => path(this.all, i % 3 ? 'crumb' : 'crumb dark', 'M-2.9-1.2L1-2.5 3.2 0 1.8 2.1-2.4 1.5Z'));
-    this.glints = many(8, () => path(this.all, 'glint', SPARK));
-    this.whisk = path(this.all, 'whisk', 'M-15-5l-9 0m13 4l-13 5m15-1l-6 7');
-    Object.assign(this, { stage: 0, count: 5, act: null });
+    this.ripples = many(2, () => make('ellipse', { class: 'ripple', rx: 10, ry: 3 }, world));
+    this.crumbs = many(26, (i) => path(world, i % 3 ? 'crumb' : 'crumb dark', 'M-2.9-1.2L1-2.5 3.2 0 1.8 2.1-2.4 1.5Z'));
+    this.petals = many(16, (i) => path(world, `confetti c${i % 3}`, i % 2 ? 'M0-3.4Q3 0 0 3.4Q-3 0 0-3.4Z' : 'M-2-2.4H2V2.4H-2Z'));
+    this.glints = many(9, () => path(world, 'glint', SPARK));
+    this.whisk = path(world, 'whisk', 'M-15-5l-9 0m13 4l-13 5m15-1l-6 7');
+    Object.assign(this, { stage: 0, count: 5, act: null, wide: 0, high: 0 });
     this.begin();
   }
+
+  /** It stands in the middle of its picture, and isn't turned around in Hebrew. */
+  get mirror() { return false; }
 
   /** The palm goes behind the leaves, and the fingers fold over them. */
   glove() {
@@ -96,20 +123,23 @@ export class Seedling extends Leaves {
 
   lay() {
     const [wide, high] = [this.svg.clientWidth, this.svg.clientHeight];
-    if (!wide) return;
+    if (!wide || !high) return;
+    Object.assign(this, { wide, high, k: Math.min(LARGEST, high / HIGH, wide / WIDE) });
     this.svg.setAttribute('viewBox', `0 0 ${wide} ${high}`);
-    const style = getComputedStyle(this.svg);
-    const room = parseFloat(style.getPropertyValue('--clue')) || 112; // the button for a clue is there
-    this.k = Math.max(0.2, Math.min((parseFloat(style.getPropertyValue('--tall')) || TALL) / TALL, (wide - room) / WIDE));
-    this.all.setAttribute('transform', `translate(${f(wide - WIDE * this.k)} ${f(high - HIGH * this.k)}) scale(${this.k.toFixed(3)})`);
     this.draw();
+  }
+
+  /** Where a spark sets out for the little root, on the page: where the new root has come out. */
+  spot() {
+    const { left, top } = this.svg.getBoundingClientRect();
+    return { x: left + this.wide / 2, y: top + (GROUND - 12 - this.top) * this.k };
   }
 
   // ---- What happens ----
 
   /** An answer is in: the glove takes hold and pulls, the same way whatever the answer. Resolves when something is about to give: then comes set(), slip() or spare(), at once. */
   tug() {
-    if (calm.matches || getComputedStyle(this.svg).visibility === 'hidden') return Promise.resolve();
+    if (calm.matches) return Promise.resolve();
     return new Promise((loose) => { this.start({ kind: 'tug', loose, due: TUG, lasts: TUG + 0.5 }); });
   }
 
@@ -123,24 +153,19 @@ export class Seedling extends Leaves {
   /** It was wrong, and a leaf comes off. Resolves when the glove lets go of it, which leaves `left` of them. */
   slip(left) {
     if (this.act?.kind !== 'tug') return Promise.resolve();
-    return new Promise((loose) => { this.give('slip', 0.75, { left, loose, due: this.age() + HELD }); });
+    return new Promise((loose) => { this.give('slip', 1.3, { left, loose, due: this.age() + HELD }); });
   }
 
-  /** The bonus was right, with the root out already: the glove lets go, and every leaf is still there. */
+  /** The bonus was right, with the root out already: the glove lets go, every leaf is still there, and then it dances. */
   spare() {
-    if (this.act?.kind === 'tug') this.give('spare', 1.3);
-  }
-
-  /** The bonus has been found: it dances. */
-  cheer() {
-    if (!calm.matches) this.start({ kind: 'cheer', lasts: 1.6 });
+    if (this.act?.kind === 'tug') this.give('spare', 0.9);
   }
 
   show({ leaves, gems, places, fresh, hurt }) {
     this.count = leaves;
     const stage = Math.min(LAST, Math.round((gems.length / places) * LAST)); // some rounds have fewer questions
     if (fresh && !calm.matches) {
-      if (this.act?.kind === 'tug') this.give('pull', stage === LAST ? 2.2 : 1.7, { from: this.stage, to: stage });
+      if (this.act?.kind === 'tug') this.give('pull', stage === LAST ? 3.2 : 1.9, { from: this.stage, to: stage });
     } else if (hurt && !calm.matches) {
       if (!this.act) this.start({ kind: 'recoil', lasts: 0.65 }); // it was cut off
     } else if (stage !== this.stage || !fresh) this.start(null);
@@ -165,7 +190,7 @@ export class Seedling extends Leaves {
           is.loose();
           is.loose = null;
         }
-        if (age >= is.lasts) this.act = null;
+        if (age >= is.lasts) this.act = is.kind === 'spare' ? { kind: 'cheer', lasts: 2.6, since: now } : null;
         this.draw();
       }
       this.running = Boolean(this.act);
@@ -185,9 +210,10 @@ export class Seedling extends Leaves {
 
   /**
    * The roots, from the crown down: the main one, `long` now, and the side roots that are out. Those from `from` to `to` are coming
-   * out, and `free` is for how many seconds they have been: until then they're stretched tight between the plant and the `ground`.
+   * out, and `free` is for how many seconds they have been: until then they stretch
+   * between the plant and the ground, and so do all that come after them. The crown is at `x, y`, and the `ground` is that far below it.
    */
-  grow(long, ground, from, to, free, flap) {
+  grow(x, y, long, ground, from, to, free, flap) {
     const thin = (LONG / Math.max(long, 20)) ** 0.6;
     const [flesh, light, hairs] = [[], [], []];
     const ribbon = ([[ax, ay], [bx, by], [cx, cy], [dx, dy]], width, neck = 1) => { // a curve that gets thinner
@@ -204,23 +230,25 @@ export class Seedling extends Leaves {
     const main = ribbon([[0, -1], [3.4, long * 0.33], [-4.6, long * 0.66], [2.5, long]], 5.4 * thin, 0.5);
     light.push(`M${main.edge(0.42, main.spine.slice(1, 8)).join('L')}`);
     const rings = [2, 4, 6].map((i, k) => { const { x, y, w } = main.spine[i]; return `M${f(x + (k % 2 ? -w : w))} ${f(y)}q${f((k % 2 ? 1 : -1) * w * 0.5)} 1.2 ${f((k % 2 ? 1 : -1) * w)} .4`; });
-    ROOTS.slice(0, to).forEach(({ side, down, reach, droop, bend, fork: [knot, out, dip] }, i) => {
-      const fresh = i >= from;
+    ROOTS.forEach((root, i) => {
+      const { side, down, reach, droop, bend, fork: [knot, out, dip] } = root;
+      const stuck = i >= to; // it's in there still
+      const fresh = !stuck && i >= from;
       const top = (down * long) / LONG;
       const start = [side * 1.5 * thin, top];
-      const loose = fresh ? snap(free, 15, 5) : 1; // it whips past its place, and back
+      const loose = stuck ? 0 : fresh ? snap(free, 15, 5) : 1; // it whips past its place, and back
       const whip = fresh ? 17 * pulse(free / 0.42) : 0;
       const low = ground - 1.5 - top;
       const rest = bend.map(([along, part], n) => [side * reach * along, top + Math.min(part * Math.min(droop, low), low) + ((flap * 9 - whip) * (n + 1)) / 3]);
-      const tight = [0.33, 0.67, 1].map((part) => [side * reach * 0.62 * part, mix(top, ground + 5, part)]);
+      const tight = buried(root).map(([bx, by], n) => [bx - x, n ? by - y : Math.max(mix(top, by - y, 0.6), Math.min(top, by - y))]);
       const at = rest.map((point, n) => point.map((v, axis) => mix(tight[n][axis], v, loose)));
-      const { spine, edge } = ribbon([start, ...at], fresh ? mix(2, 3, share(loose)) : 3);
+      const { spine, edge } = ribbon([start, ...at], fresh ? mix(2.5, 3, share(loose)) : stuck ? 2.7 : 3);
       light.push(`M${edge(side * -0.35, spine.slice(2, 8)).join('L')}`);
-      const grown = share(loose * 2 - 1);
+      const grown = stuck ? 1 : share(loose * 2 - 1);
       if (!grown) return;
-      const { x, y } = spine[knot];
-      const [ex, ey] = [x + side * out * grown, Math.min(ground - 1, y + dip * grown)];
-      ribbon([[x, y], [mix(x, ex, 0.35), y + dip * 0.1], [mix(x, ex, 0.7), mix(y, ey, 0.9)], [ex, ey]], 1.5);
+      const { x: kx, y: ky } = spine[knot];
+      const [ex, ey] = [kx + side * out * grown, stuck ? Math.max(ground + 3, ky + dip) : Math.min(ground - 1, ky + dip * grown)];
+      ribbon([[kx, ky], [mix(kx, ex, 0.35), ky + dip * 0.1], [mix(kx, ex, 0.7), mix(ky, ey, 0.9)], [ex, ey]], 1.5);
       const { x: hx, y: hy } = spine[10];
       hairs.push(`M${f(hx)} ${f(hy)}q${f(side * 3)} ${f(dip > 0 ? -1 : 1)} ${f(side * 5)} ${f(dip > 0 ? -4 : 3)}`);
     });
@@ -235,6 +263,7 @@ export class Seedling extends Leaves {
   draw() {
     const { act } = this;
     const kind = act?.kind;
+    if (!this.k) return;
     const t = act ? this.age() : 0;
     const age = kind === 'recoil' || kind === 'cheer' ? t : act?.free === undefined ? -1 : t - act.free; // since it gave
     const [right, lost, spared] = [kind === 'pull', kind === 'slip', kind === 'spare'];
@@ -274,17 +303,19 @@ export class Seedling extends Leaves {
     const long = finish ? mix(HEIGHT[from] + LONG - stands, LONG, snap(age - POP[1], 17, 6)) : anchored;
     const flap = right && age > hang ? snap(age - hang, 15, 4.5) - 1 : 0; // what hangs loose is blown up as the plant drops, and then it flaps
     put(this.root, x, y, lean);
-    this.grow(long, GROUND - y, from, to, right ? age - POP[Number(finish)] : -1, flap);
+    this.grow(x, y, long, GROUND - y, from, to, right ? age - POP[Number(finish)] : -1, flap);
 
     const kick = right ? 4 * sin(age * 21) * (1 - share(age / 0.75)) ** 2 - (finish ? 0 : 4 * pulse(age / (hang + 0.12))) : 0; // the ground clings to it, and shakes after it
-    const [near, top] = [f(43 - 8 * strain + kick), f(GROUND - 6 * strain + kick)];
+    const [near, top] = [f(43 - 9 * strain + kick), f(GROUND - 7 * strain + kick)];
     if (this.bulge !== top) {
       this.bulge = top;
-      const surface = `M2 48Q16 43 39 44H109Q121 ${near} 134 ${top}Q147 ${near} 159 44H230Q254 43 268 48`;
-      this.soil.setAttribute('d', `${surface}V50H2Z`);
+      const surface = `M-300 45Q-210 41-120 44T39 44H104Q119 ${near} 134 ${top}Q149 ${near} 164 44H230Q300 42 390 45T570 44`;
+      this.soil.setAttribute('d', `${surface}V400H-300Z`);
       this.turf.setAttribute('d', surface);
     }
-    put(this.cracks, 0, 0, 0, 1, strain);
+    const apart = 0.35 + strain; // the ground gives way around it, a little more with every pull
+    this.cracks.setAttribute('d', [[-1, 14, 3], [1, 15, 4], [-1, 9, 9], [1, 10, 10]].map(([side, far, deep]) => `M${134 + side * 8} ${45 + deep * 0.5}l${f(side * far * apart)} ${f(deep * 0.2)}l${f(side * far * apart * 0.7)} ${f(deep * apart)}`).join(''));
+    this.cracks.setAttribute('opacity', f(share(strain)));
 
     const wrist = x + 42 * pull;
     const hold = (right ? high - strain * 5 : y) - 13 - 8 * strain - 20 * pull;
@@ -316,7 +347,7 @@ export class Seedling extends Leaves {
       }
       const d = i - (n - 1) / 2;
       const since = age - i * 0.047;
-      const sway = act && since > 0 ? sin(since * (lost ? 20 : 14)) * (1 - share(since / 0.61)) * (lost || kind === 'recoil' ? 25 : right ? 0 : 14) : 0;
+      const sway = act && since > 0 ? sin(since * (lost ? 20 : 14)) * (1 - share(since / 0.61)) * (lost || kind === 'recoil' ? 30 : right ? 0 : 14) : 0;
       const [lx, ly] = [d * 16 * (1 - 0.77 * bunch) * (1 + 0.3 * flap) + lean * 0.3, -12 + 2 * abs(d) + 5 * flap - bunch * (9 + strain * 7)];
       const turn = d * 29 * (1 - 0.46 * bunch) * (1 + 0.55 * flap) + wiggle * 2 + sway + lean;
       stem.setAttribute('d', `M${f(x)} ${f(y)}q${f(lx * 0.38 + sway * 0.11)} ${f(ly * 0.76)} ${f(lx)} ${f(ly)}`);
@@ -327,19 +358,58 @@ export class Seedling extends Leaves {
     this.crown.setAttribute('cy', f(y));
 
     // Earth flies, and what came out glints.
-    const rip = burst(age / 0.5);
+    const rip = burst(age / 0.55);
     const { side, reach: span } = ROOTS[Math.min(to, ROOTS.length) - 1] ?? ROOTS[0];
-    const hole = finish ? x : x + side * span * 0.62; // where it came out
-    put(this.ring, hole, GROUND, 0, 0.9 + 5 * rip, right ? 0.95 * (1 - rip) : 0);
+    const hole = finish ? x : x + side * span * 0.45; // where it came out
+    this.ripples.forEach((ring, i) => { const s = burst((age - i * 0.12) / 0.6); put(ring, hole, GROUND, 0, 0.9 + (finish ? 9 : 6) * s, right && s ? 0.95 * (1 - s) : 0); });
     this.crumbs.forEach((crumb, i) => {
-      const time = right ? share((age - i * 0.009) / (0.6 + 0.06 * (i % 4))) : 0;
-      put(crumb, hole + (i % 2 ? -1 : 1) * (7 + (20 + i * 3.4) * time), GROUND - (20 + (i % 5) * 9) * 4 * time * (1 - time), i * 89 + time * 150, 1.35 - time * 0.7, time < 1 ? pulse(time) : 0);
+      const time = age - POP[Number(finish)] - (i % 5) * 0.018;
+      const flies = right && time > 0;
+      const [across, flung] = [((i * 37) % 26) / 26 - 0.5, 95 + ((i * 53) % 17) * (finish ? 8 : 5.5)];
+      const fallen = (2 * flung) / GRAVITY;
+      const there = Math.min(time, fallen);
+      put(crumb, (i % 2 ? hole : x) + across * 190 * there * (finish ? 1.3 : 1), GROUND - flung * there + (GRAVITY / 2) * there * there, i * 89 + there * 400, 0.75 + (i % 4) * 0.22, flies ? 1 - share((time - fallen - 0.25) / 0.4) : 0);
     });
+    this.puffs.forEach((puff, i) => {
+      const s = share((age - 0.05 - i * 0.02) / (0.85 + (i % 3) * 0.15));
+      const d = i - 3;
+      put(puff, (i % 2 ? hole : x) + d * (5 + 13 * burst(s)), GROUND - 3 - 12 * burst(s) * (1 - abs(d) / 5), 0, 0.35 + (finish ? 1.7 : 1.2) * burst(s), right && s > 0 ? 0.55 * (1 - s) : 0);
+    });
+    const party = finish ? age - 0.35 : kind === 'cheer' ? t : -1;
+    const glory = party > 0 ? ease(party / 0.4) * (1 - ease((party - 1.5) / 1)) : right ? 0.6 * pulse(age / 0.9) : 0;
+    put(this.rays.parentNode, x, y - 16, age * 24 + (party > 0 ? party * 6 : 0), 1, glory);
     const [glint, ...glints] = this.glints;
-    const shimmer = right ? pulse((age - 0.12) / 0.5) : 0;
-    put(glint, hole, finish ? 22 : Math.min(34, y + 14), 0, shimmer * 1.5, shimmer);
-    const party = finish ? age - 0.3 : spared || kind === 'cheer' ? age : -1;
-    glints.forEach((one, i) => { const s = pulse((party - i * 0.06) / 0.87); put(one, 45 + 29 * i, 5 + 8 * cos(i * 2), 0, s, s); });
+    const shimmer = right ? pulse((age - 0.12) / 0.6) : 0;
+    put(glint, hole, finish ? 22 : Math.min(34, y + 14), age * 60, shimmer * 2.1, shimmer);
+    glints.forEach((one, i) => { const s = pulse((party - i * 0.11) / 0.9); put(one, x + 58 * cos(i * 0.81 + 3.2), y - 18 + 34 * sin(i * 2.3), party * 40, s * 1.25, s); });
+    this.petals.forEach((petal, i) => {
+      const time = party - 0.1 - (i % 4) * 0.05;
+      const [vx, vy] = [(((i * 29) % 16) / 15 - 0.5) * 150, 90 + ((i * 41) % 13) * 6];
+      const slow = 1 - Math.exp(-time * 1.9);
+      put(petal, x + vx * slow + 5 * sin(time * 6 + i), y - 16 - vy * slow * 0.55 + 24 * time * time, i * 47 + time * 190, 1.1, time > 0 ? 1 - share((time - 1.3) / 0.7) : 0);
+    });
+    const bloom = this.stage < LAST ? 0 : finish ? snap(age - 0.85, 11, 5) : 1;
+    put(this.flower, x + lean * 0.5 - (strain * wiggle) / 2, y - 27 * share(bloom) - 2 + 12 * bunch, lean * 1.5 + wiggle * 2 + 8 * flap, Math.max(0, bloom) * (1 - 0.35 * bunch), 1);
     put(this.whisk, wrist - 15, hold + 1, -12, 1, lost ? pulse(age / 0.32) : 0);
+
+    // A worm lives there. It minds the pulling, and dives when something gives.
+    const dive = right || lost ? pulse(age / 1.5) : 0;
+    const wave = (i) => sin(i * 1.5 + t * 16 * (0.25 + strain)) * (1.6 + 2.4 * strain);
+    this.worm.setAttribute('d', `M${many(9, (i) => `${f(206 + i * 3.1 + 12 * dive)} ${f(66 + 9 * dive + wave(i))}`).join('L')}`);
+
+    // The camera: it goes up with the plant, comes closer while the glove pulls, and is shaken when something gives.
+    const tense = kind === 'tug' || act?.free !== undefined ? ease((t - 0.3) / 1.3) * (1 - ease(age / 0.22)) : 0;
+    const closer = 1 + 0.13 * tense + (right ? 0.05 * pulse(age / 0.45) : 0);
+    const { k, wide } = this;
+    const risen = right ? mix(HEIGHT[from], HEIGHT[to], ease(age / 0.55)) : HEIGHT[this.stage];
+    const spare = this.high / k - HIGH;
+    this.top = mix(-20, -64, (HEIGHT[0] - risen) / HEIGHT[0]) - spare * 0.4;
+    const force = right ? (finish ? 7 : 4.5) : lost ? 2.5 : 0;
+    const shake = force * sin(age * 62) * (1 - share(age / 0.5)) ** 2 + tense * 0.7 * sin(t * 47);
+    const focus = GROUND - 14;
+    this.world.setAttribute('transform', `translate(${f(wide / 2 + shake)} ${f((focus - this.top) * k + shake * 0.6)}) scale(${(k * closer).toFixed(4)}) translate(${-MIDDLE} ${-focus})`);
+    const wind = 2.4 * strain * sin(t * 20);
+    const blades = many(9, (i) => [-26, 14, 48, 82, 176, 204, 238, 270, 306][i]).map((gx) => `M${gx} 45l${f(-3 + wind)}-6M${gx + 2} 45l${f(wind)}-9M${gx + 4} 45l${f(3.5 + wind)}-6`).join('');
+    if (blades !== this.grown) this.blades.setAttribute('d', this.grown = blades);
   }
 }

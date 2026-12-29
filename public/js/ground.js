@@ -51,7 +51,8 @@ export class Ground {
     this.rules = rules;
     this.canvas = Object.assign(document.createElement('canvas'), { width: WIDE, height: HIGH });
     this.c = brush(behind ? blank() : this.canvas);
-    this.face = behind ? this.canvas.getContext('bitmaprenderer') : null;
+    // Copied over, not handed over as a bitmap: some phones lose what's see-through in one, and the sea is black.
+    this.face = behind ? this.canvas.getContext('2d', { willReadFrequently: true }) : null;
     world.replaceChildren(this.canvas);
     Object.assign(world.style, { width: `${SHEET.width}px`, height: `${SHEET.height}px` });
     this.placeOf = new Map(places.map(({ at, language }) => [language, project(at)]));
@@ -103,7 +104,9 @@ export class Ground {
     }
     Object.assign(c, { globalAlpha: 1, globalCompositeOperation: 'destination-in' }); // leave of it what lies on land
     c.drawImage(this.stencil, SHEET.x, SHEET.y, SHEET.width, SHEET.height);
-    this.face?.transferFromImageBitmap(c.canvas.transferToImageBitmap());
+    if (!this.face) return;
+    this.face.clearRect(0, 0, WIDE, HIGH);
+    this.face.drawImage(c.canvas, 0, 0);
   }
 
   /** A round wash of colour. */

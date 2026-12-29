@@ -10,7 +10,7 @@ import * as hebrew from '../public/js/he/words.js';
 import { LEXICON as HEBREW_LEXICON } from '../public/js/he/lexicon.js';
 import { RULES as HEBREW_RULES } from '../public/js/he/rules.js';
 import { LISTS as HEBREW_LISTS } from '../public/js/he/lists.js';
-import { parse, replay, isOld, pointsFor, treesFor, utcDay, applyCrowd, nodeKey, ROUNDS } from '../public/js/game.js';
+import { parse, replay, isOld, isHard, pointsFor, treesFor, utcDay, applyCrowd, nodeKey, ROUNDS } from '../public/js/game.js';
 
 Object.assign(ENGLISH_RULES, ENGLISH_LISTS);
 Object.assign(HEBREW_RULES, HEBREW_LISTS);
@@ -78,7 +78,7 @@ async function crowdFor(lang, day, env) {
     INSERT OR IGNORE INTO finds (lang, word, node, day, players)
     SELECT r.lang, json_extract(f.value, '$[0]'), json_extract(f.value, '$[1]'), r.day, COUNT(*)
     FROM results r, json_each(r.finds) f
-    WHERE r.again = 0 AND r.day <= ? AND r.day > COALESCE((SELECT MAX(day) FROM finds), 0)
+    WHERE r.again IN (0, ${HARD}) AND r.day <= ? AND r.day > COALESCE((SELECT MAX(day) FROM finds), 0)
     GROUP BY 1, 2, 3, 4`).bind(closed).run();
 
   const words = dayWords(lang, day);
@@ -95,6 +95,13 @@ async function crowdFor(lang, day, env) {
   return crowd;
 }
 
+/**
+ * Whose scores a game is compared with, which is what the column "again" says: 1 for players who had met some of the words before, and
+ * 2 more for those who played all three in hard mode, where points are earned in another way.
+ */
+const HARD = 2;
+const board = (met, moves) => Number(met) + (moves.every(isHard) ? HARD : 0);
+
 /** Everyone's scores for a day: [score, players], lowest first. Those who knew some of the words are counted apart. */
 async function scoresOf(lang, day, again, env) {
   const { results: rows } = await env.SCORES
@@ -109,7 +116,7 @@ async function averagesOf(lang, day, again, env) {
 }
 
 /** What a player thought of by themselves. One that was picked out of three, or uncovered on a card, says nothing about how rare it is. */
-const own = ({ bonus }) => (bonus && !bonus.given ? [bonus] : []);
+const own = ({ hard, accepted, bonus }) => (hard ? accepted : bonus && !bonus.given ? [bonus] : []);
 
 /** The rarest thing a player found, the one worth the most: { word, node, points }. Null if they found nothing. */
 function rarestOf(trees, rounds) {
@@ -131,7 +138,7 @@ const keepRarest = (lang, day, { word, node, points }, env) => env.SCORES.prepar
 
 /** The rarest find of a day, with how many players had it and how many played. Null if there's none. */
 const rarestFind = (lang, day, env) => env.SCORES.prepare(`
-  SELECT word, node, players, (SELECT SUM(players) FROM tally t WHERE t.lang = r.lang AND t.day = r.day AND t.again = 0) AS among
+  SELECT word, node, players, (SELECT SUM(players) FROM tally t WHERE t.lang = r.lang AND t.day = r.day AND t.again IN (0, ${HARD})) AS among
   FROM rarest r WHERE lang = ? AND day = ?`).bind(lang, day).first();
 
 async function results(request, env, local) {
@@ -148,7 +155,8 @@ async function results(request, env, local) {
 
   // Work the score out here from the moves, rather than trusting one sent by the page.
   const { lang, day, player, moves } = body;
-  let again = Number(body.again ?? false);
+  const met = body.again ?? false;
+  let again = board(met, moves);
   const crowd = await crowdFor(lang, day, env);
   const trees = dayTrees(lang, day);
   applyCrowd(trees, crowd); // the same for everyone that day, and nothing below waits before using it
@@ -158,7 +166,7 @@ async function results(request, env, local) {
     [trees[i].word, ''],
     ...own(r).flatMap((a) => a.targets.map((id) => [trees[i].word, nodeKey(trees[i].nodes[id])])),
   ]);
-  const best = again ? null : rarestOf(trees, rounds);
+  const best = met ? null : rarestOf(trees, rounds);
 
   // A player's first result of the day is the one that counts.
   const added = await env.SCORES
@@ -200,7 +208,7 @@ export default {
         if (!hasCome(day, local)) return reply({ error: 'That puzzle isn’t open yet.' }, 400);
         // Someone who plays a day they missed sees how they would have done among those who were there.
         if (pathname === '/api/crowd') return reply(await crowdFor(lang, day, env));
-        const [scores, words] = await Promise.all([scoresOf, averagesOf].map((of) => of(lang, day, 0, env)));
+        const [scores, words] = await Promise.all([scoresOf, averagesOf].map((of) => of(lang, day, searchParams.has('hard') ? HARD : 0, env)));
         return reply({ scores, words });
       }
       if (pathname === '/api/rarest') {

@@ -10,6 +10,10 @@ let ctx = null;
 let out = null;
 let noise = null;
 let muted = localStorage.getItem('cognillion:muted') === '1';
+const USUAL = 80; // of 100: how loud it is until the player says otherwise
+const kept = Number(localStorage.getItem('cognillion:volume') ?? USUAL);
+let volume = kept >= 1 && kept <= 100 ? kept : USUAL; // never 0, which is being muted
+const level = () => (muted ? 0 : 1.25 * (volume / 100) ** 2); // the ear hears equal steps that way
 
 /** Browsers only allow sound after a click or key press, so call this from one. */
 export function wake() {
@@ -25,7 +29,7 @@ export function prepare() {
     noise = ctx.createBuffer(1, ctx.sampleRate / 2, ctx.sampleRate);
     const data = noise.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    out = new GainNode(ctx, { gain: 0.8 });
+    out = new GainNode(ctx, { gain: level() });
     const limiter = ctx.createDynamicsCompressor();
     out.connect(limiter).connect(ctx.destination);
     setTimeout(() => echo(limiter), 1500);
@@ -49,7 +53,18 @@ export function setMuted(value) {
   muted = value;
   localStorage.setItem('cognillion:muted', value ? '1' : '0');
   if (!value) wake();
-  if (out) out.gain.setTargetAtTime(value ? 0 : 0.8, ctx.currentTime, 0.02);
+  if (out) out.gain.setTargetAtTime(level(), ctx.currentTime, 0.02);
+}
+
+/** From 0 to 100. With 0 the sound is off, and turned on again it's as loud as it was before. */
+export const getVolume = () => (muted ? 0 : volume);
+
+export function setVolume(value) {
+  if (value) {
+    volume = value;
+    localStorage.setItem('cognillion:volume', String(value));
+  }
+  setMuted(!value);
 }
 
 function tone(freq, { at = 0, gain = 0.2, attack = 0.004, decay = 0.7, type = 'sine' } = {}) {

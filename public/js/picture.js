@@ -1,7 +1,7 @@
 // Draws a player's result as a picture to send or keep: the score, and under it the tree of each word with the part of it that
 // they lit. There are no words on it, so that it spoils nothing for whoever sees it.
 
-import { whole } from './game.js';
+import { whole, tierOf, GEM } from './game.js';
 import { WIDTH as BROAD, HEIGHT as DEEP } from './atlas.js';
 import { LAND } from './land.js';
 import { generations } from './ages.js';
@@ -87,7 +87,7 @@ function drawTree(c, { tree, round, look, box }) {
   for (const id of ids) if (!nodes[id].ghost && !lit.has(id)) dot(id, 3.4, look('--bud'));
   for (const find of round.accepted) {
     const { id } = find;
-    if (find !== round.bonus) {
+    if (find !== round.bonus && !(round.hard && tierOf(tree.rules, find.points) === GEM)) {
       dot(id, 12, look('--bough'));
       continue;
     }

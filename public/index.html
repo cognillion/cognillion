@@ -50,6 +50,7 @@
 <link rel="modulepreload" href="js/fall.js">
 <link rel="modulepreload" href="js/flight.js">
 <link rel="modulepreload" href="js/game.js">
+<link rel="modulepreload" href="js/gauge.js">
 <link rel="modulepreload" href="js/ground.js">
 <link rel="modulepreload" href="js/judge.js">
 <link rel="modulepreload" href="js/keyboard.js">
@@ -82,12 +83,19 @@
     <button type="button" lang="he" dir="rtl">עברית</button>
   </div>
   <p class="score"><span id="score">0</span> <span class="unit" data-text="unit"></span></p>
+  <button id="help" type="button">
+    <svg class="ask" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M9.6 9.7a2.45 2.45 0 1 1 3.6 2.15c-.8.45-1.2.95-1.2 1.85M12 16.6v.01"/></svg>
+    <svg class="close" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg>
+  </button>
   <button id="theme" type="button" data-label="dark">
     <svg class="moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7Z"/></svg>
     <svg class="sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1"/></svg>
   </button>
   <button id="sound" type="button" aria-pressed="true">
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path class="loud" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="mute" d="m16 9.5 5 5M21 9.5l-5 5"/></svg>
+  </button>
+  <button id="gear" type="button" data-label="settings" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.2 5.4L10.4 2.9L13.6 2.9L13.8 5.4L15.4 6.1L17.3 4.5L19.5 6.7L17.9 8.6L18.6 10.2L21.1 10.4L21.1 13.6L18.6 13.8L17.9 15.4L19.5 17.3L17.3 19.5L15.4 17.9L13.8 18.6L13.6 21.1L10.4 21.1L10.2 18.6L8.6 17.9L6.7 19.5L4.5 17.3L6.1 15.4L5.4 13.8L2.9 13.6L2.9 10.4L5.4 10.2L6.1 8.6L4.5 6.7L6.7 4.5L8.6 6.1Z"/><circle cx="12" cy="12" r="2.9"/></svg>
   </button>
 </header>
 
@@ -116,18 +124,19 @@
   </section>
 
   <section id="play" class="side" hidden>
-    <div id="task">
-      <h2 id="question" tabindex="-1"><span id="ask"></span> <b id="prompt"></b></h2>
+    <div id="task" role="group" aria-labelledby="question" tabindex="-1">
+      <h2 id="question"><span id="ask"></span> <b id="prompt"></b></h2>
       <!-- For a phone with its keyboard up, when the tree is out of sight: how many leaves are left, and the old forms on the tree. -->
       <p id="left"><svg viewBox="-3 -10 26 20" width="22" height="17" aria-hidden="true"><path d="M0 0C4-7 12-8.4 19 0C12 8.4 4 7 0 0Z"/></svg><b></b></p>
       <button id="forms" type="button"></button>
-    </div>
-    <!-- Three words to choose from, or, in the bonus, a box to type in. The leaves are the wrong answers the player has left, so they grow on top of it. -->
-    <div id="desk">
+      <!-- How the round stands: the time for this question, and the root with the leaves that are left. -->
       <div id="branch">
-        <button id="trade" type="button" data-label="tradeFor"><svg id="shears" viewBox="-14 -11 30 22" aria-hidden="true"></svg><span data-text="trade"></span></button>
+        <p id="clock" role="timer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle class="time" cx="12" cy="12" r="9.5" pathLength="1"/></svg><b></b></p>
         <svg id="leaves" role="img"></svg>
       </div>
+    </div>
+    <!-- Three words to choose from, or, in the bonus, a box to type in. -->
+    <div id="desk">
       <div id="tray">
         <div id="picks" class="choices" role="group" aria-labelledby="question"></div>
         <button id="on" class="main" type="button" hidden></button>
@@ -136,6 +145,7 @@
         <input id="guess" type="text" maxlength="40" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" data-label="example">
         <button class="main" type="submit" data-text="guess"></button>
       </form>
+      <button id="trade" type="button" data-label="tradeFor" hidden><svg id="shears" viewBox="-14 -11 30 22" aria-hidden="true"></svg><span data-text="trade"></span></button>
       <button id="skip" class="main" type="button" data-text="endTurn" hidden></button>
     </div>
     <p id="status" role="status"></p>
@@ -151,6 +161,8 @@
       <div id="notes">
         <div id="reply" aria-live="polite"></div>
       </div>
+      <!-- Where there's nothing to read: the seedling, and the glove that pulls it. -->
+      <svg id="scene" aria-hidden="true"></svg>
     </div>
   </section>
 
@@ -207,6 +219,29 @@
     <p id="credit" class="fine"></p>
   </section>
 </main>
+
+<!-- What the player can set. Everything in it takes effect at once. -->
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="top">
+    <h2 id="settings-title" data-text="settings"></h2>
+    <button id="settle" type="button"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg></button>
+  </div>
+  <div class="setting">
+    <label for="volume" data-text="volume"></label>
+    <output id="level" for="volume"></output>
+    <input id="volume" type="range" min="0" max="100" step="1">
+  </div>
+  <label class="setting">
+    <span data-text="hardMode"></span>
+    <input id="hard" type="checkbox" role="switch" aria-describedby="hard-text">
+    <small id="hard-text" data-text="hardText"></small>
+    <small id="hard-later" role="status"></small>
+  </label>
+  <label class="setting">
+    <span data-text="dark"></span>
+    <input id="night" type="checkbox" role="switch">
+  </label>
+</dialog>
 
 <!-- The leaves that fall, in front of everything -->
 <svg id="fall" aria-hidden="true"></svg>

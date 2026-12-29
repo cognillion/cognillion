@@ -14,9 +14,9 @@ const pressed = (buttons) => new Promise((resolve) => { for (const button of but
 
 /**
  * Go through the lesson on `view`, a drawing of `tree`. `stale()` says that the player has left.
- * Resolves to true once they want to play.
+ * `last` is what the last button says, if not that they can play now, and `hard` is for whoever plays in hard mode. Resolves to true once they press it.
  */
-export async function teach({ view, tree, steps, stale }) {
+export async function teach({ view, tree, steps, last, hard, stale }) {
   const [line, choices, tips, button] = ['lesson', 'choices', 'tips', 'go'].map($);
   const say = (text) => line.replaceChildren(...rich(text));
   const draw = async (word) => {
@@ -63,14 +63,14 @@ export async function teach({ view, tree, steps, stale }) {
     }
     if (stale()) return false;
     if (list) {
-      tips.replaceChildren(...list(matchMedia('(pointer: coarse)').matches).map((tip) => {
+      tips.replaceChildren(...list(matchMedia('(pointer: coarse)').matches, hard).map((tip) => {
         const li = document.createElement('li');
         li.append(...rich(tip));
         return li;
       }));
       tips.hidden = false;
     }
-    button.textContent = next;
+    button.textContent = list && last ? last : next;
     button.hidden = false;
     button.focus({ preventScroll: true });
     await pressed([button]);

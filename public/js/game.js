@@ -9,6 +9,7 @@ export const PICK_POINTS = [50, 20, 10]; // for the right one of three: at once,
 export const BONUS = 3; // what the word of the bonus is worth is multiplied by this
 export const LEAVES = 5; // how many wrong answers there are leaves for
 export const LEAF_POINTS = 20; // for every leaf left at the end
+export const FINDS = 5; // how many relatives there are to think of in hard mode, where nothing is asked
 export const REVEAL_POINTS = 20; // what it costs to uncover a word that a card keeps back
 // What a word is worth. The journey itself earns a little. The word earns most: by rarity, times how many steps away it is.
 export const BRANCH_POINTS = 1;
@@ -499,11 +500,12 @@ function gaps(tree, shown, text, own) {
 
 /**
  * The card of a find as it stands now. Of the words that are kept back, the ones the player paid for are { text, given: true }, and those
- * that a question will still ask about { text, soon: true }: they turn up by themselves. Any other can be uncovered with the move "?" + word.
+ * that a question will still ask about { text, soon: true }: they turn up by themselves. Any other can be uncovered with the move "?" + word,
+ * but not in hard mode.
  */
 export function cardOf(tree, round, id) {
   return gaps(tree, round.shown, tree.nodes[id].card, id).map((piece) => (typeof piece === 'string' ? piece
-    : { ...piece, given: piece.targets.every((x) => round.given.has(x)), soon: isAhead(tree, round, piece.targets) }));
+    : { ...piece, given: piece.targets.every((x) => round.given.has(x)), soon: !round.hard && isAhead(tree, round, piece.targets) }));
 }
 
 /** Will a question of this round still ask about one of these words? */
@@ -741,9 +743,13 @@ function light(tree, round, { guess, targets, id = bonusFor(tree, targets).id, p
  *   >         enough. The leaves that are left pay all the same
  * And at any time after the first right answer:
  *   ?mouse    a word that a card keeps back is uncovered. It costs some points, and in the bonus that word isn't tripled
+ * In hard mode the first move is "#". There are no questions then. The player types from the start, and a round has room for several finds. Each is
+ * worth what it's worth once. A wrong guess and "?" are what they are in the bonus, but the first clue has to be paid for too, and the leaves that
+ * are left only pay if every place was filled.
  * What a wrong guess is, is for the page to say (see judge.js). The server only counts them.
  */
 export function replay(tree, moves) {
+  if (isHard(moves)) return replayHard(tree, moves.slice(1));
   const questions = questionsFor(tree);
   const round = {
     ...untouched(tree),
@@ -805,6 +811,41 @@ export function replay(tree, moves) {
   return { ...round, phase, spared, more: Boolean(nextClue(tree, round)), score: round.points + spared };
 }
 
+/** Was this round played in hard mode? */
+export const isHard = (moves) => moves[0] === '#';
+
+function replayHard(tree, moves) {
+  const round = { ...untouched(tree), hard: true, places: placesOf(tree), question: 0, tried: [], leaves: LEAVES, bonus: null, left: false, full: false };
+  const over = () => round.full || round.left || !round.leaves;
+  for (const move of moves) {
+    if (over()) break;
+    if (move === '>') {
+      round.left = true;
+    } else if (move === '?' || move[0] === '!') {
+      if (move !== '?') round.wrong.push(move.slice(1));
+      round.leaves--;
+      if (round.leaves) help(tree, round);
+    } else if (!/^[=?#]/.test(move)) {
+      const { type, targets } = check(tree, round.found, move, round.shown);
+      if (type !== 'hit') continue;
+      light(tree, round, { guess: move, targets, points: pointsFor(tree, targets) });
+      round.full = round.accepted.length === round.places;
+    }
+  }
+  const spared = round.full ? round.leaves * LEAF_POINTS : 0;
+  return { ...round, phase: over() ? 'over' : 'play', spared, more: Boolean(nextClue(tree, round)), score: round.points + spared };
+}
+
+const placesFor = new WeakMap(); // tree -> how many finds a hard round has room for
+/** As many as there are, if the family has only a few that can be asked for: windmill counts as wind, and hardly anyone has met the rarest. */
+function placesOf(tree) {
+  if (!placesFor.has(tree)) {
+    const family = new Set(tree.nodes.filter((n) => guessable(tree, n) && n.base === null && !(n.extra && n.freq !== null && n.freq < 2.5)).map((n) => n.keys[0]));
+    placesFor.set(tree, Math.min(FINDS, family.size));
+  }
+  return placesFor.get(tree);
+}
+
 /** Where a round stands: 'ask' while there are questions, 'play' in the bonus, or 'over'. */
 const phaseOf = ({ question, places, leaves, bonus, left }) => (question < places ? 'ask' : bonus || left || !leaves ? 'over' : 'play');
 
@@ -821,8 +862,8 @@ export function remember(tree, moves) {
   return { ...round, places: round.accepted.length, leaves: 0, bonus: null, phase: 'over', spared: 0, score: round.points };
 }
 
-/** Is this from before there were questions? Every round begins with one now. */
-export const isOld = (moves) => moves.length > 0 && !moves[0].startsWith('=');
+/** Is this from before there were questions? Every round begins with one now, or with the sign of hard mode. */
+export const isOld = (moves) => moves.length > 0 && !/^[=#]/.test(moves[0]);
 /** What became of a word in a game that is kept on the device, whichever rules it was played by. */
 export const outcome = (tree, moves) => (isOld(moves) ? remember : replay)(tree, moves);
 
