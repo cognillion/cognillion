@@ -15,7 +15,7 @@ function ancestral(form) {
     .replace(/ʷʰ/g, 'wh').replace(/ʷ/g, 'w').replace(/ʰ/g, 'h')
     .replace(/eh₂|h₂e/g, 'a').replace(/eh₃|h₃e/g, 'o').replace(/h₁/g, 'H')
     .replace(/h[₂₃]/g, 'H')
-    .replace(/(?<=[bcdfghjklmnpqrstvxz])H(?=[bcdfghjklmnpqrstvxz])/g, 'a').replace(/H/g, '');
+    .replace(/([bcdfghjklmnpqrstvxz])H(?=[bcdfghjklmnpqrstvxz])/g, '$1a').replace(/H/g, '');
 }
 
 /** Rules as [pattern, sound], in order. */

@@ -105,7 +105,7 @@ const akin = (key, { roots }) => roots.some((root) => pattern(root).test(key));
 
 /** Roughly how a word sounds. These letters are told apart on paper only: ט and ת, כ, ק and ח, ס and ש, א, ה and ע. */
 function sounds(key) {
-  return key.replace(/ט/g, 'ת').replace(/[קח]/g, 'כ').replace(/ש/g, 'ס').replace(/[העא]/g, 'א').replace(/(?<=.)[ויא]/g, '').replace(/(.)\1+/g, '$1');
+  return key.replace(/ט/g, 'ת').replace(/[קח]/g, 'כ').replace(/ש/g, 'ס').replace(/[העא]/g, 'א').replace(/(?!^)[ויא]/g, '').replace(/(.)\1+/g, '$1');
 }
 
 // Invisible marks that keep a stretch of text from getting mixed up with what stands beside it.
@@ -148,7 +148,7 @@ export const RULES = {
   /** On the drawing, where room is short. The card has the name in full. */
   shortName: (language) => SHORT[language] ?? language,
   /** Quotation marks inside others become single ones: ״שד, ׳הנסתר׳״. The ״ of an acronym stays. */
-  quote: (text) => `״${text.replace(/(?<![\p{L}\p{M}])״([^״]+)״(?!\p{L})/gu, '׳$1׳')}״`,
+  quote: (text) => `״${text.replace(/(^|[^\p{L}\p{M}])״([^״]+)״(?!\p{L})/gu, '$1׳$2׳')}״`,
   isolate,
   /** The words a reader would hear in this one: "and", "the", "in", "from" and their like are written onto the next word. */
   within(word) {

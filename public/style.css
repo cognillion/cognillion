@@ -35,6 +35,29 @@
   --leaf: #6b9145; /* the player's leaves */
   --on-bough: #ffffff; /* writing on the green of the tree */
 
+  /* Mixed from these. A browser that can't mix has them ready-made at the end of this file. */
+  --pip: color-mix(in srgb, var(--soft) 60%, transparent); /* a word of the day that is still to come */
+  --panel: color-mix(in srgb, var(--cloud) 68%, var(--sky)); /* the panel beside the tree, */
+  --panel-low: color-mix(in srgb, var(--cloud) 74%, var(--sky)); /* below it on a phone, */
+  --panel-typing: color-mix(in srgb, var(--cloud) 80%, var(--sky)); /* and with the keyboard up */
+  --glow: color-mix(in srgb, var(--light) 22%, transparent); /* around a lit branch */
+  --on-start: color-mix(in srgb, var(--cloud) 90%, transparent); /* small writing on the puzzle word */
+  --find: color-mix(in oklab, var(--bough) 13%, var(--cloud)); /* behind a find */
+  --trade: color-mix(in oklab, var(--light) 16%, var(--cloud)); /* the button for a clue */
+  --pick: color-mix(in oklab, var(--light) 13%, var(--cloud)); /* a word to choose */
+  --warm: color-mix(in oklab, var(--light) 20%, var(--cloud)); /* a word that was looked up, and the clues */
+  --marked: color-mix(in oklab, var(--light) 34%, var(--cloud)); /* a word marked in a card, */
+  --kept: color-mix(in oklab, var(--light) 62%, var(--cloud)); /* and one that can be bought */
+  --gap: color-mix(in oklab, var(--bud) 42%, transparent); /* a gap in a card */
+  --missed: color-mix(in oklab, var(--fine) 16%, var(--cloud)); /* behind a wrong answer */
+  --fine-press: color-mix(in oklab, var(--fine) 82%, var(--ink)); /* giving up, under the pointer */
+  --shut: color-mix(in srgb, #c98a4f 32%, var(--cloud)); /* the buds of the small twig, */
+  --shut-next: color-mix(in srgb, #f2b84b 45%, var(--cloud)); /* and the next of them */
+  --day-top: color-mix(in oklab, #8fc3d6 26%, var(--cloud)); /* the sky over the seedling, */
+  --day-low: color-mix(in oklab, #f3d79a 34%, var(--cloud)); /* and near the ground */
+  --clues: var(--warm);
+  --fallen: color-mix(in oklab, var(--light) 82%, var(--fine)); /* a leaf that has turned into a clue */
+
   --words: Literata, 'Cognillion Rest', Georgia, serif;
   --ui: 'Cognillion Sans', 'Segoe UI', Roboto, sans-serif;
   --read: 450; /* how bold a text is */
@@ -53,6 +76,7 @@
   --shine: #f3cf7c;
   --shelf-4: #4a3f25; --shelf-3: #373c3b; --shelf-1: #192331;
   --mine: #8dcdb7; --leaf: #97bd74; --on-bough: #0e1d19;
+  --clues: color-mix(in srgb, var(--light) 11%, var(--cloud));
   color-scheme: dark;
 }
 /* Hebrew has more even letters, which run into each other when set tight. */
@@ -125,7 +149,7 @@ body:not([data-screen='learn']) #help .close, [data-screen='learn'] #help .ask {
 #theme .sun, [data-theme='dark'] #theme .moon { display: none; }
 [data-theme='dark'] #theme .sun { display: block; }
 #pips { display: flex; gap: 8px; padding: 0; list-style: none; }
-#pips li { width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--soft) 60%, transparent); }
+#pips li { width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--pip); }
 #pips .done { background: var(--ink); box-shadow: none; }
 #pips .now { background: var(--light); box-shadow: none; }
 .score { text-align: end; font-variant-numeric: lining-nums tabular-nums; }
@@ -174,7 +198,7 @@ main { position: relative; flex: 1; min-height: 0; display: flex; flex-direction
 body { --beside: clamp(372px, 32vw, 452px); }
 :is([data-screen='play'], [data-screen='summary']) main { display: grid; grid-template: minmax(0, 1fr) / var(--beside) minmax(0, 1fr); }
 #room { grid-area: 1 / 2; }
-.side { grid-area: 1 / 1; display: flex; flex-direction: column; min-height: 0; margin-block: 2px 22px; margin-inline-start: 24px; border-radius: 20px; background: color-mix(in srgb, var(--cloud) 68%, var(--sky)); overflow: hidden; }
+.side { grid-area: 1 / 1; display: flex; flex-direction: column; min-height: 0; margin-block: 2px 22px; margin-inline-start: 24px; border-radius: 20px; background: var(--panel); overflow: hidden; }
 #panel { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 22px 22px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 #whole { grid-area: 1 / 2; place-self: end center; margin-bottom: 22px; padding: 9px 18px 10px; border-radius: 99px; background: var(--act); color: var(--on-act); animation: arrive .4s; }
 #whole:hover { background: var(--press); }
@@ -209,7 +233,7 @@ body { --beside: clamp(372px, 32vw, 452px); }
 .limb { stroke: none; }
 /* While the light is on its way, the branches of that journey are gold. */
 .bough.lit { fill: var(--light); }
-.lit .limb { stroke: color-mix(in srgb, var(--light) 22%, transparent); stroke-width: 11px; paint-order: stroke; stroke-linejoin: round; }
+.lit .limb { stroke: var(--glow); stroke-width: 11px; paint-order: stroke; stroke-linejoin: round; }
 .bough.pale { fill: var(--twig); }
 
 .word, .under { paint-order: stroke; stroke: var(--halo); stroke-width: 4px; stroke-linejoin: round; }
@@ -222,10 +246,10 @@ body { --beside: clamp(372px, 32vw, 452px); }
 .say { font: 500 .75em var(--ui); fill: var(--soft); }
 .pill { fill: transparent; }
 .start .word { font-weight: 700; fill: var(--cloud); }
-.start :is(.under, .lang) { fill: color-mix(in srgb, var(--cloud) 90%, transparent); }
+.start :is(.under, .lang) { fill: var(--on-start); }
 .start .pill { fill: var(--ink); }
 .found .word { font-weight: 700; }
-.found .pill { fill: color-mix(in oklab, var(--bough) 13%, var(--cloud)); stroke: var(--bough); stroke-width: 1.8; }
+.found .pill { fill: var(--find); stroke: var(--bough); stroke-width: 1.8; }
 /* A rare find has a golden rim. When the light gets there, a glint goes over it and sparks light up around it: see shine() in view.js */
 .found:is([data-rank='3'], [data-rank='4']) .pill { stroke: var(--shine); stroke-width: 2.6; }
 .spark { fill: var(--shine); }
@@ -327,7 +351,7 @@ body:not([data-screen='intro']) #language { display: none; }
 #leaves { flex: none; width: 132px; height: 40px; overflow: visible; direction: ltr; pointer-events: none; }
 #desk { position: relative; display: flex; flex-wrap: wrap; align-items: center; margin: 4px 14px 0; }
 :is(#tray, #form) { flex: 0 0 100%; }
-#trade { order: 1; margin-top: 9px; display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 3px 14px 4px 11px; border-radius: 99px; background: color-mix(in oklab, var(--light) 16%, var(--cloud)); box-shadow: inset 0 0 0 1.5px var(--light); color: var(--ink); font: 700 16px/1.2 var(--ui); }
+#trade { order: 1; margin-top: 9px; display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 3px 14px 4px 11px; border-radius: 99px; background: var(--trade); box-shadow: inset 0 0 0 1.5px var(--light); color: var(--ink); font: 700 16px/1.2 var(--ui); }
 #trade[hidden] { display: none; }
 #clock { display: flex; align-items: center; gap: 5px; margin: 0; color: var(--ink); font: 700 18px/1 var(--ui); font-variant-numeric: lining-nums tabular-nums; }
 #clock[hidden] { display: none; }
@@ -361,19 +385,19 @@ body:not([data-screen='intro']) #language { display: none; }
 #leaves .twig { transform-origin: 38px 20px; }
 #leaves :is(.wood, .stalks) { fill: none; stroke: var(--wood); stroke-width: 2.6; }
 #leaves .stalks { stroke-width: 1.7; }
-#leaves .shut { fill: color-mix(in srgb, #c98a4f 32%, var(--cloud)); stroke: var(--wood); stroke-width: 1.3; transition: transform .5s, fill .5s; }
-#leaves .next .shut { fill: color-mix(in srgb, #f2b84b 45%, var(--cloud)); transform: scale(1.2); }
+#leaves .shut { fill: var(--shut); stroke: var(--wood); stroke-width: 1.3; transition: transform .5s, fill .5s; }
+#leaves .next .shut { fill: var(--shut-next); transform: scale(1.2); }
 #leaves .petal { fill: #f7bd4f; stroke: #96531f; stroke-width: .9; }
 #leaves .heart { fill: #96341f; }
 #leaves .halo { fill: none; stroke: var(--shine); stroke-width: 2.5; opacity: 0; }
 #leaves .out .shut, #leaves .bloom:not(.out) :is(.petal, .heart) { opacity: 0; }
 .comet { fill: var(--shine); filter: drop-shadow(0 0 5px var(--shine)); }
 /* The seedling and the glove, in Codex's colours, in a picture of its own that lies where the card comes later */
-#scene { --edge: #583524; --hide: #f2af48; --cloth: #17665b; position: absolute; z-index: 1; top: 10px; left: 14px; width: calc(100% - 28px); height: calc(100% - 24px); max-height: 430px; border-radius: 14px; background: linear-gradient(color-mix(in oklab, #8fc3d6 26%, var(--cloud)), color-mix(in oklab, #f3d79a 34%, var(--cloud)) 75%); direction: ltr; overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+#scene { --edge: #583524; --hide: #f2af48; --cloth: #17665b; position: absolute; z-index: 1; top: 10px; left: 14px; width: calc(100% - 28px); height: calc(100% - 24px); max-height: 430px; border-radius: 14px; background: linear-gradient(var(--day-top), var(--day-low) 75%); direction: ltr; overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
 .acting #scene { opacity: 1; visibility: visible; }
 .acting > :is(#held, #notes) { visibility: hidden; }
 #feed.acting { overflow: hidden; }
-#scene .shade { fill: color-mix(in oklab, currentColor 62%, #0d3b27); }
+#scene .shade { fill: #4c7039; fill: color-mix(in oklab, currentColor 62%, #0d3b27); }
 #scene .stem { fill: none; stroke: var(--bough); stroke-width: 2.75; }
 #scene .crown { fill: var(--bough); }
 #scene :is(.hairs, .light, .rings) { fill: none; }
@@ -423,7 +447,7 @@ body:not([data-screen='intro']) #language { display: none; }
 /* One that has broken off turns from green to gold on its way down */
 #fall { position: fixed; inset: 0; z-index: 3; width: 100%; height: 100%; direction: ltr; pointer-events: none; }
 .falling { transition: opacity .6s; }
-.falling .blade { fill: color-mix(in oklab, color-mix(in oklab, var(--light) 82%, var(--fine)) var(--gold-by, 0%), var(--leaf)); }
+.falling .blade { fill: color-mix(in oklab, var(--fallen) var(--gold-by, 0%), var(--leaf)); }
 .falling.back .blade { filter: brightness(1.13) saturate(.8); }
 .falling .vein { fill: none; stroke: rgb(255 255 255 / .38); stroke-width: .7; stroke-linecap: round; }
 .falling.swept { opacity: 0 !important; }
@@ -432,7 +456,7 @@ body:not([data-screen='intro']) #language { display: none; }
 
 #tray { min-height: 66px; padding: 8px; border-radius: 14px; background: var(--cloud); box-shadow: inset 0 0 0 1px var(--line); }
 #picks { gap: 8px; }
-#picks button { flex: 1 1 auto; min-height: 50px; padding: 6px 12px 8px; border-radius: 9px; background: color-mix(in oklab, var(--light) 13%, var(--cloud)); font-size: 21px; }
+#picks button { flex: 1 1 auto; min-height: 50px; padding: 6px 12px 8px; border-radius: 9px; background: var(--pick); font-size: 21px; }
 #picks button:hover { box-shadow: inset 0 0 0 2px var(--ink); }
 #picks .chosen { background: var(--cloud); box-shadow: inset 0 0 0 3px var(--ink); }
 #picks:has(.chosen) button { pointer-events: none; }
@@ -457,7 +481,7 @@ body:not([data-screen='intro']) #language { display: none; }
 /* Giving up stands under the button for guessing and is just as large, in the red of a wrong guess */
 :is(#form .main, #skip) { min-width: 116px; }
 #skip { order: 2; margin-block-start: 9px; margin-inline: auto 7px; background: var(--fine); white-space: nowrap; }
-#skip:hover { background: color-mix(in oklab, var(--fine) 82%, var(--ink)); }
+#skip:hover { background: var(--fine-press); }
 #skip:disabled { opacity: .5; cursor: default; }
 /* Under the box: a line that comes and goes, then the clues of the bonus, or the card of the last answer */
 #feed { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
@@ -488,7 +512,7 @@ body:not([data-screen='intro']) #language { display: none; }
 .note h3 :is(i, span) { font: 500 17px/1.2 var(--ui); }
 .note h3 i { font-weight: 700; color: var(--bough); }
 .note h3 .rank { margin-inline-start: auto; font: 700 16px/1.2 var(--ui); color: var(--soft); }
-#reply .miss h3 { background: color-mix(in oklab, var(--fine) 16%, var(--cloud)); color: var(--ink); }
+#reply .miss h3 { background: var(--missed); color: var(--ink); }
 #reply .miss h3 i { color: var(--fine); }
 #reply .miss h3 span { margin-inline-start: auto; color: var(--soft); font-size: 16px; }
 /* The way a word came, with the languages it went through */
@@ -504,9 +528,9 @@ body:not([data-screen='intro']) #language { display: none; }
 .facts q { color: var(--ink); font: var(--read) 1.08em/1.4 var(--words); quotes: '“' '”'; }
 [dir='rtl'] .facts q { quotes: '״' '״'; }
 .note .text { margin-top: 7px; font: var(--read) 17.5px/1.5 var(--words); text-wrap: pretty; }
-.gap { display: inline-block; margin-inline: 2px; padding: 0 .75em; border-radius: 99px; background: color-mix(in oklab, var(--bud) 42%, transparent); color: var(--soft); font: 500 14px/1.55 var(--ui); white-space: nowrap; }
+.gap { display: inline-block; margin-inline: 2px; padding: 0 .75em; border-radius: 99px; background: var(--gap); color: var(--soft); font: 500 14px/1.55 var(--ui); white-space: nowrap; }
 /* A word that was looked up: neither right nor wrong */
-#reply .old h3 { background: color-mix(in oklab, var(--light) 20%, var(--cloud)); color: var(--ink); }
+#reply .old h3 { background: var(--warm); color: var(--ink); }
 .note h3 .means { font: var(--read) .8em/1.2 var(--words); }
 .note .whose { padding-top: 7px; color: var(--soft); font-size: 16px; line-height: 1.3; }
 .old .whose + .text { margin-top: 4px; }
@@ -514,27 +538,26 @@ body:not([data-screen='intro']) #language { display: none; }
 .note .aside { margin-top: 7px; color: var(--soft); font-size: 15px; line-height: 1.3; }
 
 /* The clues have the bottom of the panel to themselves, in the gold of the leaves that paid for them. That's where those come down. */
-[data-theme='dark'] #clues { background: color-mix(in srgb, var(--light) 11%, var(--cloud)) !important; }
-#clues { margin: 9px 14px 0; padding: 11px 16px 13px; border-radius: 14px; background: color-mix(in oklab, var(--light) 20%, var(--cloud)); }
+#clues { margin: 9px 14px 0; padding: 11px 16px 13px; border-radius: 14px; background: var(--clues); }
 #clues h3 { margin-bottom: 9px; color: var(--gem); font: 700 15.5px/1.25 var(--ui); }
 #root { margin-bottom: 9px; }
 #root { font: var(--read) 17.5px/1.45 var(--words); text-wrap: pretty; }
 #clue-list { display: grid; gap: 9px; padding: 0; list-style: none; }
 #clue-list li { display: grid; grid-template-columns: 27px 1fr; gap: 9px; line-height: 1.36; }
-#clue-list svg { width: 27px; height: 27px; direction: ltr; fill: color-mix(in oklab, var(--light) 82%, var(--fine)); }
+#clue-list svg { width: 27px; height: 27px; direction: ltr; fill: var(--fallen); }
 #clue-list p { transition: opacity .6s; }
 #clue-list .coming svg { visibility: hidden; }
 #clue-list .coming p { opacity: 0; transition: none; }
 #clue-list p { text-wrap: pretty; }
 
 /* A card with a word in it that's still to be found: that's a clue, and looks like one. Pressing it shows the word, for the points that stand on it. */
-button.gap { position: relative; margin-block: 1px; background: color-mix(in oklab, var(--light) 62%, var(--cloud)); color: var(--ink); font-weight: 700; }
+button.gap { position: relative; margin-block: 1px; background: var(--kept); color: var(--ink); font-weight: 700; }
 button.gap::after { content: ''; position: absolute; inset: -5px -2px; } /* easier to hit with a finger */
 button.gap b { font-weight: 500; }
 button.gap:hover { background: var(--light); }
 [data-theme='dark'] button.gap { background: var(--light); color: var(--cloud); }
 .paid { position: fixed; z-index: 4; padding: 2px 13px 3px; border-radius: 99px; background: var(--fine); color: var(--cloud); font: 700 18px/1.4 var(--ui); font-variant-numeric: lining-nums; white-space: nowrap; pointer-events: none; }
-.note mark { padding: 0 .25em; border-radius: 5px; background: color-mix(in oklab, var(--light) 34%, var(--cloud)); color: inherit; font-weight: 700; }
+.note mark { padding: 0 .25em; border-radius: 5px; background: var(--marked); color: inherit; font-weight: 700; }
 #clue-list button { padding: 1px 12px 3px; border-radius: 99px; background: var(--ink); color: var(--cloud); font: 700 18px/1.3 var(--words); }
 #clue-list button:hover { background: var(--press); }
 .note.open { box-shadow: 0 0 0 1.5px var(--light); }
@@ -689,7 +712,7 @@ button.gap:hover { background: var(--light); }
 /* On a phone or a tablet held upright, the panel is below the tree */
 @media (max-width: 860px) and (min-height: 561px), (max-width: 599px) {
   :is([data-screen='play'], [data-screen='summary']) main { display: flex; }
-  .side { flex: none; height: 46%; margin: 0; border-radius: 20px 20px 0 0; background: color-mix(in srgb, var(--cloud) 74%, var(--sky)); }
+  .side { flex: none; height: 46%; margin: 0; border-radius: 20px 20px 0 0; background: var(--panel-low); }
   #play[data-step='bonus'] { height: 50%; } /* there are clues to read as well */
   [data-screen='summary'] .side { height: 47%; }
   #panel { padding: 0 16px 14px; }
@@ -706,6 +729,7 @@ button.gap:hover { background: var(--light); }
   #task h2 b { font-size: 25px; }
   #branch { height: 34px; }
   #leaves { width: 109px; height: 33px; }
+  .low [data-step='bonus'] #branch { margin-inline-end: 72px; } /* giving up is in the same line there, since the question is hidden */
   #clock svg { width: 19px; height: 19px; }
   #desk { position: static; flex-wrap: nowrap; gap: 8px; margin: 0 12px; }
   #tray { flex: 1; }
@@ -768,58 +792,62 @@ button.gap:hover { background: var(--light); }
   .switch button { min-width: 0; padding-inline: 7px; }
 }
 /* `low` is set in main.js. :where() leaves the weight of these rules as it is. */
-:where(.low) {
-  /* A low window, or a phone on its side */
-  header { padding-block: 2px; }
-  .dock { padding-bottom: 6px; }
-  #task { padding-block: 5px 0; }
-  #ask { display: none; }
-  #task h2 b { font-size: 23px; }
-  #desk { margin-block: 2px 0; }
-  :is(#trade, #skip) { margin-block-start: 4px; }
-  #form { padding-block: 3px; }
-  #reply .note h3 { padding-block: 2px 4px; font-size: 19px; }
-  #reply .facts { display: none; }
-  #reply .note > :last-child:not(h3), #reply .note:has(.facts:last-child) .text { padding-bottom: 8px; }
-  #reply .text { margin-top: 3px; line-height: 1.3; }
-  #feed { overflow-y: auto; overscroll-behavior: contain; }
-  #held, #notes { flex: none; max-height: none; overflow: visible; }
-  #status { padding-top: 3px; }
-  #clues { padding-block: 6px 8px; }
-  #clues h3 { display: none; }
-  #playtest { display: none; }
-  #intro h1 { font-size: 26px; }
-  .lead { margin: 6px 0 12px; }
-}
+/* A low window, or a phone on its side */
+:where(.low) header { padding-block: 2px; }
+:where(.low) .dock { padding-bottom: 6px; }
+:where(.low) #task { padding-block: 5px 0; }
+:where(.low) #ask { display: none; }
+:where(.low) #task h2 b { font-size: 23px; }
+:where(.low) #desk { margin-block: 2px 0; }
+:where(.low) :is(#trade, #skip) { margin-block-start: 4px; }
+:where(.low) #form { padding-block: 3px; }
+:where(.low) #reply .note h3 { padding-block: 2px 4px; font-size: 19px; }
+:where(.low) #reply .facts { display: none; }
+:where(.low) #reply .note > :last-child:not(h3), :where(.low) #reply .note:has(.facts:last-child) .text { padding-bottom: 8px; }
+:where(.low) #reply .text { margin-top: 3px; line-height: 1.3; }
+:where(.low) #feed { overflow-y: auto; overscroll-behavior: contain; }
+:where(.low) #held, :where(.low) #notes { flex: none; max-height: none; overflow: visible; }
+:where(.low) #status { padding-top: 3px; }
+:where(.low) #clues { padding-block: 6px 8px; }
+:where(.low) #clues h3 { display: none; }
+:where(.low) #playtest { display: none; }
+:where(.low) #intro h1 { font-size: 26px; }
+:where(.low) .lead { margin: 6px 0 12px; }
 /* A phone with its keyboard up. The box is pinned above the keyboard, and all the rest is for reading: the word and its old forms in two
    lines, then the latest reply and the clues, or the latest card. When the light goes to a find, all of that makes way for the tree,
    which is there behind it, while the box stays where it is: see stepAside() in main.js. `typing` is set there too. */
-.typing {
-  [data-screen='play'] { --box: 60px; }
-  [data-screen='play'] header { display: none; }
-  [data-screen='play'] #room { grid-area: auto; position: absolute; inset: 0 0 var(--box); }
-  #play:not([hidden]) { grid-area: auto; margin: 0; position: absolute; inset: 0; z-index: 1; display: grid; height: auto; grid-template: auto auto minmax(0, 1fr) var(--box) / auto minmax(0, 1fr); border-radius: 0; background: color-mix(in srgb, var(--cloud) 80%, var(--sky)); transition: background .45s; }
-  #desk { display: contents; }
-  #task { grid-area: 1 / 1 / 2 / 3; flex-wrap: wrap; gap: 0 14px; min-height: 0; padding: 0 14px 5px; border-bottom: 1px solid var(--line); }
-  #task h2 b { flex: 1; font-size: 25px; line-height: 44px; }
-  #left { display: flex; align-items: center; gap: 4px; margin-inline-end: 86px; font-size: 19px; }
-  #left svg { fill: var(--leaf); }
-  #left.few svg { fill: var(--light); }
-  #forms:not([hidden]) { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 0 16px; max-height: 50px; overflow: hidden; text-align: start; font: var(--read) 17px/25px var(--words); }
-  #forms b { font-weight: 400; }
-  #forms i { color: var(--soft); font-style: normal; }
-  .side #skip { position: absolute; top: 0; inset-inline-end: 4px; min-width: 0; min-height: 44px; margin: 0; padding: 4px 10px; background: none; color: var(--fine); text-decoration: underline; text-underline-offset: 4px; }
-  #status { grid-area: 2 / 1 / 3 / 3; padding: 7px 14px 0; font-size: 18px; }
-  #feed { grid-area: 3 / 1 / 4 / 3; padding-bottom: 8px; }
-  #trade { grid-area: 4 / 1; align-self: center; min-height: 48px; margin-inline-start: 8px; padding-inline: 10px 12px; border-radius: 12px; }
-  #form { grid-area: 4 / 2; align-self: center; margin-inline: 8px; }
-  #branch { position: absolute; top: 5px; inset-inline-end: 96px; width: 60px; height: 34px; overflow: hidden; visibility: hidden; } /* a leaf that falls still comes from up there */
-  #clues { margin-inline: 8px; }
-  #clue-list { font-size: 20px; }
-  #notes { padding-inline: 8px; }
-  .note .text { font-size: 20px; }
-  #desk.no #form { animation: no .3s; }
-}
+.typing [data-screen='play'] { --box: 60px; }
+.typing [data-screen='play'] header { display: none; }
+.typing [data-screen='play'] #room { grid-area: auto; position: absolute; inset: 0 0 var(--box); }
+.typing #play:not([hidden]) { grid-area: auto; margin: 0; position: absolute; inset: 0; z-index: 1; display: grid; height: auto; grid-template: auto auto minmax(0, 1fr) var(--box) / auto minmax(0, 1fr); border-radius: 0; background: var(--panel-typing); transition: background .45s; }
+.typing #desk { display: contents; }
+.typing #task { grid-area: 1 / 1 / 2 / 3; flex-wrap: wrap; gap: 0 14px; min-height: 0; padding: 0 14px 5px; border-bottom: 1px solid var(--line); }
+.typing #task h2 b { flex: 1; font-size: 25px; line-height: 44px; }
+.typing #left { display: flex; align-items: center; gap: 4px; margin-inline-end: 86px; font-size: 19px; }
+.typing #left svg { fill: var(--leaf); }
+.typing #left.few svg { fill: var(--light); }
+.typing #forms:not([hidden]) { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 0 16px; max-height: 50px; overflow: hidden; text-align: start; font: var(--read) 17px/25px var(--words); }
+.typing #forms b { font-weight: 400; }
+.typing #forms i { color: var(--soft); font-style: normal; }
+.typing .side #skip { position: absolute; top: 0; inset-inline-end: 4px; min-width: 0; min-height: 44px; margin: 0; padding: 4px 10px; background: none; color: var(--fine); text-decoration: underline; text-underline-offset: 4px; }
+.typing #status { grid-area: 2 / 1 / 3 / 3; padding: 7px 14px 0; font-size: 18px; }
+.typing #feed { grid-area: 3 / 1 / 4 / 3; padding-bottom: 8px; }
+.typing #trade { grid-area: 4 / 1; align-self: center; min-height: 48px; margin-inline-start: 8px; padding-inline: 10px 12px; border-radius: 12px; }
+.typing #form { grid-area: 4 / 2; align-self: center; margin-inline: 8px; }
+.typing #branch { position: absolute; top: 5px; inset-inline-end: 96px; width: 60px; height: 34px; overflow: hidden; visibility: hidden; } /* a leaf that falls still comes from up there */
+.typing #clues { margin-inline: 8px; }
+.typing #clue-list { font-size: 20px; }
+.typing #notes { padding-inline: 8px; }
+.typing .note .text { font-size: 20px; }
+.typing #desk.no #form { animation: no .3s; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ---- For browsers that can’t mix colours, written by tools/build_mixes.mjs ---- */
+@supports not (color: color-mix(in srgb, red, red)) {
+  :root { --pip: #43504b99; --panel: #fbfaf6; --panel-low: #fcfbf8; --panel-typing: #fdfcf9; --glow: #ab6f1638; --on-start: #ffffffe6; --find: #e4ebe7; --trade: #f2e7dc; --pick: #f5ece2; --warm: #efe2d3; --marked: #e3cdb5; --kept: #cca579; --gap: #86968c6b; --missed: #f3dfdb; --fine-press: #883829; --shut: #eedac7; --shut-next: #f9dfae; --day-top: #e2eff4; --day-low: #fbf2dd; --clues: #efe2d3; --fallen: #aa661c; }
+  :root[data-theme='dark'] { --pip: #c5ced899; --panel: #1c2635; --panel-low: #1d2736; --panel-typing: #1d2837; --glow: #edbf6238; --on-start: #202b3be6; --find: #2b3c48; --trade: #3d4145; --pick: #373d43; --warm: #444747; --marked: #5f5b4e; --kept: #99845a; --gap: #8297aa6b; --missed: #3f3d48; --fine-press: #f6ac9e; --shut: #564941; --shut-next: #7e6a42; --day-top: #3a4f60; --day-low: #61615c; --clues: #373b3f; --fallen: #efb96c; }
+  .era { background: linear-gradient(transparent, var(--own) 90px); }
+  .falling .blade { fill: var(--leaf); }
 }

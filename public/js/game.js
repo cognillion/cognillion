@@ -208,6 +208,12 @@ export function parse(source, rules, lexicon = {}) {
 }
 
 /**
+ * A text in sentences. `ends` is how one ends, with what stays of that in brackets. A pattern that looks back, (?<=…), would be shorter,
+ * but iPhones before iOS 16.4 can't read those, and then nothing on the page runs: see test/files.test.js.
+ */
+const sentences = (text, ends) => text.replace(ends, '$1\u0003').replace(/\u0003$/, '').split('\u0003');
+
+/**
  * A hint has its answers marked in it: "The root is about birth. Look for {a spirit in a lamp = genie} and {a garden = kindergarten}."
  * `hint` is all of it as the player reads it, `lead` the sentences without a clue, and `clues` each clue by itself,
  * in a sentence made of how its own sentence starts: "Look for a garden."
@@ -218,7 +224,7 @@ export function readHint(text) {
   const marked = [];
   const hidden = text.replace(/\{(.+?) = (.+?)\}/g, (_, phrase, answer) => `\u0001${marked.push({ phrase, answer }) - 1}\u0002`);
   const show = (part) => part.replace(/\u0001(\d+)\u0002/g, (_, i) => marked[i].phrase);
-  for (const sentence of hidden.split(/(?<=[.!?…]["”״’)]*)\s+/)) {
+  for (const sentence of sentences(hidden, /([.!?…]["”״’)]*)\s+/g)) {
     const first = sentence.indexOf('\u0001');
     if (first < 0) { lead.push(sentence); continue; }
     const [end] = sentence.match(/[.!?…]*$/);
@@ -488,7 +494,7 @@ function gaps(tree, shown, text, own) {
   };
   const out = [];
   let count = 0;
-  for (const sentence of text.split(/(?<=[.!?…]["”״’)]*\s)/)) {
+  for (const sentence of sentences(text, /([.!?…]["”״’)]*\s)/g)) {
     const pieces = sentence.split(/([\p{L}\p{M}]+)/u).map((piece, i, all) => ((i % 2 && gives(piece, all[i - 2], all[i + 2])) || piece));
     const more = pieces.filter((piece) => typeof piece !== 'string').length;
     if (out.length && count + more > MOST_GAPS) { out.push('…'); break; }

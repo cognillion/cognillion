@@ -5,6 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+import { readyMade, withoutReadyMade } from '../tools/build_mixes.mjs';
+
 const css = readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
 const block = (start) => css.slice(css.indexOf(start), css.indexOf('}', css.indexOf(start)));
 const colours = (text) => Object.fromEntries([...text.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6}|rgb\([^)]+\))/g)].map(([, name, value]) => [name, value]));
@@ -21,6 +23,11 @@ const contrast = (a, b) => { const [x, y] = [bright(a), bright(b)].sort((p, q) =
 
 // The page behind the tree from top to bottom, and the ages of the world on a computer, each as it is and with land on it
 const ages = ['age', 'era'].flatMap((what) => [0, 1, 2, 3, 4].map((i) => `${what}-${i}`));
+
+test('browsers that can’t mix colours get the same ones ready-made: run tools/build_mixes.mjs after changing any', () => {
+  assert.equal(css.slice(withoutReadyMade(css).length), readyMade(css));
+  assert.doesNotMatch(css.slice(css.indexOf('\n}', css.indexOf(":root[data-theme='dark'] {"))).replace(/@supports not[^]*$/, ''), /color-mix\((?![^;]*(?:currentColor|--own|--gold-by))/, 'a mixed colour needs a name at the top of style.css');
+});
 
 for (const [name, set] of [['light', light], ['dark', dark]]) {
   const c = Object.fromEntries(Object.entries(set).map(([key, value]) => [key, read(value)]));

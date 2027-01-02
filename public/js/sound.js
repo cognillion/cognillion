@@ -21,9 +21,9 @@ export function wake() {
   if (ctx?.state === 'suspended') ctx.resume();
 }
 
-/** To set it up takes a moment, so do that while nothing moves. Without sound there's nothing to set up. */
+/** To set it up takes a moment, so do that while nothing moves. Without sound there's nothing to set up, and a browser that has none plays on in silence. */
 export function prepare() {
-  if (muted) return;
+  if (muted || !window.AudioContext) return;
   if (!ctx) {
     ctx = new AudioContext();
     noise = ctx.createBuffer(1, ctx.sampleRate / 2, ctx.sampleRate);

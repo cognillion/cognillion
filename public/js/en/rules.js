@@ -101,7 +101,7 @@ function sounds(key) {
     .replace(/^(?:ps|pt|kn|gn|pn|mn|wr|rh|x)/, (c) => ({ ps: 's', pt: 't', wr: 'r', rh: 'r', x: 's' })[c] ?? 'n')
     .replace(/ph/g, 'f').replace(/sch|sc(?=[aou])/g, 'sk').replace(/sc(?=[eiy])/g, 's').replace(/gh(?=t|$)/g, '').replace(/mb$/, 'm')
     .replace(/[ts]ion/g, 'xn').replace(/d?g(?=[eiy])/g, 'j').replace(/c(?=[eiy])/g, 's').replace(/ch|ck|qu?|c/g, 'k').replace(/z/g, 's')
-    .replace(/(?<=[^aeiouyhw])h/g, '').replace(/[aeiouyhw]+/g, 'a').replace(/(.)\1+/g, '$1').replace(/(?<=.)a$/, '');
+    .replace(/([^aeiouyhw])h/g, '$1').replace(/[aeiouyhw]+/g, 'a').replace(/(.)\1+/g, '$1').replace(/(.)a$/, '$1');
 }
 
 export const RULES = {

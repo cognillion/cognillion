@@ -109,6 +109,22 @@ test('every letter of the game is in its typefaces: run tools/build_fonts.py if 
   assert.equal(missing(words, plain), '');
 });
 
+// An iPhone 7 stays at iOS 15 for good. What Safari got later can be used where the page does without it, but not what it has to read first:
+// one such pattern, and none of the scripts run. Nested rules are left out one by one, and take the layout with them.
+test('an older iPhone can read the scripts and the styles', () => {
+  const scripts = (folder) => readdirSync(new URL(folder, PAGE), { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? scripts(`${folder}${entry.name}/`) : entry.name.endsWith('.js') ? [`${folder}${entry.name}`] : []));
+  for (const file of scripts('js/')) assert.doesNotMatch(read(file).replace(/^ *(?:\/\*)?\*.*$|(?:^|\s)\/\/ .*$/gm, ''), /\(\?<[=!]/, `${file} has a pattern that looks back: Safari reads those only since 16.4`);
+  const css = read('style.css').replace(/\/\*[^]*?\*\//g, '').replace(/url\("[^"]*"\)/g, '');
+  const open = [];
+  for (const [, before, brace] of css.matchAll(/([^{}]*)([{}])/g)) {
+    if (brace === '}') { open.pop(); continue; }
+    const rule = before.slice(before.lastIndexOf(';') + 1).trim();
+    assert.ok(!open.length || open.at(-1).startsWith('@'), `style.css: "${rule}" stands inside of "${open.at(-1)}". Safari reads nested rules only since 16.5`);
+    open.push(rule);
+  }
+  assert.equal(open.length, 0);
+});
+
 test('the browser is told at once about every file that the page starts with', () => {
   const html = read('index.html');
   const told = new Set([...html.matchAll(/<link rel="modulepreload" href="js\/([^"]+)">/g)].map(([, file]) => file));
