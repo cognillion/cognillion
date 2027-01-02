@@ -90,6 +90,7 @@ build(); toys(); if (ask.has('level')) Light.level = Number(ask.get('level'));
 if (!ask.has('flat')) Light.start($('light'), () => { Light.size(size.W, size.H, size.dense); stage.classList.add('lit'); stage.classList.toggle('both', both); Air.drive = wakeUp; if (size.before) { paint(); carve(); } wakeUp(); }, () => { Air.drive = null; for (const e of parts.stones.children) e.$fade = e.want ?? 1; restore(); if (size.before) { paint(); drawPicture(); draw(); } }, ask.has('slow'));
 $('book').inert = true; addEventListener('keydown', (e) => { if (e.key === 'Escape') shut(); });
 $('lang').onclick = () => { Sound.wake(); swap(); }; $('gear').onclick = () => { Sound.wake(); settings(); }; addEventListener('resize', measure);
-document.fonts.load('700 40px Poster', 'aק').then(() => document.fonts.load('500 20px Plain', 'aקج')).then(() => {
+const room = async () => { while (!hasRoom()) await new Promise((r) => setTimeout(r, 40)); };
+document.fonts.load('700 40px Poster', 'aק').then(() => document.fonts.load('500 20px Plain', 'aקج')).catch(() => {}).then(room).then(() => {
   if (ask.get('at') === 'won') { Object.assign(log_(direct || word.name), { at: 3, flowers: [true, true, true] }); start(direct || word.name, 3); } else if (ask.get('at') === 'day') { for (const x of DAYS[lang]) Object.assign(log_(x), { at: 3, flowers: [true, true, true], seen: PAIRS[lang][x].deep ? ['deeper'] : [], deep: true }); start(DAYS[lang].at(-1), 3); } else if (direct || returned) start(direct || word.name, Number(ask.get('at')) || 0); else title();
 });

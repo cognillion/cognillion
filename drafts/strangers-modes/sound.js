@@ -1,27 +1,46 @@
 // The sounds: recordings of roots, leaves, wood and soil, in layers, and a few wooden notes on top. Each right answer adds a note to a phrase that stays open;
 // the last one closes it. `at` is in seconds, `rate` makes a recording lower and slower or higher and faster, so that it's never quite the same twice.
 const Sound = (() => {
-  let ctx = null; let out = null; let pieces = {}; let volume = 80;
+  const can = !!window.AudioContext; let ctx = null; let out = null; let volume = 80;
   const level = () => 1.1 * (volume / 100) ** 2;
+  const pieces = {}; let packed = null; let coming = null; const CODE = new Uint8Array(128); [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'].forEach((c, i) => { CODE[c.charCodeAt(0)] = i; });
+  /** What stands between two samples, out of the eight on either side */
+  const BETWEEN = Array.from({ length: 8 }, (_, k) => ((-1) ** k / (Math.PI * (k + 0.5))) * Math.cos((Math.PI * (k + 0.5)) / 17) ** 2); { const all = 2 * BETWEEN.reduce((a, x) => a + x, 0); BETWEEN.forEach((x, k) => { BETWEEN[k] = x / all; }); }
+  /** A recording out of its letters. In front of every 32 samples stands how large their steps are, and what a step starts from: nothing, the sample before, or the line through the two before. */
+  function unpack(text) {
+    const n = (text.length / 34) * 32; const x = new Float32Array(n + 16); let [a, b] = [0, 0]; let at = 8;
+    for (let i = 0; i < text.length; i += 34) { const step = (0.5 * 1.13 ** CODE[text.charCodeAt(i)]) / 32768; const way = CODE[text.charCodeAt(i + 1)]; for (let j = i + 2; j < i + 34; j++) { const v = (way === 0 ? 0 : way === 1 ? a : 2 * a - b) + (CODE[text.charCodeAt(j)] - 32) * step; b = a; a = v; x[at++] = v; } }
+    const buffer = new AudioBuffer({ length: n * 2, sampleRate: 48000, numberOfChannels: 1 }); const d = buffer.getChannelData(0);
+    for (let i = 0; i < n; i++) { d[i * 2] = x[i + 8]; let v = 0; for (let k = 0; k < 8; k++) v += BETWEEN[k] * (x[i + 8 - k] + x[i + 9 + k]); d[i * 2 + 1] = v; }
+    return buffer;
+  }
+  const piece = (name) => pieces[name] ??= packed?.[name] && unpack(packed[name]);
+  const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 60));
+  /** The recordings come when the first screen stands. Then they're unpacked one by one, whenever there's nothing else to do. Whoever plays without sound never loads them. */
+  const load = () => coming ??= new Promise((done) => {
+    const ready = () => { packed = SAMPLES; done(); const names = Object.keys(packed); const next = () => { const name = names.shift(); if (name) { piece(name); idle(next); } }; idle(next); };
+    if (typeof SAMPLES !== 'undefined') return ready(); const s = document.createElement('script'); s.src = 'samples.js'; s.onload = ready; s.onerror = () => { s.remove(); coming = null; done(); }; document.head.append(s);
+  });
+  const prepare = () => { if (!ctx) wire(new AudioContext()); };
+  addEventListener('load', () => setTimeout(() => { if (can && volume) load().then(() => idle(prepare)); }, 900));
   /** Everything goes through a small room and a limiter. */
   function wire(context) {
-    ctx = context; pieces = {};
+    ctx = context;
     out = new GainNode(ctx, { gain: level() });
     const limiter = new DynamicsCompressorNode(ctx, { threshold: -9, ratio: 8, attack: 0.002, release: 0.14 }); out.connect(limiter).connect(ctx.destination);
     const room = new AudioBuffer({ length: ctx.sampleRate * 0.7, sampleRate: ctx.sampleRate, numberOfChannels: 2 });
     for (let c = 0; c < 2; c++) { const d = room.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 4; }
     out.connect(new ConvolverNode(ctx, { buffer: room })).connect(new GainNode(ctx, { gain: 0.16 })).connect(limiter);
-    return Promise.all(Object.entries(SAMPLES).map(async ([name, data]) => { pieces[name] = await ctx.decodeAudioData(Uint8Array.from(atob(data), (c) => c.charCodeAt(0)).buffer); }));
   }
-  /** Browsers allow sound only after a press. */
-  function wake() { if (!volume) return; if (!ctx) wire(new AudioContext()); if (ctx.state === 'suspended') ctx.resume(); }
+  /** Browsers allow sound only after a press. An iPhone interrupts it for a call, and then it has to be woken again. Where there's no sound at all, the game goes on without. */
+  function wake() { if (!volume || !can) return; load(); prepare(); if (ctx.state !== 'running') ctx.resume().catch(() => {}); }
   const vary = (by) => 1 + (Math.random() * 2 - 1) * by;
   function hear(name, { at = 0, gain = 1, rate = 1, low = 0, side = 0, swell = 0 } = {}) {
-    if (!pieces[name]) return;
-    const s = new AudioBufferSourceNode(ctx, { buffer: pieces[name], playbackRate: rate * vary(0.05) }); let last = s;
+    const buffer = piece(name); if (!buffer) return;
+    const s = new AudioBufferSourceNode(ctx, { buffer, playbackRate: rate * vary(0.05) }); let last = s;
     if (low) last = last.connect(new BiquadFilterNode(ctx, { type: 'lowpass', frequency: low }));
     const loud = gain * vary(0.1); const g = new GainNode(ctx, { gain: loud }); const t = ctx.currentTime + at;
-    if (swell) { const end = t + pieces[name].duration / rate; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + swell); g.gain.setValueAtTime(loud, end - swell * 2); g.gain.linearRampToValueAtTime(0, end); } // weather comes and goes
+    if (swell) { const end = t + buffer.duration / rate; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + swell); g.gain.setValueAtTime(loud, end - swell * 2); g.gain.linearRampToValueAtTime(0, end); } // weather comes and goes
     last.connect(g).connect(new StereoPannerNode(ctx, { pan: side })).connect(out); s.start(t);
   }
   /** A wooden bar: a note with short, high overtones. 0 is the G below middle C. */
@@ -116,8 +135,8 @@ const Sound = (() => {
   const safe = (does) => (...x) => { if (!volume || !ctx) return; does(...x); };
   return {
     ...Object.fromEntries(Object.entries(events).map(([k, f]) => [k, safe(f)])), wake,
-    get volume() { return volume; }, set volume(v) { volume = v; if (v) wake(); if (out) out.gain.setTargetAtTime(level(), ctx.currentTime, 0.02); },
+    get volume() { return volume; }, set volume(v) { volume = v; if (out) out.gain.setTargetAtTime(level(), ctx.currentTime, 0.02); },
     /** For tests: one sound as numbers. */
-    async render(name, long, ...x) { const c = new OfflineAudioContext(2, long * 44100, 44100); await wire(c); events[name](...x); const b = await c.startRendering(); ctx = null; return b; },
+    async render(name, long, ...x) { const c = new OfflineAudioContext(2, long * 44100, 44100); await load(); wire(c); events[name](...x); const b = await c.startRendering(); ctx = null; return b; },
   };
 })();

@@ -155,8 +155,11 @@ function turn(seen, old = null) {
 }
 /** A low window, like that of a phone that's held sideways or of a small laptop, would cut off the answers. There the stage stays this high, and all of it is shown smaller. */
 const LOW = 600;
+/** Has the browser given the page a size yet? A tab that opens in the background, or comes back with the browser, may have none at first. */
+const hasRoom = () => stage.parentNode.clientWidth > 0 && innerHeight > 0;
 function measure() {
-  stage.style.setProperty('--zoom', 1); stage.classList.remove('zoomed'); size.zoom = Math.min(1, stage.clientHeight / LOW); if (size.zoom < 1) { stage.style.setProperty('--zoom', size.zoom); stage.classList.add('zoomed'); }
+  if (!hasRoom()) return; // a window that's minimized
+  stage.style.setProperty('--zoom', 1); stage.classList.remove('zoomed'); size.zoom = Math.min(1, Math.max(0.3, stage.clientHeight / LOW)); if (size.zoom < 1) { stage.style.setProperty('--zoom', size.zoom); stage.classList.add('zoomed'); }
   const { clientWidth: W, clientHeight: H } = stage; const small = H < 700; const low = W < 800 ? H < 800 : small; // on most phones the signs leave more room to what's below the ground
   // wide: both signs stand at the same height. side: what's said and what's pressed stand at the two sides of the root.
   Object.assign(size, { W, H, wide: W >= 800, side: W >= 1100 && H >= 600 }); const { wide, side } = size;

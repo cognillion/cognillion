@@ -364,7 +364,7 @@ function settings() {
   box.innerHTML = `<h2>${n.settings}</h2><div class="modes">${Object.entries(n.modes).map(([k, [name, what]]) => `<button data-mode="${k}" aria-pressed="${k === mode}"><b>${name}</b>${what}</button>`).join('')}</div>
     <label>${n.sound}<input type="range" min="0" max="100" step="5" value="${Sound.volume}"></label><button class="plain" id="dark">${n.colours}<span>${n.dark[+dark]}</span></button>${scene === 'title' || direct ? '' : `<button class="plain" id="home">${n.home}</button>`}<button id="done">${n.done}</button>`;
   box.querySelectorAll('[data-mode]').forEach((b) => { cut(b, 41, 4); b.onclick = () => { Sound.press(); if (b.dataset.mode !== mode) { mode = b.dataset.mode; keep('mode', mode); returned = false; box.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', x === b)); if (scene === 'round') start(); } }; });
-  box.querySelector('input').oninput = (e) => { Sound.volume = Number(e.target.value); keep('volume', Sound.volume); }; box.querySelector('input').onchange = () => Sound.sprout(1);
+  box.querySelector('input').oninput = (e) => { Sound.volume = Number(e.target.value); Sound.wake(); keep('volume', Sound.volume); }; box.querySelector('input').onchange = () => Sound.sprout(1);
   $('dark').onclick = () => { dark = !dark; $('dark').querySelector('span').textContent = n.dark[+dark]; paint(); drawPicture(); repaint(); draw(); }; if ($('home')) $('home').onclick = () => { Sound.press(); box.close(); title(); };
   cut($('done'), 23); $('done').onclick = () => box.close(); box.onclick = (e) => { if (e.target === box) box.close(); };
   if (!box.open) box.showModal();

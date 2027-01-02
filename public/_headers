@@ -1,3 +1,9 @@
 # A typeface never changes under the same name.
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+
+# The new game is there to be tried out. Search engines should show the other one.
+/new/*
+  X-Robots-Tag: noindex
+/new/fonts/*
+  Cache-Control: public, max-age=31536000, immutable

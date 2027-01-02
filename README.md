@@ -218,7 +218,7 @@ answers. The format is explained at the top of the English one. The main points:
 - A few words from an old book go into `firsts.js`, one line for each word. They're not needed.
 
 The page doesn't read these files, but small ones for each day in `public/data`, so that a phone has little to fetch. `npm run dev` and
-`npm run deploy` make them. After a change while the game is running, run `npm run split`. Then run `npm test`: it names the line if something is
+`npm run deploy` make them. After a change while the game is running, run `npm run build`. Then run `npm test`: it names the line if something is
 wrong. If it says that a letter is missing from the typefaces, run `tools/build_fonts.py`; the top of that file says how.
 On Windows the development server sometimes stops when a file changes; just run `npm run dev` again.
 
@@ -262,8 +262,9 @@ other service, account or key.
 2. In `wrangler.jsonc`, take out `database_id`: that one belongs to the original game.
 3. Run `npm run deploy`. It opens a browser to sign in, publishes the game, creates the
    database, and prints the game's address.
-4. Optional: in the Cloudflare dashboard, connect the Worker to the GitHub repository with
-   `npm run deploy` as the deploy command. After that, every push updates the game.
+4. Optional: in the Cloudflare dashboard, connect the Worker to the GitHub repository, with
+   `npm run build` as the build command and `npx wrangler deploy` as the deploy command. After that, every push to `main` updates the game.
+   Only a change to the database, a new file in `migrations/`, still needs `npm run deploy` from a computer.
 
 ## What's where
 
@@ -284,6 +285,7 @@ other service, account or key.
 | `en/apart.js` | How far apart in meaning the English words are, made by `tools/build_apart.mjs` |
 | `en/say.js` | Writes foreign words as they sound |
 | `public/data/` | What the page fetches for a day, made by `tools/split.mjs` and not kept in git |
+| `public/new/` | The new game, put together from `drafts/strangers-modes/` by `tools/build_new.mjs` and not kept in git |
 | `public/_headers` | How long browsers may keep each kind of file |
 | `public/js/game.js` | Rules and scoring, used by both the page and the server |
 | `public/js/judge.js` | Says what becomes of a guess: what a wrong one costs, and what can be said about it |
@@ -309,7 +311,7 @@ other service, account or key.
 | `worker/index.js` | Records finished games, returns the day's scores and averages, what past players found, and the rarest find of a day that's over |
 | `tools/` | Makes the files above that say so |
 | `migrations/` | The database tables. The ones ending in `_seven` are from when a day had seven words |
-| `drafts/` | Things that were tried and aren't in the game |
+| `drafts/` | Things that were tried, and the new game that's being made: `drafts/strangers-modes/`, online at `/new/` |
 
 The server works out each score from the moves, so a made-up score is refused. The answers
 are still in the page, so someone determined could look them up, and how long an answer took is what the page says.

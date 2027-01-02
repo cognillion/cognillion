@@ -18,7 +18,7 @@ const level = () => (muted ? 0 : 1.25 * (volume / 100) ** 2); // the ear hears e
 /** Browsers only allow sound after a click or key press, so call this from one. */
 export function wake() {
   prepare();
-  if (ctx?.state === 'suspended') ctx.resume();
+  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); // an iPhone calls it "interrupted" after a call
 }
 
 /** To set it up takes a moment, so do that while nothing moves. Without sound there's nothing to set up, and a browser that has none plays on in silence. */

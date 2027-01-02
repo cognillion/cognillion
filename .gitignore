@@ -6,3 +6,4 @@ node_modules/
 *.csv.gz
 __pycache__/
 public/data/
+public/new/

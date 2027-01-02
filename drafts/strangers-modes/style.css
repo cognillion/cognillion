@@ -1,5 +1,5 @@
-@font-face { font-family: Poster; src: url(../strangers/fonts/Karantina-Bold.ttf); }
-@font-face { font-family: Plain; font-weight: 300 900; src: url(../strangers/fonts/Rubik.ttf); }
+@font-face { font-family: Poster; src: url(fonts/karantina-bold.woff2) format('woff2'); }
+@font-face { font-family: Plain; font-weight: 300 900; src: url(fonts/rubik.woff2) format('woff2'); }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; } html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* a phone that's held sideways would enlarge the text by itself */
 body { background: var(--earth); color: #fff; font: 450 19px/1.36 Plain, sans-serif; overflow: hidden; -webkit-tap-highlight-color: transparent; }
