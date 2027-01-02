@@ -7,3 +7,4 @@ node_modules/
 __pycache__/
 public/data/
 public/new/
+tools/browser/engines/

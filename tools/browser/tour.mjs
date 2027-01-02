@@ -1,0 +1,38 @@
+// The way through every state of drafts/strangers-modes, for the checks. tour(part, { lang, size, mode, theme, query }, look) calls look(page, state) whenever everything stands still.
+// part: title · 1 or 2 (a pair from its first question to its extras, with every wrong answer, its relatives and the whole family) · deep (the older root, after the second pair) · day (the evening, and a month later)
+import { puppeteer, GAME } from './lib.mjs'; export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+export const launch = (...more) => puppeteer.launch({ args: ['--mute-audio', '--allow-file-access-from-files', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--host-resolver-rules=MAP * ~NOTFOUND' /* a link to a dictionary opens, but no outside page is ever asked for */, ...more] });
+/** A page with the game in it. Every mistake in a script is kept in p.errors. */
+export async function open(b, { size = '1908x876', query = '' }) {
+  const [wh, scale = 1] = size.split('@'); const [width, height] = wh.split('x').map(Number); const p = await (await b.createBrowserContext()).newPage(); p.errors = []; p.on('pageerror', (e) => p.errors.push(String(e.stack).slice(0, 400))); p.on('console', (m) => { if (['warn', 'error', 'warning'].includes(m.type()) && !m.text().includes('AudioContext')) p.errors.push(m.text().slice(0, 300)); });
+  await p.setViewport({ width, height, deviceScaleFactor: Number(scale), isMobile: width < 700, hasTouch: width < 700 }); if (process.env.REDUCED) await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await p.goto(`${GAME}index.html?${query}`) /* GAME: another copy of it, to compare */; return p;
+}
+/** Until something can be pressed and nothing moves any more. */
+export const ready = (p, ms = 15000) => p.waitForFunction(() => !talk.classList.contains('away') && !talk.classList.contains('early') && !talk.dataset.busy && talk.querySelector('button, input') && !ticking && Air.resting, { polling: 30, timeout: ms });
+/** The right answer to this question, or a wrong one that hasn't been tried. Typed where there's a field. Returns what it was, or nothing. */
+export const choose = (p, good) => p.evaluate((good) => {
+  const list = [...talk.querySelectorAll('.row [data-x]:not(.no, .hole)')]; const step = window.nth ?? 0; const one = word.steps[word.steps.length === 1 ? 0 : step]; const right = told(one.right);
+  if (list.length) { const x = list.find((x) => (x.dataset.x === right) === good); x?.click(); return x?.dataset.x; } const input = talk.querySelector('input'); if (!input) return; window.tried ??= []; const x = good ? right : told(one.choices).find((x) => x !== right && !tried.includes(x)); if (!x) return; tried.push(x); input.value = x; talk.querySelector('form').requestSubmit(); return x;
+}, good);
+const press = (p, s) => p.evaluate((s) => { const e = document.querySelector(s); if (!e) throw new Error('nothing to press: ' + s); e.click(); }, s);
+export async function tour(b, part, { lang = 'en', size, mode = 'normal', theme = 'light', query = '', speed = 3 }, look) {
+  const from = { title: '', 1: 'word=1', 2: 'word=2', deep: 'word=2&at=won', day: 'word=2&at=day' }[part]; const p = await open(b, { size, query: `lang=${lang}&${theme}&mode=${mode}&speed=${speed}&${from}&${query}` }); const see = async (state) => { await ready(p); await wait(430); await p.waitForFunction(() => !looping, { polling: 40, timeout: 2500 }).catch(() => {}); await look(p, state); };
+  try {
+    await wait(300); if (part === 'title') { await p.waitForFunction(() => now.web === 1, { timeout: 15000 }); await see('title'); }
+    if (part === '1' || part === '2') {
+      for (const n of [0, 1, 2]) { await p.evaluate((n) => { window.nth = n; window.tried = []; }, n); await see(`question ${n + 1}`); for (let i = 1; i < 3; i++) if (await choose(p, false)) { await wait(260); await see(`wrong ${n + 1}.${i}`); } await choose(p, true); await wait(400); if (n < 2) { await see(`found ${n + 1}`); await press(p, '#go'); await wait(260); } else { await p.waitForFunction(() => talk.querySelector('#on') && !talk.classList.contains('away'), { timeout: 15000 }); await see('met'); } }
+    }
+    if (part === 'deep') { await see('met'); await press(p, '#deeper'); await wait(900); await ready(p); await p.evaluate(() => { window.nth = 0; window.tried = []; }); if (await p.$('#dig')) { await see('dig'); for (let i = 0; i < 9 && (await p.$('#dig')); i++) { await p.evaluate(() => talk.querySelector('#dig')?.click()); await wait(420); } } await p.waitForFunction(() => talk.querySelector('[data-x], input') && !talk.classList.contains('away'), { timeout: 15000 }); await see('older root'); for (let i = 1; i < 3; i++) if (await choose(p, false)) { await wait(260); await see(`wrong ${i}`); } await choose(p, true); await wait(1500); await p.waitForFunction(() => talk.querySelector('#on') && now.wonder === 1, { timeout: 15000 }); await wait(900); await see('third word'); }
+    if (part !== 'title' && part !== 'day') {
+      if (await p.evaluate(() => $('kin').childElementCount)) { await p.evaluate(() => $('kin').lastElementChild.click()); await wait(260); await see('last relative'); } // they've come out by themselves
+      await press(p, '#whole'); await p.waitForFunction(() => now.tree === 1 && talk.querySelector('#up') && !talk.classList.contains('away'), { timeout: 15000 }); await see('whole family'); if (await p.evaluate(() => Tree.view.most > 0)) { await p.evaluate(() => { const host = $('tree'); host.dispatchEvent(new WheelEvent('wheel', { deltaY: 9999, cancelable: true })); }); await wait(200); await see('whole family, lower end'); }
+      for (const [name, find] of [['a blank word', (n) => n.blank], ['a word with a text', (n) => n.leaf && !n.blank && n.text], ['a word in between', (n) => !n.leaf]]) { if (await p.evaluate((f) => { const n = Tree.list.find(eval(f)); if (n) Tree.press(n); return !!n; }, String(find))) { await wait(700); await see(`whole family: ${name}`); } }
+      await press(p, '#up'); await p.waitForFunction(() => !Tree.on && talk.querySelector('#on') && !talk.classList.contains('away'), { timeout: 15000 }); await see('back from the family');
+      if (await p.$('#friend')) { await press(p, '#friend'); await wait(500); await see('friend'); await press(p, '#show'); await wait(1500); await see('friend’s answer'); }
+    }
+    if (part === 'day') { await ready(p); await press(p, '#on'); await p.waitForFunction(() => scene === 'day' && now.web === 1, { timeout: 20000 }); await p.evaluate(() => { Threads.until = 0; }); await see('evening'); await press(p, '#later'); await wait(900); await see('a month later'); if (await p.$('[data-help]')) { await press(p, '[data-help]'); await wait(400); await see('forgotten'); } await p.evaluate(() => { window.nth = 2; }); await choose(p, true); await wait(900); await p.waitForFunction(() => talk.querySelector('#on') && !talk.classList.contains('away'), { timeout: 15000 }); await see('gift'); }
+  } catch (e) { p.errors.push(`stopped: ${String(e.message).slice(0, 200)}`); if (process.env.FAILED) await p.screenshot({ path: `${process.env.FAILED}/${part}-${lang}-${size}-${mode}-${theme}.png` }).catch(() => {}); }
+  const { errors } = p; await p.close(); return errors;
+}
+/** "deep-he-390x844-dark-advanced" and the like: the part comes first, and then whatever isn't as usual. */
+export const read = (text) => { const [part, ...rest] = text.split('-'); const o = { part }; for (const x of rest) if (['en', 'he'].includes(x)) o.lang = x; else if (/^\d+x/.test(x)) o.size = x; else if (['dark', 'light'].includes(x)) o.theme = x; else o.mode = x; o.size ??= '1908x876'; return o; };

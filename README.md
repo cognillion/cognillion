@@ -309,7 +309,8 @@ other service, account or key.
 | `public/preview.png`, `preview-he.png` | What messaging apps show beside a link, made with `tools/preview.html` |
 | `public/he.html` | The address Hebrew results are shared with; it goes straight on to the game |
 | `worker/index.js` | Records finished games, returns the day's scores and averages, what past players found, and the rarest find of a day that's over |
-| `tools/` | Makes the files above that say so |
+| `tools/` | Makes the files above that say so. `tools/browser/` plays the new game, takes pictures and checks it |
+| `CLAUDE.md`, `.claude/` | What an assistant has to know to work on the game, from any computer |
 | `migrations/` | The database tables. The ones ending in `_seven` are from when a day had seven words |
 | `drafts/` | Things that were tried, and the new game that's being made: `drafts/strangers-modes/`, online at `/new/` |
 

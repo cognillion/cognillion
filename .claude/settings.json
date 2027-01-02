@@ -1,0 +1,22 @@
+{
+  "env": {
+    "TZ": "UTC"
+  },
+  "attribution": {
+    "sessionUrl": false
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/start.mjs",
+            "timeout": 300
+          }
+        ]
+      }
+    ]
+  }
+}
