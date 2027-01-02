@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cognillion · Guess animations</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <div class="brand"><svg viewBox="0 0 30 30" aria-hidden="true"><path fill="currentColor" d="M4 24Q-1 2 27 3Q27 29 4 24Z"/><path d="M2 27L20 10M9 20L9 12M14 15H21" fill="none" stroke="var(--bg)" stroke-width="2"/></svg>Cognillion</div>
+        <h1>Guess animations</h1>
+      </div>
+      <div class="switches">
+        <label><input type="checkbox" id="zoom"> Show 2×</label>
+        <label><input type="checkbox" id="dark"> Dark</label>
+        <label><input type="checkbox" id="mirror"> Hebrew mirror</label>
+        <label><input type="checkbox" id="reduce"> Reduce motion</label>
+      </div>
+    </header>
+    <div class="presets" role="group" aria-label="Set all five drawings">
+      <strong>Set all five</strong>
+      <button data-set="0">Start</button>
+      <button data-set="1">Mid-round</button>
+      <button data-set="2">Last leaf</button>
+      <button data-set="3">Finished</button>
+    </div>
+    <div id="gallery"></div>
+    <footer>Each drawing is 270 × 50 px. Try <b>Last leaf</b> and then <b>Hidden gem</b> to see a leaf return during the finale.</footer>
+  </main>
+  <template id="demo">
+    <article>
+      <div class="small">
+        <div class="heading"><h2></h2><span class="count"></span></div>
+        <p class="caption"></p>
+        <div class="scene">
+          <div class="shelf">
+            <button class="cut" data-act="clue"></button>
+            <svg class="picture" viewBox="0 0 270 50" role="img" stroke-linecap="round" stroke-linejoin="round"></svg>
+          </div>
+          <div class="box">
+            <span aria-live="polite" class="message"></span>
+            <button class="primary" data-act="right"></button>
+          </div>
+        </div>
+        <div class="controls">
+          <button data-act="wrong">Wrong guess</button>
+          <button data-act="gem"><svg viewBox="0 0 22 20" aria-hidden="true"><path d="M1 6L6 1H16L21 6L11 19Z" fill="var(--gold)"/><path d="M2 6H20M6 6L11 17L16 6L11 1L6 6" stroke="var(--paper)" stroke-width="1.4" fill="none"/></svg>Hidden gem</button>
+          <button data-act="reset">Reset</button>
+        </div>
+      </div>
+      <div class="large" aria-hidden="true">
+        <strong>2×</strong>
+        <div><svg class="picture" viewBox="0 0 270 50" stroke-linecap="round" stroke-linejoin="round"></svg></div>
+      </div>
+    </article>
+  </template>
+  <script src="art.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

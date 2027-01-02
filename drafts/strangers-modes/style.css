@@ -1,0 +1,219 @@
+@font-face { font-family: Poster; src: url(../strangers/fonts/Karantina-Bold.ttf); }
+@font-face { font-family: Plain; font-weight: 300 900; src: url(../strangers/fonts/Rubik.ttf); }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; } html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* a phone that's held sideways would enlarge the text by itself */
+body { background: var(--earth); color: #fff; font: 450 19px/1.36 Plain, sans-serif; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+button, input { font: inherit; color: inherit; border: 0; background: none; border-radius: 0; }
+button { cursor: pointer; }
+/* In a low window the stage is made larger than the window, and then it's shown smaller: app.js, measure. */
+#stage { position: absolute; left: 0; top: 0; width: calc(100% / var(--zoom, 1)); height: calc(100dvh / var(--zoom, 1)); overflow: hidden; overflow: clip; touch-action: pinch-zoom; } #stage.zoomed { transform: scale(var(--zoom)); transform-origin: 0 0; }
+#art { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* With light.js the same shapes are painted as lit paper on this canvas. What's written stays above it, as text. */
+#light { position: absolute; inset: 0; width: 100%; height: 100%; display: none; } .lit #light { display: block; } .lit #art { display: none; } .lit.both #art { display: block; visibility: hidden; }
+.lit #a, .lit #b, .lit #b.back, .lit #garden button, .lit #kin button, .lit #talk .tag, .lit #beds .tag { background: none; } .lit .sign::before { display: none; } .lit #talk .plant svg, .lit #beds .plant svg, .lit .flower svg { visibility: hidden; } .lit .row button, .lit .row button.second, .lit .write input, .lit .write input:focus, .lit .write button, .lit .tab, .lit .row button:not(.no, .hole):is(:hover, :focus-visible, .held), .lit .fly { background: transparent; filter: none; } .lit [data-busy] .row button[data-x] { opacity: 1; } .lit.met .sign i { background: none; }
+
+/* A word is a piece of cut paper on a stem. app.js cuts the edges and puts it in its place. */
+.sign { position: absolute; left: 0; top: 0; white-space: nowrap; font: 700 var(--size, 72px)/1 Poster, sans-serif; padding: 0.1em 0.26em 0.12em; transform-origin: 0 50%; will-change: transform; }
+#a { background: var(--a); }
+#b { background: var(--b); }
+#b.back { background: var(--b-back); color: var(--b-root); width: 1.4em; text-align: center; }
+#probe { visibility: hidden; }
+.sign i { font-style: normal; padding: 0 0.03em; transition: background-color 0.3s; }
+/* While its letters turn from the old word into today's, light.js draws them. */
+#b.going, #b.going i { color: transparent; } #b.arabic { font-family: Plain, sans-serif; font-weight: 800; font-size: calc(var(--size, 72px) * 0.74); line-height: 1.351; }
+.met .sign i { background: var(--key); color: var(--key-ink); }
+
+/* What's written on the root: first a question mark, and then the line that the word came down. plate.js says how large everything is, and where it stands. */
+.plate { position: absolute; left: 0; top: 0; transform-origin: 50% 0; color: var(--key-ink); text-align: center; transition: opacity 0.3s; }
+.plate > * { position: absolute; inset-inline: 0; }
+.plate small, .plate .script { display: block; font: 600 16px/1.1 Plain, sans-serif; white-space: nowrap; } .plate b { display: block; font-family: Poster, sans-serif; line-height: 0.92; white-space: nowrap; } .plate .what { top: 12%; font-size: calc(var(--w) * 0.62); font-weight: 700; translate: -3% 0; }
+.plate > div { display: flex; flex-direction: column; align-items: center; } .plate > div > * { flex: none; } .dots { margin: calc(var(--air) * -1) auto; } .plate .clay { display: block; } .dusk .plate .old small { visibility: hidden; } .plate.away { opacity: 0; } .plate.tiny small, .plate.tiny .script { visibility: hidden; }
+
+.knot { position: absolute; left: 0; top: 0; width: max-content; max-width: 92px; font-weight: 600; font-size: 17px; line-height: 1.15; opacity: 0; transition: opacity 0.5s, color 0.5s; }
+.knot small { display: block; font-weight: 450; font-size: 15px; } .knot b { display: block; font: 700 1.75em/0.95 Poster, sans-serif; color: var(--b-root); } .knot b + small { font-weight: 600; }
+.knot.there { opacity: 1; } .crowd .knot.there { opacity: 0; }
+.out .knot { color: var(--ink-out); }
+/* Light letters on lit paper get a soft dark edge. */
+.lit .knot { text-shadow: 0 0 3px var(--halo), 0 0 7px var(--halo), 0 0 12px var(--halo); } .lit.out .knot, .lit.side.out #talk .words { text-shadow: 0 0 3px var(--halo-out), 0 0 8px var(--halo-out), 0 0 14px var(--halo-out); }
+
+/* The rest of the family, on branches of the root */
+#kin button { position: absolute; left: 0; top: 0; min-width: 1.6em; white-space: nowrap; font: 700 var(--kin, 30px)/1 Poster, sans-serif; padding: 0.18em 0.34em 0.22em; background: var(--key); color: var(--key-ink); will-change: transform; }
+#kin button.on { background: #fff; color: var(--earth); }
+
+#talk { position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); left: 50%; width: min(655px, 100% - 28px); transform: translateX(-50%); text-align: center; transition: opacity 0.25s; }
+#talk.away { opacity: 0; pointer-events: none; }
+#talk p { text-wrap: pretty; }
+#talk p + p { margin-top: 6px; }
+#talk b { font-weight: 700; color: var(--key); }
+#talk .lead { font-size: 21px; font-weight: 600; text-wrap: balance; }
+#talk .head { font: 700 36px/1 Poster, sans-serif; color: var(--key); text-wrap: balance; }
+#line:empty { display: none; }
+/* The clue, with a tab of yellow paper, right above its answers. When something was wrong, what's told about it takes the riddle's place on a phone. */
+.does { transition: opacity 0.3s; } .early .does { opacity: 0; transition: none; pointer-events: none; }
+.clue { font-size: 20px; font-weight: 500; line-height: 1.34; } .words + .does .clue { margin-top: 10px; }
+.tab { display: inline-block; padding: 0.06em 0.4em 0.12em; margin-inline-end: 0.14em; rotate: -2.5deg; background: var(--key); color: var(--key-ink); font: 700 1.24em/1 Poster, sans-serif; }
+#stage:not(.side) .words:has(#line:not(:empty)) .lead:not(.asks) { display: none; }
+/* A question that stands by itself stays right above its answers, on a phone too, and what's told about a wrong one comes above it. */
+#stage:not(.side) .words:has(.asks) { display: flex; flex-direction: column; } #stage:not(.side) .asks { order: 1; } #stage:not(.side) #line:not(:empty) { margin: 0 0 10px; }
+.row { display: flex; gap: 8px; margin-top: 14px; }
+.row button { flex: 1 1 0; min-width: 0; min-height: 62px; padding: 4px 6px 6px; font: 650 clamp(18px, 5.2vw, 25px)/1.13 Plain, sans-serif; background: #fff; color: var(--earth); transition: transform 0.12s, background-color 0.15s; }
+.row button[id] { flex: 1 1 auto; font: 700 clamp(24px, 6.7vw, 32px)/1.05 Poster, sans-serif; }
+/* Under the pointer a sheet only gets a little warmer. Yellow is for what belongs to the family. */
+@media (hover: hover) { .row button:not(.no, .hole, .second):hover { background: #ffefc6; } .row button.second:not(.no, .hole):hover { filter: brightness(1.2); } }
+.row button:not(.no, .hole):focus-visible, .write button:focus-visible { outline: 3px solid var(--key); outline-offset: 4px; }
+.row button:active, #kin button:active { translate: 0 3px; }
+.row button.no { background: var(--stone); color: #cfc3da; text-decoration: line-through; text-decoration-thickness: 2px; cursor: default; }
+.row button.held { background: #ffefc6; } [data-busy] .row button[data-x]:not(.held, .no, .hole) { opacity: 0.72; }
+.row button.second { background: var(--stone); color: #fff; } .row button.deeper { background: var(--own, var(--stone)); color: var(--own-ink, #fff); }
+.write { display: flex; gap: 8px; margin-top: 14px; }
+.write input { flex: 1 1 0; min-width: 0; min-height: 62px; padding: 0 16px; font-size: 25px; font-weight: 600; background: #fff; color: var(--earth); outline: none; }
+.write input::placeholder { color: #6f6480; }
+.write input:focus { background: #fffbe9; }
+.write button { padding: 0 18px; background: var(--key); color: var(--key-ink); font: 700 32px/1 Poster, sans-serif; }
+.write + .row { margin-top: 8px; }
+.write + .row button { min-height: 48px; font: 600 18px/1.1 Plain, sans-serif; }
+.shake { animation: shake 0.4s; }
+@keyframes shake { 25% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+
+nav { position: absolute; top: 0; inset-inline: 0; display: flex; justify-content: space-between; padding: 2px 4px; pointer-events: none; }
+nav button { transition: color 1.2s; min-width: 48px; min-height: 48px; padding: 0 10px; font-size: 17px; font-weight: 600; color: var(--ink); pointer-events: auto; }
+.lit nav button { text-shadow: 0 0 4px var(--halo-nav), 0 0 9px var(--halo-nav); }
+nav button svg { display: block; margin: auto; }
+nav button:focus-visible { outline: 3px solid var(--ink); outline-offset: -5px; }
+
+#settings { margin: auto; width: min(480px, 100% - 24px); max-height: calc(100dvh - 20px); padding: 22px 22px 24px; border: 0; background: #fff7e4; color: #27123a; }
+#settings::backdrop { background: #180b26b0; }
+#settings h2 { font: 700 44px/1 Poster, sans-serif; margin-bottom: 12px; }
+#settings .modes button { display: block; width: 100%; min-height: 62px; padding: 8px 14px 10px; margin-top: 8px; text-align: start; font-size: 17px; line-height: 1.25; background: #f0dfc4; }
+#settings .modes b { display: block; font: 700 30px/1.05 Poster, sans-serif; }
+#settings .modes button[aria-pressed=true] { background: #27123a; color: #fff; }
+#settings label, #settings .plain { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 52px; width: 100%; font-size: 19px; font-weight: 600; margin-top: 8px; }
+#settings input { flex: 0 1 220px; min-width: 0; height: 44px; accent-color: #27123a; }
+#settings .plain span { font-weight: 450; }
+#settings #done { width: 100%; min-height: 56px; margin-top: 12px; background: #ffd447; font: 700 32px/1 Poster, sans-serif; }
+#settings button:focus-visible { outline: 3px solid #c42d2a; outline-offset: 2px; }
+
+/* app.js says what's wide, broad and side: 800 and 1100 pixels of the stage. */
+#stage:where(.wide) { font-size: 22px; } :where(.wide) .write + .row { margin-top: 14px; } :where(.wide) nav { padding: 12px 16px; } :where(.wide) #talk { width: min(860px, 100% - 84px); bottom: 28px; } :where(.wide) :is(.row, .write) { gap: 14px; } :where(.wide) #talk .lead { font-size: 25px; } :where(.wide) .clue { font-size: 23px; } :where(.wide) #talk .head { font-size: 48px; } :where(.wide) .knot { max-width: 230px; font-size: 21px; } :where(.wide) .knot small { font-size: 18px; } :where(.wide) .knot b + small { font-size: 20px; } :where(.wide) :is(.row, .write) { max-width: 580px; margin-inline: auto; }
+@media (max-height: 680px) { #stage { font-size: 17px; } #talk .lead { font-size: 18px; } .clue { font-size: 18px; } .words + .does .clue { margin-top: 7px; } #talk .head { font-size: 30px; } .row { margin-top: 10px; } .row button { min-height: 54px; } }
+
+/* A computer has room at both sides of the root: what's said stands on the side of the word that's known, and what you press on the side of the stranger. */
+.side #talk { display: grid; grid-template-columns: minmax(0, 1fr) var(--between) minmax(0, 1fr); align-items: center; inset: var(--talk-top) 0 20px; width: auto; transform: none; padding-inline: max(clamp(28px, 3.5vw, 56px), 50% - 790px); text-align: start; }
+.side #talk .words { grid-column: 1; font-size: calc(clamp(25px, 1.7vw, 32px) * var(--fit, 1)); line-height: 1.34; }
+.side #talk #line { font-size: 1.24em; font-weight: 600; line-height: 1.28; }
+.side #talk .does { grid-column: 3; max-width: 520px; }
+.side .clue { font-size: calc(clamp(25px, 1.7vw, 32px) * var(--ask, 1)); font-weight: 600; line-height: 1.28; margin: 0 0 24px; } .side .words + .does .clue { margin-top: 0; }
+.side #talk .lead { font-size: 1.24em; line-height: 1.25; }
+.side #talk .lead + #line { font-size: 1.05em; font-weight: 450; }
+.side #talk p + p { margin-top: 0.7em; }
+.side #talk .head { font-size: calc(clamp(52px, 3.9vw, 72px) * var(--fit, 1)); line-height: 1; }
+.side .row { flex-direction: column; gap: 16px; max-width: 430px; margin: 0; }
+.side .row button { flex: none; min-height: 70px; font-size: 29px; }
+.side .row button[id] { font-size: 44px; min-height: 80px; }
+.side .write { max-width: 500px; margin: 0; }
+.side .write input { min-height: 78px; font-size: 32px; } .side .write button { font-size: 42px; padding: 0 24px; }
+.side .write + .row { flex-direction: row; max-width: 500px; margin-top: 16px; } .side .write + .row button { flex: 1; min-height: 56px; font: 600 20px/1.1 Plain, sans-serif; }
+.side.out #talk { bottom: 42px; } .side.out #talk:not(.away) { color: var(--ink-out); } .side.out #talk:not(.away) b { color: inherit; } .side.out #talk:not(.away) .head { color: var(--ink-out); }
+.side.kin #talk { align-items: center; top: max(calc(var(--talk-top) - 52px), var(--under, 0px)); } .side.kin #talk .does { grid-column: 1; align-self: start; margin-top: 26px; } .side.kin #talk { grid-template-rows: auto auto; align-content: center; }
+.side.kin .clue { margin-bottom: 16px; } .side.kin #talk #line:empty + *, .side.kin .words:not(:has(:not(:empty))) + .does { margin-top: 0; } .side.kin #talk .does:has(.write) { margin-top: 16px; } .side.kin .write input { min-height: 64px; font-size: 28px; } .side.kin .write button { font-size: 36px; } .side.kin .write + .row { margin-top: 13px; } .side.kin .write + .row button { min-height: 48px; }
+.side.kin .row { flex-direction: row; max-width: none; } .side.kin .row button[id] { flex: 1 1 auto; font-size: clamp(26px, 26px + (100vw - 1280px) * 0.06, 34px); min-height: 64px; }
+@media (max-height: 880px) { .side .clue { font-size: calc(clamp(25px, 1.6vw, 28px) * var(--ask, 1)); margin-bottom: 18px; } .side .row { gap: 13px; } .side .row button { min-height: 66px; } }
+@media (max-height: 790px) { .side .row button { min-height: 60px; font-size: 26px; } .side .clue { font-size: calc(24px * var(--ask, 1)); margin-bottom: 15px; } .side #talk .head { font-size: calc(58px * var(--fit, 1)); } .side .row button[id] { min-height: 68px; font-size: 40px; } }
+@media (max-height: 760px) { .side .row button { min-height: 54px; } .side .row button[id] { min-height: 64px; font-size: 38px; } }
+@media (max-height: 680px) { .side .row button { min-height: 46px; font-size: 23px; } .side .row button[id] { min-height: 54px; font-size: 33px; } .side .row { gap: 11px; } .side .clue { font-size: calc(19px * var(--ask, 1)); margin-bottom: 15px; } .side #talk .words { font-size: calc(22px * var(--fit, 1)); } .side #talk .head { font-size: calc(48px * var(--fit, 1)); } .side #talk p + p { margin-top: 0.3em; } }
+@media (max-height: 630px) { .side .row { gap: 10px; } .side .clue { margin-bottom: 12px; } .side .row button { min-height: 44px; } }
+@media (max-height: 680px) and (max-width: 1300px) { .side #talk .words { font-size: calc(19px * var(--fit, 1)); } .side #talk .head { font-size: calc(40px * var(--fit, 1)); } }
+@media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
+
+/* ---- The year ---- */
+#air { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#a, #b, #root { cursor: pointer; }
+.sign::before { content: ''; position: absolute; inset: 0 0 auto; height: 0.2em; background: #fff; clip-path: polygon(0 0, 100% 0, 100% 62%, 91% 88%, 80% 52%, 69% 74%, 57% 46%, 44% 90%, 32% 54%, 21% 76%, 10% 48%, 0 84%); transform: translateY(-102%); transition: transform 0.7s; }
+.snowy .sign::before { transform: none; } .snowed .sign::before { transform: scaleY(1.25); transform-origin: 50% 0; } .swept .sign::before { transform: translateY(-102%); transition-duration: 0.25s; }
+.flower { position: absolute; left: calc(var(--flower) / -2); top: calc(var(--flower) / -2); width: var(--flower); height: var(--flower); transform: scale(0); pointer-events: none; will-change: transform; }
+.flower svg { display: block; width: 100%; height: 100%; } .day .flower { visibility: hidden; } /* there the plants bring their own */
+
+/* The right answer on its way to the tree */
+.fly { position: absolute; left: 0; top: 0; white-space: nowrap; padding: 10px 20px 12px; font: 650 25px/1.1 Plain, sans-serif; background: var(--key); color: var(--key-ink); pointer-events: none; will-change: transform; }
+
+/* A wrong answer is another plant, with a root of its own: weeds.js draws it and puts the words in their places. */
+.plant { position: relative; --k: 1; }
+.plant svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.plant span { position: absolute; left: 0; top: 0; white-space: pre; text-align: center; }
+.tag { padding: 0.14em 0.36em 0.2em; background: var(--paper); color: #fff; font: 700 calc(38px * var(--k) * var(--u, 1))/1 Poster, sans-serif; }
+.own { color: #27123a; font: 700 calc(33px * var(--k) * var(--u, 1))/0.92 Poster, sans-serif; } .own.cap { font: 600 calc(18px * var(--k) * var(--u, 1))/1.1 Plain, sans-serif; }
+.standing .tag { font-size: calc(27px * var(--k)); } .fork .own.means { font-size: calc(29px * var(--k) * var(--u, 1)); } .standing .own.means { font-size: calc(25px * var(--k)); } .standing .own.cap { font-size: max(13px, 14px * var(--k)); }
+#beds > div { position: absolute; left: 0; top: 0; width: var(--bed); transform-origin: 50% 0; }
+.row button.hole { background: #0000004d; color: transparent; cursor: default; }
+.row button.no, .side .row button.no { display: block; min-height: 0; padding: 0; background: none; clip-path: none !important; text-decoration: none; }
+/* The steps that a word came down, in the direction of reading */
+#talk .line { font-size: 0.9em; } #talk .line span { display: inline-block; } #talk .line small { font-size: 0.86em; opacity: 0.86; margin-inline-end: 0.35em; } #talk .line b { font: 700 1.3em/1 Poster, sans-serif; margin-inline-end: 0.12em; } #talk .line span + span::before { content: '→'; margin-inline: 0.4em; opacity: 0.8; } [dir=rtl] #talk .line span + span::before { content: '←'; }
+.sprig { max-width: 430px; margin-top: 22px; }
+#garden button { position: absolute; left: 0; top: 0; white-space: nowrap; padding: 0.14em 0.32em 0.2em; color: #fff; font: 700 calc(var(--sign, 21px) * var(--g, 1))/1 Poster, sans-serif; will-change: transform; } #garden button::after { content: ''; position: absolute; inset: -10px -2px -14px; }
+#garden button:focus-visible { outline: 3px solid var(--ink); }
+:where(.wide) #garden { --sign: 25px; } .side #garden { --sign: 31px; }
+
+/* ---- More about a word ---- */
+.read, .aid, .quit { position: relative; padding: 0; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 2px; white-space: nowrap; }
+.read::after, .aid::after, .quit::after { content: ''; position: absolute; inset: -12px -10px; }
+.read:focus-visible, .aid:focus-visible, .quit:focus-visible { outline: 3px solid var(--key); outline-offset: 4px; }
+#book { position: absolute; inset-block: 0; inset-inline-start: 0; width: min(500px, 100%); display: flex; flex-direction: column; background: var(--paper); color: var(--paper-ink); font-size: 20px; line-height: 1.42; translate: -103% 0; visibility: hidden; transition: translate 0.36s cubic-bezier(0.2, 0.8, 0.3, 1), visibility 0s 0.36s; }
+[dir=rtl] #book { translate: 103% 0; }
+#stage.reading #book { translate: 0 0; visibility: visible; transition-delay: 0s; }
+/* Behind the page lies the map: map.js. What belongs to the round gives way to it. The signs on the map are text on sheets of paper, like all the others. */
+#map { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } .reading #map { pointer-events: auto; }
+#map span { position: absolute; left: 0; top: 0; padding: 7px 14px 9px; background: var(--tag); text-align: center; white-space: nowrap; font: 600 14px/1.1 Plain, sans-serif; cursor: pointer; will-change: transform; } .lit #map span { background: none; }
+#map b { display: block; font: 700 27px/1 Poster, sans-serif; } #map small { display: block; font-size: inherit; } #map i { display: block; font-style: normal; font-weight: 450; } #stage:not(.wide) #map small { display: none; } #stage:not(.wide) #map .maybe small { display: block; font-size: 0; } #stage:not(.wide) #map i { font-size: 14px; }
+:where(.wide) #map span { padding: 9px 18px 12px; font-size: 17px; } :where(.wide) #map b { font-size: 38px; margin-top: 2px; } .side #map b { font-size: 44px; }
+#stage.mapped:not(.reading) :is(.sign, #root, .knot, #garden, #beds, #kin, nav, .clan, .flower, .fly, #talk, #tree) { transition: opacity 0.2s 0.25s; } #stage.reading :is(.sign, #root, .knot, #garden, #beds, #kin, nav, .clan, .flower, .fly, #talk, #tree) { opacity: 0; visibility: hidden; transition: opacity 0.16s, visibility 0s 0.16s; } .mapped #air { opacity: 0; }
+#book header { display: flex; align-items: flex-start; gap: 8px; padding: 14px 14px 10px 24px; padding-inline: 24px 14px; border-bottom: 2px solid var(--paper-line); }
+.tabs { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 12px 3px; font: 700 26px/1 Poster, sans-serif; background: var(--paper-line); }
+.tabs button[aria-pressed=true].of-a { background: var(--a); color: #fff; } .tabs button[aria-pressed=true].of-b { background: var(--b); color: #fff; } .tabs button[aria-pressed=true].of-key { background: var(--key); color: var(--key-ink); }
+#shut { flex: none; width: 48px; height: 44px; display: grid; place-items: center; }
+#book button:focus-visible, #book a:focus-visible { outline: 3px solid var(--b-root); outline-offset: 2px; }
+.page { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 24px 32px; scrollbar-width: thin; }
+.page h2 { font: 700 62px/0.95 Poster, sans-serif; }
+.page p { margin-top: 14px; text-wrap: pretty; }
+.path { list-style: none; margin-top: 16px; padding: 0; --line: var(--key-shade); } .path.of-a { --line: var(--a); } .path.of-b { --line: var(--b); }
+.path li { position: relative; padding-inline-start: 30px; padding-bottom: 12px; line-height: 1.25; }
+.path li::before { content: ''; position: absolute; inset-inline-start: 6px; top: 12px; bottom: -14px; width: 6px; background: var(--line); clip-path: polygon(0 0, 100% 0, 80% 100%, 20% 100%); } .path li:last-child::before { display: none; }
+.path li.on::after { scale: 1; } .path li::after { scale: 0.66; transition: scale 0.32s cubic-bezier(0.3, 1.9, 0.5, 1); content: ''; position: absolute; inset-inline-start: 0; top: 6px; width: 18px; height: 17px; background: var(--line); clip-path: polygon(12% 8%, 90% 0, 100% 88%, 6% 100%); }
+.path small { display: block; font-size: 16px; } .path b { font: 700 30px/1 Poster, sans-serif; margin-inline-end: 6px; }
+blockquote { margin-top: 20px; padding: 14px 18px 16px; background: var(--paper-line); font-weight: 600; clip-path: polygon(4px 3px, 99% 0, 100% 97%, 1% 100%); } cite { display: block; margin-top: 6px; font-style: normal; font-weight: 450; font-size: 17px; }
+.page a { display: inline-block; margin-top: 12px; padding: 10px 0; color: inherit; font-weight: 600; text-underline-offset: 4px; }
+.page h3 { margin-top: 18px; padding-top: 18px; border-top: 2px solid var(--paper-line); font: 700 34px/1 Poster, sans-serif; }
+.page ul { list-style: none; padding: 0; } .page ul li { margin-top: 22px; } .page ul p { margin-top: 8px; }
+:where(#stage:not(.wide)) #book { inset-block: auto 0; height: calc(100% - clamp(200px, 41%, 400px)); translate: 0 103%; font-size: 19px; } [dir=rtl] :where(#stage:not(.wide)) #book { translate: 0 103%; } :where(#stage:not(.wide)) #book header { padding-inline: 16px 6px; } :where(#stage:not(.wide)) .page { padding-inline: 18px; }
+@media (prefers-reduced-motion: reduce) { #book, .sign::before, .path li::after { transition: none; } }
+
+/* ---- Deeper, and the plants that were pulled out before ---- */
+.clan { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; will-change: transform; }
+.clan .sign { background: var(--own); pointer-events: auto; cursor: pointer; } .clan .sign::before { display: none; } .lit .clan .sign { background: none; }
+.clan .sign i, .met .clan .sign i { background: var(--key); color: var(--key-ink); } .lit .clan .sign i, .lit.met .clan .sign i { background: none; }
+.dusk #talk .head, .dusk #talk b { color: color-mix(in srgb, var(--key), #fff 38%); } .lit.dusk:not(.out) #talk .head { text-shadow: 0 0 4px var(--halo), 0 0 12px var(--halo); }
+.dusk nav button, .night nav button { color: #fbeadb; } .lit.dusk nav button, .lit.night nav button { text-shadow: 0 0 4px #1b0f2ea8, 0 0 9px #1b0f2ea8; } .dusk nav button:focus-visible, .night nav button:focus-visible { outline-color: #fbeadb; }
+.out nav button { color: var(--ink-out); } .lit.out nav button { text-shadow: 0 0 3px var(--halo-nav-out), 0 0 8px var(--halo-nav-out), 0 0 15px var(--halo-nav-out); }
+.digs, .digs *, .pens, .pens * { cursor: none !important; } .digs #talk, .digs nav { cursor: auto !important; }
+
+/* ---- The whole family: tree.js ---- */
+#tree { position: absolute; inset: 0; overflow: hidden; visibility: hidden; pointer-events: none; touch-action: none; } .rooted #tree { visibility: visible; } .desk #tree { pointer-events: auto; } #grove { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
+.rooted :is(.sign, #root, #garden, #beds, #kin, .clan, #fa, #fb, #fc) { visibility: hidden !important; pointer-events: none; } .rooted .knot.there { opacity: 0; } .rooted #grove .plate { cursor: pointer; }
+.node { position: absolute; left: 0; top: 0; padding: 0.15em 0.32em 0.2em; color: var(--key-ink); font: 700 var(--grove)/1 Poster, sans-serif; text-align: center; white-space: nowrap; will-change: transform; } .lit .node { background: none !important; } .node:active { translate: 0 2px; } .node:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.node.pair { color: #fff; font-size: calc(var(--grove) * 1.3); } .node i { padding: 0 0.03em; font-style: normal; background: var(--key); color: var(--key-ink); } .lit .node i { background: none; }
+.node :is(b, small) { display: block; width: max-content; margin-inline: auto; } .node b { font: inherit; } .node small { font: 600 clamp(13px, var(--grove) * 0.5, 21px)/1.16 Plain, sans-serif; } .node.old { color: #fbeadb; padding: 0.1em 0.3em 0.22em; } .node.old b { font-size: 0.92em; line-height: 0.98; color: #fff; } .node.old small + small { font-weight: 450; }
+/* The poster letters have no lines above them, so these are drawn. */
+sup { font-size: 0.62em; line-height: 0; vertical-align: 0.5em; } u { position: relative; text-decoration: none; } u::before { content: ''; position: absolute; inset-inline: 0.06em; top: 0.13em; height: 0.07em; background: currentColor; }
+.node.blank { display: grid; color: #fff; } .node.blank > * { grid-area: 1 / 1; font-style: normal; } .node.blank s { visibility: hidden; }
+#stage.desk #talk { color: #f6e8e2; } #stage.desk #talk b { color: var(--key); } #stage.desk #talk .head { color: var(--key); } #stage.desk #talk .words { text-shadow: none; transition: opacity 0.13s; } #stage.desk #talk .from { font-size: 0.86em; opacity: 0.85; } #stage.desk #talk .hint { font-weight: 600; }
+#stage.desk.side #talk { inset: auto 0 0; height: var(--desk); padding-block: 0 6px; grid-template: auto / minmax(0, 1fr) auto; align-content: center; column-gap: clamp(32px, 4vw, 76px); align-items: center; max-width: 1480px; margin-inline: auto; } #stage.desk.side #talk .does { grid-area: 1 / 2; margin: 0; max-width: none; } #stage.desk.side #talk .words { grid-area: 1 / 1; font-size: calc(clamp(20px, 1.4vw, 26px) * var(--fit, 1)); } #stage.desk.side #talk .head { font-size: calc(clamp(40px, 2.7vw, 52px) * var(--fit, 1)); } #stage.desk.side #talk p + p { margin-top: 0.25em; } #stage.desk.side #talk .row button { flex: none; min-width: 190px; padding-inline: 22px; }
+#stage.desk:not(.side) #talk .head { font-size: 32px; } #stage.desk:not(.side) #talk p + p { margin-top: 3px; } #stage.desk:not(.side) .row { margin-top: 10px; } #stage.desk:not(.side) .row button { min-height: 54px; }
+#stage.desk .write { margin-top: 8px; max-width: 560px; align-items: center; } #stage.desk .write input { min-height: 54px; font-size: 24px; } #stage.desk .write button:not(.aid) { min-height: 54px; font-size: 30px; } #stage.desk:not(.side) .write { flex-wrap: wrap; justify-content: center; } #stage.desk:not(.side) .write input { flex: 1 1 60%; } #stage.desk:not(.side) .write .aid { margin: 8px 0 2px; } #stage.desk .write .aid { background: none; color: inherit; padding: 0 6px; font: 600 17px/1.1 Plain, sans-serif; }
+
+/* ---- The title, and the end of the day ---- */
+#title { position: absolute; left: 0; top: 0; margin: 0; } #title[hidden] { display: none; } #title span { position: absolute; left: 0; top: 0; cursor: pointer; } #talk .words p { transition: opacity 0.18s; } #talk .words p.gone { opacity: 0; }
+.note { font-size: 0.86em; opacity: 0.86; }
+.day:where(.broad) #talk { width: min(1180px, 100% - 120px); bottom: clamp(24px, 4.5vh, 48px); font-size: clamp(23px, 1.5vw, 29px); } .day:where(.broad) #talk .head { font-size: clamp(50px, 3.4vw, 64px); margin-bottom: 0.28em; } .day:where(.broad) #talk .row { margin-top: 24px; max-width: 640px; } .day:where(.broad) #talk .row button { min-height: 72px; font-size: 38px; }
+/* Who plays with the keyboard sees where they are. What's cut out of paper would cut off its own ring, so it's whole for that long; two colors, because it has to show on the sky, on the soil and on the sheets. */
+:is(.row button, .write button, .write input, .sign, .node, #garden button, #kin button):focus-visible { clip-path: none !important; }
+:is(.sign, .node, #garden button, #kin button, #root):focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 8px #2b1a3d; }

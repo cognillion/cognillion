@@ -1,0 +1,316 @@
+/* Looks being tried out while playtesting (see js/designs.js). Loaded only on the computer the game is developed on.
+   Each is a page of its own: colours by day and by night, type, and the shape of every panel and button. */
+
+@font-face { font-family: 'Alef'; font-weight: 400; src: url(fonts/designs/alef-hebrew-400.woff2) format('woff2'); font-display: swap; unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'IBM Plex Sans Hebrew'; font-weight: 400; src: url(fonts/designs/ibmplexsanshebrew-hebrew-400.woff2) format('woff2'); font-display: swap; unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'Rubik'; font-weight: 300 800; src: url(fonts/designs/rubik-hebrew-300-800.woff2) format('woff2'); font-display: swap; unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'IBM Plex Sans Condensed'; font-weight: 400; src: url(fonts/designs/ibmplexsanscondensed-latin-ext-400.woff2) format('woff2'); font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Jost'; font-weight: 300 800; src: url(fonts/designs/jost-latin-ext-300-800.woff2) format('woff2'); font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Fredoka'; font-weight: 300 700; src: url(fonts/designs/fredoka-hebrew-300-700.woff2) format('woff2'); font-display: swap; unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'Cabin'; font-weight: 400 700; src: url(fonts/designs/cabin-latin-ext-400-700.woff2) format('woff2'); font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'IBM Plex Sans Hebrew'; font-weight: 400; src: url(fonts/designs/ibmplexsanshebrew-latin-ext-400.woff2) format('woff2'); font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Fredoka'; font-weight: 300 700; src: url(fonts/designs/fredoka-latin-ext-300-700.woff2) format('woff2'); font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'IBM Plex Sans Condensed'; font-weight: 400; src: url(fonts/designs/ibmplexsanscondensed-latin-400.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Jost'; font-weight: 300 800; src: url(fonts/designs/jost-latin-300-800.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Cabin'; font-weight: 400 700; src: url(fonts/designs/cabin-latin-400-700.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IBM Plex Sans Hebrew'; font-weight: 400; src: url(fonts/designs/ibmplexsanshebrew-latin-400.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Fredoka'; font-weight: 300 700; src: url(fonts/designs/fredoka-latin-300-700.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IBM Plex Sans Condensed'; font-weight: 600; src: url(fonts/designs/ibmplexsanscondensed-latin-ext-600.woff2) format('woff2'); font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'IBM Plex Sans Hebrew'; font-weight: 600; src: url(fonts/designs/ibmplexsanshebrew-hebrew-600.woff2) format('woff2'); font-display: swap; unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'Alef'; font-weight: 400; src: url(fonts/designs/alef-latin-400.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Rubik'; font-weight: 300 800; src: url(fonts/designs/rubik-latin-ext-300-800.woff2) format('woff2'); font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'IBM Plex Sans Condensed'; font-weight: 600; src: url(fonts/designs/ibmplexsanscondensed-latin-600.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IBM Plex Sans Hebrew'; font-weight: 600; src: url(fonts/designs/ibmplexsanshebrew-latin-ext-600.woff2) format('woff2'); font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Alef'; font-weight: 700; src: url(fonts/designs/alef-hebrew-700.woff2) format('woff2'); font-display: swap; unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'Suez One'; font-weight: 400; src: url(fonts/designs/suezone-hebrew-400.woff2) format('woff2'); font-display: swap; unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'Rubik'; font-weight: 300 800; src: url(fonts/designs/rubik-latin-300-800.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IBM Plex Sans Hebrew'; font-weight: 600; src: url(fonts/designs/ibmplexsanshebrew-latin-600.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Suez One'; font-weight: 400; src: url(fonts/designs/suezone-latin-ext-400.woff2) format('woff2'); font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Alef'; font-weight: 700; src: url(fonts/designs/alef-latin-700.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Suez One'; font-weight: 400; src: url(fonts/designs/suezone-latin-400.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+#playtest .design { display: flex; align-items: center; gap: 5px; }
+@media (min-width: 861px) {
+  #playtest { display: grid; justify-items: start; gap: 6px; padding: 8px 10px; }
+  [data-screen='intro'] #playtest { display: flex; inset-block: 14px auto; inset-inline-start: 18px; }
+}
+[dir='rtl'] #playtest { inset-inline: auto 8px; }
+@media (max-width: 600px) { /* a line of its own under the header, so that it covers nothing */
+  #playtest { position: relative; inset: auto; order: 1; flex-wrap: wrap; gap: 4px 8px; margin: 0 8px 4px; padding: 3px 8px; }
+  [dir='rtl'] #playtest { inset-inline: auto; }
+  main { order: 2; }
+}
+#playtest select { font: inherit; color: var(--ink); background: var(--cloud); border: 1px solid var(--line); border-radius: 5px; padding: 1px 3px; }
+
+/* What lies behind the tree never takes a click from it. */
+.scene { pointer-events: none; }
+
+/* ================ Island ================ */
+
+:root[data-design='island'] {
+  --sky: #9dc4d4; --cloud: #f4edcd; --ink: #14304a; --soft: #2a4a60; --line: #7fa9bc;
+  --light: #a8336f; --fine: #83194f; --press: #24506f; --gem: #a8336f; --bar: #6f9fb5;
+  --shelf-4: #f2dcb0; --shelf-3: #f0e6c0; --shelf-1: #c3dde6;
+  --shoal-1: #abcedb; --shoal-2: #badae3; --shoal-3: #cde6ea; --land: #f3e9c2; --shore: #7a6a45;
+  --words: Cabin, "Cognillion Words", sans-serif; --ui: Cabin, 'Segoe UI', sans-serif; --tight: 0;
+}
+:root[data-design='island'][data-theme='dark'] {
+  --sky: #10202f; --cloud: #22384a; --ink: #e9e2c6; --soft: #a9bccb; --line: #3b566a;
+  --light: #e58ab8; --fine: #eda0bf; --press: #cfc8ab; --gem: #e58ab8; --bar: #4f7389;
+  --shelf-4: #4a4128; --shelf-3: #37402f; --shelf-1: #1a2e3f;
+  --shoal-1: #15293a; --shoal-2: #1b3447; --shoal-3: #234255; --land: #3b3a29; --shore: #9b8f66;
+  --on-tint: #10202f;
+  --blue: #6fa7ee; --red: #eb8373; --green: #89d38b; --gold: #edce79; --violet: #ae8ee6; --plum: #e990c3; --sea: #7fdddd; --ash: #acb7b7;
+}
+:root[data-design='island'][lang='he'] { --words: Alef, "Cognillion Words", 'Noto Naskh Arabic', sans-serif; --ui: Alef, sans-serif; }
+
+[data-design='island'] :is(.arms, .lands) { stroke-linecap: round; stroke-linejoin: round; }
+[data-design='island'] .arms { fill: none; }
+[data-design='island'] .deep { stroke: var(--shoal-1); }
+[data-design='island'] .lands.deep { fill: var(--shoal-1); }
+[data-design='island'] .shoal { stroke: var(--shoal-2); }
+[data-design='island'] .lands.shoal { fill: var(--shoal-2); }
+[data-design='island'] .shallow { stroke: var(--shoal-3); }
+[data-design='island'] .lands.shallow { fill: var(--shoal-3); }
+[data-design='island'] .coast { stroke: var(--shore); }
+[data-design='island'] .lands.coast { fill: var(--shore); }
+[data-design='island'] .land { stroke: var(--land); }
+[data-design='island'] .lands.land { fill: var(--land); }
+[data-design='island'] .meridians { fill: none; stroke: var(--ink); stroke-opacity: .13; stroke-width: 1; }
+[data-design='island'] .knot { fill: var(--land); }
+[data-design='island'] .points { stroke: var(--land); }
+[data-design='island'] .foreign .word { font-style: italic; }
+[data-design='island'] .start .word { letter-spacing: .06em; text-transform: uppercase; font-size: 25px; }
+[data-design='island'] .dim .node.on:not(.lit-word) { opacity: .22; }
+
+/* The scale around the edge of every sea chart */
+[data-design='island'] body { padding: 13px; }
+[data-design='island'] body::before {
+  content: ''; position: fixed; inset: 5px; z-index: 4; pointer-events: none; border: 1px solid var(--ink); outline: 1px solid var(--ink); outline-offset: -8px;
+  --dash: var(--ink) 0 60px, transparent 60px 120px;
+  background:
+    repeating-linear-gradient(90deg, var(--dash)) 0 1px / 100% 4px no-repeat, repeating-linear-gradient(90deg, var(--dash)) 0 calc(100% - 1px) / 100% 4px no-repeat,
+    repeating-linear-gradient(var(--dash)) 1px 0 / 4px 100% no-repeat, repeating-linear-gradient(var(--dash)) calc(100% - 1px) 0 / 4px 100% no-repeat;
+  opacity: .55;
+}
+/* The sea goes on behind everything */
+[data-design='island'] #stage { overflow: visible; }
+[data-design='island'] :is(header, main > section, #panel, #onward, #whole) { position: relative; z-index: 1; }
+[data-design='island'] #intro h1 { font-weight: 700; letter-spacing: .2em; margin-inline-end: -.2em; text-transform: uppercase; font-size: clamp(34px, 7vw, 64px); }
+[data-design='island'][lang='he'] #intro h1 { letter-spacing: .08em; }
+[data-design='island'] .name { letter-spacing: .14em; text-transform: uppercase; font-size: 17px; }
+[data-design='island'] :is(.main, #whole, #guide, .switch, .switch button, #tips li, .choices button, .plain) { border-radius: 0; }
+[data-design='island'] :is(#form, #card, .friend, .tier) { border-radius: 0; box-shadow: 0 0 0 1px var(--ink), 0 0 0 4px var(--cloud), 0 0 0 5px var(--ink); }
+[data-design='island'] #form:focus-within { box-shadow: 0 0 0 1px var(--ink), 0 0 0 4px var(--cloud), 0 0 0 6px var(--ink); }
+[data-design='island'] :is(#tiers) { gap: 18px; padding: 5px; }
+[data-design='island'] #card { margin-inline: 5px; }
+
+/* ================ Rings ================ */
+
+:root[data-design='rings'] {
+  --sky: #bccab6; --cloud: #dbe3d3; --ink: #26291f; --soft: #465041; --line: #94a68e;
+  --light: #9c5a1c; --fine: #8a3a22; --press: #45493a; --gem: #8f4f14; --bar: #7f9878;
+  --shelf-4: #e6cf9f; --shelf-3: #dcd9b0; --shelf-1: #c9d5c3;
+  --wood: #f1e1be; --late: #e6cc9b; --grain: #a97b42; --bark: #5a4632;
+  --red: #9a3029; --gold: #6f5300; --sea: #005f60;
+  --words: 'Alegreya Sans', "Cognillion Words", sans-serif; --show: 'Suez One', "Cognillion Words", serif; --tight: 0;
+}
+:root[data-design='rings'][data-theme='dark'] {
+  --sky: #171c16; --cloud: #283024; --ink: #ece2cb; --soft: #b3bda7; --line: #465240;
+  --light: #dca25f; --fine: #e9a083; --press: #cfc6b0; --gem: #e3ae6c; --bar: #5f7558;
+  --shelf-4: #4d3b20; --shelf-3: #3d3c22; --shelf-1: #202820;
+  --wood: #392d20; --late: #493a2b; --grain: #7a5f3f; --bark: #0d0f0b;
+  --on-tint: #171c16;
+  --blue: #6fa7ee; --red: #eb8373; --green: #89d38b; --gold: #edce79; --violet: #ae8ee6; --plum: #e990c3; --sea: #7fdddd; --ash: #acb7b7;
+}
+:root[data-design='rings'][lang='he'] { --words: Assistant, "Cognillion Words", 'Noto Naskh Arabic', sans-serif; --ui: Assistant, sans-serif; }
+
+/* The log may be larger than its place, but only at the top */
+[data-design='rings'] #stage { overflow: visible; clip-path: inset(-90px 0 0 0); }
+@media (min-width: 861px) {
+  /* Beside a map the wood ends softly. */
+  [data-design='rings'] .mapped:not([data-screen='finds']) #stage { --to: 90deg; mask: linear-gradient(var(--to), #000 calc(100% - 70px), transparent) 0 -90px / 100% calc(100% + 90px) no-repeat border-box no-clip; }
+  [data-design='rings'][dir='rtl'] .mapped #stage { --to: 270deg; }
+}
+[data-design='rings'] header { position: relative; z-index: 1; }
+[data-design='rings'] .ring-early { fill: var(--wood); }
+[data-design='rings'] .ring-late { fill: var(--late); }
+[data-design='rings'] :is(.ring-early, .ring-late) { stroke: var(--grain); stroke-width: 2.2; stroke-opacity: .75; }
+[data-design='rings'] .grain { fill: none; stroke: var(--grain); stroke-width: 1.1; opacity: .34; }
+[data-design='rings'] .bark { fill: var(--bark); stroke: var(--bark); stroke-width: 9; stroke-linejoin: round; }
+[data-design='rings'] .stem { opacity: 0; }
+[data-design='rings'] .word { font-weight: 500; font-size: 21px; paint-order: stroke; stroke: var(--wood); stroke-width: 4px; stroke-linejoin: round; }
+[data-design='rings'] .lang { paint-order: stroke; stroke: var(--wood); stroke-width: 3px; stroke-linejoin: round; }
+[data-design='rings'] :is(.found, .start) .word { font-family: var(--show); font-weight: 400; }
+[data-design='rings'] .knot { fill: var(--wood); }
+[data-design='rings'] .points { stroke: var(--wood); }
+[data-design='rings'] .dim .node.on:not(.lit-word) { opacity: .2; }
+[data-design='rings'] :is(#intro h1, #results-score, #card-word, .name, #days h2, .friend h3, #form label b, #lesson b, #leaf-ask b, #leaf-card b, .tier b, .choices button, .plain, .main) { font-family: var(--show); font-weight: 400; }
+[data-design='rings'] #results-score small { font-family: var(--ui); }
+[data-design='rings'] :is(.main, #whole, #form, #guide, #card, .friend, .tier, #tips li, .switch, .switch button, .choices button, .plain) { border-radius: 3px; }
+[data-design='rings'] :is(#form, #card, .friend) { border: 2px solid var(--ink); box-shadow: none; }
+[data-design='rings'] #form:focus-within { box-shadow: 0 4px 0 var(--ink); }
+[data-design='rings'] .main { box-shadow: 0 4px 0 var(--bark); }
+[data-design='rings'] #form .main { box-shadow: none; }
+
+/* ================ Stitched ================ */
+
+:root[data-design='stitched'] {
+  --sky: #33497a; --cloud: #415a8f; --ink: #f4efe2; --soft: #cbd5e9; --line: #6580b5;
+  --light: #f2cb73; --fine: #ffd2c2; --press: #ffffff; --gem: #f2cb73; --bar: #7f97c6;
+  --shelf-4: #5b5a6b; --shelf-3: #465778; --shelf-1: #3a5184;
+  --blue: #8dccf9; --red: #ffa28f; --green: #97eca3; --gold: #f9dc82; --violet: #cdaef2; --plum: #faa6d5; --sea: #93f1f0; --ash: #c8ced5; --on-tint: #1f2f55;
+  --thread: rgb(255 255 255 / .035); --thread-2: rgb(0 0 0 / .06);
+  --words: Fredoka, "Cognillion Words", sans-serif; --ui: Fredoka, 'Segoe UI', sans-serif; --slant: normal; --tight: 0;
+  color-scheme: dark;
+}
+:root[data-design='stitched'][data-theme='dark'] {
+  --sky: #161f38; --cloud: #222f52; --ink: #e9e4d6; --soft: #a9b6d2; --line: #44568a;
+  --light: #dfb961; --fine: #f0ae96; --gem: #dfb961; --bar: #566b9c;
+  --shelf-4: #3d3b42; --shelf-3: #2f3a52; --shelf-1: #1b2644; --on-tint: #161f38;
+  --blue: #6fa7ee; --red: #eb8373; --green: #89d38b; --gold: #edce79; --violet: #ae8ee6; --plum: #e990c3; --sea: #7fdddd; --ash: #acb7b7;
+}
+[data-design='stitched'] body {
+  font-weight: 400;
+  background-image: repeating-linear-gradient(var(--thread) 0 2px, transparent 2px 4px), repeating-linear-gradient(90deg, var(--thread-2) 0 2px, transparent 2px 4px);
+}
+[data-design='stitched'] .branch { stroke-width: 3.2px !important; stroke-dasharray: 10 7.5; stroke-linecap: round; }
+[data-design='stitched'] .branch.spot { stroke-width: 4px !important; }
+[data-design='stitched'] .stem { fill: none; }
+[data-design='stitched'] .word { font-weight: 400; }
+[data-design='stitched'] .found .word { font-weight: 600; }
+[data-design='stitched'] .start .word { font-weight: 600; }
+[data-design='stitched'] .lang { font-weight: 400; }
+[data-design='stitched'] :is(.leaf, .sprig path:not(.twig)) { fill: none; stroke: var(--tint, currentColor); stroke-width: 2.2; stroke-linejoin: round; }
+[data-design='stitched'] .leaf { stroke: var(--light); }
+[data-design='stitched'] .tier-4 .sprig path { stroke: var(--gem); }
+[data-design='stitched'] .knot { stroke-width: 3; r: 4.5px; }
+/* Patches, sewn on */
+[data-design='stitched'] :is(#form, #card, .friend, .tier, #tips li, #guide, #whole, .main) { box-shadow: none; outline: 2px dashed var(--line); outline-offset: -6px; }
+[data-design='stitched'] :is(#card, .friend, .tier) { padding: 20px 24px; }
+[data-design='stitched'] #form { padding-block: 13px; padding-inline: 24px 14px; border-radius: 12px; }
+[data-design='stitched'] #form:focus-within { outline-color: var(--light); }
+[data-design='stitched'] .main { padding: 13px 28px 14px; border-radius: 10px; background: var(--light); color: #26304d; font-weight: 600; outline-color: rgb(38 48 77 / .5); outline-width: 1.5px; outline-offset: -5px; }
+[data-design='stitched'] .main:hover { background: var(--ink); }
+[data-design='stitched'] #whole { padding: 13px 22px; color: #26304d; }
+[data-design='stitched'] #guide { padding: 13px 22px; }
+[data-design='stitched'] #intro h1 { font-weight: 500; }
+[data-design='stitched'] :is(.score, .under, .tier button span) { font-variant-numeric: normal; }
+[data-design='stitched'] header { position: relative; }
+[data-design='stitched'] header::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 12px, transparent 12px 21px); }
+[data-design='stitched'] :is(#card-word, #results-score, .main, .tier b, #card-lang) { font-weight: 600; }
+[data-design='stitched'] .clock { background: repeating-linear-gradient(90deg, var(--line) 0 12px, transparent 12px 20px); }
+[data-design='stitched'] #clock-bar { background: repeating-linear-gradient(90deg, var(--ink) 0 12px, transparent 12px 20px); }
+[data-design='stitched'] #onward { background: linear-gradient(transparent, var(--sky) 45%); }
+
+/* ================ Mobile ================ */
+
+:root[data-design='mobile'] {
+  --sky: #e4e6e8; --cloud: #f6f6f5; --ink: #202428; --soft: #50565c; --line: #b9bec3;
+  --light: #c8452f; --fine: #ab3522; --press: #474d53; --gem: #b98500; --bar: #9aa2a9;
+  --shelf-4: #f0d68a; --shelf-3: #f2ddd2; --shelf-1: #d8dee3;
+  --blue: #0c5fc1; --red: #cc3529; --green: #076b29; --gold: #946d00; --violet: #652eae; --plum: #ae2175; --sea: #017b80; --ash: #65696f;
+  --words: Jost, "Cognillion Words", sans-serif; --ui: Jost, 'Segoe UI', sans-serif; --tight: -.03em;
+}
+:root[data-design='mobile'][data-theme='dark'] {
+  --sky: #1c1f23; --cloud: #2a2f34; --ink: #eceae4; --soft: #aeb5bb; --line: #474e55;
+  --light: #ee8a72; --fine: #f29c86; --press: #cbc9c3; --gem: #e8bd52; --bar: #5e676f;
+  --shelf-4: #4b4122; --shelf-3: #45342e; --shelf-1: #23282d; --on-tint: #1c1f23;
+  --blue: #6fa7ee; --red: #eb8373; --green: #89d38b; --gold: #edce79; --violet: #ae8ee6; --plum: #e990c3; --sea: #7fdddd; --ash: #acb7b7;
+}
+:root[data-design='mobile'][lang='he'] { --words: Rubik, "Cognillion Words", 'Noto Naskh Arabic', sans-serif; --ui: Rubik, sans-serif; --tight: 0; }
+[data-design='mobile'] .shape { fill: var(--tint); transition: fill .5s; }
+[data-design='mobile'] .start .shape { fill: var(--gem); }
+[data-design='mobile'] .word, [data-design='mobile'] :is(.lang, .means, .say) { fill: var(--on-tint); }
+[data-design='mobile'] .foreign .word { fill: var(--tint); font-family: Rubik, "Cognillion Words", 'Noto Naskh Arabic', sans-serif; font-weight: 400; } /* Jost sets its long vowels crooked */
+[data-design='mobile'] .foreign :is(.lang, .means, .say) { fill: var(--soft); }
+[data-design='mobile'] .start :is(.word, .lang) { fill: #1c1f23; }
+[data-design='mobile'] .word { font-weight: 500; }
+[data-design='mobile'] .branch { stroke: var(--ink); stroke-width: 2px !important; }
+[data-design='mobile'] .branch.spot { stroke-width: 3.5px !important; }
+[data-design='mobile'] .knot { fill: var(--ink); stroke: none; r: 3.5px; }
+[data-design='mobile'] .dim .node.on:not(.lit-word) { opacity: .2; }
+[data-design='mobile'] .leaf { fill: var(--ink); stroke: var(--sky); stroke-width: 1.5; }
+[data-design='mobile'] :is(.main, #whole, #guide, #card, .friend, .tier, #tips li) { border-radius: 0; }
+[data-design='mobile'] .main { padding-inline: 30px; background: var(--light); color: #fff; }
+[data-design='mobile'] :is(#trail button, #card-word) { font-family: Rubik, "Cognillion Words", 'Noto Naskh Arabic', sans-serif; }
+[data-design='mobile'][data-theme='dark'] .main { color: #1c1f23; }
+[data-design='mobile'] .main:hover { background: var(--ink); color: var(--sky); }
+[data-design='mobile'] #form { border-radius: 0; background: none; border-bottom: 3px solid var(--ink); padding-inline: 2px 0; }
+[data-design='mobile'] #form:focus-within { box-shadow: none; border-color: var(--light); }
+[data-design='mobile'] #guess { font-size: 28px; }
+[data-design='mobile'] #card { background: none; padding: 10px 0 0; }
+[data-design='mobile'] #card-word { font-weight: 700; font-size: clamp(40px, 4.4vw, 62px); line-height: 1; }
+@media (min-width: 861px) {
+  [data-design='mobile'] #intro { max-width: none; margin: 0; padding: 0 48px 44px; text-align: start; display: grid; grid-template-columns: auto 1fr; column-gap: 56px; align-items: end; }
+  [data-design='mobile'] #intro h1 { grid-row: 1 / 5; font-weight: 800; font-size: clamp(90px, 12.5vw, 190px); line-height: .8; letter-spacing: -.055em; padding-bottom: .06em; }
+  [data-design='mobile'][lang='he'] #intro h1 { letter-spacing: -.02em; }
+  [data-design='mobile'] .lead { margin: 0 0 14px; font-size: 19px; text-wrap: pretty; }
+  [data-design='mobile'] #language { margin: 0 0 14px; order: 3; }
+  [data-design='mobile'] .begin { justify-content: flex-start; }
+}
+[data-design='mobile'] #intro h1 { font-weight: 800; }
+
+/* ================ Strata ================ */
+
+:root[data-design='strata'] {
+  --sky: #e9ece6; --cloud: #ffffff; --ink: #20262b; --soft: #4a555b; --line: #aab4b0;
+  --light: #b0541e; --fine: #a03f24; --press: #3f4a52; --gem: #8a5a00; --bar: #93a39f;
+  --shelf-4: #efdc9f; --shelf-3: #e8d2c4; --shelf-1: #d8dfe6;
+  --layer-0: #cfdcbb; --layer-1: #ecdfa9; --layer-2: #e5c9b6; --layer-3: #cbd3e1; --layer-4: #d8c8da; --layer-5: #c3d5cf; --soil: #20262b;
+  --red: #9a3029; --gold: #6f5300; --sea: #005f60; --rock: #2b343b;
+  --words: 'IBM Plex Sans Condensed', "Cognillion Words", sans-serif; --ui: 'IBM Plex Sans Condensed', 'Segoe UI', sans-serif; --tight: -.03em;
+}
+:root[data-design='strata'][data-theme='dark'] {
+  --sky: #15191c; --cloud: #262d32; --ink: #e8e6dd; --soft: #aab5b9; --line: #46525a;
+  --light: #e79a63; --fine: #eda388; --press: #cbc9c0; --gem: #e2b34f; --bar: #5c6c70;
+  --shelf-4: #4a3f1f; --shelf-3: #433229; --shelf-1: #1f262c;
+  --layer-0: #2b3526; --layer-1: #3b3623; --layer-2: #3d2f29; --layer-3: #2a313d; --layer-4: #362d3a; --layer-5: #25342f; --soil: #e8e6dd;
+  --on-tint: #15191c; --rock: #0e1113;
+  --blue: #6fa7ee; --red: #eb8373; --green: #89d38b; --gold: #edce79; --violet: #ae8ee6; --plum: #e990c3; --sea: #7fdddd; --ash: #acb7b7;
+}
+:root[data-design='strata'][lang='he'] { --words: 'IBM Plex Sans Hebrew', "Cognillion Words", 'Noto Naskh Arabic', sans-serif; --ui: 'IBM Plex Sans Hebrew', sans-serif; --tight: 0; }
+[data-design='strata'] body { font-weight: 400; }
+[data-design='strata'] .layer { stroke: var(--soil); stroke-opacity: .28; stroke-width: 1.2; }
+[data-design='strata'] .layer-0 { fill: var(--layer-0); }
+[data-design='strata'] .layer-1 { fill: var(--layer-1); }
+[data-design='strata'] .layer-2 { fill: var(--layer-2); }
+[data-design='strata'] .layer-3 { fill: var(--layer-3); }
+[data-design='strata'] .layer-4 { fill: var(--layer-4); }
+[data-design='strata'] .layer-5 { fill: var(--layer-5); }
+[data-design='strata'] .soil { fill: none; stroke: var(--soil); stroke-opacity: .15; stroke-width: 1.8; stroke-linecap: round; }
+[data-design='strata'] :is(.found, .start) .word { font-weight: 600; }
+[data-design='strata'] .lang { font-weight: 400; }
+[data-design='strata'] .knot { fill: var(--cloud); }
+[data-design='strata'] .points { stroke: var(--cloud); }
+[data-design='strata'] :is(.main, #whole, #guide, #form, #card, .friend, .tier, #tips li, .switch, .switch button, .choices button, .plain) { border-radius: 0; }
+[data-design='strata'] :is(.main, .tier h3, #card-lang, .tier b, #home) { font-weight: 600; }
+/* Below the tree is bedrock, and the page is written on it. */
+[data-design='strata'] :is(#intro, #play, #learn, #leaf, #finds) {
+  --ink: #eceae2; --soft: #b7c1c4; --line: #59666d; --cloud: #3b464d; --press: #fff; --fine: #f0a88c; --light: #e79a63;
+  max-width: none; background: var(--rock); color: var(--ink); padding-block: 18px 24px; padding-inline: max(24px, calc(50% - 320px));
+}
+[data-design='strata'] :is(#intro, #play, #learn, #leaf, #finds) .main { color: #1c2227; }
+[data-design='strata'] #form { border-inline-start: 6px solid var(--light); }
+[data-design='strata'] #card { border-top: 5px solid var(--tint); }
+[data-design='strata'] :is(.friend) { border-top: 5px solid var(--light); }
+[data-design='strata'] .friend { border-color: var(--line); }
+[data-design='strata'] .tier { border-inline-start: 5px solid var(--line); }
+[data-design='strata'] .tier-4 { border-color: var(--gem); }
+[data-design='strata'] #tiers { gap: 3px; }
+[data-design='strata'] #trail i { display: inline-block; transform: scaleY(-1); } /* the way to the root is down */
+[data-design='strata'] #intro { text-align: start; padding-inline: clamp(24px, 5vw, 72px); }
+[data-design='strata'] #intro h1 { font-weight: 600; font-size: clamp(56px, 13vw, 190px); line-height: .86; letter-spacing: -.045em; margin-inline-start: -.05em; }
+[data-design='strata'][lang='he'] #intro h1 { letter-spacing: 0; }
+[data-design='strata'] .lead { max-width: none; margin: 16px 0 16px; }
+[data-design='strata'] .begin { justify-content: flex-start; }
+[data-design='strata'] #language { margin: 0 0 16px; }
+@media (min-width: 861px) {
+  [data-design='strata'] #intro { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 40px; }
+  [data-design='strata'] #intro :is(h1, .lead, .fine) { grid-column: 1 / -1; }
+  [data-design='strata'] #intro #language { grid-column: 2; grid-row: 3; margin: 0; }
+  [data-design='strata'] #intro .begin { grid-column: 1; grid-row: 3; }
+}
+@media (min-width: 861px) {
+  :is([data-design='mobile'], [data-design='strata']) #intro h1 small { margin-top: 30px; } /* clear of the long leg of a ק */
+}

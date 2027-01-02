@@ -1,0 +1,62 @@
+@font-face { font-family: Poster; src: url(../strangers/fonts/Karantina-Bold.ttf); }
+@font-face { font-family: Plain; font-weight: 300 900; src: url(../strangers/fonts/Rubik.ttf); }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: var(--earth); color: #fff; font: 450 19px/1.36 Plain, sans-serif; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+#stage { position: relative; height: 100dvh; min-height: 560px; overflow: hidden; }
+#art { position: absolute; inset: 0; width: 100%; height: 100%; }
+[hidden] { display: none !important; }
+
+/* A word is a piece of cut paper on a stem. app.js cuts the edges and puts it in its place. */
+.sign { position: absolute; left: 0; top: 0; white-space: nowrap; font: 700 var(--size, 72px)/1 Poster, sans-serif; padding: 0.1em 0.26em 0.12em; transform-origin: 0 50%; will-change: transform; }
+#a { background: var(--a); }
+#b { background: var(--b); }
+#b.back { background: var(--b-back); color: var(--b-root); width: 1.75em; text-align: center; }
+#probe { visibility: hidden; }
+.sign i { font-style: normal; padding: 0 0.03em; transition: background-color 0.5s, color 0.5s; }
+.met .sign i { background: var(--key); color: var(--key-ink); }
+
+/* What the root means is written on the root itself, once it's known. */
+#root { position: absolute; left: 0; top: 0; color: var(--key-ink); font: 700 var(--root-size, 40px)/0.92 Poster, sans-serif; text-align: center; white-space: pre-line; opacity: 0; transition: opacity 0.4s; }
+#root.known { opacity: 1; }
+
+.knot { position: absolute; left: 0; top: 0; width: max-content; max-width: 92px; font-weight: 600; font-size: 17px; line-height: 1.15; opacity: 0; transition: opacity 0.5s, color 0.5s; }
+.knot small { display: block; font-weight: 450; font-size: 15px; }
+.knot.there { opacity: 1; }
+.out .knot { color: var(--ink); }
+.out #tag { opacity: 0; visibility: hidden; } /* a root that has come out needs no label */
+
+#talk { position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); left: 50%; width: min(655px, 100% - 28px); transform: translateX(-50%); text-align: center; transition: opacity 0.25s; }
+#talk.away { opacity: 0; pointer-events: none; }
+#talk p { text-wrap: pretty; }
+#talk p + p { margin-top: 6px; }
+#talk b { font-weight: 700; color: var(--key); }
+#talk .lead { font-size: 21px; font-weight: 600; text-wrap: balance; }
+#talk .big { font: 700 33px/1.05 Poster, sans-serif; text-wrap: balance; }
+.row { display: flex; gap: 8px; margin-top: 14px; }
+.row button { flex: 1 1 0; min-width: 0; min-height: 62px; padding: 4px 6px 6px; font: 650 clamp(18px, 5.2vw, 25px)/1.13 Plain, sans-serif; background: #fff; color: var(--earth); transition: transform 0.12s, background-color 0.15s; }
+.row button[id] { font: 700 32px/1.05 Poster, sans-serif; }
+@media (hover: hover) { .row button:not(.no):hover { background: var(--key); color: var(--key-ink); } }
+.row button:not(.no):focus-visible { background: var(--key); color: var(--key-ink); outline: none; }
+.row button:active { transform: translateY(3px); }
+.row button.no { background: var(--stone); color: #cfc3da; text-decoration: line-through; text-decoration-thickness: 2px; cursor: default; }
+.row button.held { background: var(--key); color: var(--key-ink); }
+.row button.second { background: var(--stone); color: #fff; }
+.shake { animation: shake 0.4s; }
+@keyframes shake { 25% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+
+nav { position: absolute; top: 0; inset-inline: 0; display: flex; justify-content: flex-end; gap: 2px; padding: 2px 8px; }
+nav button { min-height: 44px; padding: 0 9px; font-size: 16px; font-weight: 550; color: var(--ink); white-space: nowrap; }
+nav #lang { margin-inline-end: auto; }
+nav button:focus-visible { outline: 3px solid var(--ink); outline-offset: -6px; }
+
+#family { position: absolute; inset: 0; overflow: auto; background: var(--earth); padding: 20px max(20px, 50% - 330px) 30px; }
+#family h2 { font: 700 46px/1 Poster, sans-serif; color: var(--key); }
+#family h3 { font: 700 34px/1.05 Poster, sans-serif; margin-top: 30px; padding-top: 18px; border-top: 3px solid var(--stone); }
+#family dt { font: 700 34px/1.05 Poster, sans-serif; margin-top: 14px; }
+#family h3 + dl dt { font: 650 20px/1.2 Plain, sans-serif; }
+@media (min-width: 800px) { body { font-size: 21px; } #talk .lead { font-size: 24px; } #talk { width: 860px; } #talk p { max-width: 740px; margin-inline: auto; } #talk p.big { font-size: 40px; max-width: none; } .knot { max-width: 210px; font-size: 20px; } .knot small { font-size: 17px; } .row { max-width: 580px; margin-inline: auto; } }
+@media (max-height: 680px) { body { font-size: 17px; } #talk .lead { font-size: 18px; } #talk .big { font-size: 27px; } .row { margin-top: 10px; } .row button { min-height: 54px; } }
+@media (max-width: 400px) { nav { padding: 2px 4px; } nav button { font-size: 15px; padding: 0 7px; } }
+@media (prefers-reduced-motion: reduce) { .shake { animation: none; } }

@@ -1,0 +1,95 @@
+// The two words of the mock-up. *stars* make a word stand out. In `parts`, the middle piece is what lights up at the end.
+// Each word goes the same way: the first pick opens the side of the first word, the second opens the other side and hands over the key,
+// and the last question needs that key.
+const WORDS = {
+  en: {
+    dir: 'ltr',
+    colours: {
+      light: { sky: '#f8b9c0', tones: ['#f4a5b0', '#fbccd0', '#f093a2'], earth: '#27123a', stone: '#3a2150', ink: '#27123a', a: '#c42d2a', aRoot: '#ff7c68', b: '#2347c5', bRoot: '#8ab0ff', cuff: '#1d7c78' },
+      dark: { sky: '#4b2d64', tones: ['#573872', '#62437e', '#40255a'], earth: '#180b26', stone: '#2a183b', ink: '#fbe9ee', a: '#c8403a', aRoot: '#ff7c68', b: '#3d62d8', bRoot: '#8ab0ff', cuff: '#2a8f8a' },
+    },
+    key: '#ffd447', keyInk: '#27123a',
+    picture: 'kaleidoscope',
+    a: { parts: ['', 'hist', 'ory'], knot: ['one who knows', 'Greek'] },
+    b: { parts: ['kal', 'eido', 'scope'], knot: ['form', 'Greek'] },
+    root: ['to see, to know', 'Indo-European *weyd-'],
+    lead: 'What could *history* have to do with a *kaleidoscope*?',
+    steps: [
+      {
+        ask: 'They share the root below. Which of these grew from it too?',
+        right: 'wizard', choices: ['yard', 'wizard', 'wright'],
+        found: '*Wizard:* wise, plus the -ard of drunkard. A know-all, long before the hat. *History* began with a Greek word for one who knows.',
+        no: { yard: '*Yard* is a fenced place, a cousin of garden.', wright: 'A *wright* is somebody who works. That’s another root.' },
+      },
+      {
+        ask: 'And which of these grew from it?',
+        right: 'idea', choices: ['icon', 'index', 'idea'],
+        found: '*Idea:* to the Greeks it was something you could see, the form of a thing.',
+        no: { icon: '*Icon* is Greek for a likeness. It looks right, but it’s another root.', index: 'The *index* is the finger that points, a cousin of indicate.' },
+      },
+      {
+        ask: '*Kaleidoscope* is made of three Greek words. Which one ties it to *history*?',
+        right: 'shape', choices: ['beautiful', 'shape', 'look at'],
+        found: '*Shape.* Greek eidos is the form that you see. A histor knew from having seen. In both, somebody is looking.',
+        no: { beautiful: '*Beautiful* is kalos, as in calligraphy.', 'look at': 'So close! *Scope* does look, but its root is the one in spy.' },
+      },
+    ],
+    next: 'Closer', finish: 'Ask a friend', whole: 'The whole family', again: 'Play it again', other: 'The Hebrew word', back: 'Back', answer: 'Show the answer',
+    quizLead: 'Now ask somebody:',
+    quiz: ['Which piece of a kaleidoscope is hiding in history?', 'The middle: eidos, “form”. Both words began with somebody seeing.'],
+    family: [
+      ['envy', 'Latin invidia, looking at somebody the wrong way. The evil eye.'],
+      ['druid', '“Oak-knower”, or maybe “deep knower”.'],
+      ['Hades', 'Probably “the Unseen One”. He had a cap that made him invisible.'],
+      ['improvise', '“Not seen ahead”.'],
+      ['guide', 'Germanic, with a detour through France, where the w became gu.'],
+      ['wizard', 'Wise, plus the -ard of drunkard.'],
+      ['idea', 'The look of a thing, its form.'],
+    ],
+    names: { lang: 'עברית', dark: ['Dark', 'Light'], sound: ['Sound off', 'Sound on'] },
+  },
+  he: {
+    dir: 'rtl',
+    colours: {
+      light: { sky: '#f6cf5b', tones: ['#f1bf3d', '#fadc88', '#ecb02c'], earth: '#0e3442', stone: '#1b4858', ink: '#0e3442', a: '#0a666e', aRoot: '#58d0c4', b: '#b5371b', bRoot: '#ff9672', cuff: '#7a2e6b' },
+      dark: { sky: '#235468', tones: ['#2b6177', '#336d84', '#1c475a'], earth: '#081f29', stone: '#12313e', ink: '#eaf4f2', a: '#0f7d86', aRoot: '#58d0c4', b: '#c2482b', bRoot: '#ff9672', cuff: '#93407f' },
+    },
+    key: '#ffb3c6', keyInk: '#3b1024',
+    picture: 'zones',
+    a: { parts: ['א', 'קלי', 'ם'], knot: ['שיפוע', 'יוונית'] },
+    b: { parts: ['טר', 'קלי', 'ן'], knot: ['מיטה', 'יוונית'] },
+    root: ['להישען, לנטות', 'הודו־אירופית'],
+    lead: 'מה הקשר בין *אקלים* ל*טרקלין*, חדר האירוח המפואר של פעם?',
+    steps: [
+      {
+        ask: '*אקלים* התחיל ביוונית כ״שיפוע״. מה משתפע שם?',
+        right: 'הארץ', choices: ['ההר', 'הגג', 'הארץ'],
+        found: '*הארץ.* היוונים חילקו את העולם לרצועות, לפי כמה הארץ נוטה ומתרחקת מן השמש.',
+        no: { ההר: 'על *ההר* באמת קר יותר. אבל היוונים חשבו בגדול.', הגג: 'הגשם גולש מן *הגג*, אבל לא עליו מדובר.' },
+      },
+      {
+        ask: 'מי מהן צמחה מאותו שורש?',
+        right: 'קליניקה', choices: ['קליקה', 'קליניקה', 'קליפה'],
+        found: '*קליניקה:* קלִינֶה ביוונית היא מיטה, מקום להישען בו. הרופא בא אל המיטה של החולה.',
+        no: { קליקה: '*קליקה* היא מצרפתית, כנראה מחיקוי של רעש.', קליפה: '*קליפה* היא מהשורש ק־ל־פ, כמו לקלף.' },
+      },
+      {
+        ask: 'ההתחלה של *טרקלין* היא ״שלוש״ ביוונית. שלוש מה?',
+        right: 'ספות', choices: ['דלתות', 'ספות', 'ארוחות'],
+        found: '*ספות.* בטרקלין נשענו על שלוש ספות ואכלו. באקלים, הארץ היא שנשענת.',
+        no: { דלתות: '*דלתות* היו שם, אבל המילה לא סופרת אותן.', ארוחות: '*ארוחות* אכלו שם, אבל המילה סופרת את מה שישבו עליו.' },
+      },
+    ],
+    next: 'להתקרב', finish: 'לשאול מישהו', whole: 'כל המשפחה', again: 'לשחק שוב', other: 'המילה באנגלית', back: 'חזרה', answer: 'להראות את התשובה',
+    quizLead: 'ועכשיו, שאלה לחברים:',
+    quiz: ['איזה רהיט מסתתר גם בקליניקה וגם בטרקלין?', 'מיטה. קלִינֶה, ביוונית, היא מקום להישען בו. וגם הארץ נשענת, באקלים.'],
+    family: [
+      ['קליימקס', 'סולם, ביוונית. הוא נשען על קיר, וכל שלב גבוה מן הקודם.'],
+      ['קליינט', 'ברומא: אדם עני שנשען על פטרון עשיר.'],
+      ['קלינאי', 'מאותה מיטה של החולה.'],
+      ['להתאקלם', 'להתרגל למקום חדש.'],
+      ['קליניקה', 'הרופא בא אל המיטה. היום החולה בא אל הרופא.'],
+    ],
+    names: { lang: 'English', dark: ['כהה', 'בהיר'], sound: ['בלי צליל', 'עם צליל'] },
+  },
+};

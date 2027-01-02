@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="color-scheme" content="light dark">
+<title>Cognillion · Phone study</title>
+<link rel="stylesheet" href="phone.css">
+</head>
+<body>
+<main>
+  <aside aria-label="Preview controls">
+    <div class="logo"><svg viewBox="0 0 42 39" aria-hidden="true"><path d="M20 37Q21 18 11 14M20 32Q19 21 30 12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M18 23Q0 24 1 6Q18 6 18 23M22 18Q21 1 41 0Q40 20 22 18"/></svg>Cognillion</div>
+    <h1>Phone study</h1>
+    <section>
+      <h2>Available space</h2>
+      <div class="switch heights" id="heights" role="group" aria-label="412 px wide">
+        <button data-h="380">412 × 380<small>Autofill</small></button>
+        <button data-h="443">412 × 443<small>Keyboard</small></button>
+        <button data-h="690">412 × 690<small>Reading</small></button>
+      </div>
+    </section>
+    <section>
+      <h2>Try a moment</h2>
+      <div class="scenes" id="scenes">
+        <button data-scene="start">Round start</button>
+        <button data-scene="busy">Hard case</button>
+        <button data-scene="right">Right guess</button>
+        <button data-scene="wrong">Wrong guess</button>
+        <button data-scene="last">Last chance</button>
+        <button data-scene="review">Look back</button>
+      </div>
+    </section>
+    <section class="settings">
+      <div class="switch" id="lang" role="group" aria-label="Edition"><button lang="en">English</button><button lang="he">עברית</button></div>
+      <div class="switch" id="theme" role="group" aria-label="Colors"><button>Light</button><button>Dark</button></div>
+      <div class="switch" id="day" role="group" aria-label="Day"><button>Odd · Radish</button><button>Even · Owls</button></div>
+      <label><input type="checkbox" id="calm"> Reduce motion</label>
+    </section>
+    <p class="hint" id="hint"></p>
+    <a href="DESIGN.md">Read the design notes</a>
+  </aside>
+  <div class="stage">
+    <div id="phone" aria-label="Game preview">
+      <header id="top"></header>
+      <div id="canopy"></div>
+      <nav id="tabs" aria-label="Round"></nav>
+      <div id="reading" tabindex="0"></div>
+      <div id="carrier"></div>
+      <form id="dock" autocomplete="off">
+        <button type="button" id="trade"></button>
+        <div class="box"><input id="answer" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40"><button id="guess" class="solid"></button></div>
+      </form>
+      <div class="sr" id="spoken" role="status"></div>
+    </div>
+    <div class="caption" id="caption"></div>
+  </div>
+</main>
+<script src="land.js"></script>
+<script src="samples.js"></script>
+<script src="phone.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The family branch · Cognillion</title>
+<link rel="stylesheet" href="style.css">
+<header><span>Cognillion</span>
+  <div class="switches"><button id="language" lang="he">עברית</button>
+  <button id="theme"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3A9 9 0 1 0 21 14Z"/></svg><span>Dark</span></button></div>
+</header>
+<main>
+  <h1>The family branch</h1>
+  <section class="lab" aria-label="Interactive branch">
+    <div class="bench">
+      <div class="panel" id="panel" lang="en" dir="ltr">
+        <div class="heading"><span id="label">Relatives of</span><h2 id="word">nest</h2></div>
+        <div id="found"></div>
+        <div class="desk">
+          <div class="strip">
+            <button id="trade"><svg viewBox="-14 -10 32 20" width="24" height="20" aria-hidden="true"></svg><span>Clue</span></button>
+            <div id="art" role="img"></div>
+          </div>
+          <form><input id="input" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="32"><button id="guess">Guess</button></form>
+          <div id="choices" hidden></div>
+          <div id="again" hidden><button id="replay">Start over</button></div>
+        </div>
+        <div id="feedback" role="status"></div>
+        <span class="sr" id="spoken" aria-live="polite"></span>
+      </div>
+    </div>
+    <section class="controls" aria-label="Controls">
+      <div class="controlHead"><h2>Try a round</h2><button id="reset">Start over</button></div>
+      <div class="events">
+        <button id="right"><svg viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg>Right answer</button>
+        <button id="wrong"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>Wrong answer</button>
+        <button id="clue"><svg viewBox="-14 -10 32 20"></svg>Clue</button>
+        <button id="gem"><svg viewBox="0 0 24 24"><path d="M2 9l5-6h10l5 6-10 12ZM2 9h20M8 9l4-6 4 6-4 12Z"/></svg>Gem</button>
+      </div>
+      <div class="row"><span>Family size</span><div id="goal" role="group" aria-label="Answers to find"><button>3</button><button>4</button><button aria-pressed="true">5</button></div></div>
+      <div class="row"><span>Preview</span><div id="size" role="group" aria-label="Preview size"><button>Computer</button><button>Phone</button></div></div>
+      <div class="row"><label for="motion">Reduce motion</label><input type="checkbox" id="motion"></div>
+    </section>
+  </section>
+  <nav aria-label="Jump to a moment"><span>Jump to</span><button>Start</button><button>Halfway</button><button>Last leaf</button><button>Last chance</button><button>Finished</button></nav>
+  <details>
+    <summary>How to try it</summary>
+    <p>Use the four buttons to simulate guesses, or type <i>soot</i>, <i>saddle</i>, <i>chair</i>, <i>niche</i> or <i>ersatz</i> in the English box. Try <i>banana</i> for a miss. The Hebrew example accepts <bdi>רכב, מרכבה, רכבל, הרכב, תרכובת</bdi> and <bdi>בננה</bdi>.</p>
+    <p>This is a small set of example inputs. The last of each set of relatives demonstrates a gem. Clues, the last choice and shorter families demonstrate the display only. The live game decides which guesses count and when clues are available.</p>
+  </details>
+  <details id="pictures"><summary>All 16 pictures</summary><div id="gallery"></div></details>
+  <footer><a href="DESIGN.md">Three ideas and design notes</a></footer>
+</main>
+<script src="branch.js"></script>
+<script src="demo.js"></script>
+</html>

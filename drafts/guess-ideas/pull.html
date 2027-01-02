@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cognillion · The reluctant root</title>
+<link rel="stylesheet" href="style.css">
+<style>
+main{max-width:720px}header{align-items:center;margin-bottom:20px}
+h1{font-size:36px}.switches{gap:12px}article{padding:22px 10px;gap:0;display:block}
+.small{margin:auto}.shelf{padding-top:94px;clip-path:inset(0 0 -44px)}.picture{flex-shrink:0}
+.primary{width:112px}.controls{gap:5px}.controls button:last-child{padding-inline:6px}
+.detail{border-top:1px solid var(--border);margin:24px auto 0;width:min(100%,580px);padding-top:14px}
+.detail>svg{display:block;overflow:visible;width:100%;margin:auto;max-width:540px}
+.detail div{font-weight:bold;color:var(--quiet);font-size:16px}
+.presets{justify-content:center;margin:14px auto;border:0;padding:0}
+.message{font-size:17px}#state{color:var(--button);font-weight:700}
+footer{margin:10px 0}
+@media(max-width:400px){.controls button{font-size:15px;padding-inline:3px}}
+</style>
+<main>
+<header>
+<div><div class="brand">Cognillion</div><h1>The reluctant root</h1></div>
+<div class="switches">
+<label><input type="checkbox" id="dark">Dark</label>
+<label><input type="checkbox" id="mirror">Hebrew mirror</label>
+<label><input type="checkbox" id="reduce">Reduce motion</label>
+</div>
+</header>
+<article>
+<div class="small">
+<div class="heading"><span id="state" role="status"></span><span class="count" id="count"></span></div>
+<div id="scene">
+<div class="shelf">
+<button class="cut" data-act="cut" id="cut">Clue</button>
+<svg class="picture" viewBox="0 0 270 50" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+</div>
+<div class="box">
+<span class="message" id="message"></span>
+<button class="primary" id="guess" data-act="random"></button>
+</div>
+</div>
+<div class="controls">
+<button data-act="yes">Right</button><button data-act="no">Wrong</button>
+<button data-act="gem">Hidden gem</button><button data-n="0">Reset</button>
+</div>
+</div>
+<div class="detail">
+<div>Close-up</div>
+<svg viewBox="0 -96 270 178" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+</div>
+</article>
+<div class="presets"><button data-n="2">Mid-round</button><button data-n="4">Last pull</button><button id="replay">Replay</button><label><input type="checkbox" id="slow">Slow motion</label></div>
+<footer>Try <b>Guess</b> for a surprise, or choose the outcome yourself.<br>Five pulls free the root. A slipped leaf gives you a clue.</footer>
+</main>
+<script src="pull.js"></script>
+</html>

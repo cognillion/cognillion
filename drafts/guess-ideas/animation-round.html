@@ -1,0 +1,2022 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-visual">
+<title>Cognillion · Animation playtest</title>
+<style>
+:root{color-scheme:light;--bg:#eef0e3;--paper:#fffef9;--text:#1a3127;--quiet:#415e51;--wash:#edf3e8;--rule:#c6d5c3;--accent:#155c44;--on:#fff;--gold:#94560d;--miss:#8a411d;--leaf:#196241;--lit:#43934b;--branch:#34603c}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101e22;--paper:#192d2b;--text:#f0f6eb;--quiet:#c0d6c8;--wash:#233d35;--rule:#476357;--accent:#a5e0bf;--on:#123628;--gold:#ffd080;--miss:#ffbe92;--leaf:#509764;--lit:#95c96e;--branch:#a2c08f}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--text);font:17px/1.36 system-ui,sans-serif}
+h1,h2,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:5px 13px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);font-weight:650;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button[aria-disabled=true]{opacity:.65;cursor:default}
+#app{position:fixed;inset-block-start:var(--top,0px);inset-inline:0;width:min(100%,474px);height:min(var(--room,100dvh),820px);margin-inline:auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--paper)}
+@media(min-width:560px){#app{border:1px solid var(--rule);border-radius:20px;overflow:hidden;box-shadow:0 12px 38px #20332122}}
+header{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:5px 12px;border-bottom:1px solid var(--rule)}
+.brand{font:700 20px/1.05 Georgia,serif;color:var(--accent)}
+.sub{display:block;font:600 12px/1.25 system-ui,sans-serif;color:var(--quiet);margin-top:2px}
+#give-up{border-color:transparent;text-decoration:underline;text-underline-offset:4px;font-size:15px;padding-inline:7px;flex:none}
+#animation{flex:0 1 52%;min-width:0;padding-inline:7px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px}
+#animation span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#animation::after{content:"";flex:none;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px)}
+#animation-list{position:absolute;z-index:5;inset:56px 8px auto;max-height:calc(100% - 115px);overflow:auto;overscroll-behavior:contain;padding:8px;background:var(--paper);border:1px solid var(--rule);border-radius:12px;box-shadow:0 8px 25px #152b3440}
+#animation-list h2{margin:4px 5px 6px;font:700 14px/1.3 system-ui,sans-serif;color:var(--quiet)}
+.animation-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:9px}
+.animation-options button{text-align:start;font-size:15px;padding-inline:8px}
+.animation-options button[aria-pressed=true]{background:var(--wash);border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+:root{--outline:var(--text);--muted:#718686;--sea:#08786e;--plum:#97406a;--blue:#396091;--clay:#bc5126;--deep:#253f48;--wave:#08786e}
+@media(prefers-color-scheme:dark){:root{--muted:#819a96;--sea:#309b8d;--plum:#dd87a4;--blue:#638abf;--clay:#ea9167;--deep:#101c24;--wave:#67c9ba}}
+#reading{min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 14px 14px;scrollbar-width:thin}
+.context{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.short .context{position:sticky;top:-8px;z-index:1;background:var(--paper);padding-block:2px}
+h1,h2{font-family:Georgia,serif}
+h1{font-size:38px;line-height:1.1}
+h2{font-size:23px;line-height:1.2}
+#count{font-size:14px;font-weight:700;color:var(--quiet)}
+#test-correct{font-size:14px;padding-inline:8px;color:var(--accent)}
+.origin{color:var(--quiet);font-size:17px;margin:5px 0 12px}
+.instructions{margin-bottom:12px}
+#reply{min-height:26px}
+#reply:empty{display:none}
+#reply[data-tone=hit]{color:var(--accent)}
+#reply[data-tone=miss]{color:var(--miss)}
+#reply strong{font-weight:750}
+#note{margin:6px 0 10px}
+#note:empty{display:none}
+.hint{background:var(--wash);border-inline-start:4px solid var(--gold);border-radius:9px;padding:8px 10px;margin-top:10px}
+.hint b{font-size:13px;color:var(--gold);display:block;margin-bottom:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chips button{font-size:16px;padding-inline:11px}
+.chips button[aria-pressed=true]{background:var(--wash);border-color:var(--accent)}
+#found-title{margin-top:14px}
+details{margin-top:14px;color:var(--quiet)}
+summary{cursor:pointer;font-size:15px;min-height:44px;display:list-item;padding-block:11px}
+details p{font-size:15px;margin:0 0 10px}
+#dock{background:var(--paper);border-top:1px solid var(--rule);padding:0 10px max(6px,env(safe-area-inset-bottom))}
+.shelf{clip-path:inset(0);height:98px;display:flex;align-items:flex-end;justify-content:space-between;gap:4px}
+#seed{display:block;width:270px;max-width:calc(100% - 113px);height:95px;overflow:visible;pointer-events:none}
+.shelf-actions{display:grid;gap:3px;flex:0 0 108px;padding-bottom:4px;position:relative;z-index:1}
+.shelf-actions button{font-size:15px;padding-inline:4px;white-space:nowrap}
+#clue{color:var(--gold);border-color:var(--gold)}
+#replay{color:var(--accent)}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;border:1px solid var(--rule);border-radius:14px;padding:4px;background:var(--wash)}
+input{width:100%;min-width:0;min-height:44px;font-size:19px;background:var(--paper);border:1px solid transparent;border-radius:9px;padding-inline:9px}
+input:focus{border-color:var(--accent);outline-offset:0}
+.primary{background:var(--accent);color:var(--on);border-color:transparent;padding-inline:18px}
+#chance-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#chance-actions button{padding-inline:4px;overflow-wrap:anywhere}
+#restart{width:100%}
+#summary{margin:10px 0 13px}
+#family-detail{min-height:42px;margin-bottom:16px}
+#results h2{margin-top:10px}
+[hidden]{display:none!important}
+.short #reading{padding:8px 11px}
+.short h1{font-size:29px}
+.short .origin{font-size:15px;margin:2px 0 6px}
+.short .instructions,.short #found-wrap,.short #about{display:none}
+.short #note{margin:3px 0 6px}
+.short .hint{margin-top:6px;padding:4px 7px}
+.short #play:has(#reply[data-tone="miss"]){display:flex;flex-direction:column}
+.short #play:has(#reply[data-tone="miss"]) #note{order:1;margin-top:7px}
+.short #dock{padding-bottom:4px}
+.short #seed{height:91px}
+@media(max-width:360px){#dock{padding-inline:7px}.shelf-actions{flex-basis:94px}#seed{max-width:calc(100% - 99px)}}
+</style>
+</head>
+<body>
+<main id="app">
+<header>
+<div><div class="brand">Cognillion</div><span class="sub">Animation playtest</span></div>
+<button id="animation" type="button" aria-expanded="false" aria-controls="animation-list"><span></span></button>
+<section id="animation-list" aria-label="Choose a guess animation" hidden></section>
+<button id="give-up" type="button">Give up</button>
+</header>
+<div id="reading">
+<div class="context">
+<h1>corner</h1>
+<span id="count"></span>
+<button id="test-correct" type="button">Test correct</button>
+</div>
+<p class="origin"><i lang="la">cornū</i> · Latin for “horn”</p>
+<section id="play">
+<p class="instructions">Find five English words that share the ancient root of <strong>corner</strong>. A wrong guess costs a leaf and opens a clue.</p>
+<p id="reply" role="status" aria-atomic="true"></p>
+<p id="note"></p>
+<div class="hint" id="hint" hidden><b>Clue</b><span id="hint-text"></span></div>
+<div id="found-wrap" hidden><h2 id="found-title">Found words</h2><div id="found" class="chips"></div></div>
+<details id="about"><summary>About this playtest</summary><p>In Fold a house, each right guess folds the next part of one paper house. The fifth fold closes the roof and lights the window.</p><p>After a guess, choose another animation and tap Replay to compare the same outcome. Your leaves, clues, and finds stay as they are.</p><p>This free-typing round uses the game’s existing “corner” family. You can start typing the next word while the animation finishes.</p><p>The demo accepts the words shown in its family recap and some common variants. Unrecognized guesses cost nothing.</p></details>
+</section>
+<section id="results" hidden>
+<h2 id="result-title" tabindex="-1">Round complete</h2>
+<p id="summary"></p>
+<div id="family-detail"></div>
+<h2>Family tree</h2>
+<p>Tap a word to trace it back to the root.</p>
+<div id="family" class="chips"></div>
+</section>
+</div>
+<div id="dock">
+<div class="shelf">
+<div class="shelf-actions">
+<button id="replay" type="button" aria-disabled="true">Replay</button>
+<button id="clue" type="button">Clue · 1 leaf</button>
+</div>
+<svg id="seed" viewBox="0 -51 270 101" preserveAspectRatio="xMidYMax slice" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+</div>
+<form id="guess-form" autocomplete="off">
+<input id="guess" type="text" inputmode="text" enterkeyhint="go" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="40" aria-label="An English relative of corner" placeholder="An English word">
+<button class="primary" id="submit">Guess</button>
+</form>
+<div id="chance-actions" hidden aria-label="Choose the relative"></div>
+<button id="restart" class="primary" type="button" hidden>Play again</button>
+</div>
+</main>
+<script>
+/* The six compact scenes share the leaf branch. All art is drawn in SVG. */
+const compactRootScenes = ({
+  path, line, dot, ellipse, group, many, leaf, fall, drawStroke, spark, blossoms,
+  ease, pulse, clamp, mix, gold, cream, green, lit, twig, stemGold
+}) => {
+  const {sin, cos, PI, min, max} = Math;
+  const soil = '#784c35', soilDark = '#54392e', clay = '#cc9061', ink = '#233642';
+  const rect = (x, y, w, h, r, color) => '<rect x="' + x + '" y="' + y + '" width="' + w +
+    '" height="' + h + '" rx="' + r + '" fill="' + color + '"/>';
+  const terrain = (width = 141) =>
+    path('M2 45Q12 42 24 42H' + (width - 15) + 'Q' + (width - 7) + ' 42 ' + width + ' 46V49H2Z', soil) +
+    line('M5 46Q14 43 25 43H' + (width - 10), clay, 2);
+  const dust = (x, y, age, color, count = 6) => {
+    const p = clamp(age / .48);
+    if (p <= 0 || p >= 1) return '';
+    return many(count, i => {
+      const direction = i % 2 ? 1 : -1;
+      return group(x + direction * (4 + i * 2.4) * ease(p), y + 7 * p - pulse(p) * (6 + (i % 3) * 4),
+        i * 29 + 95 * p, rect(-2, -1.3, i % 2 ? 5 : 3.5, 2.7, .8, color), 1 - .52 * p, 1 - p);
+    });
+  };
+  const ring = (x, y, age, color = gold) => {
+    const p = clamp(age / .41);
+    if (p <= 0 || p >= 1) return '';
+    return group(x, y, 0, '<circle r="' + (3 + 13 * p) + '" fill="none" stroke="' + color +
+      '" stroke-width="' + (2.6 - p) + '"/>', 1, 1 - ease(p));
+  };
+  const finale = (age, y = 12) => many(5, i =>
+    group(13 + i * 28, y + 8 * sin(i * 3), 0, spark, pulse((age - i * .06) / .86)));
+  const stepLevel = (i, state, step) => i < state.n ? 1 : i === state.n ? step.reveal : 0;
+  const position = (i, shift) => [151 + 25 * i, [41,42,40,41,39][i] + shift, [12,22,12,22,14][i]];
+  function leafBranch(state, step) {
+    const {leaves} = state;
+    const {t, age, windup, lost, pull, grow, finish} = step;
+    const bend = 2 * windup + (lost ? 5 * pulse(age / .4) : 0);
+    let art = line('M142 46Q175 ' + (38 + bend) + ' 206 43T266 39', twig, 3.25);
+    art += many(5, i => {
+      const [x, y, turn] = position(i, bend * (1 - i * .16));
+      if (i >= leaves + Number(grow > 0) || lost && i === leaves - 1) {
+        return dot(x, y, 2.2, twig) + dot(x, y, .9, 'var(--paper)');
+      }
+      const last = i === 0 && (leaves === 1 || lost && leaves === 2 && pull > .5);
+      const angle = turn + windup * 7 * sin(t * 15 - i) + (finish ? 9 * pulse((age - i * .05) / .75) : 0);
+      return group(x, y, angle, line('M0 0V-7', last ? stemGold : twig, 2.6) +
+        group(0, -7, 0, leaf(last)), i === leaves ? grow : 1);
+    });
+    if (lost) {
+      const [x, y, angle] = position(leaves - 1, -4);
+      art += group(x - 8, y - 16, 0, line('M-13 1q6-4 16-3M-4 7q6-4 14-4', 'var(--wave)', 2),
+        1, pulse(age / .38));
+      art += fall(x, y, angle, age + .02, leaves === 1);
+    }
+    return art;
+  }
+
+  // Five sections of root lie beneath five tiles of earth.
+  const digPaths = [
+    'M9 30Q20 18 31 24', 'M31 24Q44 26 52 34', 'M52 34Q64 40 78 29',
+    'M78 29Q91 16 104 24', 'M104 24Q119 37 133 26'
+  ];
+  const digRoots = ['M19 24q3 10-8 12','M41 28q6-9 14-10','M64 35q-4-7-9-9','M91 22q-2-8 4-11','M118 29q5 7 2 11'];
+  const trowel = line('M3-6L30-25', '#664530', 7) +
+    line('M16-16L31-26', '#af7144', 7) + line('M19-16L29-23', '#edbd83', 1.8) +
+    path('M8-6L-3-11Q-13-7-15 4Q-6 7 7 2Z', '#b5d3d7', ink, 1.4) + line('M1-5L-9 1', '#f4fbec', 1.5);
+  function dig(state, step) {
+    const {n} = state;
+    const {t, age, reveal, right, lost, finish, pending, windup} = step;
+    const current = min(n, 4);
+    const tx = 14 + current * 26;
+    const reach = ease(t / .31);
+    const pry = ease((t - .54) / .5);
+    const recoil = lost ? pulse(age / .36) : 0;
+    const retreat = ease((age - .29) / .3);
+    const height = mix(-24, 18, reach) - 12 * pry + 11 * pulse((t - .35) / .28) - 13 * recoil - 20 * retreat;
+    let art = rect(2, 16, 138, 33, 4, soil) + line('M5 46H136', clay, 1.8);
+    art += many(5, i => {
+      const p = stepLevel(i, state, step);
+      const x = 5 + i * 26;
+      const clump = path('M0 0H24L25 14 21 28H1L-1 16Z', i % 2 ? '#a7734c' : '#946441', soilDark, 1.25) +
+        dot(6, 8, 1.9, clay) + dot(18, 19, 1.45, clay);
+      if (!p) return group(x, 18 - (pending && current === i ? 2 * windup : 0), 0, clump);
+      return drawStroke(digPaths[i], '#50322a', 9.5, p) + drawStroke(digPaths[i], '#e9b362', 5.5, p) +
+        drawStroke(digRoots[i], '#d18b4b', 2.6, p) +
+        group(x, 18 - 14 * p, -23 * p, clump, 1 - p * .7, 1 - p);
+    });
+    if (pending) art += group(tx + 6 * pry + 7 * recoil, height, -24 + pry * 15 + recoil * 32 + 20 * retreat,
+      trowel, 1, reach * (1 - retreat));
+    if (lost) art += group(tx + 16 * ease(age / .55), 20 - 16 * pulse(age / .56), 115 * ease(age / .56),
+      path('M-5 0L-4-4 1-6 5-2 5 3-1 5Z', '#b1ac9a', soilDark, 1.6), 1, 1 - ease((age - .48) / .25));
+    if (right || lost) art += dust(tx, 24, age, '#efbe83') + ring(tx, 24, age, '#ffe4ac');
+    if (finish) art += finale(age);
+    return art;
+  }
+
+  // The tape and the graft meet at the same joint. Each crown has its own silhouette.
+  const grafts = [
+    ['M68 30Q59 21 49 18L24 14',24,14,'#3d8a63'],
+    ['M69 25Q87 18 107 17L126 13',126,13,'#5d799f'],
+    ['M70 17Q55 9 52-6L40-12',40,-12,'#d38258'],
+    ['M73 15Q86 7 91-8L101-13',101,-13,'#ad608a'],
+    ['M71 15Q68 0 70-19',70,-19,'#8d9e40']
+  ];
+  const crowns = [
+    path('M0 3Q-14-2-13-9Q-9-16-3-13Q4-21 10-13Q17-9 13-1Q8 4 0 3Z', '#31825d') +
+      line('M-8-4L6-12M0-7L-2-11', '#9ed5a2', 1.7),
+    path('M-13 1L-8-6-12-6-5-13-8-13 0-23 8-13 5-13 12-6 8-6 13 1Z', '#376d90') +
+      line('M0 1V-15M0-5l-5-4M0-5l5-4', '#a6dbe0', 1.6),
+    group(0,-7,0, dot(-6,0,7,'#d45b31') + dot(5,2,7,'#df7e3c') + dot(-7,-2,2,'#ffca80') +
+      line('M0-6q0-5 3-7',twig,2.5)),
+    group(0,-6,0, dot(-6,0,5.5,'#a15a96') + dot(6,0,5.5,'#b969a0') + dot(0,7,5.8,'#85477f') +
+      path('M1-3Q-10-7-7-13Q2-15 3-6Q6-14 14-12Q14-6 3-3Z','#6eae6b')),
+    blossoms(0,-8,'#eacb57')
+  ];
+  function graft(state, step) {
+    const {n} = state;
+    const {t, age, right, lost, finish, pending, windup} = step;
+    const i = min(n, 4), [d, gx, gy] = grafts[i];
+    const take = ease((age - .08) / .4);
+    const wrap = pulse((t - .39) / .6);
+    const withdraw = ease(age / .42);
+    const trunk = path('M54 44Q64 36 64 16Q62 10 62 4L71 4Q77 12 77 25Q79 39 87 44Z',soil,soilDark,1.4) +
+      line('M69 37Q72 28 70 18',clay,2.7);
+    let art = terrain() + trunk;
+    art += grafts.map(([branch, x, y], j) => {
+      const p = stepLevel(j, state, step);
+      if (!p) return dot(x, y - 3, 2.1, 'var(--muted)');
+      const linger = j === n ? 1 + .21 * pulse(age / .53) : 1;
+      const bloom = finish ? pulse((age - j * .1) / .8) : 0;
+      return drawStroke(branch, soilDark, 6.1, p) + drawStroke(branch, clay, 3.1, p) +
+        group(x, y - 3 * bloom, bloom * (j % 2 ? 11 : -11), crowns[j],
+          p * linger + .14 * bloom) + (finish ? group(x+7,y-16,0,spark,bloom) : '');
+    }).join('');
+    if (pending) {
+      const spool = ellipse(0, 0, 11, 8, '#f1d49b') + ellipse(0, 0, 6.5, 4.5, soilDark) +
+        ellipse(0, -2, 4.8, 2, '#ba914e') + line('M-10 2q5 5 17 4', '#bb9259', 1.8);
+      art += group(mix(gx + 14, 72 + 12 * sin(t * 11) * wrap, ease(t / .5)), 14 + 13 * wrap - 32 * withdraw,
+        -15 + 55 * wrap, spool, .78, ease(t / .19) * (1 - withdraw));
+      art += group(70, 24, 9 * windup, line('M-7 0Q0 6 9 1M-7 4q7 5 16 1', cream, 2.5),
+        1, max(wrap, take * (1 - withdraw)));
+    }
+    if (right) art += ring(gx, gy - 7, age - .12) + dust(gx, gy, age - .13, '#f4cc81', 4);
+    if (lost) art += group(76, 28 - 8 * pulse(age / .42), 24 * pulse(age / .53), 
+      line('M-8 0q7 12 18-3', cream, 2.8), 1, pulse(age / .57));
+    return art;
+  }
+
+  const scene = (name, caption, ending, draw) => ({
+    name, caption, ending,
+    draw(state, step) {
+      return draw(state, step) + leafBranch(state, step);
+    }
+  });
+
+  const islands = [13, 40, 67, 94, 124];
+  const boat = path('M-12 1Q0 6 13 1L8 9H-8Z', '#914d34', soilDark, 1.4) +
+    path('M0-16V0H-11Z', cream, '#9d6843', 1.2) + path('M2-10L11 0H2Z', '#d17b43');
+  const bird = path('M-14 0Q-5-10 1-4Q8-9 13-2L8 0Q4 5-5 5Z', '#45758c', ink, 1.4) +
+    path('M-5 0Q-5-10-14-10Q-8-2-5 0Z', '#8ebed1') + dot(8,-1,1,ink) +
+    path('M12-1L17 1L12 2Z',gold);
+  const seed = path('M-5 0Q-4-7 5-7Q7 1 1 5Q-4 6-5 0Z', '#bd7b37', soilDark, 1.7) +
+    line('M-2 1L2-4','#ffe6a3',1.5);
+  function journey(state, step) {
+    const {n} = state;
+    const {t, age, right, lost, finish, pending, reveal, windup} = step;
+    const current = min(n, 4);
+    const from = current === 0 ? 7 : islands[current - 1];
+    const to = islands[current];
+    const travel = ease(age / .47);
+    const bounce = lost ? pulse(age / .59) : 0;
+    const preparing = pending ? ease(t / .19) * (1 - ease(age / .5)) : 0;
+    const carriers = [
+      line('M-11-2q5-4 13-2M-17 4q9-3 12-3', 'var(--wave)', 2),
+      line('M-12 7q5-4 10 0t10 0', 'var(--wave)', 2.8),
+      bird, boat,
+      line('M-13-3q8-5 18-4M-9 4q8-2 14-2', 'var(--wave)', 2)
+    ];
+    let art = line('M2 37q7-4 14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t12 0',
+      'var(--wave)', 2.4) + line('M11 46q31-4 57 0t62-1', 'var(--blue)', 1.7);
+    if (n === 5 || finish) {
+      const completion = n === 5 ? 1 : ease((age - .43) / .57);
+      art += drawStroke('M13 33Q24 45 40 34Q53 47 67 33Q80 47 94 33Q110 46 124 32',
+        gold, 3.7, completion);
+    }
+    art += many(5, i => {
+      const p = i < n ? 1 : i === n ? ease((reveal - .57) / .43) : 0;
+      const x = islands[i], y = i % 2 ? 35 : 32;
+      const crown = i % 2 ? path('M-9-8Q-3-21 0-22Q4-18 9-8Z','#436c92') :
+        ellipse(0,-13,8,7,green) + ellipse(-2,-16,5.5,4,lit);
+      return group(x, y, 0, ellipse(0,2,10,4,'#ac7752') + ellipse(0,0,8,2.6,'#c99461')) +
+        group(x, y, 0, line('M0 0V-15',soil,3.1) + crown, p);
+    });
+    if (pending || n === 0) {
+      const x = right ? mix(from, to, travel) - 4 * windup : from - 8 * bounce - 4 * windup;
+      const y = 17 - 7 * preparing - 17 * pulse(travel) - 8 * bounce;
+      const opacity = 1 - ease((age - .41) / .19);
+      const carrier = carriers[current];
+      art += group(x, y + (current === 3 ? 6 : 4), -16 * sin(t * 14) * preparing + 21 * bounce,
+        carrier, .85, pending ? max(preparing, pulse(travel), bounce) : 0);
+      art += group(x, y - (current === 2 && pending ? 6 : 1), 80 * travel - 35 * preparing + 40 * bounce,
+        seed, 1 + .14 * windup, opacity);
+    }
+    if (right) art += ring(to, 32, age - .42) + (finish ? finale(age - .34, 5) : '');
+    return art;
+  }
+
+  const amber = path('M4 26L17 6L48-2L101 0L128 9L141 24L132 45L113 49H22L6 42Z', '#a95c21', '#724220', 2) +
+    path('M9 29L23 9L49 1L100 3L125 11L137 25L128 41L108 45H24L11 39Z', '#df9444') +
+    path('M19 13L49 5L103 8L125 16L131 27L119 40L32 42L14 32Z', '#efb052') +
+    path('M24 12L50 5L91 7L52 10L30 17Z', '#ffdb83') +
+    line('M19 29L16 33L24 39M117 8l11 8', '#ffd479', 1.7);
+  const fossilAt = [[25,32,-18],[49,35,11],[71,32,-9],[94,36,19],[115,31,-13]];
+  const brush = line('M3-5L25-19', '#8a4d29', 7.5) + line('M8-8L24-18', '#f8c888', 2.3) +
+    path('M3-7L-6-7L-11 3L-3 8L6-3Z', '#264d59', soilDark, 1.3) +
+    path('M-7-2Q-11 0-17 9L-9 12L0 4Z', '#fff0bf', '#ac7f4b', 1.3) +
+    line('M-10 2l-4 6M-6 3l-5 6', '#a87849', 1.3);
+  function amberTree(state, step) {
+    const {n} = state;
+    const {t, age, right, lost, finish, pending, windup} = step;
+    const i = min(n, 4), [x, y] = fossilAt[i];
+    const swab = ease((t - .26) / .56);
+    const skip = lost ? pulse(age / .43) : 0;
+    const departure = ease((age - .18) / .45);
+    let art = amber;
+    art += many(9, j => dot(18 + j*13, 12 + (j*19)%24, 1.15 + j%2 * .5, '#d2893b'));
+    if (n === 5 || finish) {
+      const p = n === 5 ? 1 : ease((age - .28) / .56);
+      art += drawStroke('M66 42Q66 37 71 32M67 39Q49 39 25 32M49 38L49 35M70 37Q90 41 115 31M91 37L94 36',
+        '#36704b', 2.6, p);
+    }
+    art += fossilAt.map(([lx, ly, turn], j) => {
+      const p = stepLevel(j, state, step);
+      if (!p) return group(lx, ly-10, 0, ellipse(0, 0, 6, 3.5, '#c48134'));
+      const awake = state.n === 5 ? 1 : finish ? ease((age - .42 - j*.08) / .32) : 0;
+      const fossil = path('M0 0C-8-4-10-15 0-22C10-15 9-6 0 0Z', '#9c521e', '#773d17', 1.6) +
+        line('M0 2V-17M0-6l5-5M0-11l-4-4', '#ffe5a5', 1.4);
+      return group(lx, ly, turn * (1 - awake * .3), fossil, .88 * p, 1 - awake) +
+        group(lx, ly, turn * .7, leaf(false), awake);
+    }).join('');
+    if (pending) art += group(x-14 + 29*swab + 12*skip, y - 16 + 5*windup - 24*departure - 5*skip,
+      13 - 28*swab + 24*skip, brush, 1, ease(t/.22) * (1-departure));
+    if (right || lost) art += dust(x,y-12,age,'#ffe9ae',7);
+    if (right) art += ring(x,y-9,age,'#fff2c6');
+    if (finish) art += finale(age-.23, 4);
+    return art;
+  }
+
+  const forks = [
+    ['M0 3Q-5 12-22 20L-35 25', 'M-22 20L-25 8M-27 22l-12-4'],
+    ['M2 9Q11 17 29 20L43 29', 'M28 20l7-9M34 24l18-1'],
+    ['M0 19Q-9 29-27 34L-48 36', 'M-27 34l-11-9M-33 35l-9 8'],
+    ['M0 24Q16 30 31 39L46 42', 'M28 37l9-11M35 40l8 9'],
+    ['M-1 22Q-7 37-2 48', 'M-4 36l-11 6M-4 42l7 5']
+  ];
+  function upsideDown(state, step) {
+    const {n} = state;
+    const {age, right, lost, finish, windup, pending} = step;
+    const rotate = n === 5 ? 1 : finish ? ease((age-.36)/.7) : 0;
+    const bounce = lost ? pulse(age / .52) : 0;
+    const shadow = 1 - .4 * pulse(rotate);
+    let art = ellipse(70,46,55,3.8,'#b88256');
+    const trunk = path('M-7 8Q-3 2-5-10L-13-18L-10-20L0-14L10-22L14-19Q3-10 5 1L8 8Z',
+      '#a66947',soilDark,1.35) + line('M0-8Q-2 0 1 5', '#edb36c', 1.9);
+    const crown = path('M-26-13Q-31-24-19-26Q-18-35-5-33Q4-38 12-32Q24-34 26-24Q35-16 24-10Q9-6-3-12Q-21-7-26-13Z',
+      green, twig,1.3) + path('M-24-22Q-17-29-9-25Q-3-34 9-30L19-24Q7-26 0-21Q-8-25-17-19Z',lit);
+    const tree = trunk + crown + forks.map(([fork, tips], i) => {
+      const p = stepLevel(i, state, step);
+      const shoot = group(i%2 ? 5 : -5, 11+i*3, 0, dot(0,0,2,'#be855b'));
+      if (!p) return shoot;
+      return drawStroke(fork, '#935b37', 5.4, p) + drawStroke(fork, '#e3ae63',3.4,p) +
+        drawStroke(tips, '#b67c48',2.2,p);
+    }).join('');
+    art += group(70, 10 - 10*pulse(rotate)-2*windup, 180*rotate - 8*windup + 13*bounce, tree, .76 + .07*pulse(rotate), shadow);
+    if (n===5 || finish) {
+      const p = n===5 ? 1 : ease((rotate-.56)/.44);
+      art += many(5, i => group([41,104,29,100,73][i],[-15,-14,-24,-27,-28][i],0,
+        blossoms(0,0,i%2 ? '#f8b785' : '#e9cc76'),p));
+    }
+    if (pending) art += group(70,35,0,line('M-31 3q12 6 26 5m14 0q18-1 29-5',clay,2),
+      1,max(.7*windup,pulse(rotate)));
+    if (right) art += ring(71,31,age) + (finish ? finale(age-.35, 2) : '');
+    return art;
+  }
+
+  const stump = path('M2 40Q1 21 13 17L124 13Q140 17 140 34Q138 46 123 47L13 48Z', '#945734',soilDark,1.4) +
+    path('M13 18Q20 11 41 12L124 12Q136 15 136 21L124 25H21Z','#bf8752') +
+    line('M9 40q16 5 29 0m63 0q21 3 31-2M14 20q23-7 51-5', '#d89b62',1.8);
+  const critterColors = ['#b07855','#b1bacc','#d19961','#8fbcb0','#a287af'];
+  function passenger(i) {
+    const coat = critterColors[i];
+    const ears = [
+      dot(-6,-6,4,coat)+dot(6,-6,4,coat),
+      ellipse(-4,-9,3,7,coat)+ellipse(4,-9,3,7,coat),
+      path('M-8-3L-9-12L0-6L9-12L8-3Z',coat),
+      dot(-6,-5,4.5,coat)+dot(6,-5,4.5,coat),
+      ellipse(-5,-8,4,5.5,coat)+ellipse(5,-8,4,5.5,coat)
+    ][i];
+    return ears+ellipse(0,0,9,8,coat)+ellipse(0,3,5,3.8,cream)+
+      dot(-3,-2,1.55,ink)+dot(3,-2,1.55,ink)+dot(0,2,1.45,ink);
+  }
+  const squirrel = path('M7 0Q20-12 11-23Q17-31 23-23Q33-11 18 2Z','#c0723f','#6b442d',1.35) +
+    line('M18-19q7 8-4 15','#ecad71',1.7) +
+    ellipse(6,-2,9,7,'#a85c36') + ellipse(-3,-5,8,7,'#c77d49') +
+    path('M-3-10L1-18L5-9Z','#a25832') + ellipse(-8,-3,4.5,3.1,cream) +
+    dot(-5,-6,1.8,ink) + dot(-11,-4,1.8,ink);
+  function passengers(state, step) {
+    const {n} = state;
+    const {t, age, right, lost, pending, finish, windup} = step;
+    const current = min(n,4), x = 16+current*27;
+    const sneak = pending ? ease(t/.37) : 0;
+    const recoil = lost ? pulse(age/.44) : 0;
+    const flee = ease((age-.45)/.36);
+    let art = stump;
+    art += many(5,i=>{
+      const cx = 16+i*27, cy = i%2 ? 33 : 31;
+      const p = stepLevel(i,state,step);
+      const hop = finish ? pulse((age-i*.09)/.86) : 0;
+      return ellipse(cx,cy,11.5,11.2,'#4f372e') +
+        ellipse(cx,cy+7,9,3,'#c08b5e') +
+        (p ? group(cx,cy+8*(1-p)-12*hop, 8*hop*(i%2?1:-1),passenger(i),.75+.22*p) :
+          group(cx,cy+1,0,dot(-3,0,1.6,'#c1a383')+dot(3,0,1.6,'#c1a383'),1,.46+.25*windup));
+    });
+    art += group(x+mix(17,5,sneak)+15*recoil, 13-5*windup-15*recoil-12*flee,
+      -16*windup+32*recoil,squirrel,.85,1-flee);
+    if (right) art += ring(x,30,age);
+    if (lost) art += group(x+13,10,0,spark,pulse(age/.4));
+    if (finish) art += finale(age, 0);
+    return art;
+  }
+
+  return [
+    scene('Archaeological dig', 'A trowel works loose a buried root, one patch of soil at a time.', 'The whole root is uncovered!', dig),
+    scene('Grafted tree', 'Different branches take hold on a common trunk.', 'Five branches, one tree!', graft),
+    scene('Migrating seed', 'A seed catches a ride and takes root on a new shore.', 'The island roots connect!', journey),
+    scene('Tree in amber', 'A brush uncovers five leaves inside a piece of amber.', 'The fossil turns green!', amberTree),
+    scene('Upside-down tree', 'Five roots slowly reveal the shape of another crown.', 'The roots become a crown!', upsideDown),
+    scene('Tree’s secret passengers', 'A squirrel checks five holes in a hollow log.', 'Everyone is out!', passengers)
+  ];
+};
+
+const RootAnimations = (() => {
+  const {sin, cos, PI, min, max} = Math;
+  const clamp = x => max(0, min(1, x));
+  const ease = x => {
+    const u = clamp(x);
+    return u * u * (3 - 2 * u);
+  };
+  const pulse = x => sin(PI * clamp(x));
+  const mix = (a, b, u) => a + (b - a) * u;
+  const many = (n, fn) => Array.from({length: n}, (_, i) => fn(i)).join('');
+  const path = (d, fill, stroke = 'none', width = 1) =>
+    '<path d="' + d + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + width + '"/>';
+  const line = (d, color, width = 2) => path(d, 'none', color, width);
+  const dot = (x, y, r, color) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + color + '"/>';
+  const ellipse = (x, y, rx, ry, color) =>
+    '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="' + color + '"/>';
+  const group = (x, y, angle, svg, size = 1, opacity = 1) =>
+    '<g transform="translate(' + x + ' ' + y + ') rotate(' + angle + ') scale(' + size + ')" opacity="' + opacity + '">' + svg + '</g>';
+  const gold = '#f2b745', cream = '#fff1c7', green = 'var(--leaf)', lit = 'var(--lit)', twig = 'var(--branch)';
+  const stemGold = '#bb6e18', soil = '#754833', pale = '#e1a46e', bark = '#784b35';
+  const leaf = (last = false) =>
+    path('M0 0C-9-4-9-13 0-20C9-13 9-4 0 0Z', last ? gold : lit, last ? stemGold : twig, 1.4) +
+    path('M0 0C-9-4-9-13 0-20Q-2-8 0 0', last ? stemGold : green) +
+    line('M0-1V-15M0-7l-4-4M0-10l3-3', cream, 1.25);
+  const sprig = (last, length = 8) => line('M0 0V-' + length, last ? stemGold : twig, 2.5) +
+    group(0, -length, 0, leaf(last));
+  const spark = path('M0-6Q2-1 6 0Q2 1 0 6Q-2 1-6 0Q-2-1 0-6Z', gold, stemGold, .8);
+  const gem = path('M-8-3L-4-8H4L8-3L0 8Z', gold, stemGold, 1.5) +
+    line('M-7-3H7M-4-3L0 7L4-3', cream, 1.7);
+  const fall = (fromX, fromY, angle, age, last) => {
+    const f = clamp(age / .73), u = ease(f);
+    return group(mix(fromX, -48, u) + 13 * sin(PI * f), mix(fromY, 10, u) - 14 * pulse(f),
+      mix(angle, 43, u) + 28 * pulse(f), sprig(last || f > .27), mix(1, .68, u));
+  };
+  const clueToken = group(134, 82, 43, sprig(true), .68);
+  const drawStroke = (d, color, width, progress) =>
+    '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + width +
+    '" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="' + (1 - clamp(progress)) + '"/>';
+  const soilLine = line('M4 6Q38 3 71 6T132 6 194 6 266 6', '#bc8157', 2.5);
+  const outlineRing = (x, y, rx, opacity) => group(x, y, 0,
+    '<ellipse rx="' + rx + '" ry="' + rx * .34 +
+    '" fill="none" stroke="#ecc27a" stroke-width="2.3"/>', 1, opacity);
+
+  function glove(grip) {
+    const open = 1 - grip;
+    const outline = '#583524';
+    const cuff = path('M-14-38H15L14-23H-13Z', '#315b6d', outline, 1.4) +
+      path('M-18-30Q0-28 18-30L16-20Q0-18-16-20Z', '#17665b', '#224e43', 1.7) +
+      many(8, i => line('M' + (-13 + i * 3.7) + ' -28v6', '#7acbab', 1.4));
+    const palm = path('M-15-22L-19-8Q-23 5-10 8H13Q23 4 18-10L15-22Z', '#f2af48', outline, 1.7) +
+      path('M-14-20L-17-12Q0-7 16-13L14-20Z', '#17665b');
+    const fingers = many(4, i => {
+      const d = i - 1.5;
+      return group(d * (8.4 + open * 4), 1 + 1.3 * Math.abs(d), -d * 18 * open,
+        path('M-4-7Q0-11 4-7V7Q0 12-4 7Z', '#f3b354', outline, 1.4) +
+        path('M-3 3Q0 1 3 3V6Q0 10-3 6Z', '#b66a34'));
+    });
+    const thumb = group(16 + open * 7, -2, -open * 66,
+      path('M-1-6Q7-6 6 2Q4 10-8 12Q-16 12-16 6Q-17 2-9 2L-5-2Z', '#f3b354', outline, 1.7) +
+      line('M-11 6l4-2', '#ffe4a9', 1.6));
+    return [palm + cuff, fingers + thumb];
+  }
+
+  // The root begins as a short taproot. The fifth lift opens the buried forks.
+  const rootPath = [
+    'M0 0C-3 8 7 14 1 26S2 37 1 44',
+    'M0 8C-8 10-17 9-26 16S-43 22-54 21',
+    'M2 15C12 13 29 10 36 14S50 23 59 20',
+    'M0 23C-11 21-20 24-27 31S-48 34-56 39',
+    'M2 27C16 27 30 29 37 37S51 39 56 44'
+  ];
+  const rootTwigs = [
+    'M1 32Q-6 32-10 38M2 31q7 3 9 9',
+    'M-27 16q-6-7-13-7M-40 21q-8 7-16 6',
+    'M29 12q5-7 12-6M43 16q9-3 17 0',
+    'M-26 30q-3-7-10-9M-41 35q-8-2-13 0',
+    'M34 34q6-5 12-4M42 39q1 7 6 9'
+  ];
+  const rootMarks = [[0, 6], [-13, 11], [13, 15], [-14, 23], [27, 31]];
+  const stemLayout = (i, n) => {
+    const d = i - (n - 1) / 2;
+    return [d * 16, -12 + 2 * Math.abs(d), d * 29];
+  };
+
+  function seedling(state, step) {
+    const {n, leaves} = state;
+    const {t, age, right, lost, grow, finish, rise, reveal, pull, pending} = step;
+    const reach = pending ? ease(t / .28) : 0;
+    const pinch = ease((t - .22) / .25);
+    const first = .8 * pulse((t - .39) / .37);
+    const second = ease((t - .77) / .22) * (1 - ease(age / .13));
+    const strain = first + second;
+    const wiggle = strain * sin(t * 27);
+    const startY = [43, 36, 30, 25, 20, -9];
+    const spring = right && age > 0 ? 5 * sin(age * 16) * ((1 - clamp(age / .51)) ** 2) : 0;
+    const y = mix(startY[n], startY[min(5, n + 1)], rise) - strain * 4 - spring;
+    const x = 134 + 3 * (second - first) + wiggle;
+    const held = pinch * (1 - ease((age - (lost ? .47 : .34)) / .2));
+    const bunch = held * (lost ? 1 - pull : 1);
+    const exit = ease((age - (lost ? .58 : .45)) / .32);
+    const wristX = x + (lost ? 42 * pull : 0);
+    const gripY = y - 13 - 8 * strain - (lost ? 20 * pull : 0);
+    const wristY = gripY - 45 * (1 - reach) - 37 * exit;
+    const tilt = -9 * first + 8 * second + (lost ? 16 * pull : 0);
+    const [back, front] = glove(held);
+    const hand = art => group(wristX, wristY, tilt, art, 1, reach * (1 - exit));
+    const previousSpread = n === 5 ? 1.18 : .32 + .09 * n;
+    const spread = finish ? mix(previousSpread, 1.18, ease(age / .58)) : previousSpread;
+    // The multiply applies only to the roots, so the glove and top stay in register.
+    const roots = many(5, i => {
+      const p = i < n ? 1 : i === n ? reveal : 0;
+      if (!p && i) return '';
+      const [mx, my] = rootMarks[i];
+      return '<g transform="scale(' + spread + ' 1)">' +
+        drawStroke(rootPath[i], '#9d5633', i === 0 ? 6 : 3.8, i === 0 ? 1 : p) +
+        drawStroke(rootPath[i], '#eab46d', i === 0 ? 3.6 : 2.1, i === 0 ? 1 : p) +
+        drawStroke(rootTwigs[i], '#ab6844', 1.8, ease((p - .3) / .7)) + '</g>' +
+        group(spread * mx, my, 0, dot(0, 0, 4.3, '#965032') + dot(0, 0, 2.8, '#ffe4a1'), p);
+    });
+    const underground = '<svg y="-60" width="270" height="108" viewBox="0 -60 270 108" overflow="hidden">' +
+      group(x, y, 0, roots) + '</svg>';
+    const surface = 'M2 48Q16 43 39 44H109Q121 ' + (43 - 7 * strain) +
+      ' 134 ' + (44 - 5 * strain) + 'Q147 ' + (43 - 7 * strain) + ' 159 44H230Q254 43 268 48';
+    let art = underground + path(surface + 'V50H2Z', soil) +
+      line(surface, '#bf845a', 2.3) + hand(back);
+    if (first || second) art += group(0, 0, 0,
+      line('M117 45l-4 2m38-2l5 2', '#ffd29a', 2.2), 1, strain);
+    art += many(leaves + Number(grow > 0), i => {
+      if (lost && i === leaves - 1) return '';
+      const [dx, dy, angle] = stemLayout(i, leaves + grow - Number(lost) * pull);
+      const lx = dx * (1 - .77 * bunch), ly = dy - bunch * (9 + strain * 7);
+      const last = i === 0 && (leaves === 1 || lost && leaves === 2 && pull > .5);
+      const recoilAge = age - i * .047;
+      const sway = recoilAge > 0 ? sin(recoilAge * (lost ? 20 : 14)) *
+        (1 - clamp(recoilAge / .61)) * (lost ? 25 : 14) : 0;
+      return group(x, y, 0,
+        line('M0 0Q' + (lx * .38 + sway * .11) + ' ' + (ly * .76) + ' ' + lx + ' ' + ly, last ? stemGold : twig, 2.75) +
+        group(lx, ly, angle * (1 - .46 * bunch) + wiggle * 2 + sway, leaf(last)), i === leaves ? grow : 1);
+    });
+    art += ellipse(x, y, 5, 3, twig);
+    if (lost && age < .53) {
+      art += group(wristX + 7 * pull, gripY + 4 * pull, mix(26, 118, pull), sprig(leaves === 1, mix(8, 18, pull)));
+    } else if (lost) {
+      art += fall(wristX + 7, gripY + 4, 118, age - .53, leaves === 1);
+    }
+    art += hand(front);
+    if (right && age >= 0) {
+      const rip = ease(age / .36);
+      art += outlineRing(x, 44, 9 + 32 * rip, .92 * (1 - rip));
+      art += many(finish ? 15 : 7, i => {
+        const time = clamp((age - i * .009) / (.55 + .045 * (i % 4)));
+        const direction = i % 2 ? -1 : 1;
+        const dx = direction * (8 + (18 + i * 2.7) * time);
+        const dy = 44 - (11 + i % 5 * 5) * 4 * time * (1 - time);
+        const crumb = path('M-2.9-1.2L1-2.5 3.2 0 1.8 2.1-2.4 1.5Z', i % 3 ? pale : '#975530', '#75472c', .55);
+        return group(x + dx, dy, i * 89 + time * 150, crumb, 1 - time * .53, pulse(time));
+      });
+      const [mx, my] = rootMarks[n];
+      const shimmer = pulse((age - .19) / .38);
+      art += group(x + spread * mx, min(42, y + my), 0, spark, shimmer * 1.07, shimmer);
+    }
+    if (lost) art += group(wristX - 15, gripY + 1, -12,
+      line('M-15-5l-9 0m13 4l-13 5m15-1l-6 7', '#d9a249', 2.4), 1, pulse(age / .32));
+    if (finish) art += many(7, i => group(45 + 29 * i, 5 + 8 * cos(i * 2), 0,
+      spark, pulse((age - .38 - i * .06) / .87)));
+    return art;
+  }
+
+  const bridges = [
+    ['M43 9C48 23 58 16 75 28', 62, 22],
+    ['M222 9C217 23 205 18 192 28', 205, 22],
+    ['M75 28C90 38 98 16 116 26', 95, 27],
+    ['M192 28C174 40 164 17 151 26', 169, 27],
+    ['M116 26C127 33 132 39 144 33Q151 30 151 26', 134, 33]
+  ];
+  const rootsOfTrees = [
+    'M43 8C38 22 27 24 18 35M43 12Q39 28 53 39M68 25q-2 12 8 17M102 25q-4 12 4 17',
+    'M222 8C225 20 241 21 252 34M222 11Q225 29 211 39M194 26q5 12-5 16M166 26q5 7 1 16'
+  ];
+  const canopy = path('M14-12Q6-27 23-29Q22-44 40-44Q51-50 64-38Q80-37 80-24Q93-17 81-8Q63-4 50-8Q23-1 14-12Z', green, twig, 1.2) +
+    path('M18-25Q22-32 33-31Q36-42 49-41Q61-41 67-30Q75-29 76-23Q63-28 53-23Q41-28 32-22Q24-27 18-25Z', lit) +
+    line('M40-12Q34-20 27-19M45-14Q55-25 64-20M57-12q9-4 18-3', '#a8d38b', 2);
+  const blossoms = (x, y, color) => group(x, y, 0,
+    many(5, i => dot(4 * cos(i * PI * .4), 4 * sin(i * PI * .4), 3.4, color)) + dot(0, 0, 2.5, '#cf6d34'));
+
+  function handshake(state, step) {
+    const {n, leaves} = state;
+    const {t, age, right, lost, grow, finish, reveal, pull} = step;
+    const seek = pulse((t - .08) / .43) + .8 * pulse((t - .55) / .56);
+    const gust = lost ? pulse(age / .58) : 0;
+    const swish = seek * sin(t * 28) + 4 * gust;
+    const leftLean = 3 * swish, rightLean = -2 * swish;
+    const ground = path('M1 8Q16 3 36 5H236Q255 5 269 8V47Q269 50 265 50H5Q1 50 1 47Z', soil) +
+      soilLine + many(18, i => dot(11 + i * 14, 14 + (13 * i) % 30, 1 + .25 * (i % 2), '#916347'));
+    let art = ground + rootsOfTrees.map(d => line(d, '#a77756', 2.2)).join('');
+    art += bridges.map(([d, x, y], i) => {
+      const p = i < n ? 1 : i === n ? reveal : 0;
+      const progress = 1 - clamp((i + .3) / 5);
+      const shimmer = finish ? pulse((age - .2 - progress * .52) / .55) : 0;
+      if (!p) return dot(x, y, 2.7, '#a97852') +
+        (n === i && seek > 0 ? group(x, y, 0, ellipse(0, 0, 6, 4, '#b68759') +
+          dot(0, 0, 2.3, '#ffdd95'), seek) : '');
+      return drawStroke(d, '#503225', 7.7, p) +
+        drawStroke(d, shimmer > .35 ? '#ffedac' : '#f3b858', 5, p) +
+        (p > .56 ? group(x, y, 0, dot(0, 0, 4.1, '#ffe6a4'), ease((p - .56) / .32)) : '');
+    }).join('');
+    const trunkLeft = path('M33 8Q41 1 39-15L33-26L36-28L45-18L52-28L57-26Q47-15 48-4Q49 4 54 8Z', '#85593d', '#4f3228', 1.2) +
+      line('M42 4Q44-5 42-10', '#d4a16b', 2.5);
+    art += group(43, 5, leftLean, group(-43, -5, 0, trunkLeft + canopy));
+    const trunkRight = path('M213 8Q222 1 218-13L214-28L219-32L227-20L238-29L241-26Q232-17 230-7Q228 1 235 8Z', '#ac6947', '#4f3228', 1.3) +
+      line('M228-11Q225-5 226 4', '#f0b780', 2.3);
+    const branch = line('M165-15Q201-9 235-18Q244-21 260-18', twig, 3.3) + line('M223-17Q216-23 207-24', twig, 2.7);
+    const branchLeaf = i => [166 + 21 * i, [-15,-13,-15,-18,-18][i], [-29,-17,0,15,28][i]];
+    const leavesArt = many(leaves + Number(grow > 0), i => {
+      if (lost && i === leaves - 1) return '';
+      const [x, y, rot] = branchLeaf(i);
+      const last = i === 0 && (leaves === 1 || lost && leaves === 2 && pull > .5);
+      return group(x, y, rot + 3 * swish * (i % 2 ? 1 : -1), leaf(last), i === leaves ? grow : .95);
+    });
+    art += group(222, 5, rightLean, group(-222, -5, 0, trunkRight + branch + leavesArt));
+    if (lost) {
+      const [x, y, rot] = branchLeaf(leaves - 1);
+      art += fall(x, y, rot, age, leaves === 1);
+      art += group(138, -20, 0, line('M-14 4q22-7 48-4M0 11q19-4 33-2', 'var(--wave)', 2), 1, gust);
+    }
+    if (n === 5 || finish) {
+      const p = n === 5 ? 1 : ease((age - .45) / .44);
+      art += many(6, i => {
+        const x = i < 3 ? 23 + i * 21 : 175 + (i - 3) * 33;
+        const y = i < 3 ? [-21,-35,-25][i] : [-16,-26,-20][i - 3];
+        return group(x, y, 0, blossoms(0, 0, i < 3 ? '#ffb9b0' : '#fff1c7'), p);
+      });
+      if (finish) art += many(6, i => group(24 + 44 * i, -5 - (i % 3) * 10, 0, spark, pulse((age - i * .07) / 1.13)));
+    }
+    if (right && reveal) art += group(bridges[n][1], bridges[n][2] - 10, 0, spark, pulse(age / .7));
+    return art;
+  }
+
+  const suspense = 1.16;
+  function illustration(draw, state, move = '', t = 0) {
+    const age = t - suspense;
+    const right = ['right', 'gem', 'save'].includes(move);
+    const lost = ['wrong', 'clue'].includes(move) && age >= 0;
+    const finish = right && state.n === 4 && age >= 0;
+    const extraLeaf = ['gem', 'save'].includes(move) && state.leaves < 5;
+    const step = {
+      t, age, right, lost, finish, pending: !!move,
+      windup: pulse(t / .58) + .65 * pulse((t - .56) / .6),
+      rise: right ? ease(age / .4) : 0,
+      reveal: right ? ease(age / .44) : 0,
+      pull: ease(age / .15),
+      grow: extraLeaf ? ease((age - .22) / .43) : 0
+    };
+    let art = draw(state, step);
+    if (state.clue && !lost && (age < 0 || !right)) art += clueToken;
+    if (move === 'gem' && age >= 0) art += group(150, -32, 0, gem, pulse(age / .85));
+    return art;
+  }
+  const compact = compactRootScenes({
+    path, line, dot, ellipse, group, many, leaf, fall, drawStroke, spark, blossoms,
+    ease, pulse, clamp, mix, gold, cream, green, lit, twig, stemGold
+  });
+  return [
+    {name:'Stubborn seedling', suspense, frame:(state,move,t)=>illustration(seedling,state,move,t), missTail:1.29},
+    {name:'Underground handshake', suspense, frame:(state,move,t)=>illustration(handshake,state,move,t)},
+    ...compact.map(({name,draw})=>({name,suspense,frame:(state,move,t)=>illustration(draw,state,move,t)}))
+  ];
+})();
+
+// Each picture has a 270 by 50 drawing space. Local time advances only during a gesture.
+const ClassicArt = (() => {
+  const {sin,cos,PI}=Math;
+  const clamp=x=>Math.max(0,Math.min(1,x));
+  const ease=x=>{const u=clamp(x);return u*u*(3-2*u)};
+  const pulse=x=>sin(PI*clamp(x));
+  const each=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+  const P=(d,c)=>'<path fill="'+c+'" d="'+d+'"/>';
+  const L=(d,c,w=2)=>'<path fill="none" stroke="'+c+'" stroke-width="'+w+'" d="'+d+'"/>';
+  const C=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+  const E=(x,y,rx,ry,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'"/>';
+  const R=(x,y,w,h,r,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
+  const G=(x,y,art,rot=0,s=1,sy=s,o=1)=>'<g transform="translate('+x+' '+y+') rotate('+rot+') scale('+s+' '+sy+')" opacity="'+o+'">'+art+'</g>';
+  const ink='var(--outline)', faint='var(--muted)', sea='var(--sea)', plum='var(--plum)', blue='var(--blue)', clay='var(--clay)', dark='var(--deep)', paper='var(--paper)', twig='var(--branch)', gold='var(--gold)',sun='#ffda75', cream='#fff1d2', face='#242f37';
+  const diamond=(x,y,k=1)=>G(x,y,P('M-6-1L-3-5H3L6-1 0 6Z',face)+P('M-5-1L-2.5-4H2.5L5-1 0 5Z','#efa62e')+P('M-5-1H5L2.5-4H-2.5Z','#ffed9f')+P('M-2-1H2L0 5Z',sun),0,k);
+  const star=(x,y,s)=>G(x,y,P('M0-7Q1-1 6 0Q1 1 0 7Q-1 1-6 0Q-1-1 0-7',gold),0,s);
+  const arc=(r,y=0)=>'M'+(-r)+' '+y+'a'+r+' '+r+' 0 0 1 '+(2*r)+' 0';
+  const leaf=(last=false)=>L('M0 0V-12',last?gold:twig,2.3)+
+    P('M0-4C-12-10-10-24 0-31C12-25 12-11 0-4Z',last?gold:'var(--leaf)')+
+    P('M0-5Q-1-15 0-30C10-22 11-12 0-5',last?'#f5c152':'var(--lit)')+
+    L('M0-5V-24M0-12L-4-16M0-16L4-20','#fbffdd',1.25);
+  const blade=L('M-6-3L0 0',ink,2)+'<circle cx="-9" cy="-5" r="3.5" stroke="'+ink+'" fill="none" stroke-width="2"/>'+P('M-2 1L1-1 17 4Q12 5-2 1',ink);
+  const shear=open=>G(0,0,blade,open)+G(0,0,blade,-open,1,-1)+C(0,0,2,ink)+C(0,0,.9,paper);
+  const snips=()=>'<svg viewBox="-16 -12 36 24" aria-hidden="true">'+shear(4)+'</svg>';
+  const xs=[150,176,202,228,254], ys=[42,40,41,43,41], angles=[14,22,14,21,15];
+  function foliage(a){
+    const {n,grow,stir,wince,action,t,win}=a;
+    const cut=action==='clue';
+    const snipTime=t-1.16;
+    const start=cut?1.36:1.16;
+    const flight=clamp((t-start)/1.12);
+    const dropping=(action==='wrong'||cut)&&t>=start;
+    const left=n-(dropping?1:0)+(grow?1:0);
+    const bough=L('M132 45Q155 42 173 40C209 38 216 48 266 39',twig,4);
+    let art=bough+each(5,i=>{
+      const p=grow&&i===n?ease(a.land*1.6)+.12*pulse(a.land):1;
+      const sway=stir*sin(t*PI*3-i*.68)*6-wince*9+win*sin(i+8*t)*10;
+      const last=left===1&&i===0;
+      if(i>=left)return C(xs[i],ys[i],2.8,twig)+C(xs[i],ys[i],1.1,paper);
+      return G(xs[i],ys[i],leaf(last)+(last?L('M-13-21l-3-2M-7-31l-2-3M13-19l4-2',gold,2.1):''),angles[i]+sway,p);
+    });
+    if(cut&&snipTime>=0&&snipTime<.73){
+      const i=n-1, close=ease((snipTime-.13)/.12)-ease((snipTime-.34)/.18);
+      art+=G(xs[i]-12-9*(1-pulse(snipTime/.73)),ys[i]-3,shear(8-22*close),12,1,1,Math.min(1,pulse(snipTime/.73)*2));
+    }
+    if(dropping&&flight<1){
+      const i=n-1,u=ease(flight),curl=sin(flight*PI*3)*pulse(flight);
+      // The point of the stem is the anchor. The blade flips once on the way to the clue.
+      const x=xs[i]+(-48-xs[i])*ease(flight/.63)+8*curl;
+      const y=ys[i]+(10-ys[i])*ease((flight-.46)/.54)-7*pulse(flight/.54);
+      const k=1-.32*u;
+      art+=G(x,y,leaf(flight>.39||n===1),angles[i]+(43-angles[i])*u+29*curl,k*(.28+.72*Math.abs(cos(PI*u))),k);
+    }
+    return art;
+  }
+
+  // Five unrelated silhouettes inherit exactly the same moustache.
+  function cousins(a){
+    const fur=['#d7814d','#829cad','#cf9b69','#ad89aa','#71a79c'];
+    const ears=[
+      P('M-11-4L-11-17 0-8 11-17 11-4Z',fur[0])+P('M-9-12L-5-8-9-6M9-12L5-8 9-6','#683e36'),
+      E(-6,-12,4.4,10,fur[1])+E(5,-12,4.4,11,fur[1])+E(-6,-14,1.8,6,'#f9cbb5')+E(5,-14,1.8,7,'#f9cbb5'),
+      C(-8,-9,5.3,fur[2])+C(8,-9,5.3,fur[2])+C(-8,-9,2.5,'#855640')+C(8,-9,2.5,'#855640'),
+      G(-9,-2,E(0,0,4,10,'#72567b'),14)+G(9,-2,E(0,0,4,10,'#72567b'),-14),
+      C(-6,-8,6,fur[4])+C(6,-8,6,fur[4])+C(-6,-8,4,cream)+C(6,-8,4,cream)
+    ];
+    const curl=P('M0 0Q-3-5-7 0Q-10 3-11-3C-13 6-2 6 0 0Z',face);
+    return L('M3 46Q68 44 137 45',twig,3)+each(5,i=>{
+      const x=14+i*26.4, on=i<a.count;
+      const jump=a.ripple(i), alert=a.stir*(i===a.old?1:0);
+      if(!on)return G(x,43-alert*5+a.wince*2,
+        E(0,0,10,2.4,faint)+P('M-8 0Q0-12 8 0Z',fur[i])+C(-3,-2,1.2,face)+C(3,-2,1.2,face),0,1,1-a.wince*.4);
+      const k=a.pop(i), twitch=jump*23+alert*8;
+      const eyes=each(2,j=>{
+        const u=j?1:-1,y=i===4?-8:-4;
+        return G(u*(i===4?6:4.6),y,a.wince>.45?L('M-2 0h4',face):jump>.35?L('M-2 0Q0-3 2 0',face):C(0,0,1.85,face));
+      });
+      const head=ears[i]+R(-11,-10,22,24,10,fur[i])+E(0,5,9,7,cream)+eyes+
+        G(0,4,curl,-twitch)+G(0,4,curl,twitch,-1,1)+P('M-2 0H2L0 3Z',face)+
+        (a.gems[i]?diamond(0,-12,.96):'');
+      return G(x,45,G(0,-14,head,i%2?3:-3),-jump*4,k,k*(1-.17*a.wince)+.12*jump);
+    });
+  }
+
+  // A word changes hands at each port. Its five sails open from the yardarms.
+  function voyage(a){
+    const sail=each(5,i=>{
+      const top=[13,9,6,9,13][i], height=32-top;
+      const h=a.pop(i), billow=a.ripple(i)*3+a.stir*1.7+1;
+      const open=i<a.count, x=17+i*23;
+      let cloth= P('M-9 0Q'+(-6+billow)+' '+height/2+' -10 '+height+'Q-1 '+(height-3)+' 9 '+height+'Q'+(14+billow)+' '+height/2+' 9 0Z',i%2?blue:sea)+
+        P('M-7 2L7 2Q11 5 10 7L-6 7Z',cream)+L('M-6 3H8',clay,2.8);
+      if(a.gems[i])cloth+=diamond(1,height*.67,.85);
+      return L('M'+x+' 37V'+(top-3),ink,2)+G(x,top,L('M-9 0H9',ink,2.7)+
+        (open?G(0,1,cloth,0,1,h*(1-.22*a.wince)):R(-8,-1,16,3,1.5,faint)),a.stir*5*sin(i*2+a.t*12)-a.ripple(i)*7);
+    });
+    const ship=P('M3 33Q60 38 133 31L120 43H15Z',dark)+L('M8 35Q60 40 129 33',clay,3)+
+      L('M15 43H120L131 32',ink,1.15)+
+      each(6,i=>C(25+i*16,40-i*.22,1.5,cream));
+    const wake=each(3,i=>L('M'+(i*41+6)+' 46q8-4 18 0t20 0',blue,2.5));
+    return G(0,0,wake)+G(69,39,G(-69,-39,sail+ship),a.stir*2*sin(a.t*8)-a.win*3+a.wince*3.5,1,1-a.wince*.08)+
+      G(0,-3*a.win,each(4,i=>C(119+i*5,31-i%2*5,2.1,blue)),0,1,1,a.win);
+  }
+
+  // Two profiles speak across a gap. Each new sound has a sharper contour.
+  function echoes(a){
+    const profile=(right)=>{
+      const talking=right?a.win:a.stir;
+      const darkHair=right?plum:dark, skin=right?'#da9571':'#edb682';
+      return P('M0 43Q2 35 6 33L5 11L21 9L24 19L29 25L24 26Q26 36 19 36L18 43Z',skin)+
+        P('M4 30C-2 26-2 10 4 7Q15-2 26 7Q29 12 20 14L13 15L9 23V33Z',darkHair)+
+        C(9,23,3.1,skin)+
+        (a.wince>.38?L('M15 19l4 2-4 1',face,1.7):C(18,20,1.9,face))+
+        E(22,30,2.25,1.25+2.3*talking,face)+
+        P('M-1 45Q6 31 22 39L26 45Z',right?blue:sea);
+    };
+    const sounds=['M-3-9Q5 0-3 9','M-4-13Q7-3 1 5L-3 13','M-4-16L4-6Q-4 5 3 16','M-4-13L3-5-3 4 4 13','M-4-10L4 0-4 10'];
+    const waves=each(5,i=>{
+      const solid=i<a.count, k=solid?a.pop(i):.32*a.stir*(i===a.old);
+      const ring=a.ripple(4-i);
+      if(!solid&&k<.13)return C(40+15*i,26,2.5,faint);
+      return G(40+15*i,26,L(sounds[i],solid?(ring>.25?gold:i%2?plum:'var(--wave)'):faint,solid?5.5:4.4)+
+        (a.gems[i]?diamond(0,0,.91):''),0,1,k*(1-a.wince*.42+.28*ring));
+    });
+    return G(1,2,profile(false),0,1,1-.09*a.wince)+G(140,2,profile(true),0,-1,1-.09*a.wince)+waves;
+  }
+
+  // Concentric years inside a log, read along the cut.
+  function rings(a){
+    const log=P('M1 45A46 46 0 0 1 93 45L90 48H4Z',clay)+P('M4 45A43 43 0 0 1 90 45Z','#ffebbe')+
+      G(47,44,each(5,i=>{
+        const r=7+i*7.9;
+        const color=a.ripple(i)>.3?'#e27d18':i%2?'#984325':'#21484a';
+        const line='<path d="'+arc(r)+'" pathLength="1" stroke="'+color+'" stroke-width="4.5" fill="none" stroke-dasharray="1" stroke-dashoffset="'+(1-clamp(a.pop(i)))+'"/>';
+        const tilt=(i%2?-1:1)*.44;
+        return i<a.count?line+(a.gems[i]?diamond(r*sin(tilt),-r*cos(tilt),.84*a.pop(i)):''):'';
+      }));
+    const bird=P('M4 0L20-3 13 4Z',dark)+E(0,-8,12,13,blue)+E(-5,-6,8,10,cream)+
+      P('M2-15Q-3-6 13 0Q17-13 2-15Z',dark)+L('M3-10l6 5',cream,1.8);
+    const peck=a.stir*(1+sin(a.t*13))*.5+a.win*(1+sin(a.t*22))*.5;
+    const head=P('M-7-6Q-3-17 12-13L7-9L14-8 8-3Z',clay)+C(0,0,10,dark)+
+      P('M-9-3Q-3-7 8-2L-1 1-6 6Z',cream)+P('M-9-2L-25 3-9 4Z',gold)+
+      (a.wince>.4?L('M-6-2l4 1-3 2',face,1.6):C(-4,-1,1.85,face));
+    return log+G(115,43-a.win*3,bird+G(-4-peck*2,-22+peck*2,head,13-peck*27+a.wince*15),a.wince*8);
+  }
+
+  // A single strand laces two different textiles together.
+  function strand(a){
+    const spool=R(3,13,23,26,5,plum)+R(1,9,27,6,3,clay)+R(1,37,27,6,3,clay)+
+      each(4,i=>L('M5 '+(18+i*5)+'l19 -3','#f9ddbe',1.6));
+    const fabric=R(33,7,105,18,4,'#365880')+R(33,26,105,18,4,'#117067')+
+      each(10,i=>C(39+i*10,11,1.7,cream)+L('M'+(38+i*10)+' 41l4-3',cream,1.6));
+    const stitches=each(5,i=>{
+      const holes=each(2,j=>C(j?6:-6,-8,2.6,dark)+C(j?6:-6,8,2.6,dark));
+      const p=i===a.old?a.land:1;
+      const out=ease(2*p),back=ease(2*p-1);
+      const thread=(out?L('M-6-8l'+(12*out)+' '+(16*out),cream,4.3):'')+
+        (back?L('M6-8l'+(-12*back)+' '+(16*back),cream,4.3):'')+
+        (a.gems[i]?diamond(0,0,.93*back):'');
+      return G(45+i*20,25,holes+(i<a.count?G(0,0,thread,0,1,1-.25*a.ripple(i)):''));
+    });
+    const end=43+20*Math.min(4,a.old+ease(3*a.land-2));
+    const k=a.win;
+    const needle=G(end+3+6*ease(3*a.land),9-a.stir*3+14*pulse(1.5*a.land),
+      L('M-7 9L8-7',face,5)+L('M-7 9L8-7',sun,2.5)+C(8,-7,4,face)+C(8,-7,3,sun)+C(8,-7,1.4,face),
+      18*a.stir*sin(a.t*10),1,1,a.old===5?0:a.count===5?1-ease(2*a.land):1);
+    const knot='M0 0C-21-1-13-18 0 0C10-18 22-1 0 0M-1 0L-7 11M1 0L8 10';
+    const bow=G(123,13,L(knot,face,5)+L(knot,sun,3.2),sin(k*6)*6,k);
+    return G(15,27,G(-15,-27,spool),a.stir*12*sin(a.t*11)-a.wince*9)+
+      L('M22 30Q29 36 39 17',plum,2.3)+G(0,25,G(0,-25,fabric+stitches),0,1,1-.16*a.wince)+needle+bow;
+  }
+
+
+  // The five tactile scenes use the same game counts and leaf branch as the older drawings.
+  const palette=['#4ca48f','#d67566','#db9e41','#5b90bf','#ad77a9'];
+  const creamEdge='#fff2cc', slate='#304952';
+  const leftOf=(i,space=25)=>18+i*space;
+  const current=a=>Math.min(4,a.old);
+  const arriving=a=>a.earned?ease(a.age/.34):0;
+  const bounceAt=(a,i)=>a.ripple(i)*.72;
+  const puffs=(x,y,age,color)=>{
+    const p=clamp(age/.43);
+    if(p<=0||p>=1)return '';
+    return each(6,i=>{
+      const angle=i*Math.PI/3;
+      const dist=6+20*p;
+      return G(x+Math.cos(angle)*dist,y+Math.sin(angle)*dist*.65,
+        P('M-2.4-.8L1-1.9 2.5.7-.4 2Z',color),i*40+p*100,1-p*.6,1-p*.6,1-p);
+    });
+  };
+  const rim=(x,y,age,color)=>{
+    const p=clamp(age/.38);
+    if(p<=0||p>=1)return '';
+    return G(x,y,'<circle r="'+(5+p*11)+'" fill="none" stroke="'+color+'" stroke-width="2.2"/>',
+      0,1,1,1-p);
+  };
+  const highlight=(x,y,rx,ry)=>E(x,y,rx,ry,'#ffffffa3');
+
+  function bubbles(a){
+    const iNow=current(a), hit=a.earned, age=a.age;
+    const tray=R(3,16,132,32,8,'#326a75')+R(5,17,128,28,6,'#6a9da5')+
+      L('M12 20H126','#b1e1dc',1.5)+L('M9 45H127','#294c61',2);
+    let art=tray+each(5,i=>{
+      const x=leftOf(i), pop=i<a.count, force=i===iNow?(a.stir*.3+a.wince*.24):0;
+      const spring=bounceAt(a,i);
+      const flatten=i===a.old&&hit?1-ease(age/.175):0;
+      const y=31;
+      if(pop&&flatten<.1)return G(x,y,E(0,0,9.4,7.7,'#284d5f')+
+        E(0,2,6.4,3.75,palette[i])+L('M-6 5Q0 10 6 5','#bbd2ce',1.8)+
+        (a.gems[i]?diamond(0,-2,.72):''),0,1+spring*.1,1-spring*.14);
+      const dome=C(0,0,10.1,'#244f62')+C(0,-1,8.7,'#bcf0ec')+
+        C(1.6,1.9,6.8,'#8ececf')+highlight(-2,-4,3.6,1.8)+C(2,-4,1.15,'#e9fffd');
+      return G(x,y,dome,0,1+.12*force,.96-force-(pop?.55*(1-flatten):0));
+    });
+    if(a.stir>0)art+=G(leftOf(iNow)+3,1+12*a.stir,
+      P('M-8-15Q-3-22 2-18Q6-22 10-17L10-1Q10 6 3 7Q-6 8-6 0Z','#f4bf87')+
+      L('M-6 1Q-2 5 4 3','#ad6850',1.5)+
+      R(-4,-9,8,8,3,'#ffdfb6'),4,1,1,a.stir);
+    if(hit)art+=puffs(leftOf(iNow),30,age,'#e9fded')+rim(leftOf(iNow),31,age,'#8aeacb');
+    if(a.win)art+=each(5,i=>rim(leftOf(i),31,age-.12-.12*i,palette[i]));
+    return art;
+  }
+
+  function marbles(a){
+    const iNow=current(a), age=a.age, xGoal=leftOf(iNow), round=a.earned;
+    const track=L('M4 1Q21 0 30 10Q40 22 55 18H127',slate,5)+
+      L('M5-1Q23 0 33 10Q42 19 55 16H127','#8bb7c8',2.8);
+    let art=track+R(4,36,131,12,5,'#425e80')+L('M10 43H128','#8fb6c9',1.7);
+    function ball(i,y){
+      return G(leftOf(i),y,
+        C(0,0,8.4,'#294356')+C(0,0,7.1,palette[i])+P('M-6 2Q-2 1 5-5Q7-2 5 2Q1 8-6 2','#ffffff59')+
+        highlight(-2,-4,2.6,1.3)+(a.gems[i]?diamond(0,0,.7):''));
+    }
+    art+=each(5,i=>{
+      const y=37-3.7*bounceAt(a,i);
+      return E(leftOf(i),39,9,3.8,'#202f4d')+
+        (i<a.count&&(i<a.old||age>.36)?ball(i,y):'');
+    });
+    if(a.stir||round&&age<.42||a.wince){
+      const land=round?ease(age/.38):0;
+      const fromX=12+15*a.stir;
+      const px=round?fromX+(xGoal-fromX)*land:fromX+28*a.wince;
+      const py=round?7+29*land-14*pulse(land):7+3*a.stir-12*a.wince;
+      const deform=round?.14*pulse((age-.28)/.32):0;
+      art+=G(px,py,C(0,0,8,'#1d4156')+C(0,0,6.8,palette[iNow])+
+        P('M-6 2Q-3 0 4-5Q8 1 2 6Z','#fff3c287')+highlight(-2,-4,2.5,1.2),
+        (a.t*110)%360,1+deform,1-deform,round?1-ease((age-.34)/.08):Math.max(a.stir,a.wince));
+    }
+    if(round)art+=rim(xGoal,37,age-.3,palette[iNow]);
+    return art;
+  }
+
+  function soap(a){
+    const iNow=current(a), x=leftOf(iNow), age=a.age;
+    const descend= a.stir*16+(a.earned?18*pulse(age/.38):0)-10*a.wince;
+    let art=R(3,30,132,17,5,'#286969')+L('M8 45H129','#74c3b1',2.2);
+    art+=each(5,i=>{
+      const width=17.5, y=22;
+      const cut=i<a.count, curl=i===a.old&&a.earned?ease(age/.42):Number(cut);
+      const body=R(-width/2,-7,width,24,4,cut?'#205e69':'#e698ad')+
+        R(-width/2+1,-6,width-2,cut?17:20,3,cut?palette[i]:'#ffc4ca')+
+        L('M-7-1q5-3 14 0m-14 5q6-3 14 0',cut?'#ffedda':'#f493a5',2);
+      const glow=bounceAt(a,i);
+      return G(leftOf(i),y-3.5*glow,body,0,1,1)+
+        (cut?G(leftOf(i),35-curl*21-12*pulse(curl),
+          P('M-9 3Q-7-5 3-5Q11-4 9 2Q6 10-1 6Q3 4 4 1Q-2-1-9 3Z','#ffd1cd')+
+          L('M-8 1Q-1-7 7-2','#f5a5b2',2),-32*curl,1,.92):'');
+    });
+    const cutter=P('M-6-25H7L7 1L-5 5Z','#b7e3e5')+
+      L('M-6-25H7L7 1L-5 5Z','#335d6e',1.8)+L('M-4-3L5-5','#f7ffff',1.3)+R(-8,-28,17,7,2,'#343c54');
+    const showing=Math.max(a.stir,a.wince,a.earned?pulse(age/.55):0);
+    if(showing)art+=G(x,12+descend,cutter,-16+24*a.wince,1,1,showing);
+    if(a.earned)art+=puffs(x,17,age,'#ffcbd5');
+    return art;
+  }
+
+  const scoopPlaces=[[49,21],[89,21],[60,4],[80,4],[70,-14]];
+  function softServe(a){
+    const iNow=current(a), age=a.age, [x,y]=scoopPlaces[iNow];
+    const bowl=P('M17 26H123Q115 46 94 47H46Q28 47 17 26Z','#3b648f')+
+      P('M27 31H115Q107 44 94 44H48Q35 44 27 31Z','#6c9bc0')+
+      R(13,24,114,6,3,'#2a4566')+L('M20 25H119','#aed2e5',1.6);
+    const ice=(i,gemmed=false)=>P('M-14 5Q-13-11-1-12Q13-12 14 5Q17 8 11 10Q7 14 2 10Q-4 14-8 10Q-15 13-14 5Z',palette[i])+
+      L('M-9-2Q-5-8 1-8',creamEdge,2)+(gemmed?diamond(2,0,.73):'');
+    let art=each(5,i=>{
+      if(i>=a.count||i===a.old&&a.age<.3)return '';
+      const [sx,sy]=scoopPlaces[i];
+      const ageLocal=a.age-.3;
+      const impact=i===a.old?.2*pulse(ageLocal/.32):0;
+      return G(sx,sy+impact*7-3.5*bounceAt(a,i),ice(i,a.gems[i]),0,1+impact,1-impact);
+    })+bowl;
+    const progress=arriving(a);
+    const approach=clamp(a.t/.34);
+    const opacity=a.earned?1-ease((age-.27)/.14):Math.max(a.stir,a.wince);
+    if(opacity){
+      const px=x+(a.earned?0:25*a.wince);
+      const py=y-34+10*approach+24*progress-9*a.wince;
+      const spoon=L('M6-5l27-14','#274857',5.5)+E(0,0,15,7.2,'#a5cbcf')+
+        L('M-10 1q8 7 19 0','#fbfff2',1.6);
+      art+=G(px,py,spoon+G(0,1,ice(iNow),0,.84,.81),20*a.wince-22*progress,1,1,opacity);
+    }
+    if(a.earned)art+=puffs(x,y,age-.23,'#ffe4b3');
+    if(a.count===5){
+      const p=a.earned?ease((age-.52)/.31):1;
+      art+=G(70,-28+6*p, C(0,0,5.3,'#db554d')+C(-1.8,-1.8,1.5,'#ffae83')+
+        L('M0-3Q1-11 8-12','#ad5341',1.6),0,p,p,p);
+    }
+    return art;
+  }
+
+  function tiles(a){
+    const iNow=current(a), age=a.age;
+    let art=R(2,12,137,36,6,'#34545e')+R(4,14,133,32,5,'#507781')+
+      L('M10 16H133','#a9d7d5',1.5);
+    art+=each(5,i=>{
+      const x=leftOf(i,25.5);
+      const active=i===iNow;
+      const step=i===a.old&&a.earned?ease(age/.4):Number(i<a.count);
+      const before=i<a.old||step>=.5;
+      const hover=active?a.stir*.48+a.wince*.65:0;
+      const turn=step>0&&step<1 ? Math.max(.13,Math.abs(Math.cos(Math.PI*step))) : 1-hover;
+      const tint=before?palette[i]:'#adbdba';
+      const tile=R(-10,-13,20,26,4,'#263a47')+R(-9,-12,18,23,3,tint)+
+        P(before?'M-8 6L8-7V7Q8 10 5 10H-5Z':'M-8-8H7L-8 8Z',before?'#f8e5af':'#dbe6db')+
+        L('M-6-9H5','#ffffff83',1.6)+(a.gems[i]?diamond(0,0,.8):'');
+      return G(x,30-2.5*bounceAt(a,i),tile,0,turn,1+.05*pulse(step));
+    });
+    if(a.earned)art+=rim(leftOf(iNow,25.5),30,age-.27,'#f8df9d');
+    if(a.win)art+=each(5,i=>puffs(leftOf(i,25.5),24,age-.32-i*.08,creamEdge));
+    return art;
+  }
+  const painted = ['#df8879', '#77c8b9', '#edb951', '#84b8ed', '#c798d4'];
+  const steel = '#d4e9e7', edge = '#263843';
+  const brass = '#bd7c39', brassLight = '#f0c882';
+  const findX = i => 16 + 27 * i;
+  const coming = (a, seconds = .48) => ease(a.age / seconds);
+  const active = a => Math.max(a.stir, a.wince, a.earned ? 1 - ease((a.age - .36) / .34) : 0);
+  const blend = (from, to, p) => from + (to - from) * p;
+  const foot = (x, y, width = 10) => E(x, y, width, 2.5, '#26384355');
+
+  function mochiHammer(a) {
+    const positions = [[44,41],[72,41],[100,41],[58,24],[86,24]];
+    const [x, y] = positions[current(a)];
+    const impact = a.earned ? pulse(a.age / .31) : 0;
+    const sent = coming(a, .49);
+    const squash = (tint, shine) => P('M-13 2C-13-9-6-11 1-11C8-11 13-5 13 2Q12 8 0 8Q-12 8-13 2Z', edge) +
+      P('M-12 1C-12-7-5-10 1-10C8-10 12-4 12 2Q11 7 0 7Q-11 7-12 1Z', tint) + E(-4,-4,4,2,shine);
+    let art = R(24,43,94,6,3,'#a56b47') + L('M26 43H116','#e6b780',2);
+    art += each(5,i => {
+      const [px,py] = positions[i];
+      if (i >= a.count) return i < 3 ? foot(px,43) : '';
+      const p = i === a.old ? sent : 1;
+      return G(blend(x,px,p),blend(y,py,p)-10*pulse(p)-7*a.ripple(i),
+        squash(painted[i], '#fff1d8'),0,1+.32*impact*(1-p),.47+.53*p);
+    });
+    const tool = R(-13,-8,26,17,4,'#684437') + R(-12,-8,24,14,3,'#be8a54') +
+      L('M-10-3H10M-10 2H10','#865333',1.4) + L('M9-4L40-27','#754734',5.5);
+    const lift = 28 - 22*a.stir - 13*a.wince + 21*impact;
+    const dough = !a.earned ? G(x,y-4-17*a.wince,squash('#ffe1b9','#fff9e7'),
+      0,.85-.35*a.wince,.47+.8*a.wince,active(a)) : '';
+    const rest = 1-active(a);
+    art += dough + G(blend(x,92,rest),blend(y-lift,12,rest),tool,-26*a.stir+33*a.wince+18*rest);
+    if (a.earned) art += puffs(x,y,a.age,'#fff1d8');
+    return art;
+  }
+
+  function fortuneFish(a) {
+    const tank = P('M3 13H138L132 42Q130 48 123 48H18Q11 48 9 42Z','#70b9be') +
+      P('M7 23Q19 18 32 23T57 23T82 23T107 23T134 23L130 41Q128 46 120 46H21Q14 46 12 41Z','#236d83') +
+      L('M4 13H137',steel,2.4) + L('M13 27L17 40','#b5edf0',2.6);
+    const fish = (color, curl) => P('M-10 0Q-5 '+(-11-8*curl)+' 5-6Q12-3 12 1Q7 8-4 6L-6 4L-13 8L-12 0L-15-6Z',edge) +
+      P('M-9 0Q-4 '+(-9-8*curl)+' 5-5Q10-3 11 1Q5 8-5 4L-12 6L-11 0L-13-4Z',color) +
+      L('M0 0Q-4-4-6 1','#fff1df',1.4) + C(6,-1,1.6,edge);
+    const x = findX(current(a));
+    let art = tank + each(5,i => {
+      const spot = findX(i), y = 32 + 5*(i%2);
+      if (i >= a.count) return C(spot,y,2,'#7ebcbe');
+      const p = i === a.old ? coming(a) : 1;
+      const jump = a.ripple(i);
+      return G(spot+4*pulse(p),blend(3,y,p)-16*jump,fish(painted[i],0),330*(1-p)-28*jump,.77+.12*jump);
+    });
+    if (!a.earned && active(a)) art += G(x,6-7*a.stir+3*a.wince,
+      fish('#e76264',a.stir),18*a.stir-55*a.wince,1-.38*a.stir,1,active(a));
+    if (a.earned) art += puffs(x,20,a.age-.2,'#b5edf0');
+    return art;
+  }
+
+  function iceCreamVendor(a) {
+    const x = 71, y = 32;
+    const cone = P('M57 25H85L74 48H68Z',edge)+P('M59 26H83L73 47H69Z','#deb178') +
+      L('M62 31L75 40M68 28L79 34M80 29L65 37M77 37L68 43','#98623d',1.3);
+    const awning = R(2,-28,136,11,3,edge) + each(9,i => R(4+i*15,-27,14,9,2,i%2?'#ffe7c8':'#c75854'));
+    const scoop = hue => P('M-14 4Q-16-3-12-8Q-4-17 7-12Q14-9 15 2Q18 8 8 7Q5 10-1 7Q-13 10-14 4Z',edge) +
+      P('M-13 3Q-14-3-11-8Q-4-15 7-11Q13-8 14 2Q16 7 8 6Q4 9-1 6Q-13 9-13 3Z',hue) +
+      L('M-8-6Q-5-9 1-9','#fff3de',2);
+    const scoopY = i => y-11-i*12;
+    let art = awning + cone + each(5,i => i >= a.count ? '' : (() => {
+      const p = i === a.old ? coming(a,.54) : 1;
+      const wobble = (i === a.old ? pulse((a.age-.21)/.47) : 0) + a.ripple(i);
+      const px = blend(107,x,p), py = blend(-9,scoopY(i),p);
+      return G(px+4*wobble*Math.sin(a.t*37),py,scoop(painted[i]),9*wobble,1+.19*wobble,1-.11*wobble);
+    })());
+    if (a.count === 5) {
+      const cherry = C(0,0,5,'#a92c4c') + L('M0-2Q1-9 7-9',edge,1.5) + C(-1,-1,1,'#ffc9c0');
+      art += G(x,-38-10*a.ripple(4),cherry,0,1,1,a.earned?ease((a.age-.53)/.24):1);
+    }
+    if (active(a)) {
+      const p = a.earned ? coming(a,.54) : 0;
+      const paddleX = blend(107,x,p)-25*a.stir+23*a.wince;
+      const paddleY = blend(-9,scoopY(current(a)),p)+13*a.stir-6*a.wince;
+      const paddle = L('M1 0L34-16',edge,6) + L('M1 0L34-16',steel,3.6) + E(0,0,9,3.6,steel);
+      art += G(paddleX,paddleY+6,paddle,31*a.stir-26*a.wince,1,1,active(a)) +
+        (!a.earned ? G(paddleX,paddleY,scoop(painted[current(a)]),16*a.stir,.85,1+.35*a.wince,active(a)):'');
+    }
+    return art;
+  }
+
+  function glassblower(a) {
+    const ornament = (color,i) => {
+      const shapes = ['M0-11C16-7 10 11 0 11C-13 11-13-4 0-11Z',
+        'M0-12C17-1 12 11 0 12C-12 11-17-1 0-12Z',
+        'M0-12C8-8 12-2 11 3Q10 10 0 13Q-10 11-11 3Q-12-2 0-12Z',
+        'M0-11Q12-10 12 0Q12 11 0 11Q-12 11-12 0Q-12-10 0-11Z',
+        'M0-12L11-3L10 7L0 13L-10 7L-11-3Z'];
+      return P(shapes[i],edge) + G(0,0,P(shapes[i],color),0,.88) +
+        L('M-5-6Q-9-1-6 4','#ffffffdb',2.2)+L('M3 7Q8 4 8 0','#ffffff80',1.6) + R(-3,-14,6,4,1,brassLight);
+    };
+    const x = findX(current(a));
+    let art = R(2,42,136,7,3,'#434d6b')+L('M4 42H136','#a2afc7',2);
+    art += each(5,i => {
+      const px = findX(i), p = i === a.old ? coming(a,.52) : 1;
+      if (i >= a.count) return foot(px,41,8);
+      const shine = a.ripple(i);
+      return G(px,blend(3,29,p)-4*pulse(p),ornament(painted[i],i),0,.65+.35*p) +
+        (shine > 0 ? G(px,29,L('M-4 9L-17 21M2 11L0 23M7 8L16 19',painted[(i+1)%5],2),0,shine) : '');
+    });
+    const bulb = E(0,0,10,11,'#d66c3a') + E(0,-1,7,8,'#ffcc69') + E(-3,-4,3,4,'#fff2b0');
+    if (active(a)) {
+      const p = a.earned ? coming(a,.42) : 0;
+      art += G(x,-4,L('M-3-6L-22-29',edge,5)+L('M-4-8L-23-30',steel,2.6),0,1,1,active(a)*(1-p));
+      if (!a.earned) art += G(x+33*a.wince,-3-17*a.wince,bulb,0,.42+a.stir*.62+a.wince*.35,1+.17*a.stir,active(a));
+    } else if (a.count < 5) art += G(x+5,16,L('M-3-4L-14-15',edge,4)+L('M-3-4L-14-15',steel,2.1)+G(0,0,bulb,0,.42));
+    if (a.wince) art += rim(x+23*a.wince,-8,a.age,'#efad66');
+    return art;
+  }
+
+  function carpetBeater(a) {
+    const rug = '#983e57', binding = '#efbf87';
+    const x = findX(current(a));
+    let art = L('M2 4H138','#915c47',3) + R(2,8,136,36,4,rug) + L('M4 12H136M4 40H136',binding,2);
+    art += each(5,i => {
+      const px = findX(i), p = i === a.old ? coming(a,.45) : 1;
+      const motif = P('M0-13L11 0L0 13L-11 0Z',painted[i])+
+        P('M0-8L6 0L0 8L-6 0Z','#482d56')+P('M0-4L4 0L0 4L-4 0Z','#ffdd8e');
+      const revealed = i < a.count;
+      return G(px,26-7*a.ripple(i),
+        revealed ? motif : L('M-8-6L8 6M-8 6L8-6','#c78082',1.6),0,revealed?.55+.45*p:1,1) +
+        L('M'+(px-6)+' 43v'+(4+5*a.ripple(i))+'m6 0V43m6 0v'+(4+5*a.ripple(i)),binding,1.7);
+    });
+    const wicker = L('M0 9V34M0 9C-33-18 3-34 0-7C-3-34 33-18 0 9M0 8Q-22-7 0-16Q22-7 0 8','#b87437',4)+
+      L('M0 9V34M0 9C-33-18 3-34 0-7C-3-34 33-18 0 9','#f3cf95',1.7);
+    const strike = a.earned ? pulse(a.age/.42) : a.wince;
+    if (active(a)) art += G(x,12-19*a.stir+13*strike,wicker,-37*a.stir+42*strike,.8,.8,active(a));
+    if (a.earned || a.wince) art += puffs(x,25,a.age,'#f5d0a6');
+    return art;
+  }
+
+  function singingBirdBox(a) {
+    const cx = findX(current(a));
+    const bird = (color, flutter) => P('M-5 4L-16 9L-10 0L-15-5L-2-4Z',edge) +
+      E(-1,0,9,7,color) + C(4,-6,5.6,color) + P('M8-7L15-5L8-3Z','#ffdf79') + C(5,-7,1.6,edge) +
+      G(-3,0,P('M3 0Q-1 5-10 2Q-6-6 1-4Z','#ffe1ad'),flutter);
+    let art = R(2,32,136,16,4,'#644138') + R(4,33,132,13,3,brass) +
+      L('M6 36H134M6 44H134',brassLight,1.4);
+    art += each(5,i => {
+      const x = findX(i);
+      const p = i === a.old ? coming(a,.36) : 1;
+      const jump = a.ripple(i);
+      if (i >= a.count) return G(x,32,L('M-9 0H9',edge,3)+C(0,8,1.7,edge),i===current(a)?-11*a.stir:0);
+      return G(x,blend(31,22,p)-5*pulse(p)-5*jump,L('M0 3V13',brassLight,2)+bird(painted[i],75*jump+34*pulse(p)),25*jump,.72+.28*p);
+    });
+    const key = L('M-2 0V11',brassLight,3) + E(-6,-2,5,3,brass) + E(5,-2,5,3,brass) + E(0,-2,7,1.6,brassLight);
+    if (a.stir) art += G(cx,15,key,130*a.stir,1,1,a.stir);
+    if (a.wince) {
+      const bellows = P('M-8-8L8-10L5 5L-6 7Z',steel) + L('M-8-6L8-8M-7-2L7-4M-6 2L6 0',edge,2);
+      art += G(cx,31-17*a.wince,bellows,24*a.wince,1,1,a.wince)+puffs(cx+5,12,a.age,'#d4e9e7');
+    }
+    return art;
+  }
+
+  function pearlDiver(a) {
+    const pearl = (tint, gemmed) => C(0,0,9.3,edge) + C(0,0,8,gemmed?'#674c8a':tint) +
+      L('M1 6Q6 5 6 1',gemmed?'#7bdbc7':'#ffffff8a',2) + E(-2,-3,3.5,2.5,'#fffaf0');
+    const string = a.count === 5 ? (a.earned ? ease((a.age-.4)/.58) : 1) : 0;
+    const shells = each(5,i => {
+      const x = findX(i);
+      const p = i === a.old ? coming(a) : 1;
+      const lid = i < a.count ? p : i === current(a) ? .32*a.stir+.89*a.wince : 0;
+      const top = P('M-12 1Q-15-6-9-9Q-2-17 4-11Q13-13 13 0Q4 6-12 1Z',edge) +
+        P('M-11 0Q-12-5-8-8Q-2-14 4-10Q11-11 12-1Q4 4-11 0Z','#be83a2') +
+        L('M0 0L-4-9M2 0L3-9M5 0L8-7','#fbcee0',1.5);
+      const bottom = P('M-13 0H13Q11 12 0 12Q-10 12-13 0Z',edge) +
+        P('M-11 1H11Q8 10 0 10Q-8 10-11 1Z','#80577b');
+      return G(x,36,bottom)+G(x,36-9*lid,top,-15*lid);
+    });
+    const necklace = string ? G(0,0,L('M3 5Q71 37 137 5',brassLight,2.2),0,1,1,string) : '';
+    let art = shells + necklace + each(a.count,i => {
+      const p = i === a.old ? coming(a) : 1;
+      const y = blend(30,blend(15,21-2.5*(i-2)**2,string),p)-9*pulse(p)-4*a.ripple(i);
+      return G(findX(i),y,pearl(painted[i],a.gems[i]),0,.68+.3*p);
+    });
+    if (a.wince) {
+      const crab = E(0,0,7,4.4,'#e77857') + L('M-6 1L-11 5M-6 0L-12-4M6 1L11 5M6 0L12-4','#a23437',2) +
+        P('M-13-2Q-18-8-12-9L-10-5L-7-8Q-6-3-13-2ZM13-2Q18-8 12-9L10-5L7-8Q6-3 13-2Z','#dc6049') +
+        C(-2,-2,1.3,edge)+C(2,-2,1.3,edge);
+      art += G(findX(current(a))+8*a.wince,35-17*a.wince,crab,15*a.wince,.8,.8,a.wince);
+    }
+    return art;
+  }
+
+  function lithographyPress(a) {
+    const x = findX(current(a));
+    const locked = a.count === 5 ? (a.earned ? ease((a.age-.47)/.45) : 1) : 0;
+    const sheet = ['M-11 9L-11 4L2-9L10 1V9Z','M-11 9V2L-3-8L5-3L11 4V9Z',
+      'M-11 9V4Q-5-2 0-2T11 4V9Z','M-11 9V4L-5-6L1 1L9-5L11 3V9Z',
+      'M-11 9V3L2-9L11 1V9Z'];
+    let art = R(1,13,138,29,4,'#354b5a')+R(3,16,134,23,2,'#fff2d1');
+    art += each(5,i => {
+      const px = findX(i), p = i === a.old ? coming(a,.48) : 1;
+      const stamp = P(sheet[i],['#408c81','#548f82','#4289a9','#4b9392','#427393'][i]) +
+        (i===2 ? C(2,-5,4.3,'#d68c36') : '') + L('M-10 9H10','#37596c',2);
+      return G(blend(px,px+(2-i)*4,locked),28, i < a.count ?
+        R(-11,-9,22,18,0,'#e8d9a8')+stamp : L('M-7 0H7','#9d8d6a',1.8),0,1,1,i<a.count?p:1);
+    });
+    const roller = R(-12,-7,24,14,5,edge)+R(-10,-6,20,11,4,'#9c6b9c')+
+      L('M-7-4H7',steel,2)+L('M10 0L16-6L22-7',brassLight,3)+C(23,-7,3,brass);
+    if (active(a)) art += G(x-8*a.stir+10*a.wince,8+9*a.stir+15*(a.earned?pulse(a.age/.43):0),
+      roller,12*a.wince,1,1,active(a));
+    if (a.wince) art += G(x,28,P('M-9 2Q-5-3-4-8Q2-7 4-3Q11-5 10 2Q5 8-1 6Q-8 8-9 2Z','#754879'),-20*a.wince,.85,1,a.wince);
+    if (locked) art += G(0,0,L('M12 34Q36 42 62 35T128 34','#d19b44',2),0,1,1,locked);
+    return art;
+  }
+
+  function popcornMachine(a) {
+    const pop = (tint) => P('M-10 3Q-16-1-11-7Q-11-13-5-12Q-1-17 3-12Q9-14 10-8Q16-6 12 1Q12 8 5 8Q2 13-3 8Q-10 9-10 3Z',edge) +
+      P('M-9 3Q-14-1-10-6Q-10-12-5-11Q-1-15 3-11Q9-12 9-7Q14-5 11 1Q11 7 5 7Q2 11-3 7Q-9 8-9 3Z',tint) +
+      L('M-6-4Q-4-8 0-7M4 3Q7 0 6-3','#b97948',1.6);
+    const kernel = P('M-8 4Q-13-7-5-9Q4-9 8 1Q9 7 1 8Q-4 8-8 4Z',edge)+
+      P('M-7 3Q-11-6-5-8Q3-8 7 1Q8 6 1 7Q-3 7-7 3Z','#edaa43') + L('M-5-4Q-2-4 2 0','#fff3b8',2);
+    let art = R(1,4,138,45,5,'#426677')+R(4,8,132,33,3,'#95c4c8')+
+      R(1,4,138,7,3,'#b64d4c')+R(1,40,138,9,3,'#b64d4c')+L('M9 14l-3 15M24 13l-2 9','#dff6eb',2.1);
+    art += each(5,i => {
+      const x = findX(i), y = 31-i%2*2;
+      const b = a.ripple(i);
+      const p = i === a.old ? coming(a,.51) : 1;
+      const shake = i === current(a) ? a.stir*Math.sin(a.t*44) : 0;
+      return i < a.count ?
+        G(x+5*pulse(p),y-25*pulse(p)-18*b,pop(i%2?'#fff6ce':'#ffdf8b'),180*(1-p)+38*b,.54+.46*p) :
+        G(x+3*shake,y-3*shake,kernel,14*shake,.77+.22*Math.abs(shake),.8+.14*shake);
+    });
+    if (a.earned || a.wince) art += puffs(findX(current(a)),26,a.age,'#fff4c9');
+    if (a.wince) art += G(findX(current(a))+11*a.wince,14,L('M-7 3Q-14-5-3-6M0 2Q-7-7 2-8',steel,2.6),-25*a.wince,1,1,a.wince);
+    return art;
+  }
+
+  function sumoWrestler(a) {
+    const ledge = [43,40,36,32,28,24];
+    const from = 34+17*a.old;
+    const p = a.earned ? coming(a,.52) : 0;
+    const rockX = from+17*p+3*a.stir*Math.sin(a.t*38)-4*a.wince;
+    const rockY = blend(ledge[a.old],ledge[a.count],p)-9-8*pulse(p);
+    const rock = P('M-11 3L-10-6L-5-11L4-12L11-7L12 2L7 9L-4 10Z',edge) +
+      P('M-10 2L-8-6L-4-10L4-10L10-6L11 2L6 8L-3 9Z','#76858b') +
+      P('M-6-6L-3-9L4-9L8-5L1-4Z','#bfcbcc')+L('M-8 4L-3 5L2 1','#52636d',1.7);
+    const steps = P('M1 44H36V40H55V36H74V32H93V28H112V24H138V49H1Z','#4d7863') +
+      L('M1 44H36V40H55V36H74V32H93V28H112V24H138','#b2cc9d',2);
+    const cheer = a.count === 5 ? (a.earned ? ease((a.age-.48)/.6) : 1) : 0;
+    const sunRise = G(129,23-27*cheer,C(0,0,8,'#f8ca58')+L('M0-11V-14M-8-8L-10-10M-11 0H-14','#e9a941',2),0,1,1,cheer);
+    const contact = a.stir*.85 + a.wince*.45;
+    const skin = '#db9874';
+    const body = L('M-4 2L-8 9H-12M3 2L8 9H11',edge,4) + E(0,-5,11,9,skin) +
+      P('M-10-4Q0 1 10-5L9 0Q1 6-9 1Z','#5e557e')+C(6,-14,6,skin)+E(3,-19,6,3,edge)+
+      C(1,-21,3,edge)+C(8,-14,1.25,edge)+
+      L(cheer > .48 ? 'M-6-6L-13-14L-14-20M6-6L14-13L17-19' :
+        'M-7-7Q-3-2 6-8L15 '+(-8-contact*6),skin,4.3);
+    return sunRise + steps + each(5,i => C(38+19*i,ledge[i+1]+4,2.6,i<a.count?'#ffc964':'#98b29d')) +
+      G(rockX,rockY,rock,100*p+9*contact) +
+      G(rockX-22-7*a.wince,rockY+1-4*pulse(cheer),body,19*contact-22*a.wince) +
+      (a.wince ? puffs(rockX-24,rockY+11,a.age,'#e6c896') : '');
+  }
+
+  function honeyDrip(a) {
+    const cell = 'M-12-6L0-13L12-6V7L0 14L-12 7Z';
+    const wax = '#85552f', honey = '#d68a28', glow = '#ffd57d';
+    const x = findX(current(a));
+    let art = each(5,i => {
+      const px = findX(i), p = i === a.old ? coming(a,.47) : 1;
+      return G(px,33,P(cell,wax)+G(0,0,P(cell,'#d4ab6c'),0,.79)+
+        (i < a.count ? G(0,5*(1-p),P(cell,honey)+L('M-8-4L0-9L6-5',glow,2)+
+          E(2,3,5,2,'#ffbf52'),0,.24+.58*p,.24+.58*p):'') +
+        (a.ripple(i) > 0 ? E(0,-1,8*a.ripple(i),5*a.ripple(i),'#ffe4a5') : ''));
+    });
+    const dipper = L('M6-2L25-19','#8b5839',4.4) + E(0,0,11,6,'#a06336') +
+      L('M-6-4L-5 4M-1-5L0 5M4-4L5 4','#efad49',2);
+    if (active(a)) {
+      const drop = a.earned ? coming(a,.35) : 0;
+      const stretched = 3+12*a.stir;
+      const top = -1-6*a.wince;
+      const honeyDrop = P('M0 1C2 7 7 9 6 14C6 21-6 21-6 14C-7 9-2 7 0 1Z',honey) +
+        E(-2,13,2,3,'#ffe1a5');
+      art += G(x,top,dipper,-14*a.stir+18*a.wince,1,1,active(a)) +
+        G(x+5*a.wince,top+stretched+20*drop,honeyDrop,10*a.wince,.72+.25*a.stir,.58+.35*a.stir,
+          active(a)*(1-ease((drop-.85)/.15))) +
+        (!a.earned ? L('M'+x+' '+top+'l'+(5*a.wince)+' '+(stretched+2),glow,1.7):'');
+    }
+    if (a.count === 5) {
+      const bee = E(-3,-5,5,3,steel)+E(4,-5,5,3,steel)+E(0,0,8,4.7,edge) +
+        L('M-3-3V3M2-3V3','#ffca5f',2);
+      const land = a.earned ? ease((a.age-.55)/.66) : 1;
+      if (land) art += G(blend(135,116,land),blend(-6,14,land)-4*pulse(land),bee,12,1,1,land);
+    }
+    return art;
+  }
+
+  function cuckooClock(a) {
+    const x = findX(current(a));
+    const characters = [
+      E(0,1,7,5,'#a83d58')+C(3,-5,4,'#e28473')+P('M6-5L12-3L6-1Z',brassLight)+C(4,-6,1.3,edge),
+      E(0,2,8,5,'#e4ae61')+P('M-7 0L-8-9L-1-5L3-6L8-10L8 0Z','#e4ae61')+C(-3,-1,1.2,edge)+C(4,-1,1.2,edge),
+      R(-6,-3,12,11,3,'#78bdb1')+E(0,-3,7,4,'#78bdb1')+C(-4,-5,2.4,steel)+C(4,-5,2.4,steel)+L('M-3 1Q0 4 3 1',edge,1.5),
+      P('M-6 6L-7-3L-4-9L-1-3H1L4-9L7-3L6 6Z','#ad9dc7')+C(-3,0,1.25,edge)+C(3,0,1.25,edge),
+      C(0,0,7,'#de9d76')+C(-5,-5,3.7,'#de9d76')+C(5,-5,3.7,'#de9d76')+E(0,3,4,3,brassLight)+C(0,2,1.4,edge)
+    ];
+    const house = R(2,8,136,37,4,'#804e42')+P('M0 12L18-1H119L140 12Z','#a55a53')+
+      L('M6 9L19 1H118L134 10',brassLight,2)+L('M5 41H135','#e5bc8a',2);
+    let art = house + each(5,i => {
+      const p = i === a.old ? coming(a,.46) : 1;
+      const open = i < a.count ? p : i === current(a) ? .14*a.stir : 0;
+      const bounce = a.ripple(i);
+      const frame = R(-11,-12,22,26,3,edge) + R(-9,-10,18,22,2,'#435560');
+      const shutter = scale => G(0,0,R(0,-9,8,20,1,'#81ae9a')+
+        L('M2-5H6M2 0H6M2 5H6','#2a655c',1.6),0,scale,1);
+      return G(findX(i),24,frame+G(-9,0,shutter(1-open*.88))+G(9,0,shutter(-1+open*.88))+
+        (open > .2 ? G(0,-1-12*bounce,characters[i],-17*bounce,.55+.45*open,1,open) : ''),
+        i===current(a)?a.stir*7*Math.sin(a.t*40):0);
+    });
+    const pendulum = L('M0 0V16',brassLight,2)+C(0,16,4.6,brassLight);
+    art += G(69,30,pendulum,32*a.stir*Math.sin(a.t*16)+28*a.win*Math.sin(a.age*14));
+    if (a.wince) {
+      const glove = P('M-8 4L-7-2Q-10-7-5-8Q-2-10 1-7Q6-9 8-4L7 3Q4 8-4 7Z','#dc715c')+
+        L('M-6 4H5','#ffbf9a',2);
+      art += G(x+14*a.wince,23-12*a.wince,L('M-15 5L-10 0L-7 4',steel,2.7)+glove,32*a.wince,1,1,a.wince);
+    }
+    return art;
+  }
+
+  // A paper house assembled on a tabletop, one crease at a time.
+  function aroundTheCorner(a) {
+    const panels = [
+      ['M-46 0H0L22-15H-24Z','#d4aa74', 'M-36-2L-16-13'],
+      ['M0 0V-30L22-44V-15Z','#85aeab','M7-17L15-22V-30L7-25Z'],
+      ['M0 0H46V-30H0Z','#f1cb89','M8 0V-18H21V0M29-12H39V-22H29Z'],
+      ['M0 0L23-20L46 0Z','#eca777','M19-6L24-12L29-6Z'],
+      ['M0 0L22-14L45 6L23 20Z','#af6160','M7 2L24-9M15 9L32-2']
+    ];
+    const hinges=[[79,42],[79,42],[33,42],[33,12],[56,-8]];
+    let art=R(8,43,119,5,2,'#827462');
+    for(let i=0;i<5;i++){
+      const [x,y]=hinges[i], [shape,color,detail]=panels[i];
+      const complete=i<a.old, next=i===a.old;
+      if(!complete&&!next)continue;
+      const fold=complete?1:a.earned?ease(a.age/.55):0;
+      const tension=next?a.stir*.19+a.wince*.11:0;
+      const angle=(1-fold)*(i%2?42:-38)-tension*30;
+      const paper=P(shape,edge)+G(0,0,P(shape,color),0,.96,.96)+L(detail,'#705349',1.8);
+      const flat= next && i===0 ? .6 : .16;
+      art+=G(x,y,paper,angle,1,flat+(1-flat)*fold+tension,complete||a.earned?1:.78);
+    }
+    if(a.count===5){
+      const light=a.earned?ease((a.age-.54)/.42):1;
+      art+=G(0,0,R(63,21,8,8,1,'#ffdf70')+L('M67 21V29M63 25H71','#91613b',1),0,1,1,light);
+      if(a.win)art+=G(103,0,puffs(0,0,a.age-.55,'#f4bc63'));
+    }
+    return art;
+  }
+
+  const drawings=[cousins,voyage,echoes,rings,strand,bubbles,marbles,soap,softServe,tiles,
+    mochiHammer,fortuneFish,iceCreamVendor,glassblower,carpetBeater,singingBirdBox,
+    pearlDiver,lithographyPress,popcornMachine,sumoWrestler,honeyDrip,cuckooClock];
+  function frame(index,state,action='',t=0){
+    const adding=['right','gem','save'].includes(action);
+    const old=state.gems.length;
+    const earned=adding&&t>=1.16;
+    const count=old+Number(earned);
+    const gems=earned?[...state.gems,action==='gem']:state.gems;
+    const final=earned&&count===5;
+    const age=t-1.16, land=clamp(age/.5);
+    const newScene = index === 'corner' || index >= 10;
+    const anticipation = ease(t/.32) * (.76 + .24 * sin(t*11)) * (1 - ease(age/.16));
+    const a={old,count,t,action,n:state.leaves,gems,land,age,earned,
+      grow:earned&&action!=='right'&&state.leaves<5,
+      win:final?pulse(age/1.5):0,
+      ripple:i=>final?pulse((age-.18-.145*i)/.72):0,
+      stir:action ? (newScene ? (action==='clue' ? 0 : anticipation) : pulse(t/1.16)) : 0,
+      wince:action==='wrong'||action==='pass'?pulse(age/.46):0,
+      pop:i=>i===old&&earned?ease(land)+.08*pulse(land):1
+    };
+    const glints=final||earned&&action==='gem'?each(4,i=>star(13+37*i,10+(i%2)*6,1.18*pulse((age-i*.11)/(final?1.1:.6)))):'';
+    const scene = index === 'corner' ? aroundTheCorner(a) : drawings[index](a);
+    const leaves = foliage(a);
+    return (newScene ? scene+leaves : leaves+scene)+glints;
+  }
+  return {frame,snips,token:G(133,82,leaf(true),43,.68)};
+})();
+
+// The grip is the origin of both the glove and the loose stem.
+const RadishArt = (() => {
+const {sin,cos,PI}=Math;
+const clamp=x=>Math.min(1,Math.max(0,x));
+const ease=x=>clamp(x)**2*(3-2*clamp(x));
+const pulse=x=>sin(PI*clamp(x));
+const mix=(a,b,u)=>a+(b-a)*u;
+const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const path=(d,f,s='none',w=1)=>'<path d="'+d+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'"/>';
+const line=(d,s,w=2)=>path(d,'none',s,w);
+const dot=(x,y,r,f)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"/>';
+const group=(x,y,angle,art,size=1,opacity=1)=>'<g transform="translate('+x+' '+y+') rotate('+angle+') scale('+size+')" opacity="'+opacity+'">'+art+'</g>';
+const gold='#edad32', ochre='#aa5a11', green='var(--leaf)', brown='#79452e';
+const glint=path('M0-7Q1-1 6 0Q1 1 0 7Q-1 1-6 0Q-1-1 0-7','var(--gold)');
+const bulb=path('M0 0C-19-1-15 17-12 27C-9 40-5 43-2 49Q0 55 6 55Q1 52 3 47C8 40 15 24 15 13Q15 0 0 0','#fff0d0','#8d2844',1.4)+
+ path('M0 0C-19-1-15 17-12 27Q-10 36-6 40Q-3 36 0 40T7 39Q15 22 15 13Q15 0 0 0','#d63457')+
+ path('M0 0Q14 4 7 27L3 41Q10 41 15 14Q16 0 0 0','#a91e46')+
+ line('M-10 8Q-12 11-9 22','#ff91a1',2.6);
+function marks(n,up){
+ return many(5,i=>group(0,9+i*7.3,0,
+   line('M-4 0Q0 2 5 0','#932244',5)+line('M-4 0Q0 2 5 0','#fff3b8',3.1),
+   i<n?1:i===n?up:0));
+}
+function blade(last){
+ return path('M0 0C-9-2-12-14 0-24C12-15 10-4 0 0Z',last?gold:'var(--lit)',last?ochre:'var(--branch)',1.35)+
+ path('M0 0C-9-2-12-14 0-24Q-2-14 0 0',last?'#cc760f':green)+
+ line('M0 0Q-1-10 0-18M0-7l-4-4M0-11l4-4','#fff3cd',1.4);
+}
+const soil=path('M2 47Q12 42 34 42H97Q113 38 125 42L147 42Q166 39 184 42H242Q257 42 268 47V50H2Z',brown)+
+ line('M8 45Q18 42 34 42H96Q114 38 125 42H147Q168 39 184 42H243Q256 42 264 45','#b6794d',2.5)+
+ many(7,i=>dot(184+i*10,46+i%3,1.4,'#bc8052'))+
+ line('M95 41Q94 35 88 34M96 41Q98 34 102 35M176 40q2-6 7-6M176 40l-2-4','var(--branch)',2.6);
+// The cuff and palm pass behind the leaf fan. The fingertips fold over it.
+function glove(close){
+ const edge='#563721',cloth='#17665b',hide='#f2af48',open=1-close;
+ const palm=path('M-15-29L-21-10Q-24 4-13 6L11 7Q24 5 19-12L14-29Z',hide,edge,1.7)+
+   path('M-14-28L-16-14Q-3-9 16-15L13-29Z',cloth)+
+   path('M-15-45H14L13-35H-14Z','#315264',edge,1.5)+
+   path('M-18-39Q0-36 18-39L17-26Q0-23-17-26Z',cloth,'#103f37',1.7)+
+   many(9,i=>line('M'+(-14+i*3.5)+'-35v7','#70bfa1',1.6))+
+   line('M-16-25Q0-22 16-25','#ffe4a1',2);
+ const fingers=many(4,i=>{
+   const d=i-1.5;
+   return group(d*(9+6*open),-4+Math.abs(d)*1.6,-d*open*13,
+     path('M-5-5Q-5-10 0-10Q5-10 5-5V6Q5 11 0 11Q-5 11-5 6Z',hide,edge,1.5)+
+     path('M-4 3Q0 0 4 3V6Q4 10 0 10Q-4 10-4 6Z','#ae5826')+
+     line('M-2-6L-2-2','#ffdf8d',1.6),1);
+ });
+ const thumb=group(17+open*6,-6,-open*72,
+   path('M0-8Q10-3 6 5Q3 11-11 12Q-19 10-16 4Q-15 1-7 0L-4-5',hide,edge,1.7)+
+   path('M-8 1Q-10 6-7 10Q-16 13-16 6Q-16 2-8 1','#ae5826')+
+   line('M-4 2L0 0','#ffe1a3',2));
+ return [palm,fingers+thumb];
+}
+const height=[36,28,21,14,7,-17];
+function picture(s,act,t){
+ const pulling=!!act, age=t-1.42, success=['yes','gem','save'].includes(act);
+ const slip=act==='no'||act==='cut', lost=slip&&age>=0;
+ const final=success&&s.n===4;
+ const up=success?ease(age/.33):0, win=final?pulse(age/1.5):0;
+ const reach=pulling?ease(t/.38):0;
+ const squeeze=ease((t-.31)/.22);
+ // The first tug subsides. A second, stronger tug holds until the release.
+ const strain=pulse((t-.52)/.44);
+ const tension=ease((t-.92)/.29)*(1-ease(age/.17));
+ const load=.74*strain+tension;
+ const tremor=load*sin(t*39);
+ const bounce=success?pulse(age/.46):0;
+ const lift=success?mix(height[s.n],height[s.n+1],up):height[s.n];
+ const x=134-2*strain+2*tension+tremor;
+ const y=lift-load*2-bounce*(final?5:2)+(!success?1.8*pulse(age/.28):0);
+ const plant=group(x,y,win*6*sin(age*8),bulb+marks(s.n,up));
+ let art='<svg x="0" y="-42" width="270" height="84" viewBox="0 -42 270 84" overflow="hidden">'+plant+'</svg>'+soil;
+ if(success)art+=many(final?12:5,i=>group(x+(i%2?1:-1)*(13+ease(age/.6)*(7+i*2)),41-(7+i%4*3)*pulse(age/.6),i*30,dot(0,0,2,'#c0834e'),pulse(age/.6)));
+ const growing=(act==='gem'||act==='save')&&s.l<5;
+ const grow=growing?ease((age-.15)/.54):0;
+ const amount=s.l-(slip?ease(age/.42):0)+grow;
+ const layout=(i,n)=>{
+   const d=i-(n-1)/2;
+   return [d*21, -12+Math.abs(d)*3, d*34];
+ };
+ const pull=ease(age/.16);
+ const release=ease((age-(slip?.54:.38))/.23);
+ const exit=ease((age-(slip?.69:.53))/.32);
+ const hold=squeeze*(1-release);
+ const gather=hold*(lost?1-pull:1);
+ const gx=x+(lost?39*pull:0);
+ const gy=y-9-5*load-54*(1-reach)-44*exit-(lost?24*pull:0);
+ const tilt=-8*strain+7*tension+2*tremor+(lost?14*pull:0);
+ const hands=glove(hold);
+ const hand=part=>group(gx,gy,tilt,hands[part],1,reach*(1-exit));
+ art+=hand(0);
+ const stems=many(s.l+(growing?1:0),i=>{
+   if(lost&&i===s.l-1)return '';
+   const newLeaf=i===s.l;
+   const [ax,ay,ang]=layout(i,amount);
+   const dx=ax*(1-.73*gather),dy=ay-gather*(12+5*load);
+   const last=i===0&&amount<=1.2;
+   const nod=tremor*2+sin(i+age*11)*(win*12+bounce*5+(!success?pulse(age/.48)*10:0));
+   return group(x,y,0,line('M0 0Q'+(dx*.32)+' '+(dy*.76)+' '+dx+' '+dy,last?ochre:'var(--branch)',3)+
+    group(dx,dy,ang*(1-.34*gather)+nod,blade(last)),newLeaf?grow:1);
+ });
+ art+=stems;
+ if(lost){
+   // Keep the stalk between finger and thumb until the glove opens.
+   const f=clamp((age-.62)/.79), u=ease(f);
+   const [a,b,r]=layout(s.l-1,s.l);
+   const xx=mix(gx,-48,u)+8*sin(f*PI*2);
+   const yy=mix(gy+44*exit,10,u)-5*pulse(f);
+   const len=mix(mix(14,25,pull),9,u);
+   const angle=mix(mix(r*.66,122,pull),43,u)+24*sin(f*PI*2);
+   art+=group(xx,yy,angle,line('M0 0V-'+len,s.l===1||f>.15?ochre:'var(--branch)',2.8)+group(0,-len,0,blade(s.l===1||f>.15)),1-.38*u);
+ }else if(s.clue&&age<0)art+=group(134,82,43,line('M0 0V-9',ochre)+group(0,-9,0,blade(true)),.62);
+ art+=hand(1);
+ if(lost)art+=group(gx-12,gy-5,0,line('M-9-2l-6-2M-7 4l-6 3M-5-8l-3-6','var(--gold)',2.5),pulse((age-.1)/.34));
+ if(final||act==='gem')art+=many(7,i=>group(52+i*26,12+13*cos(i*5),0,glint,pulse((age-i*.065)/(final?1.08:.58))));
+ if(act==='gem'&&age>0)art+=group(84,22,0,path('M-9-2L-5-8H5L9-2L0 9Z',gold,ochre,1.4)+line('M-7-2H7M-3-2L0 6L3-2','#fffac2',1.6),pulse(age/.94));
+ return art;
+}
+  return picture;
+})();
+const animationGroups = [
+  ['Puzzle word', [{
+    name:'Fold a house', suspense:1.16, missTail:1.35,
+    frame:(state,move,t)=>ClassicArt.frame('corner',state,move,t)
+  }]],
+  ['New animations', ['Mochi hammer','Fortune-telling fish','Turkish ice cream vendor',
+    'Glassblower','Carpet beater','Singing bird box','Pearl diver','Lithography press',
+    'Popcorn machine','Sumo wrestler','Honey drip','Cuckoo clock'].map((name,index)=>({
+    name, suspense:1.16, missTail:1.35,
+    frame:(state,move,t)=>ClassicArt.frame(index+10,state,move,t)
+  }))],
+  ['Tactile animations', ['Bubble wrap','Marble run','Soap slicing','Soft serve','Flip tiles'].map((name,index)=>({
+    name, suspense:1.16, missTail:1.35,
+    frame:(state,move,t)=>ClassicArt.frame(index+5,state,move,t)
+  }))],
+  ['Tree and root animations', RootAnimations],
+  ['Word-family animations', ['Family resemblance','Borrowed winds','Sound shift','Tree time','Common thread'].map((name,index)=>({
+    name, suspense:1.16, missTail:1.35,
+    frame:(state,move,t)=>ClassicArt.frame(index,state,move,t)
+  }))],
+  ['Earlier prototype', [{
+    name:'Gloved radish', suspense:1.42, missTail:1.41,
+    frame:(state,move='',t=0)=>RadishArt({n:state.n,l:state.leaves,clue:false},{right:'yes',wrong:'no',clue:'cut'}[move]||move,t)
+  }]]
+];
+
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const input = $('guess');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  // Adapted from the local English “corner” entry. Two gems are designated for this demo.
+  // A card keeps the intermediate forms and the existing gloss or a shortened note.
+  const family = [
+    ['horn','A bull has them. They were blown before brass was, which is why a car has one.','*hurną → Old English horn'],
+    ['hart','An old word for a stag, “the horned one”.','*herutaz → heorot'],
+    ['reindeer','Old Norse hreinn probably meant “the horned one”. Deer once meant “animal”.','hreinn'],
+    ['hornet','“The horned one”, for its feelers.','*hurznutō → hyrnet'],
+    ['unicorn','“One horn”. Travelers swore it lived in India, and may have been describing a rhinoceros.','cornū → ūnicornis → unicorne'],
+    ['cornucopia','The horn of plenty. Latin cōpia means “plenty”.','cornū → cornū cōpiae'],
+    ['capricorn','“Goat-horn”.','cornū → Capricornus'],
+    ['cornet','“Little horn”.','cornū'],
+    ['corn','The kind on your toe is a bit of horn. The kind you eat comes from a different root meaning “grain”.','cornū'],
+    ['cornea','Doctors called the front of the eye the “horny” layer.','cornū'],
+    ['cerebral','“Of the brain”.','cerebrum'],
+    ['cervix','“Neck”.','cervīx'],
+    ['rhinoceros','“Nose-horn”, with the same rhino- as rhinoplasty.','keras → rhinokeros'],
+    ['triceratops','“Three-horned face”.','keras'],
+    ['keratin','“Horn-stuff”.','keras'],
+    ['carat','A carob pod looked like a “little horn”. Its seeds became tiny weights. Through Arabic they became carats.','keras → keration → qīrāṭ',true],
+    ['cheer','“Be of good cheer” meant “put on a good face”. Then just the good part was left.','kara → cara → chiere'],
+    ['cranium','“Skull”.','kranion'],
+    ['migraine','Hemi-crania meant a pain in half your skull. French wore away the ends of the word.','kranion → hemikrania → hēmicrānia',true],
+    ['cornwall','The horn sticking out of the bottom of Britain.','*kornu']
+  ].map(([word, note, branch, gem]) => ({word, note, branch, gem}));
+  const byWord = new Map(family.map(card => [card.word, card]));
+  const aliases = {
+    rhino:'rhinoceros', karat:'carat', cheerful:'cheer', cranial:'cranium', cerebellum:'cerebral',
+    cervical:'cervix', cornish:'cornwall', megrim:'migraine', crania:'cranium', rhinoceroses:'rhinoceros'
+  };
+  const clues = [
+    ['horn', 'The root grows in pairs on a bull’s head. A snail seems to have them too.'],
+    ['unicorn', 'A creature nobody has ever seen has only one.'],
+    ['capricorn', 'A goat lends its name to a star sign.'],
+    ['cornet', 'A little horn.'],
+    ['cranium', 'Another word for the skull.'],
+    ['carat', 'A tiny weight for a diamond.'],
+    ['migraine', 'A pain in half your skull.'],
+    ['hornet', 'The horned one, for its feelers.']
+  ];
+  const decoys = new Map([
+    ['crown','Latin corona meant a wreath. That root curves, and this one sticks out.'],
+    ['corona','Latin corona meant a wreath. It belongs to a different root.'],
+    ['coroner','An officer of the Crown. The two words belong to the same family.'],
+    ['coin','A quoin is a corner, and coin is the same word. It comes from Latin cuneus, a wedge.'],
+    ['quoin','Coin and quoin come from Latin cuneus, a wedge.'],
+    ['popcorn','That’s the corn you eat. The corn on your toe has a different origin.'],
+    ['grain','The corn that meant “grain” belongs to a different family.']
+  ]);
+  // A small off-family vocabulary makes misses possible during a disk-only playtest.
+  const common = new Set(('apple air animal angle arm arrow back band bark bear bell bird black blue boat bone book bow box branch bread bridge car carriage cat chair cheese city clock cloud coat coffee cone coral cord core cork cotton cup dog door dragon edge elbow eye face fairy farm feather ferry fire fish flower fork fox frog garden gate glass glove goat gold grass green guitar hammer hand hare hat head heart horse house ink iron item jar key king knee kite knife lamp leaf letter lion lock milk moon mouse music neck needle nest night nose nut oak oil orange owl page paper pear pen pet pig pine plant plate point pot potato queen rabbit radish rain red ring river road rock roof room rope rose root round saddle salt school seed sheep ship shoe side sky snail snow soil sound spoon spring square star stone storm street sun sword table tea tent thorn tiger toe tomato tool tooth train tree truck trumpet valley wall water wheel wind wing wood word').split(' '));
+  const menu = $('animation');
+  const animationList = $('animation-list');
+  const choices = [];
+  const animationButtons = [];
+  let animationIndex = 0;
+  for (const [label, entries] of animationGroups) {
+    const heading = document.createElement('h2');
+    heading.textContent = label;
+    const group = document.createElement('div');
+    group.className = 'animation-options';
+    for (const entry of entries) {
+      const index = choices.length;
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.textContent = entry.name;
+      option.setAttribute('aria-pressed', String(index === animationIndex));
+      option.onclick = () => {
+        if (pending) return;
+        animationButtons[animationIndex].setAttribute('aria-pressed', 'false');
+        animationIndex = index;
+        option.setAttribute('aria-pressed', 'true');
+        updateAnimationLabel();
+        closeAnimationList();
+        stopReplay();
+        draw();
+      };
+      animationButtons.push(option);
+      group.append(option);
+      choices.push(entry);
+    }
+    animationList.append(heading, group);
+  }
+  function updateAnimationLabel() {
+    menu.firstElementChild.textContent = choices[animationIndex].name;
+    menu.setAttribute('aria-label', 'Guess animation: ' + choices[animationIndex].name);
+  }
+  function closeAnimationList() {
+    if (animationList.contains(document.activeElement)) menu.focus({preventScroll:true});
+    menu.setAttribute('aria-expanded', 'false');
+    animationList.hidden = true;
+  }
+  menu.onclick = () => {
+    if (pending) return;
+    if (!animationList.hidden) return closeAnimationList();
+    menu.setAttribute('aria-expanded', 'true');
+    animationList.hidden = false;
+    const selected = animationButtons[animationIndex];
+    animationList.scrollTop = animationIndex ? Math.max(0,selected.offsetTop - 36) : 0;
+  };
+  document.addEventListener('pointerdown', event => {
+    if (!animationList.hidden && !animationList.contains(event.target) && !menu.contains(event.target)) closeAnimationList();
+  });
+  document.addEventListener('keydown', event => {
+    if (animationList.hidden) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeAnimationList();
+    }
+  });
+  updateAnimationLabel();
+  const selectedAnimation = () => choices[animationIndex];
+  const replayButton = $('replay');
+  let run, pending, animationFrame, lastGuess, replaying = false;
+  const currentFind = () => run.found.at(-1);
+  const normalize = text => text.trim().normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+  function resolve(text) {
+    const direct = aliases[text] || text;
+    if (byWord.has(direct)) return byWord.get(direct);
+    for (const suffix of ['s','es']) {
+      if (direct.endsWith(suffix) && byWord.has(direct.slice(0,-suffix.length))) return byWord.get(direct.slice(0,-suffix.length));
+    }
+  }
+  function say(message = '', tone = '') {
+    $('reply').textContent = message;
+    $('reply').dataset.tone = tone;
+    $('note').textContent = '';
+    $('reading').scrollTop = 0;
+  }
+  function workState() {
+    return {
+      n:run.found.length,
+      leaves:run.leaves,
+      clue:false,
+      gems:run.found.map(card => Boolean(card.gem))
+    };
+  }
+  function draw(state, move, time) {
+    $('seed').innerHTML = selectedAnimation().frame(state || workState(), move, time);
+  }
+  function refreshReplay() {
+    const available = lastGuess && !pending && !motion.matches;
+    replayButton.setAttribute('aria-disabled', String(!available));
+    replayButton.textContent = replaying ? 'Stop replay' : 'Replay';
+    replayButton.title = motion.matches ? 'Replay is paused by Reduce Motion' :
+      lastGuess ? 'Replay “' + lastGuess.word + '”' : 'Make a guess to enable Replay';
+    replayButton.setAttribute('aria-label', replaying ? 'Stop replay' :
+      lastGuess ? 'Replay last guess: ' + lastGuess.word : 'Replay last guess');
+  }
+  function refresh() {
+    menu.disabled = Boolean(pending);
+    $('test-correct').hidden = run.phase !== 'guess';
+    $('test-correct').setAttribute('aria-disabled', String(Boolean(pending)));
+    refreshReplay();
+    $('count').textContent = run.found.length + ' found · ' + run.leaves + (run.leaves === 1 ? ' leaf' : ' leaves');
+    $('clue').setAttribute('aria-disabled', String(!!pending || run.phase !== 'guess'));
+    $('submit').setAttribute('aria-disabled', String(!!pending || run.phase !== 'guess'));
+    $('guess-form').hidden = run.phase !== 'guess';
+    $('chance-actions').hidden = run.phase !== 'chance';
+    $('give-up').hidden = run.phase === 'over';
+    $('restart').hidden = run.phase !== 'over';
+    $('clue').hidden = run.phase === 'over';
+    $('play').hidden = run.phase === 'over';
+    $('results').hidden = run.phase !== 'over';
+    $('hint').hidden = run.clue < 0 || run.phase === 'over';
+    if (run.clue >= 0) $('hint-text').textContent = clues[run.clue][1];
+  }
+  function letterBucket(word) { return word.charCodeAt(0) + word.length; }
+  function nextClue() {
+    const found = new Set(run.found.map(card => card.word));
+    for (let offset = 1; offset <= clues.length; offset++) {
+      const index = (run.clue + offset) % clues.length;
+      if (!found.has(clues[index][0]) && !run.seenClues.has(index)) return index;
+    }
+    return clues.findIndex(([word]) => !found.has(word));
+  }
+  function addFound(card) {
+    run.found.push(card);
+    const cap = buttonFor(card, run.shown, showFound);
+    $('found').append(cap);
+    $('found-wrap').hidden = false;
+  }
+  function buttonFor(card, selected, handler) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = card.word;
+    b.dataset.word = card.word;
+    b.setAttribute('aria-pressed', String(card === selected));
+    b.onclick = () => handler(card);
+    return b;
+  }
+  function showFound(card) {
+    run.shown = card;
+    say(card.word + (card.gem ? ' · Hidden gem' : ''), 'hit');
+    $('note').textContent = card.note;
+    for (const b of $('found').children) b.setAttribute('aria-pressed', String(b.dataset.word === card.word));
+  }
+  function showFamily(card) {
+    const place = $('family-detail');
+    const heading = document.createElement('strong');
+    heading.textContent = card.word;
+    const branch = document.createElement('p');
+    branch.className = 'origin';
+    branch.textContent = '*ḱerh₂- (“horn, head”) → ' + card.branch + ' → ' + card.word;
+    const note = document.createElement('p');
+    note.textContent = card.note;
+    place.replaceChildren(heading, branch, note);
+    for (const b of $('family').children) b.setAttribute('aria-pressed', String(b.dataset.word === card.word));
+  }
+  function end(won) {
+    stopReplay();
+    draw();
+    input.blur();
+    run.phase = 'over';
+    $('result-title').textContent = won ? 'Five relatives found!' : 'Look back';
+    $('summary').textContent = 'You found ' + run.found.length + ' of 5 relatives and kept ' +
+      run.leaves + (run.leaves === 1 ? ' leaf.' : ' leaves.');
+    const selected = currentFind() || byWord.get('horn');
+    $('family').replaceChildren(...family.map(card => buttonFor(card, selected, showFamily)));
+    showFamily(selected);
+    refresh();
+    $('result-title').focus({preventScroll:true});
+    $('reading').scrollTop = 0;
+  }
+  function startLastChance() {
+    if (run.usedChance) return end(false);
+    const target = byWord.get(clues[run.clue][0]);
+    const choices = [target.word,'crown','coin'].sort((a,b) => letterBucket(a)-letterBucket(b));
+    run.phase = 'chance';
+    input.blur();
+    input.value = '';
+    say('Last chance');
+    $('note').textContent = 'Choose one word that shares the root.';
+    $('chance-actions').replaceChildren(...choices.map(word => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = word;
+      b.onclick = () => {
+        if (pending) return;
+        run.usedChance = true;
+        if (word === target.word) animate('save', {card:target});
+        else end(false);
+      };
+      return b;
+    }));
+  }
+  function reveal(move, info) {
+    if (move === 'clue') return say('A leaf for a clue');
+    if (move === 'wrong') {
+      say(info.word + ' · A leaf slipped', 'miss');
+      $('note').textContent = info.note || 'This word is outside this family in the demo.';
+    } else {
+      say(info.card.word + (move === 'gem' ? ' · Hidden gem' : ' · A relative!'), 'hit');
+      $('note').textContent = info.card.note;
+    }
+  }
+  function settle() {
+    if (!pending) return;
+    cancelAnimationFrame(animationFrame);
+    const {move, info, revealed, before} = pending;
+    pending = null;
+    if (move !== 'clue') lastGuess = {move, before, word:info.card?.word || info.word};
+    if (!revealed) reveal(move, info);
+    if (move === 'wrong' || move === 'clue') {
+      run.leaves--;
+      if (info.word) run.misses.add(info.word);
+      run.clue = nextClue();
+      run.seenClues.add(run.clue);
+      if (!run.leaves) startLastChance();
+    } else {
+      addFound(info.card);
+      if (move === 'gem' || move === 'save') run.leaves = Math.min(5, run.leaves + 1);
+      if (run.clue >= 0 && clues[run.clue][0] === info.card.word) run.clue = -1;
+      if (run.found.length === 5) end(true);
+      else if (move === 'save') {
+        run.phase = 'guess';
+        const b = $('submit');
+        requestAnimationFrame(() => b.focus({preventScroll:true}));
+      }
+    }
+    draw();
+    refresh();
+  }
+  // Replays use the same clock and historical drawing counts. Only live guesses commit.
+  function showMotion(before, move, onFinish, onReveal) {
+    const start = performance.now();
+    const {suspense, missTail = .8} = selectedAnimation();
+    const tail = move === 'wrong' || move === 'clue' ? missTail : before.n === 4 ? 1.5 : .82;
+    let revealed = false;
+    draw(before, move, 0);
+    function tick(now) {
+      const seconds = Math.max(0,(now-start)/1000);
+      const age = seconds - suspense;
+      if (age >= tail) return onFinish();
+      draw(before, move, seconds);
+      if (age >= .18 && !revealed) {
+        revealed = true;
+        onReveal?.();
+      }
+      animationFrame = requestAnimationFrame(tick);
+    }
+    animationFrame = requestAnimationFrame(tick);
+  }
+  function stopReplay() {
+    if (!replaying) return;
+    cancelAnimationFrame(animationFrame);
+    replaying = false;
+    refreshReplay();
+  }
+  function endReplay() {
+    stopReplay();
+    draw();
+  }
+  replayButton.onclick = () => {
+    if (replaying) return endReplay();
+    if (!lastGuess || pending || motion.matches) return;
+    replaying = true;
+    refreshReplay();
+    showMotion(lastGuess.before, lastGuess.move, endReplay);
+  };
+  function animate(move, info) {
+    closeAnimationList();
+    stopReplay();
+    const before = workState();
+    pending = {move, info, revealed:false, before};
+    refresh();
+    say(move === 'clue' ? 'Trading a leaf…' : 'Guessing…');
+    if (motion.matches) return settle();
+    showMotion(before, move, settle, () => {
+      pending.revealed = true;
+      reveal(move, info);
+    });
+  }
+  function reset() {
+    stopReplay();
+    lastGuess = undefined;
+    run = {phase:'guess', leaves:5, clue:0, usedChance:false, found:[], misses:new Set(), seenClues:new Set([0])};
+    $('found').replaceChildren();
+    $('found-wrap').hidden = true;
+    input.value = '';
+    say('Type a relative of corner.');
+    draw();
+    refresh();
+  }
+  $('guess-form').addEventListener('submit', e => {
+    e.preventDefault();
+    if (pending || run.phase !== 'guess') return;
+    const word = normalize(input.value);
+    if (!word) return;
+    input.value = '';
+    if (!/^[a-z]{2,}$/.test(word)) return say('Try one English word. No leaf lost.');
+    if (word === 'corner' || word === 'corners') return say('Try a relative of corner. No leaf lost.');
+    const card = resolve(word);
+    if (card) {
+      if (run.found.includes(card)) return say('You already found ' + card.word + '. No leaf lost.');
+      return animate(card.gem ? 'gem' : 'right', {card});
+    }
+    if (run.misses.has(word)) return say('You already tried ' + word + '. No leaf lost.');
+    if (!decoys.has(word) && !common.has(word)) return say('This demo doesn’t recognize ' + word + '. No leaf lost.');
+    animate('wrong', {word, note:decoys.get(word)});
+  });
+  $('test-correct').onclick = () => {
+    if (pending || run.phase !== 'guess') return;
+    const card = family.find(entry => !entry.gem && !run.found.includes(entry));
+    if (card) animate('right', {card});
+  };
+  for (const button of [$('clue'), $('submit'), replayButton, $('test-correct'), menu, animationList]) {
+    // Keep the original input focused when the player taps beside it.
+    button.addEventListener('pointerdown',e => {
+      if (document.activeElement === input) e.preventDefault();
+    });
+  }
+  $('clue').onclick = () => {
+    if (!pending && run.phase === 'guess') animate('clue', {});
+  };
+  $('give-up').onclick = () => {
+    if (pending) settle();
+    if (run.phase !== 'over') end(false);
+  };
+  $('restart').onclick = reset;
+  motion.addEventListener('change', () => {
+    if (motion.matches) {
+      endReplay();
+      settle();
+    }
+    refreshReplay();
+  });
+
+  let layoutFrame;
+  function fitViewport() {
+    cancelAnimationFrame(layoutFrame);
+    layoutFrame = requestAnimationFrame(() => {
+      const viewport = window.visualViewport;
+      const height = viewport?.height ?? window.innerHeight;
+      $('app').style.setProperty('--room', Math.round(height) + 'px');
+      $('app').style.setProperty('--top', Math.round(viewport?.offsetTop || 0) + 'px');
+      $('app').classList.toggle('short', height <= 495);
+    });
+  }
+  window.addEventListener('resize', fitViewport);
+  window.visualViewport?.addEventListener('resize', fitViewport);
+  window.visualViewport?.addEventListener('scroll', fitViewport);
+  reset();
+  fitViewport();
+})();
+</script>
+</body>
+</html>

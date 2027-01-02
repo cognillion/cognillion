@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-visual">
+<title>Cognillion · Seedling playtest</title>
+<style>
+:root{color-scheme:light;--bg:#eef0e3;--paper:#fffef9;--text:#1a3127;--quiet:#415e51;--wash:#edf3e8;--rule:#c6d5c3;--accent:#155c44;--on:#fff;--gold:#94560d;--miss:#8a411d;--leaf:#196241;--lit:#43934b;--branch:#34603c}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101e22;--paper:#192d2b;--text:#f0f6eb;--quiet:#c0d6c8;--wash:#233d35;--rule:#476357;--accent:#a5e0bf;--on:#123628;--gold:#ffd080;--miss:#ffbe92;--leaf:#509764;--lit:#95c96e;--branch:#a2c08f}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--text);font:17px/1.36 system-ui,sans-serif}
+h1,h2,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:5px 13px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);font-weight:650;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button[aria-disabled=true]{opacity:.65;cursor:default}
+#app{position:fixed;inset-block-start:var(--top,0px);inset-inline:0;width:min(100%,474px);height:min(var(--room,100dvh),820px);margin-inline:auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--paper)}
+@media(min-width:560px){#app{border:1px solid var(--rule);border-radius:20px;overflow:hidden;box-shadow:0 12px 38px #20332122}}
+header{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:5px 12px;border-bottom:1px solid var(--rule)}
+.brand{font:700 20px/1.05 Georgia,serif;color:var(--accent)}
+.sub{display:block;font:600 12px/1.25 system-ui,sans-serif;color:var(--quiet);margin-top:2px}
+#give-up{border-color:transparent;text-decoration:underline;text-underline-offset:4px;font-size:15px;padding-inline:10px}
+#reading{min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 14px 14px;scrollbar-width:thin}
+.context{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1,h2{font-family:Georgia,serif}
+h1{font-size:38px;line-height:1.1}
+h2{font-size:23px;line-height:1.2}
+#count{font-size:14px;font-weight:700;color:var(--quiet)}
+.origin{color:var(--quiet);font-size:17px;margin:5px 0 12px}
+.instructions{margin-bottom:12px}
+#reply{min-height:26px}
+#reply:empty{display:none}
+#reply[data-tone=hit]{color:var(--accent)}
+#reply[data-tone=miss]{color:var(--miss)}
+#reply strong{font-weight:750}
+#note{margin:6px 0 10px}
+#note:empty{display:none}
+.hint{background:var(--wash);border-inline-start:4px solid var(--gold);border-radius:9px;padding:8px 10px;margin-top:10px}
+.hint b{font-size:13px;color:var(--gold);display:block;margin-bottom:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chips button{font-size:16px;padding-inline:11px}
+.chips button[aria-pressed=true]{background:var(--wash);border-color:var(--accent)}
+#found-title{margin-top:14px}
+details{margin-top:14px;color:var(--quiet)}
+summary{cursor:pointer;font-size:15px;min-height:44px;display:list-item;padding-block:11px}
+details p{font-size:15px;margin:0 0 10px}
+#dock{background:var(--paper);border-top:1px solid var(--rule);padding:0 10px max(6px,env(safe-area-inset-bottom))}
+.shelf{clip-path:inset(0);height:95px;display:flex;align-items:flex-end;justify-content:space-between;gap:4px}
+#seed{display:block;width:270px;max-width:calc(100% - 88px);height:95px;overflow:visible;pointer-events:none}
+#clue{color:var(--gold);border-color:var(--gold);margin-bottom:4px;flex:none;font-size:15px}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;border:1px solid var(--rule);border-radius:14px;padding:4px;background:var(--wash)}
+input{width:100%;min-width:0;min-height:44px;font-size:19px;background:var(--paper);border:1px solid transparent;border-radius:9px;padding-inline:9px}
+input:focus{border-color:var(--accent);outline-offset:0}
+.primary{background:var(--accent);color:var(--on);border-color:transparent;padding-inline:18px}
+#chance-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#chance-actions button{padding-inline:4px;overflow-wrap:anywhere}
+#restart{width:100%}
+#summary{margin:10px 0 13px}
+#family-detail{min-height:42px;margin-bottom:16px}
+#results h2{margin-top:10px}
+[hidden]{display:none!important}
+.short #reading{padding:8px 11px}
+.short h1{font-size:29px}
+.short .origin{font-size:15px;margin:2px 0 6px}
+.short .instructions,.short #found-wrap,.short #about{display:none}
+.short #note{margin:3px 0 6px}
+.short .hint{margin-top:6px;padding:4px 7px}
+.short #play:has(#reply[data-tone="miss"]){display:flex;flex-direction:column}
+.short #play:has(#reply[data-tone="miss"]) #note{order:1;margin-top:7px}
+.short #dock{padding-bottom:4px}
+.short .shelf,.short #seed{height:85px}
+@media(max-width:360px){#dock{padding-inline:7px}#clue{padding-inline:8px}#seed{max-width:calc(100% - 70px)}}
+</style>
+</head>
+<body>
+<main id="app">
+<header>
+<div><div class="brand">Cognillion</div><span class="sub">Seedling playtest</span></div>
+<button id="give-up" type="button">Give up</button>
+</header>
+<div id="reading">
+<div class="context">
+<h1>corner</h1>
+<span id="count"></span>
+</div>
+<p class="origin"><i lang="la">cornū</i> · Latin for “horn”</p>
+<section id="play">
+<p class="instructions">Find five English words that share the ancient root of <strong>corner</strong>. A wrong guess costs a leaf and opens a clue.</p>
+<p id="reply" role="status" aria-atomic="true"></p>
+<p id="note"></p>
+<div class="hint" id="hint" hidden><b>Clue</b><span id="hint-text"></span></div>
+<div id="found-wrap" hidden><h2 id="found-title">Found words</h2><div id="found" class="chips"></div></div>
+<details id="about"><summary>About this playtest</summary><p>This free-typing round uses the game’s existing “corner” family. Guess at your normal pace. You can start typing the next word while the glove is still moving.</p><p>The demo accepts the words shown in its family recap and some common variants. Unrecognized guesses cost nothing.</p></details>
+</section>
+<section id="results" hidden>
+<h2 id="result-title" tabindex="-1">Round complete</h2>
+<p id="summary"></p>
+<div id="family-detail"></div>
+<h2>Family tree</h2>
+<p>Tap a word to trace it back to the root.</p>
+<div id="family" class="chips"></div>
+</section>
+</div>
+<div id="dock">
+<div class="shelf">
+<button id="clue" type="button">Clue · 1 leaf</button>
+<svg id="seed" viewBox="0 -51 270 101" preserveAspectRatio="xMidYMax slice" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+</div>
+<form id="guess-form" autocomplete="off">
+<input id="guess" type="text" inputmode="text" enterkeyhint="go" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="40" aria-label="An English relative of corner" placeholder="An English word">
+<button class="primary" id="submit">Guess</button>
+</form>
+<div id="chance-actions" hidden aria-label="Choose the relative"></div>
+<button id="restart" class="primary" type="button" hidden>Play again</button>
+</div>
+</main>
+<script>
+// SVG renderer from roots.js. The loose leaf lands by Clue in this layout.
+const SeedlingMotion = (() => {
+  const {sin, cos, PI, min, max} = Math;
+  const clamp = x => max(0, min(1, x));
+  const ease = x => {
+    const u = clamp(x);
+    return u * u * (3 - 2 * u);
+  };
+  const pulse = x => sin(PI * clamp(x));
+  const mix = (a, b, u) => a + (b - a) * u;
+  const many = (n, fn) => Array.from({length: n}, (_, i) => fn(i)).join('');
+  const path = (d, fill, stroke = 'none', width = 1) =>
+    '<path d="' + d + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + width + '"/>';
+  const line = (d, color, width = 2) => path(d, 'none', color, width);
+  const dot = (x, y, r, color) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + color + '"/>';
+  const ellipse = (x, y, rx, ry, color) =>
+    '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="' + color + '"/>';
+  const group = (x, y, angle, svg, size = 1, opacity = 1) =>
+    '<g transform="translate(' + x + ' ' + y + ') rotate(' + angle + ') scale(' + size + ')" opacity="' + opacity + '">' + svg + '</g>';
+  const gold = '#f2b745', cream = '#fff1c7', green = 'var(--leaf)', lit = 'var(--lit)', twig = 'var(--branch)';
+  const stemGold = '#bb6e18', soil = '#754833', pale = '#e1a46e', bark = '#784b35';
+  const leaf = (last = false) =>
+    path('M0 0C-9-4-9-13 0-20C9-13 9-4 0 0Z', last ? gold : lit, last ? stemGold : twig, 1.4) +
+    path('M0 0C-9-4-9-13 0-20Q-2-8 0 0', last ? stemGold : green) +
+    line('M0-1V-15M0-7l-4-4M0-10l3-3', cream, 1.25);
+  const sprig = (last, length = 8) => line('M0 0V-' + length, last ? stemGold : twig, 2.5) +
+    group(0, -length, 0, leaf(last));
+  const spark = path('M0-6Q2-1 6 0Q2 1 0 6Q-2 1-6 0Q-2-1 0-6Z', gold, stemGold, .8);
+  const gem = path('M-8-3L-4-8H4L8-3L0 8Z', gold, stemGold, 1.5) +
+    line('M-7-3H7M-4-3L0 7L4-3', cream, 1.7);
+  const fall = (fromX, fromY, angle, age, last) => {
+    const f = clamp(age / .73), u = ease(f);
+    return group(mix(fromX, -48, u) + 13 * sin(PI * f), mix(fromY, 10, u) - 14 * pulse(f),
+      mix(angle, 43, u) + 28 * pulse(f), sprig(last || f > .27), mix(1, .68, u));
+  };
+  const clueToken = group(134, 82, 43, sprig(true), .68);
+  const drawStroke = (d, color, width, progress) =>
+    '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + width +
+    '" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="' + (1 - clamp(progress)) + '"/>';
+  const soilLine = line('M4 6Q38 3 71 6T132 6 194 6 266 6', '#bc8157', 2.5);
+  const outlineRing = (x, y, rx, opacity) => group(x, y, 0,
+    '<ellipse rx="' + rx + '" ry="' + rx * .34 +
+    '" fill="none" stroke="#ecc27a" stroke-width="2.3"/>', 1, opacity);
+
+  function glove(grip) {
+    const open = 1 - grip;
+    const outline = '#583524';
+    const cuff = path('M-14-38H15L14-23H-13Z', '#315b6d', outline, 1.4) +
+      path('M-18-30Q0-28 18-30L16-20Q0-18-16-20Z', '#17665b', '#224e43', 1.7) +
+      many(8, i => line('M' + (-13 + i * 3.7) + ' -28v6', '#7acbab', 1.4));
+    const palm = path('M-15-22L-19-8Q-23 5-10 8H13Q23 4 18-10L15-22Z', '#f2af48', outline, 1.7) +
+      path('M-14-20L-17-12Q0-7 16-13L14-20Z', '#17665b');
+    const fingers = many(4, i => {
+      const d = i - 1.5;
+      return group(d * (8.4 + open * 4), 1 + 1.3 * Math.abs(d), -d * 18 * open,
+        path('M-4-7Q0-11 4-7V7Q0 12-4 7Z', '#f3b354', outline, 1.4) +
+        path('M-3 3Q0 1 3 3V6Q0 10-3 6Z', '#b66a34'));
+    });
+    const thumb = group(16 + open * 7, -2, -open * 66,
+      path('M-1-6Q7-6 6 2Q4 10-8 12Q-16 12-16 6Q-17 2-9 2L-5-2Z', '#f3b354', outline, 1.7) +
+      line('M-11 6l4-2', '#ffe4a9', 1.6));
+    return [palm + cuff, fingers + thumb];
+  }
+
+  // The root begins as a short taproot. The fifth lift opens the buried forks.
+  const rootPath = [
+    'M0 0C-3 8 7 14 1 26S2 37 1 44',
+    'M0 8C-8 10-17 9-26 16S-43 22-54 21',
+    'M2 15C12 13 29 10 36 14S50 23 59 20',
+    'M0 23C-11 21-20 24-27 31S-48 34-56 39',
+    'M2 27C16 27 30 29 37 37S51 39 56 44'
+  ];
+  const rootTwigs = [
+    'M1 32Q-6 32-10 38M2 31q7 3 9 9',
+    'M-27 16q-6-7-13-7M-40 21q-8 7-16 6',
+    'M29 12q5-7 12-6M43 16q9-3 17 0',
+    'M-26 30q-3-7-10-9M-41 35q-8-2-13 0',
+    'M34 34q6-5 12-4M42 39q1 7 6 9'
+  ];
+  const rootMarks = [[0, 6], [-13, 11], [13, 15], [-14, 23], [27, 31]];
+  const stemLayout = (i, n) => {
+    const d = i - (n - 1) / 2;
+    return [d * 16, -12 + 2 * Math.abs(d), d * 29];
+  };
+
+  function seedling(state, step) {
+    const {n, leaves} = state;
+    const {t, age, right, lost, grow, finish, rise, reveal, pull, pending} = step;
+    const reach = pending ? ease(t / .28) : 0;
+    const pinch = ease((t - .22) / .25);
+    const first = .8 * pulse((t - .39) / .37);
+    const second = ease((t - .77) / .22) * (1 - ease(age / .13));
+    const strain = first + second;
+    const wiggle = strain * sin(t * 27);
+    const startY = [43, 36, 30, 25, 20, -9];
+    const spring = right && age > 0 ? 5 * sin(age * 16) * ((1 - clamp(age / .51)) ** 2) : 0;
+    const y = mix(startY[n], startY[min(5, n + 1)], rise) - strain * 4 - spring;
+    const x = 134 + 3 * (second - first) + wiggle;
+    const held = pinch * (1 - ease((age - (lost ? .47 : .34)) / .2));
+    const bunch = held * (lost ? 1 - pull : 1);
+    const exit = ease((age - (lost ? .58 : .45)) / .32);
+    const wristX = x + (lost ? 42 * pull : 0);
+    const gripY = y - 13 - 8 * strain - (lost ? 20 * pull : 0);
+    const wristY = gripY - 45 * (1 - reach) - 37 * exit;
+    const tilt = -9 * first + 8 * second + (lost ? 16 * pull : 0);
+    const [back, front] = glove(held);
+    const hand = art => group(wristX, wristY, tilt, art, 1, reach * (1 - exit));
+    const previousSpread = n === 5 ? 1.18 : .32 + .09 * n;
+    const spread = finish ? mix(previousSpread, 1.18, ease(age / .58)) : previousSpread;
+    // The multiply applies only to the roots, so the glove and top stay in register.
+    const roots = many(5, i => {
+      const p = i < n ? 1 : i === n ? reveal : 0;
+      if (!p && i) return '';
+      const [mx, my] = rootMarks[i];
+      return '<g transform="scale(' + spread + ' 1)">' +
+        drawStroke(rootPath[i], '#9d5633', i === 0 ? 6 : 3.8, i === 0 ? 1 : p) +
+        drawStroke(rootPath[i], '#eab46d', i === 0 ? 3.6 : 2.1, i === 0 ? 1 : p) +
+        drawStroke(rootTwigs[i], '#ab6844', 1.8, ease((p - .3) / .7)) + '</g>' +
+        group(spread * mx, my, 0, dot(0, 0, 4.3, '#965032') + dot(0, 0, 2.8, '#ffe4a1'), p);
+    });
+    const underground = '<svg y="-60" width="270" height="108" viewBox="0 -60 270 108" overflow="hidden">' +
+      group(x, y, 0, roots) + '</svg>';
+    const surface = 'M2 48Q16 43 39 44H109Q121 ' + (43 - 7 * strain) +
+      ' 134 ' + (44 - 5 * strain) + 'Q147 ' + (43 - 7 * strain) + ' 159 44H230Q254 43 268 48';
+    let art = underground + path(surface + 'V50H2Z', soil) +
+      line(surface, '#bf845a', 2.3) + hand(back);
+    if (first || second) art += group(0, 0, 0,
+      line('M117 45l-4 2m38-2l5 2', '#ffd29a', 2.2), 1, strain);
+    art += many(leaves + Number(grow > 0), i => {
+      if (lost && i === leaves - 1) return '';
+      const [dx, dy, angle] = stemLayout(i, leaves + grow - Number(lost) * pull);
+      const lx = dx * (1 - .77 * bunch), ly = dy - bunch * (9 + strain * 7);
+      const last = i === 0 && (leaves === 1 || lost && leaves === 2 && pull > .5);
+      const recoilAge = age - i * .047;
+      const sway = recoilAge > 0 ? sin(recoilAge * (lost ? 20 : 14)) *
+        (1 - clamp(recoilAge / .61)) * (lost ? 25 : 14) : 0;
+      return group(x, y, 0,
+        line('M0 0Q' + (lx * .38 + sway * .11) + ' ' + (ly * .76) + ' ' + lx + ' ' + ly, last ? stemGold : twig, 2.75) +
+        group(lx, ly, angle * (1 - .46 * bunch) + wiggle * 2 + sway, leaf(last)), i === leaves ? grow : 1);
+    });
+    art += ellipse(x, y, 5, 3, twig);
+    if (lost && age < .53) {
+      art += group(wristX + 7 * pull, gripY + 4 * pull, mix(26, 118, pull), sprig(leaves === 1, mix(8, 18, pull)));
+    } else if (lost) {
+      art += fall(wristX + 7, gripY + 4, 118, age - .53, leaves === 1);
+    }
+    art += hand(front);
+    if (right && age >= 0) {
+      const rip = ease(age / .36);
+      art += outlineRing(x, 44, 9 + 32 * rip, .92 * (1 - rip));
+      art += many(finish ? 15 : 7, i => {
+        const time = clamp((age - i * .009) / (.55 + .045 * (i % 4)));
+        const direction = i % 2 ? -1 : 1;
+        const dx = direction * (8 + (18 + i * 2.7) * time);
+        const dy = 44 - (11 + i % 5 * 5) * 4 * time * (1 - time);
+        const crumb = path('M-2.9-1.2L1-2.5 3.2 0 1.8 2.1-2.4 1.5Z', i % 3 ? pale : '#975530', '#75472c', .55);
+        return group(x + dx, dy, i * 89 + time * 150, crumb, 1 - time * .53, pulse(time));
+      });
+      const [mx, my] = rootMarks[n];
+      const shimmer = pulse((age - .19) / .38);
+      art += group(x + spread * mx, min(42, y + my), 0, spark, shimmer * 1.07, shimmer);
+    }
+    if (lost) art += group(wristX - 15, gripY + 1, -12,
+      line('M-15-5l-9 0m13 4l-13 5m15-1l-6 7', '#d9a249', 2.4), 1, pulse(age / .32));
+    if (finish) art += many(7, i => group(45 + 29 * i, 5 + 8 * cos(i * 2), 0,
+      spark, pulse((age - .38 - i * .06) / .87)));
+    return art;
+  }
+
+  const suspense = 1.16;
+  function illustration(draw, state, move = '', t = 0) {
+    const age = t - suspense;
+    const right = ['right', 'gem', 'save'].includes(move);
+    const lost = ['wrong', 'clue'].includes(move) && age >= 0;
+    const finish = right && state.n === 4 && age >= 0;
+    const extraLeaf = ['gem', 'save'].includes(move) && state.leaves < 5;
+    const step = {
+      t, age, right, lost, finish, pending: !!move,
+      windup: pulse(t / .58) + .65 * pulse((t - .56) / .6),
+      rise: right ? ease(age / .4) : 0,
+      reveal: right ? ease(age / .44) : 0,
+      pull: ease(age / .15),
+      grow: extraLeaf ? ease((age - .22) / .43) : 0
+    };
+    let art = draw(state, step);
+    if (state.clue && !lost && (age < 0 || !right)) art += clueToken;
+    if (move === 'gem' && age >= 0) art += group(150, -32, 0, gem, pulse(age / .85));
+    return art;
+  }
+  return {suspense, frame: (state, move, t) => illustration(seedling, state, move, t)};
+})();
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const input = $('guess');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  // Adapted from the local English “corner” entry. Two gems are designated for this demo.
+  // A card keeps the intermediate forms and the existing gloss or a shortened note.
+  const family = [
+    ['horn','A bull has them. They were blown before brass was, which is why a car has one.','*hurną → Old English horn'],
+    ['hart','An old word for a stag, “the horned one”.','*herutaz → heorot'],
+    ['reindeer','Old Norse hreinn probably meant “the horned one”. Deer once meant “animal”.','hreinn'],
+    ['hornet','“The horned one”, for its feelers.','*hurznutō → hyrnet'],
+    ['unicorn','“One horn”. Travelers swore it lived in India, and may have been describing a rhinoceros.','cornū → ūnicornis → unicorne'],
+    ['cornucopia','The horn of plenty. Latin cōpia means “plenty”.','cornū → cornū cōpiae'],
+    ['capricorn','“Goat-horn”.','cornū → Capricornus'],
+    ['cornet','“Little horn”.','cornū'],
+    ['corn','The kind on your toe is a bit of horn. The kind you eat comes from a different root meaning “grain”.','cornū'],
+    ['cornea','Doctors called the front of the eye the “horny” layer.','cornū'],
+    ['cerebral','“Of the brain”.','cerebrum'],
+    ['cervix','“Neck”.','cervīx'],
+    ['rhinoceros','“Nose-horn”, with the same rhino- as rhinoplasty.','keras → rhinokeros'],
+    ['triceratops','“Three-horned face”.','keras'],
+    ['keratin','“Horn-stuff”.','keras'],
+    ['carat','A carob pod looked like a “little horn”. Its seeds became tiny weights. Through Arabic they became carats.','keras → keration → qīrāṭ',true],
+    ['cheer','“Be of good cheer” meant “put on a good face”. Then just the good part was left.','kara → cara → chiere'],
+    ['cranium','“Skull”.','kranion'],
+    ['migraine','Hemi-crania meant a pain in half your skull. French wore away the ends of the word.','kranion → hemikrania → hēmicrānia',true],
+    ['cornwall','The horn sticking out of the bottom of Britain.','*kornu']
+  ].map(([word, note, branch, gem]) => ({word, note, branch, gem}));
+  const byWord = new Map(family.map(card => [card.word, card]));
+  const aliases = {
+    rhino:'rhinoceros', karat:'carat', cheerful:'cheer', cranial:'cranium', cerebellum:'cerebral',
+    cervical:'cervix', cornish:'cornwall', megrim:'migraine', crania:'cranium', rhinoceroses:'rhinoceros'
+  };
+  const clues = [
+    ['horn', 'The root grows in pairs on a bull’s head. A snail seems to have them too.'],
+    ['unicorn', 'A creature nobody has ever seen has only one.'],
+    ['capricorn', 'A goat lends its name to a star sign.'],
+    ['cornet', 'A little horn.'],
+    ['cranium', 'Another word for the skull.'],
+    ['carat', 'A tiny weight for a diamond.'],
+    ['migraine', 'A pain in half your skull.'],
+    ['hornet', 'The horned one, for its feelers.']
+  ];
+  const decoys = new Map([
+    ['crown','Latin corona meant a wreath. That root curves, and this one sticks out.'],
+    ['corona','Latin corona meant a wreath. It belongs to a different root.'],
+    ['coroner','An officer of the Crown. The two words belong to the same family.'],
+    ['coin','A quoin is a corner, and coin is the same word. It comes from Latin cuneus, a wedge.'],
+    ['quoin','Coin and quoin come from Latin cuneus, a wedge.'],
+    ['popcorn','That’s the corn you eat. The corn on your toe has a different origin.'],
+    ['grain','The corn that meant “grain” belongs to a different family.']
+  ]);
+  // A small off-family vocabulary makes misses possible during a disk-only playtest.
+  const common = new Set(('apple air animal angle arm arrow back band bark bear bell bird black blue boat bone book bow box branch bread bridge car carriage cat chair cheese city clock cloud coat coffee cone coral cord core cork cotton cup dog door dragon edge elbow eye face fairy farm feather ferry fire fish flower fork fox frog garden gate glass glove goat gold grass green guitar hammer hand hare hat head heart horse house ink iron item jar key king knee kite knife lamp leaf letter lion lock milk moon mouse music neck needle nest night nose nut oak oil orange owl page paper pear pen pet pig pine plant plate point pot potato queen rabbit radish rain red ring river road rock roof room rope rose root round saddle salt school seed sheep ship shoe side sky snail snow soil sound spoon spring square star stone storm street sun sword table tea tent thorn tiger toe tomato tool tooth train tree truck trumpet valley wall water wheel wind wing wood word').split(' '));
+  let run, pending, animationFrame;
+  const currentFind = () => run.found.at(-1);
+  const normalize = text => text.trim().normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+  function resolve(text) {
+    const direct = aliases[text] || text;
+    if (byWord.has(direct)) return byWord.get(direct);
+    for (const suffix of ['s','es']) {
+      if (direct.endsWith(suffix) && byWord.has(direct.slice(0,-suffix.length))) return byWord.get(direct.slice(0,-suffix.length));
+    }
+  }
+  function say(message = '', tone = '') {
+    $('reply').textContent = message;
+    $('reply').dataset.tone = tone;
+    $('note').textContent = '';
+    $('reading').scrollTop = 0;
+  }
+  function workState() { return {n: run.found.length, leaves: run.leaves, clue: false}; }
+  function draw(state, move, time) {
+    $('seed').innerHTML = SeedlingMotion.frame(state || workState(), move, time);
+  }
+  function refresh() {
+    $('count').textContent = run.found.length + ' found · ' + run.leaves + (run.leaves === 1 ? ' leaf' : ' leaves');
+    $('clue').setAttribute('aria-disabled', String(!!pending || run.phase !== 'guess'));
+    $('submit').setAttribute('aria-disabled', String(!!pending || run.phase !== 'guess'));
+    $('guess-form').hidden = run.phase !== 'guess';
+    $('chance-actions').hidden = run.phase !== 'chance';
+    $('give-up').hidden = run.phase === 'over';
+    $('restart').hidden = run.phase !== 'over';
+    $('clue').hidden = run.phase === 'over';
+    $('play').hidden = run.phase === 'over';
+    $('results').hidden = run.phase !== 'over';
+    $('hint').hidden = run.clue < 0 || run.phase === 'over';
+    if (run.clue >= 0) $('hint-text').textContent = clues[run.clue][1];
+  }
+  function letterBucket(word) { return word.charCodeAt(0) + word.length; }
+  function nextClue() {
+    const found = new Set(run.found.map(card => card.word));
+    for (let offset = 1; offset <= clues.length; offset++) {
+      const index = (run.clue + offset) % clues.length;
+      if (!found.has(clues[index][0]) && !run.seenClues.has(index)) return index;
+    }
+    return clues.findIndex(([word]) => !found.has(word));
+  }
+  function addFound(card) {
+    run.found.push(card);
+    const cap = buttonFor(card, run.shown, showFound);
+    $('found').append(cap);
+    $('found-wrap').hidden = false;
+  }
+  function buttonFor(card, selected, handler) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = card.word;
+    b.dataset.word = card.word;
+    b.setAttribute('aria-pressed', String(card === selected));
+    b.onclick = () => handler(card);
+    return b;
+  }
+  function showFound(card) {
+    run.shown = card;
+    say(card.word + (card.gem ? ' · Hidden gem' : ''), 'hit');
+    $('note').textContent = card.note;
+    for (const b of $('found').children) b.setAttribute('aria-pressed', String(b.dataset.word === card.word));
+  }
+  function showFamily(card) {
+    const place = $('family-detail');
+    const heading = document.createElement('strong');
+    heading.textContent = card.word;
+    const branch = document.createElement('p');
+    branch.className = 'origin';
+    branch.textContent = '*ḱerh₂- (“horn, head”) → ' + card.branch + ' → ' + card.word;
+    const note = document.createElement('p');
+    note.textContent = card.note;
+    place.replaceChildren(heading, branch, note);
+    for (const b of $('family').children) b.setAttribute('aria-pressed', String(b.dataset.word === card.word));
+  }
+  function end(won) {
+    input.blur();
+    run.phase = 'over';
+    $('result-title').textContent = won ? 'The seedling is free!' : 'Look back';
+    $('summary').textContent = 'You found ' + run.found.length + ' of 5 relatives and kept ' +
+      run.leaves + (run.leaves === 1 ? ' leaf.' : ' leaves.');
+    const selected = currentFind() || byWord.get('horn');
+    $('family').replaceChildren(...family.map(card => buttonFor(card, selected, showFamily)));
+    showFamily(selected);
+    refresh();
+    $('result-title').focus({preventScroll:true});
+    $('reading').scrollTop = 0;
+  }
+  function startLastChance() {
+    if (run.usedChance) return end(false);
+    const target = byWord.get(clues[run.clue][0]);
+    const choices = [target.word,'crown','coin'].sort((a,b) => letterBucket(a)-letterBucket(b));
+    run.phase = 'chance';
+    input.blur();
+    input.value = '';
+    say('Last chance');
+    $('note').textContent = 'Choose one word that shares the root.';
+    $('chance-actions').replaceChildren(...choices.map(word => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = word;
+      b.onclick = () => {
+        if (pending) return;
+        run.usedChance = true;
+        if (word === target.word) animate('save', {card:target});
+        else end(false);
+      };
+      return b;
+    }));
+  }
+  function reveal(move, info) {
+    if (move === 'clue') return say('A leaf for a clue');
+    if (move === 'wrong') {
+      say(info.word + ' · A leaf slipped', 'miss');
+      $('note').textContent = info.note || 'This word is outside this family in the demo.';
+    } else {
+      say(info.card.word + (move === 'gem' ? ' · Hidden gem' : ' · A relative!'), 'hit');
+      $('note').textContent = info.card.note;
+    }
+  }
+  function settle() {
+    if (!pending) return;
+    cancelAnimationFrame(animationFrame);
+    const {move, info, revealed} = pending;
+    pending = null;
+    if (!revealed) reveal(move, info);
+    if (move === 'wrong' || move === 'clue') {
+      run.leaves--;
+      if (info.word) run.misses.add(info.word);
+      run.clue = nextClue();
+      run.seenClues.add(run.clue);
+      if (!run.leaves) startLastChance();
+    } else {
+      addFound(info.card);
+      if (move === 'gem' || move === 'save') run.leaves = Math.min(5, run.leaves + 1);
+      if (run.clue >= 0 && clues[run.clue][0] === info.card.word) run.clue = -1;
+      if (run.found.length === 5) end(true);
+      else if (move === 'save') {
+        run.phase = 'guess';
+        const b = $('submit');
+        requestAnimationFrame(() => b.focus({preventScroll:true}));
+      }
+    }
+    draw();
+    refresh();
+  }
+  function animate(move, info) {
+    pending = {move, info, revealed:false};
+    refresh();
+    say(move === 'clue' ? 'Trading a leaf…' : 'Pulling…');
+    if (motion.matches) return settle();
+    const before = workState(), start = performance.now();
+    const tail = move === 'wrong' || move === 'clue' ? 1.29 : before.n === 4 ? 1.5 : .76;
+    draw(before, move, 0);
+    function tick(now) {
+      const seconds = Math.max(0,(now-start)/1000);
+      const age = seconds - SeedlingMotion.suspense;
+      if (age >= tail) return settle();
+      draw(before, move, seconds);
+      if (age >= .18 && !pending.revealed) {
+        pending.revealed = true;
+        reveal(move, info);
+      }
+      animationFrame = requestAnimationFrame(tick);
+    }
+    animationFrame = requestAnimationFrame(tick);
+  }
+  function reset() {
+    run = {phase:'guess', leaves:5, clue:0, usedChance:false, found:[], misses:new Set(), seenClues:new Set([0])};
+    $('found').replaceChildren();
+    $('found-wrap').hidden = true;
+    input.value = '';
+    say('Type a relative of corner.');
+    draw();
+    refresh();
+  }
+  $('guess-form').addEventListener('submit', e => {
+    e.preventDefault();
+    if (pending || run.phase !== 'guess') return;
+    const word = normalize(input.value);
+    if (!word) return;
+    input.value = '';
+    if (!/^[a-z]{2,}$/.test(word)) return say('Try one English word. No leaf lost.');
+    if (word === 'corner' || word === 'corners') return say('Try a relative of corner. No leaf lost.');
+    const card = resolve(word);
+    if (card) {
+      if (run.found.includes(card)) return say('You already found ' + card.word + '. No leaf lost.');
+      return animate(card.gem ? 'gem' : 'right', {card});
+    }
+    if (run.misses.has(word)) return say('You already tried ' + word + '. No leaf lost.');
+    if (!decoys.has(word) && !common.has(word)) return say('This demo doesn’t recognize ' + word + '. No leaf lost.');
+    animate('wrong', {word, note:decoys.get(word)});
+  });
+  for (const button of [$('clue'), $('submit')]) {
+    // Keep the original input focused when the player taps beside it.
+    button.addEventListener('pointerdown',e => {
+      if (document.activeElement === input) e.preventDefault();
+    });
+  }
+  $('clue').onclick = () => {
+    if (!pending && run.phase === 'guess') animate('clue', {});
+  };
+  $('give-up').onclick = () => {
+    if (pending) settle();
+    if (run.phase !== 'over') end(false);
+  };
+  $('restart').onclick = reset;
+  motion.addEventListener('change', () => { if (motion.matches) settle(); });
+
+  let layoutFrame;
+  function fitViewport() {
+    cancelAnimationFrame(layoutFrame);
+    layoutFrame = requestAnimationFrame(() => {
+      const viewport = window.visualViewport;
+      const height = viewport?.height ?? window.innerHeight;
+      $('app').style.setProperty('--room', Math.round(height) + 'px');
+      $('app').style.setProperty('--top', Math.round(viewport?.offsetTop || 0) + 'px');
+      $('app').classList.toggle('short', height <= 495);
+    });
+  }
+  window.addEventListener('resize', fitViewport);
+  window.visualViewport?.addEventListener('resize', fitViewport);
+  window.visualViewport?.addEventListener('scroll', fitViewport);
+  reset();
+  fitViewport();
+})();
+</script>
+</body>
+</html>

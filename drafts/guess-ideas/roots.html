@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cognillion · Tree and root animations</title>
+<link rel="stylesheet" href="style.css">
+<style>
+main{max-width:1040px}
+header{margin-bottom:22px}
+#roots{display:grid;gap:16px}
+#ideas{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 15px;font-size:17px}
+#ideas a{color:var(--button);display:inline-flex;align-items:center;min-height:34px}
+#roots article{display:block;min-width:0;padding:18px}
+.previews{display:grid;grid-template-columns:minmax(0,372px) minmax(0,540px);gap:22px;align-items:center}
+.small{width:100%}
+.detail{min-width:0}
+.detail[hidden]{display:none}
+.caption{margin-bottom:8px}
+.count{margin:0}
+.scale{color:var(--quiet);font-weight:700;font-size:16px}
+.shelf{padding-top:68px;clip-path:inset(0 0 -48px)}
+.shelf .picture{display:block}
+.detail div>svg{display:block;width:540px;height:312px;pointer-events:none}
+.detail div{overflow-x:auto;overscroll-behavior-inline:contain}
+.mirror .detail div>svg{transform:scaleX(-1)}
+.mirror .detail div{direction:rtl}
+.stage-label{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px}
+.compact .shelf{padding-top:36px}
+.feedback{font-size:17px;min-height:22px;color:var(--button);margin:9px 0 0}
+.controls{flex-wrap:wrap;margin-top:8px;gap:5px}
+.controls button{flex:1 0 auto}
+.controls button:last-child{flex:1 0 auto;border-color:var(--border);color:inherit}
+.presets{margin:10px 0 0;border:0;padding:0}
+.presets button{min-height:44px}
+@media(max-width:910px){.previews{grid-template-columns:minmax(0,1fr)}.small{max-width:372px}.detail{border-top:1px solid var(--border);padding-top:10px}}
+@media(max-width:430px){#roots article{padding:14px 8px}.switches{column-gap:12px}}
+@media(max-width:370px){.shelf .picture{max-width:calc(100% - 48px)} .cut{min-width:44px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><div class="brand">Cognillion</div><h1>Tree and root animations</h1></div>
+<div class="switches">
+<label><input type="checkbox" id="zoom" checked> Show 2×</label>
+<label><input type="checkbox" id="dark"> Dark</label>
+<label><input type="checkbox" id="mirror"> Hebrew mirror</label>
+<label><input type="checkbox" id="reduce"> Reduce motion</label>
+<label><input type="checkbox" id="slow"> Slow motion</label>
+</div>
+</header>
+<nav id="ideas" aria-label="Jump to a demo"></nav>
+<div id="roots"></div>
+</main>
+<template id="prototype">
+<article>
+<h2></h2>
+<p class="caption"></p>
+<div class="previews">
+<div class="small">
+<div class="stage-label"><span class="scale">Actual size · 270 × 50</span><span class="count"></span></div>
+<div class="scene">
+<div class="shelf">
+<button class="cut" data-action="clue">Clue</button>
+<svg class="picture" viewBox="0 0 270 50" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+</div>
+<div class="box">
+<span class="message"></span>
+<button class="primary" data-action="guess">Guess</button>
+</div>
+</div>
+<p class="feedback" role="status"></p>
+<div class="controls">
+<button data-action="right">Right guess</button>
+<button data-action="wrong">Wrong guess</button>
+<button data-action="gem">Hidden gem</button>
+</div>
+<div class="presets">
+<button data-preset="0">Reset</button>
+<button data-preset="4">Set up fifth find</button>
+<button data-action="replay">Replay</button>
+</div>
+</div>
+<div class="detail">
+<span class="scale">2×</span>
+<div tabindex="0" role="region" aria-label="Enlarged drawing">
+<svg viewBox="0 -68 270 156" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+</div>
+</div>
+</div>
+</article>
+</template>
+<script src="root-scenes.js"></script>
+<script src="roots.js"></script>
+</body>
+</html>

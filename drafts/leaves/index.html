@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three ideas for the leaves</title>
+<!-- A sketch, not part of the game. Open this file in a browser. -->
+<style>
+@font-face { font-family: W; src: url(../../public/fonts/cognillion-words-regular.woff2); }
+@font-face { font-family: W; font-weight: 700; src: url(../../public/fonts/cognillion-words-bold.woff2); }
+@font-face { font-family: U; font-weight: 500; src: url(../../public/fonts/alegreya-sans-medium.woff2); }
+@font-face { font-family: U; font-weight: 700; src: url(../../public/fonts/alegreya-sans-bold.woff2); }
+:root { --page: #dde5cf; --panel: #ebf4f5; --cloud: #f3f9fa; --ink: #14322d; --soft: #47655f; --line: #aac8cc; --gold: #b98a3c; --bough: #4d6f65; --leaf: #7a9a5a; --skin: #f6ead6; --blush: #cf8490; --petal: #e9b84a; }
+:root.dark { --page: #1f3152; --panel: #1a2a3f; --cloud: #1d2f45; --ink: #e9edf0; --soft: #a9bccb; --line: #3d556e; --gold: #e0b566; --bough: #8cc3b4; --leaf: #97bd74; --skin: #e6d8c2; --blush: #b96f7d; --petal: #f3cf7c; }
+* { box-sizing: border-box; margin: 0; }
+body { min-height: 100vh; padding: 26px 24px 40px; background: var(--page); color: var(--ink); font: 500 18px/1.4 U, sans-serif; }
+h1 { font: 700 30px/1.2 W, serif; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.bar { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 22px; padding: 8px 0; background: var(--page); }
+.bar button { padding: 7px 18px 9px; border: 0; border-radius: 8px; background: var(--ink); color: var(--cloud); font-weight: 700; }
+.bar .plain { background: none; color: var(--soft); text-decoration: underline; text-underline-offset: 4px; }
+main { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 26px; max-width: 1300px; }
+h2 { font: 700 23px/1.2 W, serif; }
+section > p { margin: 5px 0 12px; min-height: 6.9em; color: var(--soft); font-size: 17px; line-height: 1.35; }
+.panel { height: 330px; padding: 16px 0; border-radius: 20px; background: var(--panel); overflow: hidden; }
+.panel h3 { padding: 0 22px; color: var(--soft); font: 500 16px/1.2 U; }
+.panel h3 b { display: block; color: var(--ink); font: 700 38px/1.14 W, serif; }
+.found { height: 24px; padding: 0 22px; color: var(--soft); font-size: 15.5px; }
+.found b { margin-inline-start: 8px; color: var(--ink); font: 700 18px/1.2 W, serif; }
+.desk { position: relative; margin: 0 14px; padding-top: 47px; }
+.clue { position: absolute; top: 2px; left: 0; padding: 4px 16px 6px; border: 1.5px solid var(--gold); border-radius: 99px; font: 700 16px/1.2 U; }
+.box { display: flex; justify-content: space-between; align-items: center; height: 56px; padding: 7px 7px 7px 16px; border-radius: 14px; background: var(--cloud); box-shadow: inset 0 0 0 2px var(--ink); font: 24px W, serif; }
+.box i { padding: 8px 18px 10px; border-radius: 8px; background: var(--ink); color: var(--cloud); font: 700 18px/1.3 U; }
+svg { position: absolute; right: 14px; top: calc(47px - 130px); width: 150px; height: 130px; overflow: visible; pointer-events: none; }
+.leaf { fill: var(--leaf); } .stalk { fill: none; stroke: var(--leaf); stroke-width: 2.4; stroke-linecap: round; }
+.stem, .root { fill: none; stroke: var(--bough); stroke-linecap: round; }
+.dot { fill: var(--bough); } .petal { fill: var(--petal); } .heart { fill: var(--gold); }
+.skin { fill: url(#skin); stroke: color-mix(in srgb, #7a4a48 55%, var(--skin)); stroke-width: 1.4; } .face { fill: none; stroke: #3a2a26; stroke-width: 1.9; stroke-linecap: round; } .eye { fill: #3a2a26; stroke: none; }
+.soil { fill: none; stroke: var(--ink); stroke-width: 2; }
+.below { position: absolute; top: 103px; right: auto; left: 0; width: 100%; height: 120px; }
+.below text { fill: var(--ink); font: 700 17px W, serif; text-anchor: middle; }
+</style>
+<h1>Three ideas for the leaves</h1>
+<div class="bar"><button id="right">Right answer</button><button id="wrong">Wrong answer</button><button id="again" class="plain">Start over</button><button id="theme" class="plain">Light / dark</button></div>
+<main>
+  <section><h2>1. Pull up the root</h2><p>The word's root is stuck in the ground, and its leaves are what you pull it by. A right answer pulls it farther out, and after five it’s free. Every one after that pulls up a little relative. A wrong answer, and a leaf comes off in your hand.</p><div class="panel" id="a"></div></section>
+  <section><h2>2. The punctuation plant</h2><p>It stands up straight like an exclamation mark. Every wrong answer costs a leaf and makes it droop, until it's a question mark. Every right one opens a petal. After five the flower is whole, and a second ring begins.</p><div class="panel" id="b"></div></section>
+  <section><h2>3. Leaves above, roots below</h2><p>The box is the ground. Wrong answers take leaves off the top, and right ones grow roots at the bottom, with the words you found on them. This replaces the “Found” line.</p><div class="panel" id="c"></div></section>
+</main>
+<script>
+const LEAF = 'M0 0C4-7 12-8.4 19 0C12 8.4 4 7 0 0Z', WORDS = ['soot', 'saddle', 'chair', 'niche', 'ersatz', 'siege', 'nestle', 'size', 'see', 'assess'], G = 130, X = 104;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (id) => document.getElementById(id);
+const make = (name, attrs, parent) => { const n = document.createElementNS('http://www.w3.org/2000/svg', name); for (const k in attrs) n.setAttribute(k, attrs[k]); parent?.append(n); return n; };
+let right = 0, lost = 0;
+for (const id of 'abc') $(id).innerHTML = `<h3>Relatives of <b>nest</b></h3><div class="found"></div><div class="desk"><span class="clue">Clue</span><svg></svg><div class="box"><span></span><i>Guess</i></div></div>`;
+const svgOf = (id) => $(id).querySelector('svg');
+
+/** A leaf that has come off sways down over the box and fades. */
+function fall(svg, x, y, angle) {
+  if (calm) return;
+  const l = make('path', { class: 'leaf', d: LEAF }, svg);
+  const at = (dx, dy, turn, o) => ({ transform: `translate(${x + dx}px, ${y + dy}px) rotate(${angle + turn}deg) scale(1.4)`, opacity: o });
+  l.animate([at(0, 0, 0, 1), at(-6, -16, -25, 1), at(-42, 30, 60, 1), at(4, 80, -40, 1), at(-44, 135, 50, 1), at(-14, 190, 0, 0)], { duration: 2600, easing: 'ease-in-out' }).finished.then(() => l.remove());
+}
+
+// ---- 1. The root ----
+const a = svgOf('a');
+a.innerHTML = `<defs><linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--blush)"/><stop offset=".42" stop-color="var(--skin)"/></linearGradient><clipPath id="above"><rect x="-60" y="-90" width="270" height="${G + 90}"/></clipPath></defs>`;
+const hole = make('g', { 'clip-path': 'url(#above)' }, a), plant = make('g', {}, hole);
+plant.style.transition = calm ? '' : 'transform .7s cubic-bezier(.3, 1.6, .5, 1)';
+const FAN = [-150, -118, -90, -62, -30], ORDER = [4, 0, 3, 1, 2]; // the outer leaves come off first, and the one in the middle last
+const hair = FAN.map((angle) => { const g = make('g', { transform: `rotate(${angle})` }, plant); make('path', { class: 'stalk', d: 'M0 0L9 0' }, g); make('path', { class: 'leaf', d: LEAF, transform: 'translate(7 0) scale(1.25)' }, g); return g; });
+make('path', { class: 'skin', d: 'M0-2C12-5 23 3 22 16C21 31 9 38 5 50C4 55 5 59 9 63C3 62-1 57-3 50C-7 38-21 31-22 16C-23 3-12-5 0-2Z' }, plant);
+const face = make('g', {}, plant);
+const young = make('g', {}, a); // the little relatives, one for each find after the fifth
+const SMALL = 'M0-2C12-5 23 3 22 16C21 31 9 38 5 50C4 55 5 59 9 63C3 62-1 57-3 50C-7 38-21 31-22 16C-23 3-12-5 0-2Z';
+const RISE = [7, 21, 30, 39, 48, 61];
+function drawA(what) {
+  young.replaceChildren();
+  for (let i = 5; i < right; i++) {
+    const g = make('g', { transform: `translate(${X - 34 - (i - 5) * 19} ${G - 20})` }, young), one = make('g', {}, g);
+    one.innerHTML = `<g transform="scale(.36)"><path class="leaf" d="${LEAF}" transform="rotate(-120) scale(1.7)"/><path class="leaf" d="${LEAF}" transform="rotate(-62) scale(1.7)"/><path class="skin" d="${SMALL}"/><circle class="eye" cx="-7.5" cy="14" r="3"/><circle class="eye" cx="7.5" cy="14" r="3"/></g>`;
+    if (what === 'right' && i === right - 1 && !calm) one.animate([{ transform: 'translateY(24px)', opacity: 0 }, { transform: 'translateY(-9px)', opacity: 1, offset: 0.6 }, { transform: 'none' }], { duration: 600, easing: 'ease-out' });
+  }
+  const y = G - RISE[Math.min(5, right)];
+  plant.style.transform = `translate(${X}px, ${y}px)`;
+  hair.forEach((g, i) => { g.style.display = ORDER.indexOf(i) < lost ? 'none' : ''; });
+  const eyes = what === 'wrong' ? '<path class="face" d="M-10 10l5 3l-5 3M10 10l-5 3l5 3"/>' : `<circle class="eye" cx="-7.5" cy="13" r="2.3"/><circle class="eye" cx="7.5" cy="13" r="2.3"/>`;
+  face.innerHTML = eyes + `<path class="face" d="${what === 'wrong' ? 'M-4 22Q-2 19 0 22Q2 25 4 22' : right >= 5 ? 'M-6 20Q0 28 6 20' : lost >= 4 ? 'M-4 23Q0 19 4 23' : 'M-4 21Q0 24 4 21'}"/>`;
+  if (what === 'wrong') {
+    fall(a, X, y - 12, FAN[ORDER[lost - 1]]);
+    if (!calm) hole.animate([0, -7, 0, 2, 0].map((d) => ({ transform: `translateY(${d}px)` })), 420);
+    setTimeout(() => drawA(), 900);
+  }
+}
+
+// ---- 2. The punctuation plant ----
+const b = svgOf('b'), stem = make('path', { class: 'stem', 'stroke-width': 5 }, b), onB = make('g', {}, b);
+make('circle', { class: 'dot', cx: X, cy: G - 6, r: 4.4 }, b); // the dot of both marks, and the seed
+let bend = 0, grown = 0;
+/** The middle of the stem, which goes from an exclamation mark at bend 0 to a question mark at 1. */
+function spine(d) {
+  let [x, y, turn] = [X, G - 16, -90]; const points = [[x, y, turn]];
+  const n = 40, long = 66;
+  for (let i = 1; i <= n; i++) {
+    const t = i / n;
+    turn = -90 + d * (t < 0.3 ? 170 * t : 51 - 330 * (t - 0.3));
+    x += (Math.cos(turn * Math.PI / 180) * long) / n; y += (Math.sin(turn * Math.PI / 180) * long) / n;
+    points.push([x, y, turn]);
+  }
+  return points;
+}
+function paintB() {
+  const p = spine(bend);
+  stem.setAttribute('d', 'M' + p.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L'));
+  onB.replaceChildren();
+  for (let i = 0; i < 5 - lost; i++) { const [x, y, turn] = p[6 + i * 6]; make('path', { class: 'leaf', d: LEAF, transform: `translate(${x} ${y}) rotate(${turn + (i % 2 ? 58 : -58)}) scale(1.05)` }, onB); }
+  const [x, y] = p.at(-1);
+  for (let i = 9; i >= 0; i--) { const s = Math.min(1, Math.max(0, grown - i)); if (s) make('ellipse', { class: 'petal', cx: 8, rx: 7.5, ry: 5, opacity: i < 5 ? 1 : 0.6, transform: `translate(${x} ${y}) rotate(${-90 + i * 72 + (i < 5 ? 0 : 36)}) scale(${i < 5 ? s : 1.35 * s})` }, onB); }
+  make('circle', { class: 'heart', cx: x, cy: y, r: 4.4 }, onB);
+}
+function drawB(what) {
+  if (what === 'wrong') { const [x, y] = spine(bend)[6 + (5 - lost) * 6]; fall(b, x, y, -30); }
+  const from = [bend, grown], to = [lost / 5, right], t0 = performance.now(), mine = (drawB.run = (drawB.run ?? 0) + 1);
+  const step = (now) => {
+    if (mine !== drawB.run) return;
+    const t = calm ? 1 : Math.min(1, (now - t0) / 800), s = 1 - (1 - t) ** 3;
+    const joy = what === 'right' ? Math.sin(Math.PI * t) * from[0] * 0.8 : 0; // a right answer straightens it up for a moment
+    bend = from[0] + (to[0] - from[0]) * s - joy; grown = from[1] + (to[1] - from[1]) * s;
+    paintB(); if (t < 1) requestAnimationFrame(step); else [bend, grown] = to;
+  };
+  requestAnimationFrame(step);
+}
+
+// ---- 3. Leaves above, roots below ----
+const c = svgOf('c'), low = make('svg', { class: 'below', viewBox: '0 0 340 120' }, null);
+$('c').querySelector('.desk').append(low);
+const SPOTS = [[170, 72], [100, 60], [240, 60], [38, 80], [302, 80], [135, 98], [205, 98], [80, 106], [262, 106], [170, 118]];
+const mid = 75; c.style.cssText = 'right: auto; left: calc(50% - 75px)';
+function drawC(what) {
+  c.replaceChildren(); make('path', { class: 'stem', 'stroke-width': 5, d: `M${mid} ${G}Q${mid + 4} ${G - 22} ${mid} ${G - 42}` }, c);
+  const at = [[-14, 160], [-19, 25], [-29, 205], [-34, -28], [-41, -90]];
+  at.slice(0, 5 - lost).forEach(([y, turn]) => make('path', { class: 'leaf', d: LEAF, transform: `translate(${mid + 1} ${G + y}) rotate(${turn - 8}) scale(1.25)` }, c));
+  if (what === 'wrong') fall(c, mid, G + at[5 - lost][0], at[5 - lost][1]);
+  low.replaceChildren();
+  for (let i = 0; i < right; i++) {
+    const [x, y] = SPOTS[i], path = make('path', { class: 'root', 'stroke-width': 4 - i * 0.3, d: `M170 0C170 ${y * 0.5} ${x} ${y * 0.2} ${x} ${y - 18}` }, low), word = make('text', { x, y }, low);
+    word.textContent = WORDS[i];
+    if (what === 'right' && i === right - 1 && !calm) { const long = path.getTotalLength(); path.animate([{ strokeDasharray: long, strokeDashoffset: long }, { strokeDasharray: long, strokeDashoffset: 0 }], 700); word.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], 1000); }
+  }
+}
+
+function draw(what) {
+  for (const id of 'ab') $(id).querySelector('.found').innerHTML = `${right ? 'Found:' : ''}${WORDS.slice(0, right).slice(-2).reverse().map((w) => ` <b>${w}</b>`).join('')}`;
+  drawA(what); drawB(what); drawC(what);
+}
+$('right').onclick = () => { if (right < WORDS.length) { right++; draw('right'); } };
+$('wrong').onclick = () => { if (lost < 5) { lost++; draw('wrong'); } };
+$('again').onclick = () => { right = lost = 0; draw(); };
+$('theme').onclick = () => document.documentElement.classList.toggle('dark');
+draw();
+</script>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cognillion</title>
+<!-- A mock-up of the whole day, not part of the published game yet. Open this file in a browser.
+     ?lang=he starts in Hebrew, ?mode=easy|normal|advanced picks a mode, ?word=1 or ?word=2 (or a word itself) goes straight to a pair without saving, ?word=2&at=won to its end, ?at=day to the end of a day, ?later to the round of a month later, ?flat turns the light off.
+     For trying things out: ?root=onion|mandrake|garlic|smoke|ginger|tulip gives the shared root another shape, ?guest=mole|ants|moth|worm|glow says who passes by, ?level=0 to 3 keeps the light at one quality, and ?speed=3 is three times as fast. -->
+<link rel="stylesheet" href="style.css">
+<main id="stage">
+  <svg id="art" aria-hidden="true"></svg>
+  <canvas id="light" aria-hidden="true"></canvas>
+  <canvas id="air" aria-hidden="true"></canvas>
+  <h1 id="title" hidden></h1>
+  <div class="sign" id="a" role="button" tabindex="0"></div>
+  <div class="sign" id="b" role="button" tabindex="0"></div>
+  <div class="sign" id="probe" aria-hidden="true"></div>
+  <div class="flower" id="fa"></div>
+  <div class="flower" id="fb"></div>
+  <div id="root" class="plate" role="button" tabindex="0"></div>
+  <div class="knot" id="ka"></div>
+  <div class="knot" id="kb"></div>
+  <div id="garden"></div>
+  <div id="beds"></div>
+  <div id="kin"></div>
+  <div class="flower" id="fc"></div>
+  <div id="tree"><div id="grove"></div></div>
+  <section id="talk" aria-live="polite"></section>
+  <nav>
+    <button id="lang"></button>
+    <button id="gear" aria-haspopup="dialog"><svg viewBox="-16 -16 32 32" width="32" height="32" aria-hidden="true"><path id="cog" fill="currentColor" fill-rule="evenodd"></path></svg></button>
+  </nav>
+  <div id="map" aria-hidden="true"></div>
+  <aside id="book"></aside>
+  <dialog id="settings"></dialog>
+</main>
+<script src="words.js"></script>
+<script src="book.js"></script>
+<script src="trees.js"></script>
+<script src="atlas.js"></script>
+<script src="air.js"></script>
+<script src="samples.js"></script>
+<script src="sound.js"></script>
+<script src="weeds.js"></script>
+<script src="light.js"></script>
+<script src="letters.js"></script>
+<script src="roots.js"></script>
+<script src="plate.js"></script>
+<script src="lands.js"></script>
+<script src="app.js"></script>
+<script src="round.js"></script>
+<script src="deeper.js"></script>
+<script src="dig.js"></script>
+<script src="life.js"></script>
+<script src="threads.js"></script>
+<script src="map.js"></script>
+<script src="tree.js"></script>
+<script src="title.js"></script>
+<script src="day.js"></script>
+</html>

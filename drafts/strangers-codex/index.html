@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three pairs · A glove study</title>
+<link rel="stylesheet" href="../strangers/style.css">
+<style>
+  #lang {display:none}
+  #pairs {margin-inline-end:auto;position:relative;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 8px;color:var(--ink);font-size:16px;font-weight:600}
+  #pairs select {position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+  #pairs:focus-within {outline:2px solid}
+  .row button {font:650 clamp(17px,5vw,24px)/1.13 Plain,sans-serif;min-width:0;overflow-wrap:anywhere}
+  #talk .row button:only-child, #talk .row button[id] {font:700 32px/1.1 Poster,sans-serif}
+  #talk .big {font-size:clamp(25px,7vw,38px)}
+  #talk p {text-wrap:pretty}
+  #stage #talk {width:min(655px,100% - 24px)}
+  #stage .row {gap:6px}
+  #stage .knot {max-width:80px}
+  .met .knot {text-shadow:0 0 5px var(--ink-bg,transparent)}
+  @media(max-height:680px){#talk p:not(.big){font-size:16px} #talk .row {margin-top:8px}}
+  @media(max-width:380px){nav button,#pairs {font-size:14px;padding:0 6px}}
+</style>
+<main id="stage">
+  <svg id="art" aria-hidden="true"></svg>
+  <div class="sign" id="a"></div><div class="sign" id="b"></div>
+  <div class="sign" id="root"></div>
+  <div class="knot" id="ka"></div><div class="knot" id="kb"></div>
+  <section id="talk" aria-live="polite"></section>
+  <nav>
+    <label id="pairs"><span id="pairName"></span> ▾
+      <select aria-label="Choose a pair">
+        <option value="0">Pen</option><option value="1">Focus</option><option value="2">מגבר</option>
+      </select>
+    </label>
+    <button id="lang" hidden></button><button id="sound"></button><button id="dark"></button>
+  </nav>
+  <section id="family" hidden></section>
+</main>
+<!-- Load the unchanged local prototype in this document only. -->
+<script src="../strangers/words.js"></script>
+<script src="pairs.js"></script>
+<script src="../strangers/sound.js"></script>
+<script src="../strangers/app.js"></script>
+<script src="study.js"></script>
+</html>
