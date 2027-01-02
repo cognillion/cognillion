@@ -8359,7 +8359,7 @@ focus | Latin | hearth
   focācius | Latin | of the hearth
     focaccia | Italian | hearth bread
       ~focaccia | English | hearth bread | Latin panis focacius, bread baked in the ashes of the hearth. The dimples are pressed in with fingertips, so the olive oil has somewhere to pool.
-      μπουγάτσα = bougatsa | Greek | custard pie | Greek bougatsa, a custard pie in flaky pastry, from the same hearth bread by way of Turkish. In Thessaloniki it is breakfast, dusted with sugar and cinnamon.
+      μπουγάτσα = bougatsa | Greek | custard pie | Greek bougatsa, a custard pie in flaky pastry, from the same hearth bread, perhaps by way of Turkish. In Thessaloniki it is breakfast, dusted with sugar and cinnamon.
   feu | French | fire
     cuevrefeu | Old French | cover the fire
       ~curfew = curfews | English | cover the fire | Old French cuevrefeu, “cover the fire”: an evening bell told every house to bank its hearth, so the wooden streets would not burn down. Now it tells teenagers to come home.
